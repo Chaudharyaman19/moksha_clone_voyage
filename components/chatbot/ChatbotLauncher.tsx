@@ -33,9 +33,9 @@ const LINES: { end: number; words: [string, number][] }[] = [
   { end: 14, words: [["Neeche", 11.04], ["diye", 11.36], ["button", 11.6], ["par", 11.92], ["click", 12.16], ["karein", 12.4], ["aur", 12.64], ["mujhse", 12.88], ["baat", 13.12], ["karein.", 13.36]] },
 ];
 // Before she speaks: the first second, smiling, looped
-const IDLE_END = 1.35;
+const IDLE_END = 0.9;
 // After: the video held on her namaste (hands folded, lips closed, smiling) until the drawn Garima takes her place
-const NAMASTE_AT = 2.33;
+const NAMASTE_AT = 17.5;
 
 /** The video held on her namaste, silent */
 const holdNamaste = (video: HTMLVideoElement) => {

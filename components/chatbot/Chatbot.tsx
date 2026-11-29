@@ -298,7 +298,7 @@ const BOT_NAME_HI = "गरिमा";
 const botNameFor = (config: { name?: string; nameHi?: string } | null, lang: Lang) =>
   lang === "hi" ? config?.nameHi || config?.name || BOT_NAME_HI : config?.name || BOT_NAME;
 // The chat header's avatar picture (Garima's photograph), unless the Chatbot Manager uploaded another avatar
-const AVATAR = "/images/chatbot/aarohi-avatar.png";
+const AVATAR = "/images/chatbot/garima-avatar.png";
 // The chat's artwork: the ghat at the bottom, distant temples top right, a faint mandala in the corner
 const CHAT_BG = "/images/chatbot/bg.svg";
 // Garima's intro (a 10-second video with her voice): in a video-call window, the first time the chat opens on a page
@@ -2899,7 +2899,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
                 <video
                   ref={introVideoRef}
                   src={INTRO_VIDEO}
-                  poster="/images/chatbot/aarohi-avatar.png"
+                  poster="/images/chatbot/garima-avatar.png"
                   playsInline
                   preload="auto"
                   muted
