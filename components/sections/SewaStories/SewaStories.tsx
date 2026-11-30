@@ -226,7 +226,7 @@ const stories: StoryCard[] = [
     ],
     icon: "ElderlyCare",
     title: "ELDERLY WITHOUT SUPPORT",
-    location: "Ghaziabad, UP",
+    location: "Delhi NCR",
     services: [
       "Transport",
       "Cremation",
@@ -240,7 +240,7 @@ const stories: StoryCard[] = [
     image: "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788164996/moksha-sewa/assets/about-optimized/cremation-ritual.webp",
     icon: "UnclaimedCase",
     title: "UNCLAIMED BODY CASE",
-    location: "Faridabad, Haryana",
+    location: "Delhi NCR",
     services: [
       "Transport",
       "Cremation",
