@@ -842,7 +842,7 @@ export default function PracticalSewaSupport() {
                     fontFamily: "Georgia, 'Times New Roman', serif",
                   }}
                 >
-                    {textOrFallback(websiteSection?.regionTitle, "Delhi • Ghaziabad • Noida", 80)}
+                    {"Delhi NCR"}
                 </h3>
               </div>
 

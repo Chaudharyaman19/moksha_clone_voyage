@@ -11,7 +11,7 @@ const faqs = [
   ["Who can request Moksha Sewa support?", "Moksha Sewa provides support for legally authorised unclaimed bodies, people without family support and verified families facing financial hardship. All requests are subject to verification and eligibility."],
   ["Does Moksha Sewa assist with legally authorised unclaimed bodies?", "Yes. We coordinate support only after the required authority clearance, documentation and legal formalities have been completed."],
   ["What kind of assistance does Moksha Sewa provide?", "Depending on verified need and availability, support may include final-journey transport, ritual materials, priest coordination, cremation-ground support and family guidance."],
-  ["Is Moksha Sewa available in my area?", "Moksha Sewa currently focuses on Delhi • Ghaziabad • Noida and is expanding progressively. Contact our team with the case location to confirm availability."],
+  ["Is Moksha Sewa available in my area?", "Moksha Sewa currently focuses on Delhi NCR and is expanding progressively. Contact our team with the case location to confirm availability."],
   ["How can I become a volunteer with Moksha Sewa?", "Submit the volunteer form through our website. Our team will review your details and contact you when a suitable verified opportunity is available."],
   ["How can I support Moksha Sewa through donations?", "You can support verified cases through the official donation page. Contributions are used responsibly for eligible mission activities and case-based assistance."],
 ];

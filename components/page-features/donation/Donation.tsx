@@ -97,7 +97,7 @@ function Donation() {
   const activeStats = useMemo(() => {
     const rawItems = statsSection?.items?.length ? statsSection.items : [
       { value: "Verified", label: "Case Support" },
-      { value: "Delhi • Ghaziabad • Noida", label: "Launch Region" },
+      { value: "Delhi NCR", label: "Launch Region" },
       { value: "Need-Based", label: "Relief Assistance" },
       { value: "Trust-Led", label: "Sewa Mission" },
     ];

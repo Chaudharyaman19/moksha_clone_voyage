@@ -213,6 +213,7 @@ export default function Hero() {
 
   const fallbackImages = useMemo(
     () => [
+      "/hero-images/hero-essentials-sewa.jpg",
       "/hero-images/hero-ghat-v2.jpg",
       "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788164948/moksha-sewa/hero-images/image2.png",
       "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788164950/moksha-sewa/hero-images/image3.png",
@@ -225,6 +226,15 @@ export default function Hero() {
 
   const fallbackSlides = useMemo<SlideContent[]>(
     () => [
+      {
+        heading: ["When a Family Needs Help,", "We Arrange the Essentials"],
+        headingHighlight: "We Arrange the Essentials",
+        description:
+          "We help eligible families in Delhi NCR with final journey transport, cremation arrangements and essential ritual materials.",
+        alt: "Elderly pandit and family praying at the river ghat with ritual thali for Moksha Sewa",
+        primaryButton: { label: "Request Free Sewa", href: "/request-help" },
+        secondaryButton: { label: "Call Helpline · 92201 47229", href: "tel:+919220147229" },
+      },
       {
         heading: ["Dignity in Every", "Final Journey"],
         description:
@@ -354,29 +364,18 @@ export default function Hero() {
     const rawSecondaryLabel = websiteSection?.secondaryButtonLabel?.trim();
     const isLegacySecondaryLabel = !rawSecondaryLabel || rawSecondaryLabel === "Support This Mission";
     return {
-      heading: splitHeading(defaultTitle),
-      description: isLegacySubtitle ? fallbackSlides[0].description : websiteSection!.subtitle!,
-      alt: websiteSection?.description || fallbackSlides[0].alt,
-      primaryButton: {
-        label: isLegacyPrimaryLabel
-          ? (fallbackSlides[0].primaryButton?.label ?? "Request Free Sewa")
-          : rawPrimaryLabel!,
-        href: websiteSection?.buttonHref || fallbackSlides[0].primaryButton?.href || "/request-help",
-      },
-      secondaryButton: {
-        label: isLegacySecondaryLabel
-          ? (fallbackSlides[0].secondaryButton?.label ?? "Call Helpline")
-          : rawSecondaryLabel!,
-        href: isLegacySecondaryLabel
-          ? (fallbackSlides[0].secondaryButton?.href ?? "tel:+919220147229")
-          : (websiteSection?.secondaryButtonHref || fallbackSlides[0].secondaryButton?.href || "tel:+919220147229"),
-      },
+      heading: fallbackSlides[0].heading,
+      headingHighlight: fallbackSlides[0].headingHighlight,
+      description: fallbackSlides[0].description,
+      alt: fallbackSlides[0].alt,
+      primaryButton: fallbackSlides[0].primaryButton,
+      secondaryButton: fallbackSlides[0].secondaryButton,
     };
   }, [websiteSection, fallbackSlides]);
 
   const defaultPrimaryImage = useMemo(() => {
     const img = websiteSection?.image?.trim();
-    if (!img || img.includes("dignity-in-every-final-journey-bg.png")) {
+    if (!img || img.includes("dignity-in-every-final-journey-bg.png") || img.includes("hero-ghat-v2.jpg")) {
       return fallbackImages[0];
     }
     return imageOrFallback(img, fallbackImages[0]);
@@ -439,7 +438,7 @@ export default function Hero() {
     { value: "Free for eligible cases", label: "", icon: Layers },
     { value: "24×7 Helpline", label: "", icon: Phone },
   ];
-  const legacyHeroStatValues = new Set(["24/7", "Delhi • Ghaziabad • Noida", "Verified", "Subject"]);
+  const legacyHeroStatValues = new Set(["24/7", "Delhi NCR", "Verified", "Subject"]);
   const hasCustomStatItems = Boolean(
     websiteSection?.items?.length &&
       websiteSection.items.some((item) => item?.value && !legacyHeroStatValues.has(item.value.trim())),
@@ -583,7 +582,7 @@ export default function Hero() {
       <div
         className={
           showBannerText
-            ? "relative w-full h-full min-h-[695px] sm:min-h-[665px] md:aspect-[16/10] md:min-h-[595px] lg:aspect-[20/8.45] lg:min-h-[575px] 2xl:aspect-auto 2xl:min-h-[620px] 2xl:max-h-[680px] overflow-hidden bg-[#fbf5ea]"
+            ? "relative w-full h-full min-h-[715px] sm:min-h-[685px] md:aspect-[16/10] md:min-h-[615px] lg:aspect-[20/8.7] lg:min-h-[595px] 2xl:aspect-auto 2xl:min-h-[640px] 2xl:max-h-[700px] overflow-hidden bg-[#fbf5ea]"
             : "relative w-full overflow-hidden bg-[#fbf5ea]"
         }
       >
@@ -708,7 +707,7 @@ export default function Hero() {
         <section
           className={
             showBannerText
-              ? "hero-section-1366 group relative w-full min-h-[695px] overflow-hidden bg-[#fbf5ea] sm:min-h-[665px] md:aspect-[16/10] md:min-h-[595px] lg:aspect-[20/8.45] lg:min-h-[575px] 2xl:aspect-auto 2xl:min-h-[620px] 2xl:max-h-[680px]"
+              ? "hero-section-1366 group relative w-full min-h-[715px] overflow-hidden bg-[#fbf5ea] sm:min-h-[685px] md:aspect-[16/10] md:min-h-[615px] lg:aspect-[20/8.7] lg:min-h-[595px] 2xl:aspect-auto 2xl:min-h-[640px] 2xl:max-h-[700px]"
               : "hero-section-1366 group relative w-full overflow-hidden bg-[#fbf5ea]"
           }
         >
@@ -730,7 +729,7 @@ export default function Hero() {
   return (
     <>
       <section
-        className="hero-section-1366 group relative w-full min-h-[695px] overflow-hidden bg-[#fbf5ea] sm:min-h-[665px] md:aspect-[16/10] md:min-h-[595px] lg:aspect-[20/8.45] lg:min-h-[575px] 2xl:aspect-auto 2xl:min-h-[620px] 2xl:max-h-[680px]"
+        className="hero-section-1366 group relative w-full min-h-[715px] overflow-hidden bg-[#fbf5ea] sm:min-h-[685px] md:aspect-[16/10] md:min-h-[615px] lg:aspect-[20/8.7] lg:min-h-[595px] 2xl:aspect-auto 2xl:min-h-[640px] 2xl:max-h-[700px]"
       >
         {/* HD image slider: image is kept on the right, so it is not stretched across the full page. */}
         <div
@@ -766,7 +765,6 @@ export default function Hero() {
                 aria-hidden
                 fill
                 quality={75}
-                unoptimized={outgoingImage.startsWith("/hero-images/")}
                 sizes="100vw"
                 className="object-cover object-right"
               />
@@ -779,7 +777,6 @@ export default function Hero() {
               priority={currentIndex === 0}
               fetchPriority={currentIndex === 0 ? "high" : "auto"}
               quality={75}
-              unoptimized={activeImage.startsWith("/hero-images/")}
               sizes="100vw"
               className={`${outgoingImage ? "hero-img-fade " : ""}${
                 isImageOnlySlide
@@ -955,7 +952,7 @@ export default function Hero() {
                   href={activeSlide.secondaryButton?.href ?? "tel:+919220147229"}
                   target={(activeSlide.secondaryButton?.href ?? "tel:+919220147229").startsWith("tel:") ? undefined : "_blank"}
                   rel={(activeSlide.secondaryButton?.href ?? "tel:+919220147229").startsWith("tel:") ? undefined : "noopener noreferrer"}
-                  className="group/cta inline-flex h-[54px] w-full items-center justify-center rounded-[9px] border border-[#F4C46A] bg-gradient-to-r from-[#B76B16] via-[#E5A93E] to-[#B76B16] px-5 text-[16px] font-semibold text-white shadow-[0_0_18px_rgba(229,169,62,0.45)] backdrop-blur-[2px] transition hover:-translate-y-0.5 hover:shadow-[0_0_26px_rgba(229,169,62,0.72)] sm:w-[190px]"
+                  className="group/cta inline-flex h-[54px] w-full items-center justify-center whitespace-nowrap rounded-[9px] border border-[#F4C46A] bg-gradient-to-r from-[#B76B16] via-[#E5A93E] to-[#B76B16] px-5 text-[16px] font-semibold text-white shadow-[0_0_18px_rgba(229,169,62,0.45)] backdrop-blur-[2px] transition hover:-translate-y-0.5 hover:shadow-[0_0_26px_rgba(229,169,62,0.72)] sm:w-auto sm:min-w-[190px]"
                 >
                   <span className="whitespace-nowrap">
                     {activeSlide.secondaryButton?.label ?? "Call Helpline"}
