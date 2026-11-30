@@ -765,7 +765,6 @@ export default function Hero() {
                 aria-hidden
                 fill
                 quality={75}
-                unoptimized={outgoingImage.startsWith("/hero-images/")}
                 sizes="100vw"
                 className="object-cover object-right"
               />
@@ -778,7 +777,6 @@ export default function Hero() {
               priority={currentIndex === 0}
               fetchPriority={currentIndex === 0 ? "high" : "auto"}
               quality={75}
-              unoptimized={activeImage.startsWith("/hero-images/")}
               sizes="100vw"
               className={`${outgoingImage ? "hero-img-fade " : ""}${
                 isImageOnlySlide
