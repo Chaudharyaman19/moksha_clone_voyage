@@ -279,7 +279,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
               🕊️ Dignified Farewell Mission
             </span>
             <span className="inline-flex items-center gap-1 rounded-md bg-white/80 border border-[#E7D5C2] px-2.5 py-0.5 text-[#5A3E2B] font-medium">
-              📍 Delhi • Ghaziabad • Noida
+              📍 Delhi NCR
             </span>
             <span className="inline-flex items-center gap-1 rounded-md bg-white/80 border border-[#E7D5C2] px-2.5 py-0.5 text-[#5A3E2B] font-medium">
               ✨ 24×7 On-Ground Support

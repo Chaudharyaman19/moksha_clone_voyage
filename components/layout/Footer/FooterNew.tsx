@@ -325,7 +325,7 @@ export default function FooterNew() {
 
   const contactEmail = textOrFallback(websiteSection?.contactEmail, "info@mokshasewa.org", 120);
   const contactNumber = textOrFallback(websiteSection?.phoneNumber, "9220147229", 24);
-  const contactAddress = textOrFallback(websiteSection?.contactAddress, "Delhi • Ghaziabad • Noida, India", 160);
+  const contactAddress = textOrFallback(websiteSection?.contactAddress, "Delhi NCR, India", 160);
   const availabilityText = textOrFallback(websiteSection?.availabilityText, "We are available\n24/7 for you", 80);
   const actionTitle = textOrFallback(websiteSection?.actionTitle, "Stand with dignity. Serve with compassion.", 90);
   const requestTitle = textOrFallback(websiteSection?.requestTitle, "Request Support", 50);

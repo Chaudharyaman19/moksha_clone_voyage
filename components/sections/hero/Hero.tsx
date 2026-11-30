@@ -438,7 +438,7 @@ export default function Hero() {
     { value: "Free for eligible cases", label: "", icon: Layers },
     { value: "24×7 Helpline", label: "", icon: Phone },
   ];
-  const legacyHeroStatValues = new Set(["24/7", "Delhi • Ghaziabad • Noida", "Verified", "Subject"]);
+  const legacyHeroStatValues = new Set(["24/7", "Delhi NCR", "Verified", "Subject"]);
   const hasCustomStatItems = Boolean(
     websiteSection?.items?.length &&
       websiteSection.items.some((item) => item?.value && !legacyHeroStatValues.has(item.value.trim())),

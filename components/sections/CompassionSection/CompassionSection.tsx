@@ -153,7 +153,7 @@ const sevaStats = [
   {
     value: "Available",
     title: "Ground Support",
-    caption: "Delhi • Ghaziabad • Noida",
+    caption: "Delhi NCR",
     icon: FlameIcon,
   },
 ];

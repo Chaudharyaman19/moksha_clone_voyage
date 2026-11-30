@@ -207,7 +207,7 @@ const stories: StoryCard[] = [
     ],
     icon: "FamilyHands",
     title: "ECONOMICALLY WEAKER FAMILY",
-    location: "Delhi • Ghaziabad • Noida",
+    location: "Delhi NCR",
     services: [
       "Transport",
       "Ritual Essentials",
