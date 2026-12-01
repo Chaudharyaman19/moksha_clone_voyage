@@ -16,7 +16,7 @@ export default function MokshaFooter() {
   const servicesTitle = textOrFallback(section?.servicesTitle, "Our Services", 50);
   const initiativesTitle = textOrFallback(section?.initiativesTitle, "Our Initiatives", 50);
   const contactTitle = textOrFallback(section?.contactTitle, "Contact Us", 50);
-  const contactAddress = textOrFallback(section?.contactAddress, "Delhi • Ghaziabad • Noida", 100);
+  const contactAddress = textOrFallback(section?.contactAddress, "Delhi NCR", 100);
   
   const supportDesc = textOrFallback(section?.requestDescription, "Request support or connect with our team.", 150);
   const submitLabel = textOrFallback(section?.submitLabel, "Send Request", 50);

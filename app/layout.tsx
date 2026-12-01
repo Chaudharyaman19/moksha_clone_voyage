@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import Sideicon from "@/components/layout/Sideicon/Sideicon";
+import SiteAnalyticsTracker from "@/components/analytics/SiteAnalyticsTracker";
 import HeadingAccent from "@/components/layout/HeadingAccent";
 import ChatLauncher from "@/components/chat/ChatLauncher";
 import StoreProvider from "@/store/StoreProvider";
@@ -25,14 +26,14 @@ export const metadata: Metadata = {
     template: `%s | ${SITE_NAME}`,
   },
   description:
-    "Moksha Sewa by Namo Gange Trust provides dignified last rites, ambulance, priest, cremation support and essential assistance for verified needy cases in Delhi • Ghaziabad • Noida.",
+    "Moksha Sewa by Namo Gange Trust provides dignified last rites, ambulance, priest, cremation support and essential assistance for verified needy cases in Delhi NCR.",
   keywords: [
     "Moksha Sewa",
     "Namo Gange Trust",
     "end-of-life support mission",
     "last rites assistance",
     "unclaimed case support",
-    "Delhi • Ghaziabad • Noida sewa",
+    "Delhi NCR sewa",
   ],
   robots: {
     index: true,
@@ -48,7 +49,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Moksha Sewa - Humanitarian End-of-Life Support Mission",
     description:
-      "Moksha Sewa by Namo Gange Trust provides dignified last rites, ambulance, priest, cremation support and essential assistance for verified needy cases in Delhi • Ghaziabad • Noida.",
+      "Moksha Sewa by Namo Gange Trust provides dignified last rites, ambulance, priest, cremation support and essential assistance for verified needy cases in Delhi NCR.",
     url: SITE_URL,
     siteName: SITE_NAME,
     images: [
@@ -66,7 +67,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Moksha Sewa - Humanitarian End-of-Life Support Mission",
     description:
-      "Moksha Sewa by Namo Gange Trust provides dignified last rites, ambulance, priest, cremation support and essential assistance for verified needy cases in Delhi • Ghaziabad • Noida.",
+      "Moksha Sewa by Namo Gange Trust provides dignified last rites, ambulance, priest, cremation support and essential assistance for verified needy cases in Delhi NCR.",
     images: [DEFAULT_OG_CARD_IMAGE],
   },
   other: {
@@ -96,7 +97,7 @@ export default async function RootLayout({
   const ga4MeasurementId = /^G-[A-Z0-9]+$/i.test(configuredGa4Id) ? configuredGa4Id : undefined;
   const gtmContainerId = /^GTM-[A-Z0-9]+$/i.test(configuredGtmId) ? configuredGtmId : undefined;
 
-  const topbarSection = settings?.landingPage?.sections?.find((s: any) => s.key === "topbar");
+  const topbarSection = settings?.landingPage?.sections?.find((s: { key?: string; audioUrl?: string }) => s.key === "topbar");
   const configuredAudioUrl = topbarSection?.audioUrl;
 
   return (
@@ -194,6 +195,7 @@ gtag('config', '${ga4MeasurementId}', { send_page_view: true });`,
           }}
         />
         <StoreProvider>
+          <SiteAnalyticsTracker />
           <GlobalAudioProvider audioUrl={configuredAudioUrl}>
             <DynamicCanonical />
             <Sideicon />

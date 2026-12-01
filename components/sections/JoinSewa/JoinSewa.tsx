@@ -13,6 +13,7 @@ import {
   Users,
 } from "lucide-react";
 import { imageOrFallback, textOrFallback, useWebsiteSection } from "@/components/website/WebsiteContentContext";
+import { optimizeCloudinary } from "@/lib/cloudinary";
 
 type JoinCard = {
   title: React.ReactNode;
@@ -292,7 +293,7 @@ const JoinCard = ({ card }: { card: JoinCard }) => {
           group-hover:scale-[1.03]
         "
         style={{
-          backgroundImage: `url("${card.image}")`,
+          backgroundImage: `url("${optimizeCloudinary(card.image, 800)}")`,
         }}
       />
 

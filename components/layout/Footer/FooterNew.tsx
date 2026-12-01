@@ -1,5 +1,6 @@
 "use client";
 import { fetchSettingsJson } from "@/lib/clientSettings";
+import { optimizeCloudinary } from "@/lib/cloudinary";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -325,7 +326,7 @@ export default function FooterNew() {
 
   const contactEmail = textOrFallback(websiteSection?.contactEmail, "info@mokshasewa.org", 120);
   const contactNumber = textOrFallback(websiteSection?.phoneNumber, "9220147229", 24);
-  const contactAddress = textOrFallback(websiteSection?.contactAddress, "Delhi • Ghaziabad • Noida, India", 160);
+  const contactAddress = textOrFallback(websiteSection?.contactAddress, "Delhi NCR, India", 160);
   const availabilityText = textOrFallback(websiteSection?.availabilityText, "We are available\n24/7 for you", 80);
   const actionTitle = textOrFallback(websiteSection?.actionTitle, "Stand with dignity. Serve with compassion.", 90);
   const requestTitle = textOrFallback(websiteSection?.requestTitle, "Request Support", 50);
@@ -693,7 +694,7 @@ export default function FooterNew() {
                   ref={presenceRef}
                   className="footer-presence relative w-full max-w-[660px] xl:max-w-full overflow-hidden rounded-[16px] border border-[#D9A33A]/60 pl-2.5 pr-2 py-2.5 sm:pl-3 sm:pr-3 sm:py-3 bg-cover bg-right bg-no-repeat"
                   style={{
-                    backgroundImage: presenceSeen ? `url('${f.image("presence.bgImage")}')` : undefined,
+                    backgroundImage: presenceSeen ? `url('${optimizeCloudinary(f.image("presence.bgImage"), 900)}')` : undefined,
                     backgroundColor: "#060908",
                   }}
                 >
