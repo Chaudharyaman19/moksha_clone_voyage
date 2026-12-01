@@ -7,14 +7,11 @@ import { PiFlowerLotus } from "@/lib/icons/pi";
 import Topbar from "@/components/layout/topbar/Topbar";
 import Navbar from "@/components/layout/navbar/Navbar";
 import Footer from "@/components/layout/Footer/FooterNew";
-import SuccessPopup from "@/components/common/SuccessPopup";
+import { useRouter } from "next/navigation";
 import { imageOrFallback, useWebsiteSection } from "@/components/website/WebsiteContentContext";
 import { donationCauseCode, donationPageSections } from "@/lib/donationPageContent";
 import type { LandingSectionContent, LandingSectionItem } from "@/lib/landingContent";
-import { api, ApiRequestError } from "@/lib/api";
-import { buildDonationNarration } from "@/lib/donationNarration";
-import { openRazorpayCheckout, type RazorpaySuccessResponse } from "@/lib/razorpay";
-import { trackEvent } from "@/lib/analytics";
+import { loadDonationDraft, saveDonationDraft } from "@/lib/donationDraft";
 
 const money = (amount: number) => `₹${amount.toLocaleString("en-IN")}`;
 const defaults = (key: string) => donationPageSections.find((section) => section.key === key)!;
@@ -77,10 +74,9 @@ export default function Donation() {
   const [frequency, setFrequency] = useState<"once" | "monthly">("once");
   const [anonymous, setAnonymous] = useState(false);
   const [donor, setDonor] = useState({ name: "", phone: "", email: "", pincode: "", pan: "", dedication: "" });
+  const router = useRouter();
   const [busy, setBusy] = useState(false);
-  const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [status, setStatus] = useState<{ type: "success" | "error"; message: string } | null>(null);
-  const [success, setSuccess] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const formCard = useRef<HTMLElement>(null);
   const submitGuard = useRef(false);
@@ -125,56 +121,56 @@ export default function Donation() {
     requestAnimationFrame(() => formCard.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
   };
   const updateDonor = (name: keyof typeof donor, value: string) => {
-    if (name === "phone") value = value.replace(/\D/g, "").slice(0, 10);
-    if (name === "pincode") value = value.replace(/\D/g, "").slice(0, 6);
-    if (name === "pan") value = value.replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0, 10);
+    // Naam me sirf letters, space, . ' - (number ya symbol type hi nahi honge)
+    if (name === "name" || name === "dedication") value = value.replace(/[^A-Za-z\s.'-]/g, "").replace(/^[\s.'-]+/, "").replace(/\s{2,}/g, " ");
+    // Mobile: sirf digits, pehla digit 6-9
+    if (name === "phone") value = value.replace(/\D/g, "").replace(/^[0-5]+/, "").slice(0, 10);
+    if (name === "pincode") value = value.replace(/\D/g, "").replace(/^0+/, "").slice(0, 6);
+    // PAN: ABCDE1234F — pehle 5 letters, phir 4 digits, aakhri 1 letter
+    if (name === "pan") value = [...value.toUpperCase().replace(/[^A-Z0-9]/g, "")].reduce((pan, char) => {
+      const wantsLetter = pan.length < 5 || pan.length === 9;
+      return pan.length < 10 && (wantsLetter ? /[A-Z]/.test(char) : /\d/.test(char)) ? pan + char : pan;
+    }, "");
     setDonor((previous) => ({ ...previous, [name]: value }));
   };
 
-  const verifyPayment = async (donationId: string, payment: RazorpaySuccessResponse) => {
-    setBusy(true);
-    try {
-      await api.post("/donations/verify", { donationId, ...payment });
-      trackEvent("donation_completed", { value: amount, currency: "INR", service_name: selected?.code, method: frequency });
-      setStatus({ type: "success", message: f("successMessage") }); setSuccess(true);
-    } catch (error) {
-      setStatus({ type: "error", message: error instanceof ApiRequestError ? error.message : "Payment verification failed. Please contact us with your payment details." });
-    } finally { setBusy(false); setCheckoutOpen(false); submitGuard.current = false; }
-  };
-  const submitDonation = async (event: FormEvent) => {
+  // "Edit Details" / "Back to Donation Form" se aane par form ko pichhle data se bhar do
+  useEffect(() => {
+    const draft = loadDonationDraft();
+    const sewa = draft && [...mainPackages, ...postPackages, OTHER_PACKAGE].find((item) => item.id === draft.sewaId);
+    if (!draft || !sewa) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sessionStorage sirf browser me milta hai, isliye mount ke baad hi padh sakte hain
+    setSelected(sewa); setCustomAmount(draft.customAmount); setCustomSelected(draft.customSelected);
+    setFrequency(draft.frequency); setAnonymous(draft.anonymous); setDonor(draft.donor); setShowForm(true);
+    if (new URLSearchParams(window.location.search).has("edit") || window.location.hash === "#donate-form") {
+      requestAnimationFrame(() => formCard.current?.scrollIntoView({ block: "start" }));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- sirf page load par ek baar
+  }, []);
+
+  // Form me jo bhi bhara hai, use har change par yaad rakho (Back, refresh ya Donate link se wapas aane par bhi bhara mile)
+  useEffect(() => {
+    if (!showForm || !selected) return;
+    saveDonationDraft({
+      sewaId: selected.id, sewaTitle: selected.title, sewaPrice: selected.price, cause: selected.code,
+      amount, customAmount, customSelected, frequency, anonymous, donor,
+    });
+  }, [showForm, selected, amount, customAmount, customSelected, frequency, anonymous, donor]);
+
+  const submitDonation = (event: FormEvent) => {
     event.preventDefault();
-    if (submitGuard.current) return;
+    if (submitGuard.current || !anonymous) return;
     if (!selected || amount < 50 || !Number.isFinite(amount)) { setStatus({ type: "error", message: c("minimum") }); return; }
     if (panRequired && !donor.pan.trim()) {
       setStatus({ type: "error", message: "PAN is required for donations above ₹1,100." });
       return;
     }
     submitGuard.current = true; setBusy(true); setStatus(null);
-    try {
-      const result = await api.post<{ donationId: string; order?: { id: string; amount: number; currency: string }; subscriptionId?: string; razorpayKeyId?: string }>("/donations", {
-        donorName: donor.name.trim(), donorEmail: donor.email.trim(), donorPhone: donor.phone,
-        pincode: donor.pincode || undefined, pan: donor.pan || undefined, dedication: donor.dedication || undefined,
-        isAnonymous: anonymous, cause: selected.code, amount, frequency,
-        narration: buildDonationNarration({ causeTitle: selected.title, amount, frequency, isCustomAmount: Boolean(customAmount) }),
-      });
-      setCheckoutOpen(true);
-      trackEvent("donation_started", { value: amount, currency: "INR", service_name: selected.code, method: frequency });
-      await openRazorpayCheckout({
-        key: result.razorpayKeyId ?? process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID ?? "", amount: result.order?.amount,
-        currency: result.order?.currency ?? "INR", order_id: result.order?.id, subscription_id: result.subscriptionId,
-        name: "Moksha Sewa", description: `Donation — ${selected.title}`,
-        prefill: { name: donor.name, email: donor.email, contact: donor.phone }, theme: { color: "#8B6336" },
-        handler: (payment) => { void verifyPayment(result.donationId, payment); },
-        modal: { ondismiss: () => {
-          setCheckoutOpen(false); submitGuard.current = false;
-          setStatus({ type: "error", message: "Payment was not completed. You can try again anytime." });
-          trackEvent("donation_failed", { status: "dismissed", service_name: selected.code });
-        } },
-      });
-    } catch (error) {
-      setCheckoutOpen(false); submitGuard.current = false;
-      setStatus({ type: "error", message: error instanceof ApiRequestError ? error.message : "Unable to open payment. Please try again." });
-    } finally { setBusy(false); }
+    saveDonationDraft({
+      sewaId: selected.id, sewaTitle: selected.title, sewaPrice: selected.price, cause: selected.code,
+      amount, customAmount, customSelected, frequency, anonymous, donor,
+    });
+    router.push("/donation/review");
   };
 
   const renderPackages = (section: LandingSectionContent, packages: SewaPackage[], id: string, accent: string) => section.enabled === false ? null : (
@@ -229,16 +225,16 @@ export default function Donation() {
             <fieldset className="dn-frequency"><legend>{f("frequency")}</legend><div>{(["once", "monthly"] as const).map((value) => <button type="button" key={value} aria-pressed={frequency === value} className={frequency === value ? "dn-activeFrequency" : ""} onClick={() => setFrequency(value)}>{f(value)}</button>)}</div></fieldset>
             <div className="dn-fieldGrid">
               {customSelected && <label htmlFor="donation-custom" className="dn-customFormAmount">Custom Amount *<input id="donation-custom" inputMode="numeric" value={customAmount} onChange={(event) => setCustomAmount(event.target.value.replace(/\D/g, "").slice(0, 7))} required placeholder={f("customPlaceholder")} /></label>}
-              <label htmlFor="donation-name">{f("name")}<input id="donation-name" name="name" autoComplete="name" value={donor.name} onChange={(event) => updateDonor("name", event.target.value)} required minLength={2} maxLength={60} placeholder={f("namePlaceholder")} /></label>
+              <label htmlFor="donation-name">{f("name")}<input id="donation-name" name="name" autoComplete="name" value={donor.name} onChange={(event) => updateDonor("name", event.target.value)} required minLength={2} maxLength={60} pattern="[A-Za-z][A-Za-z .'\-]*[A-Za-z.]" title="Enter your name using letters only" placeholder={f("namePlaceholder")} /></label>
               <label htmlFor="donation-phone">{f("phone")}<input id="donation-phone" name="phone" type="tel" inputMode="numeric" autoComplete="tel-national" value={donor.phone} onChange={(event) => updateDonor("phone", event.target.value)} required pattern="[6-9][0-9]{9}" title="Enter a valid 10-digit Indian mobile number" maxLength={10} placeholder={f("phonePlaceholder")} /></label>
               <label htmlFor="donation-email">{f("email")}<input id="donation-email" name="email" type="email" autoComplete="email" value={donor.email} onChange={(event) => updateDonor("email", event.target.value)} required maxLength={254} placeholder={f("emailPlaceholder")} /></label>
               <label htmlFor="donation-pincode">{f("pincode")}<input id="donation-pincode" name="pincode" inputMode="numeric" autoComplete="postal-code" value={donor.pincode} onChange={(event) => updateDonor("pincode", event.target.value)} pattern="[0-9]{6}" title="Enter a valid 6-digit PIN code" maxLength={6} placeholder={f("pincodePlaceholder")} /></label>
               <label htmlFor="donation-pan">{panRequired ? "PAN *" : f("pan")}<input id="donation-pan" name="pan" value={donor.pan} onChange={(event) => updateDonor("pan", event.target.value)} required={panRequired} pattern="[A-Z]{5}[0-9]{4}[A-Z]" title={panRequired ? "PAN is required for donations above ₹1,100. Enter a valid PAN." : "Enter a valid PAN, for example ABCDE1234F"} maxLength={10} placeholder={f("panPlaceholder")} /></label>
               <label htmlFor="donation-dedication">{f("dedication")}<input id="donation-dedication" name="dedication" value={donor.dedication} onChange={(event) => updateDonor("dedication", event.target.value)} maxLength={60} placeholder={f("dedicationPlaceholder")} /></label>
             </div>
-            <label className="dn-anonymous"><input type="checkbox" checked={anonymous} onChange={(event) => setAnonymous(event.target.checked)} />{f("anonymous")}</label>
+            <label className="dn-anonymous"><input type="checkbox" required checked={anonymous} onChange={(event) => setAnonymous(event.target.checked)} />{f("anonymous")}</label>
             {status && <p role={status.type === "error" ? "alert" : "status"} className={status.type === "error" ? "dn-error" : "dn-success"}>{status.message}</p>}
-            <button type="submit" className="dn-paymentButton" disabled={busy || checkoutOpen}>{busy ? f("processing") : f("submit")}<ArrowRight aria-hidden="true" /></button>
+            <button type="submit" className="dn-paymentButton" disabled={busy || !anonymous} aria-busy={busy}>{busy ? f("processing") : f("submit")}<ArrowRight aria-hidden="true" /></button>
           </form>
         </div><div className="dn-impactColumn">
           <div className="dn-impactCard"><div className="dn-impactIcon"><HandHeart aria-hidden="true" /></div><div><div className="dn-impactEyebrow">{f("impactLabel")}</div><h3>{fullCremation ? f("impactTitle") : f("partialTitle")}</h3><p>{impactDescription}{frequency === "monthly" ? ` ${f("monthlySuffix")}` : ""}</p><ul>{(fullCremation ? selected.features?.slice(0, 2) : selected.features)?.map((feature, index) => <li key={`impact-${index}`}><Check aria-hidden="true" />{feature}</li>)}</ul></div></div>
@@ -277,6 +273,5 @@ export default function Donation() {
         <button type="submit" className="dn-continueButton">{draftValue > 0 ? c("continue").replace("{amount}", money(draftValue)) : c("continueEmpty")}</button>{!choosingPackage && <p className="dn-noPayment">{c("note")}</p>}
       </form>}
     </dialog>
-    <SuccessPopup open={success} onClose={() => setSuccess(false)} title={f("successTitle")} message={f("successMessage")} />
   </div>;
 }

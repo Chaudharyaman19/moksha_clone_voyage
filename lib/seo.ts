@@ -387,6 +387,18 @@ export const seoRoutes: RouteSeo[] = [
     index: false,
   },
   {
+    path: "/donation/review",
+    label: "Review Your Donation",
+    title: "Review Your Donation – Moksha Sewa",
+    description: "Review your Moksha Sewa donation details before proceeding to secure payment.",
+    ogImage: "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788165264/moksha-sewa/assets/og/logo-moksha-seva-og.png",
+    ogImageAlt: "Review your Moksha Sewa donation",
+    keywords: ["donation review"],
+    priority: 0.1,
+    changeFrequency: "yearly",
+    index: false,
+  },
+  {
     path: "/volunteer/dashboard",
     label: "Volunteer Dashboard",
     title: "Moksha Sewa Volunteer Dashboard – My Tasks",

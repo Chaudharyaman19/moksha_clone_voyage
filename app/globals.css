@@ -1085,6 +1085,7 @@ body:has(.landing-typo) .footer-presence::before {
 .dn-textLink:hover { color:var(--brown); }
 .dn-hero { position:relative; height:clamp(400px,40.91vw,684px); isolation:isolate; overflow:hidden; background:#fcf2e5; }
 .dn-heroImage { object-fit:contain; object-position:100% 100%; z-index:-2; }
+@media(min-width:1024px) { .dn-heroImage { transform:scale(1.4); transform-origin:100% 54%; } }
 .dn-heroShade { position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg,rgba(255,247,236,.28),rgba(255,247,236,.08) 48%,transparent 68%); }
 .dn-hero .dn-headerContainer { height:100%; display:flex; align-items:center; }
 .dn-heroContent { width:47%; padding-block:28px; }
@@ -1154,6 +1155,7 @@ body:has(.landing-typo) .footer-presence::before {
 .dn-paymentButton,.dn-continueButton { display:flex; align-items:center; justify-content:center; gap:13px; min-height:44px; width:100%; border:0; border-radius:9px; background:linear-gradient(105deg,#8b6335,#97723e); color:white; font-size:18px!important; font-weight:500!important; box-shadow:0 3px 5px #4d30100d; }
 .dn-paymentButton svg { height:23px; width:23px; }
 .dn-paymentButton:hover,.dn-continueButton:hover { background:#78532b; }
+#donation-page .dn-main .dn-paymentButton:disabled:not([aria-busy="true"]) { cursor:not-allowed; }
 
 .dn-impactColumn { display:flex; flex-direction:column; gap:14px; min-width:0; }
 .dn-impactCard { position:relative; display:flex; align-items:flex-start; gap:20px; padding:23px 21px; border:1px solid #8c6948; border-radius:17px; background:radial-gradient(ellipse at 40% 10%,#54361f,#31190f); color:white; overflow:hidden; }
@@ -1177,24 +1179,59 @@ body:has(.landing-typo) .footer-presence::before {
 .dn-closingPhoto>div { position:relative; min-height:280px; flex:1; }
 .dn-closingPhoto img { object-fit:cover; object-position:center; }
 .dn-closingPhoto figcaption { flex:none; padding:13px 10px; text-align:center; font-size:17px; line-height:1.4; }
-.dn-contributionDialog { position:fixed; inset:0; width:min(704px,calc(100% - 32px)); max-height:calc(100dvh - 36px); margin:auto; padding:0; border:1px solid #ded0c2; border-radius:18px; background:#fffaf4; color:var(--ink); box-shadow:0 15px 60px #24130733; overflow:auto; }
+.dn-contributionDialog { position:fixed; inset:0; width:min(480px,calc(100% - 32px)); max-height:calc(100dvh - 36px); margin:auto; padding:0; border:1px solid #ded0c2; border-radius:14px; background:#fffaf4; color:var(--ink); box-shadow:0 15px 60px #24130733; overflow:auto; }
 .dn-contributionDialog::backdrop { background:#2b1d1780; }
-.dn-contributionForm { position:relative; padding:25px 34px 22px; text-align:center; }
+.dn-contributionForm { position:relative; padding:18px 22px 16px; text-align:center; }
 .dn-closeDialog { position:absolute; top:10px; right:12px; display:grid; place-items:center; width:28px; height:28px; padding:0; background:none; border:0; color:#63492f; }
 .dn-closeDialog svg { width:23px; height:23px; }
-#donation-page .dn-contributionForm h2 { margin:0 0 14px; font-size:clamp(23px,2.05vw,31px)!important; line-height:1.2!important; font-weight:500!important; letter-spacing:-.025em; color:#221008!important; }
-#donation-page .dn-contributionForm h3 { display:flex; align-items:center; justify-content:center; gap:16px; margin:0 0 20px; font-size:23px!important; line-height:1.3; font-weight:500!important; }
-.dn-contributionForm h3::before,.dn-contributionForm h3::after { content:""; width:48px; height:1px; background:#ad7c36; }
-.dn-amountOptions { display:flex; gap:16px; margin:0 12px 18px; }
-.dn-amountOptions>label { display:flex; align-items:center; justify-content:flex-start; gap:15px; flex:1; min-height:77px; padding:12px 17px; border:1px solid #dfd2c2; border-radius:13px; background:#fffaf5; text-align:left; cursor:pointer; }
+#donation-page .dn-contributionForm h2 { margin:0 0 8px; font-size:clamp(19px,1.5vw,22px)!important; line-height:1.2!important; font-weight:500!important; letter-spacing:-.025em; color:#221008!important; }
+#donation-page .dn-contributionForm h3 { display:flex; align-items:center; justify-content:center; gap:10px; margin:0 0 12px; font-size:16px!important; line-height:1.3; font-weight:500!important; }
+.dn-contributionForm h3::before,.dn-contributionForm h3::after { content:""; width:28px; height:1px; background:#ad7c36; }
+.dn-amountOptions { display:flex; gap:10px; margin:0 0 12px; }
+.dn-amountOptions>label { display:flex; align-items:center; justify-content:flex-start; gap:9px; flex:1; min-height:54px; padding:8px 12px; border:1px solid #dfd2c2; border-radius:10px; background:#fffaf5; text-align:left; cursor:pointer; }
 .dn-amountOptions>label.dn-chosenAmount { border-color:#c89957; background:linear-gradient(100deg,#faebd2,#f7e4c7); }
-.dn-amountOptions input { appearance:auto; flex:none; width:24px; height:24px; accent-color:#896337; }
-.dn-amountOptions strong { display:block; font-size:23px; font-weight:500; line-height:1.3; }
-.dn-amountOptions small { display:block; font-size:16px; line-height:1.35; }
-.dn-contributionExplanation { margin:0 auto 12px; max-width:570px; font-size:19px; line-height:1.3; }
-.dn-partialNote { margin:0 0 15px; font-size:19px; line-height:1.3; }
-.dn-continueButton { min-height:52px; font-size:23px!important; }
-.dn-noPayment { margin:13px 0 0; font-size:16px; line-height:1.4; color:#5c493d; }
+.dn-amountOptions input { appearance:auto; flex:none; width:18px; height:18px; accent-color:#896337; }
+.dn-amountOptions strong { display:block; font-size:17px; font-weight:500; line-height:1.25; }
+.dn-amountOptions small { display:block; font-size:12px; line-height:1.3; }
+.dn-contributionExplanation { margin:0 auto 6px; max-width:420px; font-size:14px; line-height:1.35; }
+.dn-partialNote { margin:0 0 12px; font-size:13px; line-height:1.3; }
+.dn-continueButton { min-height:42px; font-size:16px!important; }
+.dn-noPayment { margin:8px 0 0; font-size:12px; line-height:1.4; color:#5c493d; }
+/* Review Your Donation page */
+.dn-main.dn-review { padding:calc(113px + 40px) 0 64px; background:linear-gradient(180deg,#fcf6ee,#f9efe3); }
+.dn-review .dn-container { width:min(1120px,calc(100% - 48px)); }
+#donation-page .dn-main a.dn-reviewBack { display:inline-flex; align-items:center; gap:10px; color:#2a170c; font-size:16px; text-decoration:underline; text-decoration-color:#a8702f; text-underline-offset:4px; }
+.dn-reviewBack svg { width:18px; height:18px; }
+.dn-reviewEyebrow { margin-top:28px; color:#a8702f; font-size:15px; font-weight:600; letter-spacing:.02em; text-transform:uppercase; }
+#donation-page .dn-reviewTitle { margin:6px 0 4px; color:#1d0f08!important; font-size:clamp(26px,2.6vw,36px)!important; font-weight:600!important; line-height:1.2!important; letter-spacing:-.01em; }
+.dn-reviewLead { margin:0 0 28px; color:#4d3a2e; font-size:17px; line-height:1.4; }
+.dn-reviewGrid { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:20px; align-items:stretch; }
+.dn-reviewCard,.dn-reviewSummary { display:flex; flex-direction:column; padding:26px 30px; border:1px solid #ecdcc8; border-radius:14px; }
+.dn-reviewCard { background:#fffaf5; }
+.dn-reviewSummary { background:linear-gradient(160deg,#f9ecdc,#f3e2cc); }
+.dn-reviewCardHead { display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
+#donation-page .dn-review h2 { margin:0 0 18px; color:#1d0f08!important; font-size:22px!important; font-weight:600!important; line-height:1.25!important; }
+#donation-page .dn-main a.dn-reviewEdit { color:#7a5126; font-size:15px; font-weight:600; text-decoration:underline; text-underline-offset:4px; }
+.dn-review hr { width:100%; margin:20px 0; border:0; border-top:1px solid #e6d5c0; }
+.dn-reviewList { display:grid; gap:14px; margin:0; }
+.dn-reviewList>div { display:grid; grid-template-columns:200px minmax(0,1fr); gap:16px; font-size:16px; line-height:1.4; }
+.dn-reviewList dt { font-weight:600; color:#1d0f08; }
+.dn-reviewList dd { margin:0; color:#2a170c; overflow-wrap:anywhere; }
+.dn-reviewLabel { font-size:16px; font-weight:600; color:#1d0f08; }
+.dn-reviewRecipient { margin-top:4px; font-size:26px; font-weight:600; line-height:1.25; color:#1d0f08; }
+.dn-reviewAmount { margin:4px 0 18px; font-size:40px; font-weight:600; line-height:1.1; color:#1d0f08; }
+.dn-reviewSummary .dn-error,.dn-reviewSummary .dn-success { margin:0 0 12px; font-size:14px; }
+.dn-reviewPay { min-height:50px; font-size:19px!important; font-weight:600!important; margin-top:auto; }
+.dn-reviewNote { margin:12px 0 0; font-size:14px; color:#4d3a2e; text-align:center; }
+@media(max-width:900px) {
+  .dn-reviewGrid { grid-template-columns:1fr; } .dn-reviewList>div { grid-template-columns:170px minmax(0,1fr); }
+}
+@media(max-width:767px) {
+  .dn-main.dn-review { padding:calc(113px + 24px) 0 40px; } .dn-review .dn-container { width:calc(100% - 32px); } .dn-reviewEyebrow { margin-top:20px; font-size:13px; }
+  .dn-reviewLead { font-size:15px; margin-bottom:20px; } .dn-reviewGrid { gap:14px; } .dn-reviewCard,.dn-reviewSummary { padding:18px; }
+  #donation-page .dn-review h2 { font-size:19px!important; margin-bottom:14px; } .dn-reviewList { gap:11px; } .dn-reviewList>div { grid-template-columns:118px minmax(0,1fr); gap:10px; font-size:14px; } .dn-reviewList dd { overflow-wrap:break-word; word-break:normal; }
+  .dn-review hr { margin:16px 0; } .dn-reviewLabel { font-size:14px; } .dn-reviewRecipient { font-size:21px; } .dn-reviewAmount { font-size:32px; } .dn-reviewPay { min-height:46px; font-size:17px!important; }
+}
 .dn-customContribution { margin:0 12px 18px; text-align:left; }
 .dn-error { padding:10px; border:1px solid #edb5a6; border-radius:7px; background:#fff0eb; color:#9c2710; font-size:14px; line-height:1.5; }
 .dn-success { padding:10px; border:1px solid #b6d6bb; border-radius:7px; background:#edf8ed; color:#245732; font-size:14px; }
@@ -1217,7 +1254,7 @@ body:has(.landing-typo) .footer-presence::before {
   .dn-packageGrid { grid-template-columns:1fr; gap:24px; } .dn-packageImage { aspect-ratio:1.58; } #donation-page .dn-packageBody h3 { font-size:21px!important; } .dn-packageDescription { font-size:16px; max-width:290px; } .dn-packageBody li { font-size:14px; } .dn-packageBody ul { margin:4px 0 16px; gap:7px; } .dn-packageBody { padding:25px 16px 14px; } .dn-packageButton { min-height:40px; } .dn-badge { font-size:13px; } .dn-price { font-size:18px; }
   .dn-donationSection { padding:22px 0 28px; scroll-margin-top:122px; } .dn-formCard { padding:20px 16px 18px; border-radius:15px; } .dn-formEyebrow { font-size:12px; } #donation-page .dn-formCard h2 { font-size:25px!important; margin-bottom:18px; } .dn-selection { padding:12px; gap:10px; } .dn-selection strong { font-size:17px; } .dn-selection small { font-size:11px; } .dn-selection a { font-size:11px; } .dn-frequency legend { font-size:15px; } .dn-frequency button { font-size:15px; }
   .dn-fieldGrid { grid-template-columns:1fr; gap:13px; } .dn-fieldGrid label { font-size:14px; } .dn-fieldGrid input { min-height:45px; font-size:16px; } .dn-anonymous { font-size:12px; gap:10px; } .dn-paymentButton { font-size:16px!important; min-height:46px; }  .dn-impactCard { padding:20px 15px; gap:12px; } .dn-impactIcon { width:42px; height:42px; } .dn-impactIcon svg { width:26px; height:26px; } .dn-impactEyebrow { font-size:12px; } #donation-page .dn-impactCard h3 { font-size:22px!important; } .dn-impactCard p,.dn-impactCard li { font-size:14px; } .dn-reassurance { grid-template-columns:1fr; gap:15px; padding:17px; } .dn-reassurance>div+div { border-left:0; border-top:1px solid #e2cfb4; padding:15px 0 0; } #donation-page .dn-reassurance h3 { font-size:16px!important; } .dn-closingPhoto>div { min-height:235px; } .dn-closingPhoto figcaption { font-size:12px; }
-  .dn-contributionForm { padding:31px 17px 19px; } #donation-page .dn-contributionForm h2 { font-size:24px!important; margin-bottom:18px; } #donation-page .dn-contributionForm h3 { font-size:18px!important; gap:10px; margin-bottom:18px; } .dn-contributionForm h3::before,.dn-contributionForm h3::after { width:21px; } .dn-amountOptions { margin:0 0 14px; gap:9px; } .dn-amountOptions>label { min-height:76px; padding:10px; gap:8px; border-radius:10px; } .dn-amountOptions input { width:20px; height:20px; } .dn-amountOptions strong { font-size:17px; } .dn-amountOptions small { font-size:11px; } .dn-contributionExplanation,.dn-partialNote { font-size:15px; line-height:1.4; } .dn-continueButton { min-height:47px; font-size:18px!important; } .dn-noPayment { font-size:13px; } .dn-customContribution { margin-inline:0; }
+  .dn-contributionForm { padding:18px 14px 14px; } #donation-page .dn-contributionForm h2 { font-size:19px!important; margin-bottom:8px; } #donation-page .dn-contributionForm h3 { font-size:15px!important; gap:8px; margin-bottom:10px; } .dn-contributionForm h3::before,.dn-contributionForm h3::after { width:21px; } .dn-amountOptions { margin:0 0 14px; gap:9px; } .dn-amountOptions>label { min-height:52px; padding:8px; gap:8px; border-radius:10px; } .dn-amountOptions input { width:20px; height:20px; } .dn-amountOptions strong { font-size:17px; } .dn-amountOptions small { font-size:11px; } .dn-contributionExplanation,.dn-partialNote { font-size:13px; line-height:1.35; } .dn-continueButton { min-height:40px; font-size:15px!important; } .dn-noPayment { font-size:13px; } .dn-customContribution { margin-inline:0; }
 }
 
 
