@@ -60,12 +60,14 @@ const nextConfig: NextConfig = {
     return [
       { source: "/:path*", headers: securityHeaders },
       {
-        source: "/(assets|hero-images|images|gallary)/:path*",
+        source: "/(assets|hero-images|images|gallary|newcarrierimage|separated-assets|woodrituals)/:path*",
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
     ];
   },
   images: {
+    loader: "custom",
+    loaderFile: "./lib/imageLoader.ts",
     dangerouslyAllowSVG: true,
     contentDispositionType: "inline",
     formats: ["image/avif", "image/webp"],

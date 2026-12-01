@@ -2,6 +2,7 @@
 
 import { UBSIcon } from "./UnclaimedBodyIcons";
 import { imageOrFallback, textOrFallback, useWebsiteSection } from "@/components/website/WebsiteContentContext";
+import { optimizeCloudinary } from "@/lib/cloudinary";
 const proof = [
   ["ShieldCheck", "Verification"],
   ["FileCheck", "Authorisation"],
@@ -12,7 +13,10 @@ const proof = [
 export default function UnclaimedBodyHero() {
   const section = useWebsiteSection("unclaimed-hero");
   const eyebrow = textOrFallback(section?.eyebrow, "Unclaimed Body Sewa", 60);
-  const heroImage = imageOrFallback(section?.image, "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788165469/moksha-sewa/assets/unclaimed-body/first.png");
+  const heroImage = optimizeCloudinary(
+    imageOrFallback(section?.image, "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788165469/moksha-sewa/assets/unclaimed-body/first.png"),
+    1400
+  );
   const title = textOrFallback(section?.title, "Unclaimed Body Sewa\nWith Dignity &\nResponsible Support", 150);
   const description = textOrFallback(section?.description, "Because every human being deserves a respectful final journey.\n\nMoksha Sewa, an initiative of Namo Gange Trust, supports eligible and legally authorised unclaimed-body cases through responsible coordination, cremation and last-rites assistance, subject to verification and applicable formalities.", 600);
   const buttonLabel = textOrFallback(section?.buttonLabel, "Report Unclaimed Case", 36);

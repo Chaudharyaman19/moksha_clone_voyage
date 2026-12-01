@@ -171,7 +171,7 @@ export function CandidatePhoto({
   name?: string | null;
 }) {
   if (src && src.trim()) {
-    return <Image src={toAssetUrl(src)} alt={alt} fill unoptimized={!isOptimizableSrc(toAssetUrl(src))} priority className={className} />;
+    return <Image src={toAssetUrl(src)} alt={alt} fill sizes="(max-width: 768px) 100vw, 320px" unoptimized={!isOptimizableSrc(toAssetUrl(src))} priority className={className} />;
   }
 
   const g = (gender || "").trim().toLowerCase();

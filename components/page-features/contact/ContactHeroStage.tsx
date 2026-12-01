@@ -70,7 +70,7 @@ export default function ContactHeroStage({ phone = "9220147229" }: { phone?: str
     <div className="hidden w-full bg-[#FEF5EC] pt-[113px] lg:block">
       <div data-stage className="relative w-full overflow-hidden" style={{ containerType: "inline-size", aspectRatio: `1584 / ${792 - CROP_TOP}` }}>
         <div style={{ position: "absolute", left: 0, top: px(-CROP_TOP), width: "100%", aspectRatio: "1584 / 792" }}>
-        <Image src={c.image("hero.sceneImage")} alt="" fill priority unoptimized sizes="100vw" className="object-cover" />
+        <Image src={c.image("hero.sceneImage")} alt="" fill priority sizes="100vw" className="object-cover" />
 
         {art.map(([name, x, y, w, h]) => (
           <Image key={name} src={`/assets/contact/hero/${name}.png`} alt="" width={w * 4} height={h * 4} unoptimized style={box(x, y, w, h)} />
