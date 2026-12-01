@@ -456,6 +456,9 @@ export async function openPipelineCall(
   // How long their voice has been coming through without a break, and how long it has been quiet since
   let voicedFor = 0;
   let quietFor = 0;
+  /* Her "जी, मैं सुन रही हूँ।" is said whole (pipeline.floor, 28 Nov 2026): till then their voice doesn't hold her — the
+     server answers what they said right after it */
+  let floorUntil = 0;
   // For the server's log: the loudest the mic was while she talked, and the bar it had to pass then
   let loudest = 0;
   let barThen = 0;
@@ -587,7 +590,7 @@ export async function openPipelineCall(
       loudest = level;
       barThen = mic?.gate.diagnostics().bar ?? 0;
     }
-    if (voiced && talking && !paused && voicedFor >= PAUSE_AFTER_MS) pauseVoice();
+    if (voiced && talking && !paused && voicedFor >= PAUSE_AFTER_MS && Date.now() >= floorUntil) pauseVoice();
     else if (!voiced && paused && quietFor >= RESUME_AFTER_MS) resumeVoice();
   };
 
@@ -664,6 +667,7 @@ export async function openPipelineCall(
       // What they said over her was no turn ("हाँ जी", "हम्म", her own echo): she goes on at once from where she stopped
       // (only once they have gone quiet: if they are still talking, the quiet rule decides, see onVoice)
       if (event.type === "conversation.item.input_audio_transcription.failed" && paused && quietFor >= 200) resumeVoice();
+      if (event.type === "pipeline.floor") floorUntil = Date.now() + (Number(event.ms) || 0);
       if (event.type === "pipeline.interrupt") silence();
       else if (event.type === "pipeline.part") {
         // No sound could be made for this sentence: its words are shown straight away

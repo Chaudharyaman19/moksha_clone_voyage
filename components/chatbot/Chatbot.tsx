@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { isAbusive, isAbusiveSpoken } from "@/lib/chatGuards";
+import { isObscene, OBSCENE_CLOSING, obsceneLanguage } from "@/lib/chatObscene";
 import { chatFont } from "./chatFont";
 import { canCall, openCall, openPipelineCall, type Call } from "./chatCall";
 import { toRoman } from "./roman";
@@ -228,7 +229,14 @@ interface Line {
   text: string;
   chips?: Chip[];
   link?: { href: string; label: string };
+  callOffer?: CallOffer;
+  /** Said aloud even with her voice off (the OTP, the phone call): what they must not miss */
+  loud?: boolean;
 }
+// Her reply asks for the WhatsApp OTP, or says their phone is being called: said aloud even with her voice off
+const OTP_OR_CALL = /OTP[^.।?]*(?:भेज|आया होगा|sent|bheja|aaya hoga)|(?:भेज|sent|bheja)[^.।?]*OTP|कॉल आ रही है|कॉल आएगी|call aa rahi hai|call aayegi|call is coming|call will reach/i;
+/** The "call me now" card: `callId` when the call was already placed (asked for in the voice call) */
+type CallOffer = { verified: boolean; last4: string; callId?: string; ready?: boolean };
 // A photo or document the team sent in a live chat
 interface ChatFile {
   href: string;
@@ -247,7 +255,8 @@ interface Message extends Line {
   live?: boolean; // Garima is still writing it (or, in a call, someone is still speaking)
   key?: string; // in a call: the conversation item this bubble shows
   pending?: boolean; // in a call: said in Hindi, waiting for its Hinglish text from the server
-  callOffer?: { verified: boolean; last4: string }; // her offer of a call now: the "call me now / call back" card under it
+  callOffer?: CallOffer; // her offer of a call now: the "call me now / call back" card under it
+  note?: string; // a small note between the bubbles (in a call: another voice left out)
 }
 
 /** What the admin's Chatbot Manager publishes for the website (GET /chat/config) */
@@ -367,11 +376,17 @@ const CALL_IDLE_MS = 120000; // a call ends itself after this long without anyon
 const GOODBYE_CUT_WAIT_MS = 6000;
 // Nobody has spoken for a minute: the call goes on hold by itself (sooner if admin → Chatbot Settings says so)
 const AUTO_HOLD_MS = 60000;
+/* Their conversation was last this long ago: they have come back (later that day, the next day), and are welcomed back
+   with the whole line ("नमो गंगे नमस्कार, चारु जी। आपका पुनः स्वागत है। आज किस बारे में सहायता चाहिए?"). Sooner (a
+   reload, the chat closed and opened again) it simply carries on, with no greeting: before, every reopening greeted
+   them again (19 Nov 2026: six times in an hour). */
+const RETURN_AFTER_MS = 30 * 60 * 1000;
+const newestAt = (messages: { at?: number }[]) => Math.max(0, ...messages.map((m) => m.at || 0));
 /* Garima's Module 31: three minutes before the call's time is up she is told, so a real need or a genuine enquiry gets
    more time (extend_call) and casual talk a polite close. The pipeline call is told on the server with each reply; the
    realtime call by this note (the pipeline leaves such a note aside). */
 const TIME_NOTE_SECONDS = 180;
-const TIME_NOTE = `THE CALL'S TIME IS ALMOST UP (about 3 minutes left; Garima's Module 31). Never mention time, limit or cost. A real need going on (a death, distress, emergency, complaint, Moksha Sewa, booking) or a genuine enquiry about our services: call extend_call now and carry on helping. Casual talk or general questions only: don't extend; ask once whether anything about Moksha Sewa remains, then the natural farewell and end_conversation.`;
+const TIME_NOTE = `THE CALL'S TIME IS ALMOST UP (about 3 minutes left; Garima's Module 31). Never mention time, limits or cost to them. A real need going on (a death or grief, distress or safety, an urgent arrangement, a complaint, money trouble or Moksha Sewa, a booking), or a genuine enquiry about our services still going on: call extend_call in your next reply (the need in a few words) and carry on helping. Only casual talk or general questions: don't extend; ask once whether anything important remains ("अच्छा जी, उम्मीद है हमारी बातचीत उपयोगी रही। मोक्ष सेवा से जुड़ी कोई जरूरी बात बाकी है तो बता दीजिएगा।"), and if nothing does, the natural farewell ("अच्छा जी, फिर कभी बात करेंगे। जब भी मोक्ष सेवा से जुड़ी सहायता चाहिए, बेझिझक संपर्क कीजिएगा। अपना ख्याल रखिएगा। नमो गंगे नमस्कार।") and end_conversation.`;
 const callIdleMs = (config: { callIdleSeconds?: number } | null) => {
   const n = Number(config?.callIdleSeconds);
   return Number.isFinite(n) && n >= 30 ? n * 1000 : CALL_IDLE_MS;
@@ -811,9 +826,15 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
   // This browser already had a chat when the page loaded (its session id was kept): it is brought back at once
   const hadSessionRef = useRef(false);
   const talkedRef = useRef(false);
+  // When the conversation last moved (its newest message): told at once by restoreEarlier, then by every new message
+  const lastTalkAtRef = useRef(0);
   useEffect(() => {
     if (messages.some((m) => m.text?.trim())) talkedRef.current = true;
+    lastTalkAtRef.current = Math.max(lastTalkAtRef.current, newestAt(messages));
   }, [messages]);
+  // They have come back to it after a break (RETURN_AFTER_MS), now: she welcomes them back first (her line then moves
+  // the conversation on, so it is said once)
+  const cameBack = () => talkedRef.current && lastTalkAtRef.current > 0 && Date.now() - lastTalkAtRef.current >= RETURN_AFTER_MS;
   const [isTyping, setIsTyping] = useState(false);
   const [busy, setBusy] = useState(false); // waiting for (or reading) a reply: no new message until it's done
   const [input, setInput] = useState("");
@@ -890,7 +911,12 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
   const callTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   // Her note that the call's time is almost up (Garima's Module 31; see scheduleCallEnd)
   const timeNoteTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const endCallRef = useRef<(note?: string) => void>(() => { });
+  const endCallRef = useRef<(note?: string) => void>(() => {});
+  /* "Abhi baat karwao" in the call (call_me_now): their phone is being called (or the card asks for the number): the
+     website call ends once her line about it has been said, and the chat shows the card that follows the phone call */
+  const handOffRef = useRef<(CallOffer & { ready?: boolean }) | null>(null);
+  const handOffTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const handOffSaidRef = useRef(false);
   // Puts a quiet call on hold (as the Hold button does); Resume carries on
   const autoHoldRef = useRef<() => void>(() => { });
   /* A quiet call: she first asks whether they are still there (they may be talking and not being heard, or waiting for
@@ -1099,8 +1125,9 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
   };
 
   // Reads a line out (one after another), unless voice replies are off or the chat is closed
-  const speak = (text: string) => {
-    if (!API || !voiceOnRef.current || !text.trim() || callRef.current) return;
+  // `loud`: said even with her voice off (the OTP asked for, the phone call and how it went)
+  const speak = (text: string, loud = false) => {
+    if (!API || (!voiceOnRef.current && !loud) || !text.trim() || callRef.current) return;
     const s = speechRef.current;
     const token = s.token;
     s.queue = s.queue.then(async () => {
@@ -1327,6 +1354,15 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
         });
         const data = (await res.json())?.data;
         output = data?.output ?? output;
+        const said = output as { calling?: boolean; card?: boolean; call_id?: string; number_ends_in?: string } | null;
+        if (tool.name === "call_me_now" && (said?.calling || said?.card)) {
+          // (her number confirmed: the phone call is placed once her line about it has been said and this call has ended)
+          handOffRef.current = said.calling ? { verified: true, last4: said.number_ends_in || "", ready: !said.call_id, callId: said.call_id } : { verified: false, last4: "" };
+          handOffSaidRef.current = false;
+          // (in case her line never plays)
+          clearTimeout(handOffTimerRef.current);
+          handOffTimerRef.current = setTimeout(() => handOffRef.current && handOff(), 35000);
+        }
         // More time for a real need (Module 31): the call's end moves with it
         const given = data?.output as { ok?: unknown; seconds_left?: unknown } | undefined;
         if (tool.name === "extend_call" && given?.ok === true && typeof given.seconds_left === "number") scheduleCallEnd(given.seconds_left);
@@ -1355,6 +1391,13 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
         if (item?.type !== "message" || item.content?.some((part) => part.type === "input_text")) break;
         if (item.role === "user") updateBubble(item.id, "user", {});
         else if (item.role === "assistant") updateBubble(item.id, "bot", {});
+        break;
+      }
+      case "pipeline.other_voice": {
+        /* Another voice in the room (Deepgram's diarize): left out of what Garima heard. Not shown to the visitor — the
+           team sees it in admin → Demo Bot (its trace) and Voice Separation; here only the browser console has it */
+        const left = String(event.text || "").trim();
+        if (left) console.debug(`[Garima] another voice left out: "${left}"`);
         break;
       }
       case "pipeline.warned":
@@ -1478,6 +1521,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
         setSpeaking(true);
         herVoicePlayingRef.current = true;
         callRef.current?.setAssistantTalking(true);
+        if (handOffRef.current) handOffSaidRef.current = true;
         // Answering after her goodbye was cut off: the conversation goes on
         if (goodbyeCutRef.current) {
           goodbyeCutRef.current = false;
@@ -1491,6 +1535,11 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
         herVoicePlayingRef.current = false;
         // (the intro video may still be talking: its voice is hers too)
         if (!introOnCallRef.current) callRef.current?.setAssistantTalking(false);
+        // Her line about the phone call has been said (or cut off): the website call ends, the card follows the phone call
+        if (handOffRef.current && handOffSaidRef.current) {
+          handOff();
+          break;
+        }
         if (endAfterSpeechRef.current) {
           // Her goodbye played to its end: the call ends
           if (event.type === "output_audio_buffer.stopped") endCallRef.current(copy().callEnded);
@@ -1510,6 +1559,69 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
       default:
         break;
     }
+  };
+
+  // The website call ends and the chat shows the "call me now" card (following the phone call, or asking for the number)
+  const handOff = () => {
+    const offer = handOffRef.current;
+    if (!offer) return;
+    handOffRef.current = null;
+    handOffSaidRef.current = false;
+    clearTimeout(handOffTimerRef.current);
+    endCallRef.current();
+    const english = langRef.current === "en";
+    // Her line has been said and this call is over: now their phone is called (it rang before she had finished, 24 Nov 2026)
+    if (offer.ready) {
+      placeReady(offer, english);
+      return;
+    }
+    const text = offer.callId
+      ? english
+        ? `📞 Our call is coming to your phone (…${offer.last4}). Please pick it up — Garima will connect you to our senior there.`
+        : `📞 आपके फ़ोन (…${offer.last4}) पर हमारी कॉल आ रही है। कृपया उठाइए — वहीं गरिमा आपको हमारे सीनियर से जोड़ देंगी।`
+      : english
+        ? "Tap “Call me now” below: once your number is verified with the WhatsApp OTP, our call reaches your phone in 10–15 seconds."
+        : "नीचे “अभी कॉल करें” दबाइए — नंबर WhatsApp OTP से पक्का होते ही 10–15 सेकंड में हमारी कॉल आपके फ़ोन पर आएगी।";
+    void botSay([{ text, callOffer: { verified: offer.verified, last4: offer.last4, ...(offer.callId ? { callId: offer.callId } : {}) } }]);
+  };
+
+  /* A call made ready (the number confirmed, in the voice call or typed): placed now, after her words; the card then
+     follows it — or, when it can't be placed, says so with the button to try again */
+  const placeReady = (offer: CallOffer, english = langRef.current === "en") => {
+    if (!API) return;
+      void (async () => {
+        let placed: { ok?: boolean; callId?: string; last4?: string } | null = null;
+        try {
+          const res = await fetch(`${API}/chat/call-me`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ sessionId: sessionIdRef.current, ready: true }),
+          });
+          placed = (await res.json().catch(() => null))?.data ?? null;
+        } catch {
+          // said below
+        }
+        if (placed?.ok && placed.callId) {
+          const last4 = placed.last4 || offer.last4;
+          void botSay([
+            {
+              text: english
+                ? `📞 Our call is coming to your phone (…${last4}). Please pick it up — Garima will connect you to our senior there.`
+                : `📞 आपके फ़ोन (…${last4}) पर हमारी कॉल आ रही है। कृपया उठाइए — वहीं गरिमा आपको हमारे सीनियर से जोड़ देंगी।`,
+              callOffer: { verified: true, last4, callId: placed.callId },
+            },
+          ]);
+        } else
+          void botSay([
+            {
+              text: english
+                ? "Sorry, the call couldn't be placed just now. Try “Call me now” below again, or ask for a call back."
+                : "माफ़ कीजिए, अभी कॉल नहीं लग पाई। नीचे “अभी कॉल करें” से फिर कोशिश कीजिए, या कॉल-बैक नोट करवाइए।",
+              callOffer: { verified: offer.verified, last4: offer.last4 },
+              loud: true,
+            },
+          ]);
+      })();
   };
 
   const endCall = (note?: string) => {
@@ -1615,6 +1727,8 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
     let maxSeconds = 600;
     let name = nameRef.current && nameRef.current !== "Visitor" ? nameRef.current : "";
     let greeting = "";
+    // The server knew their name: its greeting is AI Training's spoken welcome-back line, with it
+    let greetsByName = false;
     type Opened = { engine?: string; token?: string; sdp?: string; sessionId: string; maxSeconds: number; name: string; greeting?: string };
     // Asks the backend to open (or ready) the call; what it says about the visitor is kept for the greeting
     const ask = async (request: object): Promise<Opened> => {
@@ -1631,6 +1745,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
       const data = body.data as Opened;
       if (data.engine === "realtime") return data;
       greeting = data.greeting || "";
+      greetsByName = Boolean(data.name);
       if (data.sessionId && data.sessionId !== sessionIdRef.current) {
         sessionIdRef.current = data.sessionId;
         store(SESSION_KEY, data.sessionId);
@@ -1709,7 +1824,18 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
       // "talk or type?"; she picks up from where it stopped (the server gives her the conversation so far)
       else if (talkedRef.current) {
         choosingRef.current = false;
-        if (call.said) call.send({ type: "pipeline.resume", reopened: true });
+        // Back after a break (RETURN_AFTER_MS): the whole welcome-back line first, said as it is; she knows the
+        // conversation so far and carries on from it when they answer
+        const back = cameBack() && name ? (greetsByName && greeting ? greeting : welcomeBackLine(name, "hi")) : "";
+        // (the conversation moves on now, so a reconnection in a moment doesn't welcome them back again)
+        if (back) lastTalkAtRef.current = Date.now();
+        if (back && call.say) call.say(back);
+        else if (back)
+          call.send({
+            type: "response.create",
+            response: { instructions: `Welcome the visitor back now, warmly and naturally in your calm voice, with exactly this and nothing else, in Hindi written in Devanagari: "${back}"` },
+          });
+        else if (call.said) call.send({ type: "pipeline.resume", reopened: true });
         else
           call.send({
             type: "response.create",
@@ -1916,11 +2042,12 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
         await sleep(350 + Math.min(line.text.length * 4, 500));
         if (!aliveRef.current) return;
         setIsTyping(false);
-        const bubble: Message = { id: ++idRef.current, from: "bot", at: Date.now(), ...line };
+        const { loud, ...shown } = line;
+        const bubble: Message = { id: ++idRef.current, from: "bot", at: Date.now(), ...shown };
         setMessages((prev) => [...prev, bubble]);
         // A reply that arrives while the chat is closed just waits in the chat, silently
         if (activeRef.current) playIncoming();
-        speak([line.title, line.text].filter(Boolean).join(". "));
+        speak([line.title, line.text].filter(Boolean).join(". "), loud);
         await sleep(280);
       }
     });
@@ -1972,6 +2099,11 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
 
   // How Garima addresses the visitor (with "ji"): the confirmed form, else the name, never "Visitor"
   const addressOf = () => stored(SALUTATION_KEY) || (nameRef.current && nameRef.current !== "Visitor" ? nameRef.current : "");
+  // The welcome-back line: admin → AI Training's ("Welcome back"), else the built-in one, with how they are addressed
+  const welcomeBackLine = (name: string, lang: Lang = langRef.current) => {
+    const trained = configRef.current?.greeting?.[lang]?.again?.trim();
+    return trained ? trained.split("{name}").join(name) : COPY[lang].welcomeBack(name);
+  };
 
   // POST /chat/start: saves the name (and how to address them) on the chat. The same name from the same place
   // carries on an earlier chat for the team; its messages come back only in the same browser.
@@ -2044,6 +2176,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
           }
           const earlier = asMessages(session.messages);
           talkedRef.current = true;
+          lastTalkAtRef.current = Math.max(lastTalkAtRef.current, newestAt(earlier));
           setMessages((prev) => [...earlier, ...prev]);
           return { history: earlier, resumed: false };
         }
@@ -2055,6 +2188,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
         if (result.history.length) {
           const earlier = result.history;
           talkedRef.current = true;
+          lastTalkAtRef.current = Math.max(lastTalkAtRef.current, newestAt(earlier));
           setMessages((prev) => [...earlier, ...prev]);
         }
         return { history: result.history, resumed: result.resumed };
@@ -2093,8 +2227,16 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
       await botSay([...welcomeLines(), { text: copy().askName }]);
       return;
     }
-    // Their earlier conversation is back in the chat: it carries on from its last words, with no new greeting
-    if (result?.history.length) return;
+    // Their earlier conversation is back in the chat: it carries on from its last words, with no new greeting, unless
+    // they have come back after a break: then the whole welcome-back line first
+    if (result?.history.length) {
+      const back = cameBack() ? addressOf() : "";
+      if (back) {
+        lastTalkAtRef.current = Date.now(); // a call started meanwhile doesn't welcome them back too
+        await botSay([{ text: welcomeBackLine(back), chips: chips() }]);
+      }
+      return;
+    }
     // Picked up by name from another browser (its messages stay with the team): welcomed back
     if (result?.resumed) await botSay([{ text: shown ? copy().welcomeBack(shown) : copy().welcome(""), chips: chips() }]);
     else await botSay([...welcomeLines(), { text: copy().welcome(shown), chips: chips() }]);
@@ -2107,7 +2249,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
     // The server closed the chat for abusive words (for this long; null: until the team lifts it)
     let closedFor: number | null | undefined;
     // Her offer of a call with the team now (or their asking for one): the card under her reply
-    let offer: { verified: boolean; last4: string } | undefined;
+    let offer: CallOffer | undefined;
     setBusy(true);
     if (!teamLiveRef.current) setIsTyping(true);
     let reply = "";
@@ -2168,7 +2310,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
           cut = buffer.indexOf("\n\n");
           for (const line of event.split("\n")) {
             if (!line.startsWith("data:")) continue;
-            let data: { delta?: string; error?: string; blocked?: boolean; blockedFor?: number | null; offerCall?: { verified: boolean; last4: string } } = {};
+            let data: { delta?: string; error?: string; blocked?: boolean; blockedFor?: number | null; offerCall?: CallOffer } = {};
             try {
               data = JSON.parse(line.slice(5).trim());
             } catch {
@@ -2196,7 +2338,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
     } finally {
       setIsTyping(false);
       const id = bubbleId;
-      if (id) setMessages((prev) => prev.map((m) => (m.id === id ? { ...m, live: false, ...(offer ? { callOffer: offer } : {}) } : m)));
+      if (id) setMessages((prev) => prev.map((m) => (m.id === id ? { ...m, live: false, ...(offer && !offer.ready ? { callOffer: offer } : {}) } : m)));
       setBusy(false);
     }
     // The team closed the chat (admin → Chat Visitors): a new one starts, under the same name, and the question goes again
@@ -2211,7 +2353,13 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
       closeForAbuse(() => blockFor(closedFor), closedFor === null, true);
       return;
     }
-    if (reply) speak(reply);
+    // (asking for the WhatsApp OTP, or their phone being called: said aloud even with her voice off)
+    if (reply) speak(reply, OTP_OR_CALL.test(reply) || Boolean(offer?.callId) || Boolean(offer?.ready));
+    // Their phone, called once her reply about it has been said (and read): the call comes after her words
+    if (offer?.ready) {
+      const ready = offer;
+      void Promise.all([speechRef.current.queue, sleep(2500)]).then(() => placeReady(ready));
+    }
     // "ok thanks, bye" answered without a question back: the chat ends shortly (it can be resumed)
     if (VISITOR_DONE.test(question.trim()) && reply && !/[?؟]\s*$/.test(reply.trim())) closingAtRef.current = Date.now() + CHAT_END_AFTER_GOODBYE_MS;
   };
@@ -2580,9 +2728,10 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
   };
   /* The chat closes for abusive words: her closing line first (24 hours, or until the team opens it: `permanent`) — said
      in a call, which ends once it has been heard; written in the typed chat. `said`: she has said it already */
-  const closeForAbuse = (block: () => void, permanent = false, said = false) => {
+  // (`own`: a line of its own, e.g. for obscene words, in place of the warning messages' closing line)
+  const closeForAbuse = (block: () => void, permanent = false, said = false, own?: string) => {
     const trained = configRef.current?.warnings?.[langRef.current]?.[permanent ? "blockedForever" : "blocked"]?.trim();
-    const line = trained ? fillName(trained, addressOf()) : copy().abuseBlocked(permanent, addressOf());
+    const line = own || (trained ? fillName(trained, addressOf()) : copy().abuseBlocked(permanent, addressOf()));
     const call = callRef.current;
     if (!call) {
       if (!said) botSay([{ text: line }]);
@@ -2602,6 +2751,27 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
       endCallRef.current();
       block();
     }, 300);
+  };
+  /* Sexual or obscene words (lib/chatObscene: "vagina", "porn", a porn performer's name): never shown or sent to her —
+     the chat closes at once for 24 hours, no warnings (29 Nov 2026). The server checks again and gives her line. */
+  const closeForObscene = async (text: string) => {
+    let line = OBSCENE_CLOSING[obsceneLanguage(text)];
+    let forMs: number | null = BLOCK_MS;
+    if (API) {
+      try {
+        const res = await fetch(`${API}/chat/abuse`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ sessionId: sessionIdRef.current, message: text }),
+        });
+        const data = res.ok ? (await res.json())?.data : null;
+        if (data?.line) line = data.line;
+        if (data && "blockedFor" in data) forMs = data.blockedFor ?? null;
+      } catch {
+        // closed in this browser all the same
+      }
+    }
+    closeForAbuse(() => blockFor(forMs), forMs === null, false, line);
   };
   const strike = async () => {
     if (API) {
@@ -2636,6 +2806,11 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
   const send = (text: string) => {
     if (!text || blocked || (busy && !callRef.current) || chatEnded) return;
     closingAtRef.current = null; // the count restarts after the reply to this
+    // Sexual or obscene: the chat closes at once (no warnings)
+    if (isObscene(text)) {
+      void closeForObscene(text);
+      return;
+    }
     // An abusive message is never shown or sent; a few of them block the chat for a day
     if (isAbusive(text)) {
       void strike();
@@ -3041,7 +3216,13 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
                         </div>
                       )}
                       {messages.map((m, i) =>
-                        m.from === "agent" ? (
+                        m.note ? (
+                          <div key={m.id} className="mv-msg-in flex justify-center">
+                            <span className="max-w-[90%] rounded-full border border-dashed border-[#b9a58a] bg-white/80 px-3 py-1 text-center text-[11px] font-medium text-[#6b5a48] italic">
+                              {m.note}
+                            </span>
+                          </div>
+                        ) : m.from === "agent" ? (
                           m.event ? (
                             <div key={m.id} className="mv-msg-in flex justify-center">
                               <span className="flex max-w-[90%] items-center gap-1.5 rounded-full border border-[#d9a441]/50 bg-[#fbecd2] px-3 py-1 text-center text-[11px] font-semibold text-[#7a3b12] shadow-[0_2px_6px_-3px_rgba(110,40,20,0.35)]">
@@ -3117,6 +3298,12 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
                                     if (blocked || busy || chatEnded) return;
                                     userSay(text);
                                     void ask(text);
+                                  }}
+                                  onSay={(text) => {
+                                    if (blocked || chatEnded) return;
+                                    void botSay([{ text, loud: true }]);
+                                    // (saved with the chat, so the team sees it too)
+                                    track([{ role: "assistant", content: text }]);
                                   }}
                                 />
                               ) : null}
