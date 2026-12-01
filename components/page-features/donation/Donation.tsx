@@ -3,6 +3,7 @@
 import React, { useState, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { buildDonationNarration } from "@/lib/donationNarration";
 import Topbar from "@/components/layout/topbar/Topbar";
 import Navbar from "@/components/layout/navbar/Navbar";
 import Footer from "@/components/layout/Footer/FooterNew";
@@ -163,6 +164,12 @@ function Donation() {
     ? activeCauses.find((c) => c.id === selectedCause) ?? null
     : null;
   const effectiveAmount = customAmount ? Number(customAmount) : activeCause?.price ?? 0;
+  const donationNarration = buildDonationNarration({
+    causeTitle: activeCause?.title,
+    amount: effectiveAmount,
+    frequency,
+    isCustomAmount: Boolean(customAmount),
+  });
   const impactNote = (() => {
     if (!activeCause) {
       return "Choose a cause and an amount above to see how your donation helps.";
@@ -291,6 +298,7 @@ function Donation() {
         cause: selectedCause,
         amount: effectiveAmount,
         frequency,
+        narration: donationNarration,
       });
 
       setIsSubmitting(false);
@@ -693,6 +701,28 @@ function Donation() {
                       {activeCause
                         ? "Leave blank to donate the selected suggested amount."
                         : "Select a cause above, or just type an amount here."}
+                    </p>
+                  </div>
+
+                  {/* Dynamic Donation Narration */}
+                  <div className="mt-3 rounded-xl border border-[#E5D5C3] bg-[#FFF8F0] p-3">
+                    <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-[11px]! font-bold uppercase tracking-wider text-[#8F5A21]">
+                        Donation Narration
+                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <span className="rounded-full bg-[#F3E5D5] px-2 py-0.5 text-[11px]! font-semibold text-[#59391F]">
+                          {frequency === "monthly" ? "Monthly" : "One-Time"}
+                        </span>
+                        {effectiveAmount > 0 && (
+                          <span className="rounded-full bg-[#A36B2B] px-2 py-0.5 text-[11px]! font-semibold text-white">
+                            ₹{effectiveAmount.toLocaleString("en-IN")}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                    <p className="text-[13px]! leading-relaxed text-[#3B2A20]">
+                      {donationNarration}
                     </p>
                   </div>
                 </div>

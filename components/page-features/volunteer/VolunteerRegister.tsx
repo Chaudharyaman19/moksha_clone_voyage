@@ -16,6 +16,7 @@ import {
   FaClipboardCheck,
   FaClock,
   FaEnvelope,
+  FaExclamationCircle,
   FaFileAlt,
   FaGraduationCap,
   FaHandHoldingHeart,
@@ -323,7 +324,64 @@ export default function VolunteerRegister() {
   const [availabilityDays, setAvailabilityDays] = useState<string[]>([]);
   const [preferredTimes, setPreferredTimes] = useState<string[]>([]);
   const [photograph, setPhotograph] = useState<File | null>(null);
+  const [photoPreviewUrl, setPhotoPreviewUrl] = useState<string | null>(null);
   const [idProof, setIdProof] = useState<File | null>(null);
+  const [idScanLoading, setIdScanLoading] = useState(false);
+  const [idScanResult, setIdScanResult] = useState<{
+    detectedType?: string;
+    isValidFormat?: boolean;
+    maskedNumber?: string;
+    message?: string;
+  } | null>(null);
+  const [idScanError, setIdScanError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!photograph) {
+      setPhotoPreviewUrl(null);
+      return;
+    }
+    const url = URL.createObjectURL(photograph);
+    setPhotoPreviewUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [photograph]);
+
+  const handleIdProofChange = async (file: File | null) => {
+    setIdProof(file);
+    setIdScanResult(null);
+    setIdScanError(null);
+    if (!file) return;
+
+    setIdScanLoading(true);
+    try {
+      const apiBase =
+        process.env.NEXT_PUBLIC_API_URL ||
+        (process.env.NODE_ENV === "production"
+          ? "https://api.mokshasewa.org/api/v1"
+          : "http://localhost:5001/api/v1");
+      const formData = new FormData();
+      formData.append("idProof", file);
+      const res = await fetch(`${apiBase}/volunteers/scan-id-proof`, {
+        method: "POST",
+        body: formData,
+      });
+      if (!res.ok) {
+        throw new Error(`Scan failed (${res.status})`);
+      }
+      const data = await res.json();
+      const payload = data?.data ?? data;
+      const scan = payload?.idProofScan ?? payload;
+      setIdScanResult({
+        detectedType: scan?.detectedType ?? scan?.documentType,
+        isValidFormat: scan?.isValidFormat ?? scan?.valid,
+        maskedNumber: scan?.maskedNumber ?? scan?.displayNumber ?? scan?.detectedNumber ?? scan?.idNumber,
+        message: scan?.message ?? scan?.hint,
+      });
+    } catch {
+      setIdScanError("Live ID scan unavailable — you can still submit the form.");
+    } finally {
+      setIdScanLoading(false);
+    }
+  };
 
   const [consent, setConsent] =
     useState(false);
@@ -1085,14 +1143,112 @@ export default function VolunteerRegister() {
 
                         <label>
                           <span className={labelClass}>{labelPhoto.title}</span>
-                          <input type="file" accept="image/jpeg,image/png,image/webp" required onChange={(e) => setPhotograph(e.target.files?.[0] ?? null)} className={`${inputClass} h-auto py-1.5`} />
-                          <span className="mt-0.5 block text-[16px] text-[#75655A]">JPG, PNG or WebP · max 10MB</span>
+                          <div className="flex items-center gap-3">
+                            <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#E2CDB4] bg-[#FFF8F0]">
+                              {photoPreviewUrl ? (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img
+                                  src={photoPreviewUrl}
+                                  alt="Photograph preview"
+                                  className="h-full w-full object-cover"
+                                />
+                              ) : (
+                                <svg
+                                  viewBox="0 0 24 24"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  strokeWidth="1.75"
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  className="h-6 w-6 text-[#B0A091]"
+                                  aria-hidden="true"
+                                >
+                                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                                  <circle cx="12" cy="13" r="4" />
+                                </svg>
+                              )}
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <input
+                                type="file"
+                                accept="image/jpeg,image/png,image/webp"
+                                required
+                                onChange={(e) => setPhotograph(e.target.files?.[0] ?? null)}
+                                className={`${inputClass} h-auto py-1.5`}
+                              />
+                              <span className="mt-0.5 block text-[16px] text-[#75655A]">JPG, PNG or WebP · max 10MB</span>
+                            </div>
+                          </div>
                         </label>
 
                         <label className="sm:col-span-2">
                           <span className={labelClass}>{labelIDProof.title}</span>
-                          <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required onChange={(e) => setIdProof(e.target.files?.[0] ?? null)} className={`${inputClass} h-auto py-1.5`} />
+                          <input
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp,application/pdf"
+                            required
+                            onChange={(e) => handleIdProofChange(e.target.files?.[0] ?? null)}
+                            className={`${inputClass} h-auto py-1.5`}
+                          />
                           <span className="mt-0.5 block text-[16px] text-[#75655A]">JPG, PNG, WebP or PDF · max 10MB</span>
+                          {idScanLoading && (
+                            <span className="mt-1.5 inline-flex items-center gap-2 text-[14px] font-medium text-[#8F5A21]">
+                              <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                className="h-3.5 w-3.5 animate-spin"
+                                aria-hidden="true"
+                              >
+                                <circle cx="12" cy="12" r="10" strokeOpacity="0.25" />
+                                <path d="M12 2a10 10 0 0 1 10 10" />
+                              </svg>
+                              Scanning ID proof...
+                            </span>
+                          )}
+                          {!idScanLoading && idScanResult && (
+                            <div className="mt-2 flex flex-wrap items-center gap-2 rounded-lg border border-[#E2CDB4] bg-[#FFF8F0] px-3 py-2 text-[14px]">
+                              {idScanResult.detectedType && (
+                                <span className="font-semibold text-[#3B2A20]">
+                                  Detected: {idScanResult.detectedType}
+                                </span>
+                              )}
+                              {typeof idScanResult.isValidFormat === "boolean" && (
+                                <span
+                                  className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-semibold ${
+                                    idScanResult.isValidFormat
+                                      ? "bg-emerald-100 text-emerald-800"
+                                      : "bg-amber-100 text-amber-800"
+                                  }`}
+                                >
+                                  {idScanResult.isValidFormat ? (
+                                    <>
+                                      <FaCheckCircle className="h-3 w-3" />
+                                      Valid Format
+                                    </>
+                                  ) : (
+                                    <>
+                                      <FaExclamationCircle className="h-3 w-3" />
+                                      Format Mismatch
+                                    </>
+                                  )}
+                                </span>
+                              )}
+                              {idScanResult.maskedNumber && (
+                                <span className="font-mono text-[#59391F]">{idScanResult.maskedNumber}</span>
+                              )}
+                              {idScanResult.message && (
+                                <span className="text-[#75655A]">{idScanResult.message}</span>
+                              )}
+                            </div>
+                          )}
+                          {!idScanLoading && idScanError && (
+                            <span className="mt-1.5 inline-flex items-center gap-1.5 text-[14px] text-[#8F5A21]">
+                              <FaExclamationCircle className="h-3.5 w-3.5" />
+                              {idScanError}
+                            </span>
+                          )}
                         </label>
                       </div>
                     </div>
