@@ -123,7 +123,6 @@ export default function PracticalSewaSupport({ isH1 = false }: { isH1?: boolean 
                   src={image}
                   alt={title.replace(/\n/g, " ")}
                   fill
-                  unoptimized
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                   className="object-cover object-center"
                 />

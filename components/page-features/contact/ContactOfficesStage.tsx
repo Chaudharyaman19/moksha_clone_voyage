@@ -96,7 +96,7 @@ export default function ContactOfficesStage(): ReactNode {
   return (
     <div className="hidden w-full bg-[#FEFAF6] lg:block lg:px-14">
       <div data-stage className="relative w-full overflow-hidden" style={{ containerType: "inline-size", aspectRatio: "1584 / 792" }}>
-        <Image src={o.image("offices.sceneImage")} alt={o.get("offices.sceneAlt")} fill unoptimized sizes="100vw" className="object-cover" />
+        <Image src={o.image("offices.sceneImage")} alt={o.get("offices.sceneAlt")} fill sizes="100vw" className="object-cover" />
 
         {/* lotus watermark behind the copy */}
         <Image src="/assets/contact/offices/lotus.png" alt="" width={282 * 2} height={154 * 2} unoptimized style={box(712, 84, 282, 154)} />

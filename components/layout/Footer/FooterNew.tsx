@@ -1,5 +1,6 @@
 "use client";
 import { fetchSettingsJson } from "@/lib/clientSettings";
+import { optimizeCloudinary } from "@/lib/cloudinary";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -693,7 +694,7 @@ export default function FooterNew() {
                   ref={presenceRef}
                   className="footer-presence relative w-full max-w-[660px] xl:max-w-full overflow-hidden rounded-[16px] border border-[#D9A33A]/60 pl-2.5 pr-2 py-2.5 sm:pl-3 sm:pr-3 sm:py-3 bg-cover bg-right bg-no-repeat"
                   style={{
-                    backgroundImage: presenceSeen ? `url('${f.image("presence.bgImage")}')` : undefined,
+                    backgroundImage: presenceSeen ? `url('${optimizeCloudinary(f.image("presence.bgImage"), 900)}')` : undefined,
                     backgroundColor: "#060908",
                   }}
                 >
