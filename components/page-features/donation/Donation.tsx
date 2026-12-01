@@ -84,6 +84,27 @@ const CAUSES: Cause[] = [
   },
 ];
 
+type CauseCode = "general" | "cremation" | "ambulance" | "annadan";
+const CAUSE_CODES: CauseCode[] = ["general", "cremation", "ambulance", "annadan"];
+
+/**
+ * The donation cause code (what the backend files the money under) for a CMS cause card. The CMS
+ * card has no dedicated code field, so: an exact code typed in its icon / label / href field wins,
+ * then keywords in its title or description, then the default card at the same position, else
+ * "general". Never derived from position alone, so reordering or adding cards cannot misfile money.
+ */
+function causeCodeFor(item: { title?: string; description?: string; icon?: string; label?: string; href?: string }, index: number): CauseCode {
+  for (const raw of [item.icon, item.label, item.href]) {
+    const v = raw?.trim().toLowerCase().replace(/^.*[#/?=]/, "");
+    if (v && (CAUSE_CODES as string[]).includes(v)) return v as CauseCode;
+  }
+  const words = `${item.title ?? ""} ${item.description ?? ""}`.toLowerCase();
+  if (/cremat|last[- ]?rites|antim|ritual|funeral|dah sanskar/.test(words)) return "cremation";
+  if (/ambulance|hearse|transport|vehicle/.test(words)) return "ambulance";
+  if (/annadan|anna ?daan|food|meal|relief|ration|water/.test(words)) return "annadan";
+  if (/general|most needed|final journey|mission/.test(words)) return "general";
+  return CAUSES[index]?.id as CauseCode | undefined ?? "general";
+}
 
 function Donation() {
   const heroSection = useWebsiteSection("donation-hero");
@@ -126,7 +147,9 @@ function Donation() {
     return rawItems.map((item, i) => {
       const isFallback = "price" in item;
       return {
-        id: isFallback ? (item as Cause).id : (CAUSES[i]?.id ?? `cause-${i}`),
+        // id selects the card (unique per card); code is the cause the donation is filed under.
+        id: isFallback ? (item as Cause).id : `card-${i}`,
+        code: isFallback ? ((item as Cause).id as CauseCode) : causeCodeFor(item, i),
         title: item.title || "",
         description: item.description || "",
         image: item.image || (isFallback ? (item as Cause).image : "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788165250/moksha-sewa/assets/namo-gange/vol2.png"),
@@ -163,6 +186,7 @@ function Donation() {
   const activeCause = selectedCause
     ? activeCauses.find((c) => c.id === selectedCause) ?? null
     : null;
+  const causeCode: CauseCode = activeCause?.code ?? "general";
   const effectiveAmount = customAmount ? Number(customAmount) : activeCause?.price ?? 0;
   const donationNarration = buildDonationNarration({
     causeTitle: activeCause?.title,
@@ -237,7 +261,7 @@ function Donation() {
       trackEvent("donation_completed", {
         value: effectiveAmount,
         currency: "INR",
-        service_name: selectedCause ?? "general",
+        service_name: causeCode,
         method: frequency,
       });
       setSubmitStatus({
@@ -295,7 +319,7 @@ function Donation() {
         pan: formData.pan || undefined,
         dedication: formData.dedication || undefined,
         isAnonymous,
-        cause: selectedCause,
+        cause: causeCode,
         amount: effectiveAmount,
         frequency,
         narration: donationNarration,
@@ -305,7 +329,7 @@ function Donation() {
       trackEvent("donation_started", {
         value: effectiveAmount,
         currency: "INR",
-        service_name: selectedCause,
+        service_name: causeCode,
         method: frequency,
       });
 
@@ -324,7 +348,7 @@ function Donation() {
         },
         modal: {
           ondismiss: () => {
-            trackEvent("donation_failed", { status: "dismissed", service_name: selectedCause });
+            trackEvent("donation_failed", { status: "dismissed", service_name: causeCode });
             setSubmitStatus({
               type: "error",
               message: "Payment was not completed. You can try again anytime.",
