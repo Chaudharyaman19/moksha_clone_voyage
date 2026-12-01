@@ -1141,9 +1141,9 @@ export default function VolunteerRegister() {
                           <input name="idProofNumber" value={form.idProofNumber ?? ""} onChange={handleChange} required className={inputClass} />
                         </label>
 
-                        <label>
+                        <label className="min-w-0 sm:col-span-2">
                           <span className={labelClass}>{labelPhoto.title}</span>
-                          <div className="flex items-center gap-3">
+                          <div className="flex flex-wrap items-center gap-3 sm:flex-nowrap">
                             <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#E2CDB4] bg-[#FFF8F0]">
                               {photoPreviewUrl ? (
                                 // eslint-disable-next-line @next/next/no-img-element
@@ -1254,9 +1254,9 @@ export default function VolunteerRegister() {
                     </div>
 
                     {/* Password */}
-                    <div className="border-t border-dashed border-[#EDB886] pt-1.5">
+                    <div className="border-t border-dashed border-[#EDB886] pt-2">
                       <div className="grid gap-x-4 gap-y-4 sm:grid-cols-[0.75fr_1.25fr]">
-                        <div>
+                        <div className="min-w-0">
                           <label
                             className={labelClass}
                           >
@@ -1275,14 +1275,14 @@ export default function VolunteerRegister() {
                           />
                         </div>
 
-                        <div>
+                        <div className="min-w-0">
                           <label
                             className={labelClass}
                           >
                             Skills
                           </label>
 
-                          <div className="flex min-h-[36px] flex-wrap items-center gap-1">
+                          <div className="flex min-h-[36px] flex-wrap items-center gap-1.5">
                             {activeSkills.map((skill) => {
                                 const selected =
                                   skills.includes(
@@ -1298,7 +1298,7 @@ export default function VolunteerRegister() {
                                         skill,
                                       )
                                     }
-                                    className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[16px] font-medium transition ${selected
+                                    className={`inline-flex max-w-full items-center gap-1 rounded-full border px-2.5 py-1 text-left text-[13px] leading-tight font-medium whitespace-normal transition ${selected
                                       ? "border-[#ED6B13] bg-[#ED6B13] text-white"
                                       : "border-[#E6D8C9] bg-[#FCF8F2] text-[#674E3E] hover:border-[#E9A166]"
                                       }`}
