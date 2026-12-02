@@ -3007,6 +3007,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
             role="dialog"
             aria-label={`${botName} chat`}
             data-lenis-prevent
+            data-moksha-chatbot="true"
             onKeyDown={(e) => e.key === "Escape" && closeChat()}
             className={`${closing ? "mv-chat-out" : "mv-chat-in"} fixed z-[1000] flex flex-col overflow-hidden ${panelBg} ${chatFont.className} shadow-[0_24px_60px_-12px_rgba(90,14,25,0.45),0_0_0_1px_rgba(143,36,51,0.14)] inset-x-2 bottom-2 rounded-[24px] sm:inset-x-auto sm:right-5 sm:bottom-[88px] sm:w-[360px] ${isMinimized ? "" : "h-[80dvh] sm:h-[540px] sm:max-h-[calc(100vh-108px)]"
               }`}
@@ -3548,6 +3549,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
           {/* Round close button where the launcher was (desktop) */}
           <button
             type="button"
+            data-moksha-chatbot="true"
             onClick={closeChat}
             aria-label="Close chat"
             className="mv-chat-in fixed right-6 bottom-5 z-[1000] hidden h-14 w-14 cursor-pointer items-center justify-center rounded-full bg-[linear-gradient(135deg,#8f2433,#560d18)] text-white shadow-[0_8px_20px_rgba(90,14,25,0.4)] ring-2 ring-[#e8b85a]/70 transition hover:scale-105 sm:flex"
