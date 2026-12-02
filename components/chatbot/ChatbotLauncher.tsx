@@ -337,6 +337,9 @@ let drawnIntroPlayed = false;
 const HANDOVER_MS = 900;
 // Garima's layered SVG avatar (folded namaste hands, breathing, natural eye blinks & cursor follow)
 const AVATAR_SVG = "/moksha-chatbot/garima-real.svg";
+/* Garima's drawing isn't made yet (AVATAR_SVG is missing, and the ॐ badge stood in for her): until it is, her video
+   stays in the corner after she has spoken, held on her namaste (hands folded, NAMASTE_AT). True once the file is added. */
+const DRAWN_AVATAR = false;
 
 /* The drawn Garima (the designer's page, public/moksha-ai-assistant-real.html) after the video: she rises with a
    namaste, blinks, glances around and turns her head a little towards the pointer; a click opens the chat. If she
@@ -460,8 +463,10 @@ export function ChatbotLauncher() {
   const openChat = useRef<((mode?: OpenMode) => void) | null>(null);
   /* "video": her video (the drawn Garima waits behind it, already drawn); "handover": the video fades into her (both
      on screen for a moment, so it reads as one Garima); "drawn": only her. Said on an earlier page: "drawn" at once. */
-  const [stage, setStage] = useState<"video" | "handover" | "drawn">(() => (videoOver ? "drawn" : "video"));
+  const [stage, setStage] = useState<"video" | "handover" | "drawn">(() => (videoOver && DRAWN_AVATAR ? "drawn" : "video"));
   const handOver = () => {
+    // No drawing of Garima: her video stays, held on her namaste
+    if (!DRAWN_AVATAR) return;
     setStage((now) => (now === "video" ? "handover" : now));
     window.setTimeout(() => setStage("drawn"), HANDOVER_MS);
   };
@@ -517,7 +522,7 @@ export function ChatbotLauncher() {
       {stage !== "drawn" && (
         <VideoBot hidden={isOpen} leaving={stage === "handover"} onOpen={onOpen} onDismiss={() => setDismissed(true)} onDone={handOver} />
       )}
-      <SaumyaButton onClick={() => onOpen("auto")} hidden={isOpen} waiting={stage === "video"} arriving={stage === "handover"} />
+      {DRAWN_AVATAR && <SaumyaButton onClick={() => onOpen("auto")} hidden={isOpen} waiting={stage === "video"} arriving={stage === "handover"} />}
       {stage !== "video" && (
         <>
           {/* "Chat here" stays under her, as under the video */}
