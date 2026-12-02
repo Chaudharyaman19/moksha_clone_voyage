@@ -14,6 +14,7 @@ import HowSewaWorks from "@/components/sections/HowSewaWorks/HowSewaWorks";
 import SacredJourney from "@/components/sections/SacredJourney/SacredJourney";
 import VoicesOfGratitude from "@/components/sections/VoicesOfGratitude/VoicesOfGratitude";
 import GlimpseOfJourney from "@/components/sections/GlimpseOfJourney/GlimpseOfJourney";
+import SpiritualBlessings from "@/components/sections/SpiritualBlessings/SpiritualBlessings";
 import Footer from "@/components/layout/Footer/FooterNew";
 import FAQ from "@/components/sections/FAQ/FAQ";
 import LocationCityPills from "@/components/seo/LocationCityPills";
@@ -85,6 +86,7 @@ export default async function Page() {
         {/* <SacredJourney /> */}
         {/* <WhyFamiliesTrust /> */}
         {/* <VoicesOfGratitude /> */}
+        <WebsiteSection name="spiritual-blessings"><SpiritualBlessings /></WebsiteSection>
         <WebsiteSection name="journey-glimpse"><GlimpseOfJourney /></WebsiteSection>
         <WebsiteSection name="final-act"><OneFinalActOfHumanity /></WebsiteSection>
         <WebsiteSection name="faq"><FAQ /></WebsiteSection>

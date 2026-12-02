@@ -503,7 +503,7 @@ export default function FooterNew() {
                 </Link>
               )}
 
-              {pathname !== "/volunteer/register" && (
+              {!pathname?.startsWith("/volunteer") && (
                 <Link
                   href={f.get("band.btn3.href") || websiteSection?.tertiaryButtonHref || "/volunteer/register"}
                   target="_blank"
