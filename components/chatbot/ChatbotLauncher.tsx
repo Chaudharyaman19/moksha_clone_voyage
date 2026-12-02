@@ -50,8 +50,26 @@ let spoken = false;
 // Her video is over (said, or the chat was opened): from then on, the drawn Garima stands here
 let videoOver = false;
 
-/** Music and the like pause while she talks (components/layout/MusicToggle) */
-const announceVoice = (speaking: boolean) => window.dispatchEvent(new CustomEvent("moksha:voice", { detail: { speaking } }));
+/** Music and the like pause while she talks (GlobalAudioContext) */
+const announceVoice = (speaking: boolean) => {
+  if (typeof window === "undefined") return;
+  (window as unknown as { __MOKSHA_VOICE_ACTIVE__?: boolean }).__MOKSHA_VOICE_ACTIVE__ = speaking;
+  window.dispatchEvent(new CustomEvent("moksha:voice", { detail: { speaking } }));
+};
+
+/** Music stays paused while her video intro is pending or playing */
+const announceIntro = (active: boolean) => {
+  if (typeof window === "undefined") return;
+  (window as unknown as { __MOKSHA_INTRO_ACTIVE__?: boolean }).__MOKSHA_INTRO_ACTIVE__ = active;
+  window.dispatchEvent(new CustomEvent("moksha:intro", { detail: { active } }));
+};
+
+/** Music stays paused while the chat window is open or opening */
+const announceChat = (open: boolean) => {
+  if (typeof window === "undefined") return;
+  (window as unknown as { __MOKSHA_CHAT_OPEN__?: boolean }).__MOKSHA_CHAT_OPEN__ = open;
+  window.dispatchEvent(new CustomEvent(CHAT_EVENT, { detail: { open } }));
+};
 
 /** Safari (and every iPhone browser) can't show a WebM with transparency */
 const seeThroughVideo = () => {
@@ -87,6 +105,7 @@ function VideoBot({
   const [silent, setSilent] = useState(false);
   const [time, setTime] = useState(0);
   const voiceOnRef = useRef(false);
+  const introOnRef = useRef(false);
 
   const setPhaseBoth = (next: "idle" | "speaking" | "done") => {
     phaseRef.current = next;
@@ -97,6 +116,17 @@ function VideoBot({
     voiceOnRef.current = on;
     announceVoice(on);
   };
+  const intro = (on: boolean) => {
+    if (introOnRef.current === on) return;
+    introOnRef.current = on;
+    announceIntro(on);
+  };
+
+  // Hold background music while the intro video is pending or playing
+  useEffect(() => {
+    const active = !hidden && !failed && !videoOver && phase !== "done";
+    intro(active);
+  }, [hidden, failed, phase]);
 
   // Her video: asked for once the page is idle
   useEffect(() => {
@@ -175,12 +205,13 @@ function VideoBot({
   /** Her buttons open the chat: she stops talking first (the chat has her voice now) */
   const open = (mode: OpenMode) => {
     videoRef.current?.pause();
-    voice(false);
+    onOpen(mode);
     setPhaseBoth("done");
     setSilent(false);
-    onOpen(mode);
     // Back from the chat, the drawn Garima is there
     videoOver = true;
+    voice(false);
+    intro(false);
     onDone();
   };
 
@@ -199,7 +230,13 @@ function VideoBot({
     }
   }, [hidden, ready]);
 
-  useEffect(() => () => voice(false), []);
+  useEffect(
+    () => () => {
+      voice(false);
+      intro(false);
+    },
+    []
+  );
 
   const onTime = () => {
     const video = videoRef.current;
@@ -211,10 +248,11 @@ function VideoBot({
 
   // Said all of it: the drawn Garima takes her place
   const onEnded = () => {
-    voice(false);
     setSilent(false);
     rest();
     videoOver = true;
+    voice(false);
+    intro(false);
     onDone();
   };
 
@@ -223,6 +261,7 @@ function VideoBot({
   return (
     // Phones: above the bottom tab bar. Tablets and up: in the corner, left of the social buttons on the right edge.
     <div
+      data-moksha-chatbot="true"
       className={`sv-bot vb-bot ${ready ? "vb-ready" : ""} ${failed ? "mv-failed" : ""} ${rising && !leaving ? "vb-intro" : ""} ${leaving ? "vb-leaving" : ""} ${phase === "done" ? "vb-rest" : ""} ${hidden ? "sv-hidden" : ""} ${card ? "vb-card" : ""} ${chatFont.className} right-1 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-[45] md:right-2 md:bottom-0`}
       aria-hidden={hidden || undefined}
     >
@@ -241,6 +280,8 @@ function VideoBot({
             onError={() => {
               console.warn("[Garima] launcher video unavailable");
               setFailed(true);
+              voice(false);
+              intro(false);
             }}
           >
             <source src={card ? VIDEO_CARD : VIDEO_ALPHA} type={card ? "video/mp4" : "video/webm"} />
@@ -294,8 +335,8 @@ function VideoBot({
 let drawnIntroPlayed = false;
 // How long the video and the drawn Garima cross-fade (as .vb-leaving / .mv-arriving in SaumyaAvatar.css)
 const HANDOVER_MS = 900;
-// Her drawing (its layers): fetched while the video plays, so she is ready the moment it ends
-const AVATAR_SVG = "/moksha-chatbot/saumya-real.svg";
+// Garima's layered SVG avatar (folded namaste hands, breathing, natural eye blinks & cursor follow)
+const AVATAR_SVG = "/moksha-chatbot/garima-real.svg";
 
 /* The drawn Garima (the designer's page, public/moksha-ai-assistant-real.html) after the video: she rises with a
    namaste, blinks, glances around and turns her head a little towards the pointer; a click opens the chat. If she
@@ -381,6 +422,7 @@ function SaumyaButton({
     <button
       ref={rootRef}
       type="button"
+      data-moksha-chatbot="true"
       onClick={() => {
         avatarRef.current?.nod();
         onClick();
@@ -435,8 +477,11 @@ export function ChatbotLauncher() {
   }, []);
 
   const onOpen = (mode: OpenMode) => {
-    if (openChat.current) openChat.current(mode);
-    else {
+    if (openChat.current) {
+      announceChat(true);
+      openChat.current(mode);
+    } else {
+      setOpen(true);
       setLoadChat(true);
       setClickedEarly(mode);
     }
@@ -445,8 +490,25 @@ export function ChatbotLauncher() {
   const setOpen = (open: boolean) => {
     setIsOpen(open);
     if (open) setClickedEarly(false);
-    window.dispatchEvent(new CustomEvent(CHAT_EVENT, { detail: { open } }));
+    announceChat(open);
   };
+
+  useEffect(() => {
+    if (!settings.enabled || dismissed) {
+      announceChat(false);
+      announceVoice(false);
+      announceIntro(false);
+    }
+  }, [settings.enabled, dismissed]);
+
+  useEffect(
+    () => () => {
+      announceChat(false);
+      announceVoice(false);
+      announceIntro(false);
+    },
+    []
+  );
 
   if (!settings.enabled || dismissed) return null;
 
@@ -460,7 +522,7 @@ export function ChatbotLauncher() {
         <>
           {/* "Chat here" stays under her, as under the video */}
           {!isOpen && (
-            <div className="mv-actions right-1 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-[46] md:right-2 md:bottom-0">
+            <div data-moksha-chatbot="true" className="mv-actions right-1 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-[46] md:right-2 md:bottom-0">
               <button type="button" className={`vb-btn vb-talk ${chatFont.className}`} onClick={() => onOpen("auto")}>
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.5-4.6A8 8 0 1 1 21 12Z" />
@@ -472,6 +534,7 @@ export function ChatbotLauncher() {
           {!isOpen && (
             <button
               type="button"
+              data-moksha-chatbot="true"
               onClick={() => setDismissed(true)}
               aria-label="Hide Garima (she comes back when the page is reloaded)"
               title="Hide"
