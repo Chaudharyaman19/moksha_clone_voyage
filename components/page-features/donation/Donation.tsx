@@ -257,8 +257,8 @@ export default function Donation() {
                 </>
               )}
               <label htmlFor="donation-name">{f("name")}<input id="donation-name" name="name" autoComplete="name" value={donor.name} onChange={(event) => updateDonor("name", event.target.value)} required minLength={2} maxLength={60} pattern="[A-Za-z][A-Za-z .'\-]*[A-Za-z.]" title="Enter your name using letters only" placeholder={f("namePlaceholder")} /></label>
-              <label htmlFor="donation-phone">{f("phone")}<input id="donation-phone" name="phone" type="tel" inputMode="numeric" autoComplete="tel-national" value={donor.phone} onChange={(event) => updateDonor("phone", event.target.value)} required pattern="[6-9][0-9]{9}" title="Enter a valid 10-digit Indian mobile number" maxLength={10} placeholder={f("phonePlaceholder")} /></label>
-              <label htmlFor="donation-email">{f("email")}<input id="donation-email" name="email" type="email" autoComplete="email" value={donor.email} onChange={(event) => updateDonor("email", event.target.value)} required maxLength={254} placeholder={f("emailPlaceholder")} /></label>
+              <label htmlFor="donation-phone">{f("phone").replace("Phone Number", "Mobile Number")}<input id="donation-phone" name="phone" type="tel" inputMode="numeric" autoComplete="tel-national" value={donor.phone} onChange={(event) => updateDonor("phone", event.target.value)} required pattern="[6-9][0-9]{9}" title="Enter a valid 10-digit Indian mobile number" maxLength={10} placeholder={f("phonePlaceholder").replace("phone number", "mobile number")} /></label>
+              <label htmlFor="donation-email">Email Address (Optional)<input id="donation-email" name="email" type="email" autoComplete="email" value={donor.email} onChange={(event) => updateDonor("email", event.target.value)} maxLength={254} placeholder={f("emailPlaceholder")} /></label>
               <label htmlFor="donation-pincode">{f("pincode")}<input id="donation-pincode" name="pincode" inputMode="numeric" autoComplete="postal-code" value={donor.pincode} onChange={(event) => updateDonor("pincode", event.target.value)} pattern="[0-9]{6}" title="Enter a valid 6-digit PIN code" maxLength={6} placeholder={f("pincodePlaceholder")} /></label>
               <label htmlFor="donation-pan">{panRequired ? "PAN *" : f("pan")}<input id="donation-pan" name="pan" value={donor.pan} onChange={(event) => updateDonor("pan", event.target.value)} required={panRequired} pattern="[A-Z]{5}[0-9]{4}[A-Z]" title={panRequired ? "PAN is required for donations above ₹1,100. Enter a valid PAN." : "Enter a valid PAN, for example ABCDE1234F"} maxLength={10} placeholder={f("panPlaceholder")} /></label>
               <label htmlFor="donation-dedication" className={selected || customSelected ? "dn-customFormAmount" : undefined}>{f("dedication")}<input id="donation-dedication" name="dedication" value={donor.dedication} onChange={(event) => updateDonor("dedication", event.target.value)} maxLength={60} placeholder={f("dedicationPlaceholder")} /></label>
@@ -268,10 +268,10 @@ export default function Donation() {
             <button type="submit" className="dn-paymentButton" disabled={busy || !anonymous} aria-busy={busy}>{busy ? f("processing") : f("submit")}<ArrowRight aria-hidden="true" /></button>
           </form>
         </div><div className="dn-impactColumn">
-          <div className="dn-impactCard"><div className="dn-impactIcon"><HandHeart aria-hidden="true" /></div><div><div className="dn-impactEyebrow">{f("impactLabel")}</div><h3>{fullCremation ? f("impactTitle") : f("partialTitle")}</h3><p>{impactDescription}{frequency === "monthly" ? ` ${f("monthlySuffix")}` : ""}</p><ul>{(fullCremation ? selected?.features?.slice(0, 2) : selected?.features)?.map((feature, index) => <li key={`impact-${index}`}><Check aria-hidden="true" />{feature}</li>)}</ul></div></div>
-          <div className="dn-reassurance"><div><span><FileText aria-hidden="true" /></span><div><h3>{f("receiptTitle")}</h3><p>{f("receiptDescription")}</p></div></div><div><span><ShieldCheck aria-hidden="true" /></span><div><h3>{f("securityTitle")}</h3><p>{f("securityDescription")}</p></div></div></div>
-          <figure className="dn-closingPhoto"><div><Image src={imageOrFallback(f("image"), "/assets/donation/sewa-team.webp")} alt={f("imageAlt")} fill quality={100} sizes="(max-width: 1023px) 100vw, 50vw" /></div><figcaption>{f("caption")}</figcaption></figure>
-        </div></div>
+            <div className="dn-impactCard"><div className="dn-impactIcon"><HandHeart aria-hidden="true" /></div><div><div className="dn-impactEyebrow">{f("impactLabel")}</div><h3>{fullCremation ? f("impactTitle") : f("partialTitle")}</h3><p>{impactDescription}{frequency === "monthly" ? ` ${f("monthlySuffix")}` : ""}</p><ul>{(fullCremation ? selected?.features?.slice(0, 2) : selected?.features)?.map((feature, index) => <li key={`impact-${index}`}><Check aria-hidden="true" />{feature}</li>)}</ul></div></div>
+            <div className="dn-reassurance"><div><span><FileText aria-hidden="true" /></span><div><h3>{f("receiptTitle")}</h3><p>{f("receiptDescription")}</p></div></div><div><span><ShieldCheck aria-hidden="true" /></span><div><h3>{f("securityTitle")}</h3><p>{f("securityDescription")}</p></div></div></div>
+            <figure className="dn-closingPhoto"><div><Image src={imageOrFallback(f("image"), "/assets/donation/sewa-team.webp")} alt={f("imageAlt")} fill quality={100} sizes="(max-width: 1023px) 100vw, 50vw" /></div><figcaption>{f("caption")}</figcaption></figure>
+          </div></div>
       </section>}
     </main>
     <Footer />
@@ -315,7 +315,7 @@ export default function Donation() {
         </div></>}
         {!choosingPackage && amountMode === "custom" && <label className="dn-customContribution" htmlFor="contribution-custom">{c("other")}<input id="contribution-custom" inputMode="numeric" value={draftAmount} onChange={(event) => { setDraftAmount(event.target.value.replace(/\D/g, "").slice(0, 7)); setAmountError(""); }} placeholder={c("placeholder")} /></label>}
         {!choosingPackage && <><p className="dn-contributionExplanation">{pending.price === 11000 ? `${money(pending.price)} supports one complete cremation after official authorisation.` : pending.subtitle?.replaceAll("{amount}", money(draftValue || pending.price)) || pending.description}</p>
-        <p className="dn-partialNote">{c("partial")}</p></>}{amountError && <p role="alert" className="dn-error">{amountError}</p>}
+          <p className="dn-partialNote">{c("partial")}</p></>}{amountError && <p role="alert" className="dn-error">{amountError}</p>}
         <button type="submit" className="dn-continueButton">{draftValue > 0 ? c("continue").replace("{amount}", money(draftValue)) : c("continueEmpty")}</button>{!choosingPackage && <p className="dn-noPayment">{c("note")}</p>}
       </form>}
     </dialog>
