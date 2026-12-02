@@ -1,4 +1,5 @@
 import { cf, LINES, normalizeLandingSection, type ContentField, type LandingSectionContent } from "./landingContent";
+import { donationPageSections } from "./donationPageContent";
 export type ExtraSectionContent = LandingSectionContent;
 export const defaultServicesSections: ExtraSectionContent[] = [
   {
@@ -800,7 +801,7 @@ export function mergeRequestHelpSections(sections?: ExtraSectionContent[]): Extr
 // ============================================================================
 // 7. DONATION PAGE SECTIONS
 // ============================================================================
-export const defaultDonationSections: ExtraSectionContent[] = [
+const legacyDonationSections: ExtraSectionContent[] = [
   {
     key: "donation-hero",
     name: "Donation Hero",
@@ -889,14 +890,31 @@ export const defaultDonationSections: ExtraSectionContent[] = [
   },
 ];
 
+export const defaultDonationSections: ExtraSectionContent[] = [
+  ...donationPageSections,
+  ...legacyDonationSections.filter((section) => ["donation-tax-benefit", "donation-faq"].includes(section.key)),
+];
+
 export function mergeDonationSections(sections?: ExtraSectionContent[]): ExtraSectionContent[] {
   if (!sections?.length) return defaultDonationSections;
   const byKey = new Map(sections.map((s) => [s.key, s]));
   return defaultDonationSections.map((fallback) => {
     const saved = byKey.get(fallback.key);
     if (!saved) return fallback;
-    const items = saved.items !== undefined ? saved.items : fallback.items;
-    return normalizeLandingSection({ ...fallback, ...saved, items, enabled: saved.enabled !== false }, fallback);
+    // Refresh only untouched legacy defaults. Preserve all CMS customizations,
+    // including prices, reordered/removed cards, and explicitly empty item lists.
+    const legacy = legacyDonationSections.find((section) => section.key === saved.key);
+    const upgraded = { ...saved };
+    if (legacy) {
+      for (const key of ["eyebrow", "title", "description", "image", "buttonLabel", "buttonHref"] as const) {
+        if (saved[key] === legacy[key] && fallback[key] !== undefined) upgraded[key] = fallback[key];
+      }
+    }
+    const items = saved.items === undefined || (legacy?.items && JSON.stringify(saved.items) === JSON.stringify(legacy.items))
+      ? fallback.items : saved.items;
+    const savedFields = new Map(saved.fields?.map((field) => [field.key, field.value]));
+    const fields = fallback.fields?.map((field) => ({ ...field, value: savedFields.get(field.key) ?? field.value }));
+    return normalizeLandingSection({ ...fallback, ...upgraded, items, fields, enabled: saved.enabled !== false }, fallback);
   });
 }
 

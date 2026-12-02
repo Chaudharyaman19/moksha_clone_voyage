@@ -63,6 +63,7 @@ const nextConfig: NextConfig = {
     ];
   },
   images: {
+    qualities: [75, 90, 100],
     loader: "custom",
     loaderFile: "./lib/imageLoader.ts",
     dangerouslyAllowSVG: true,
