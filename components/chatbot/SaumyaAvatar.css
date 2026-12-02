@@ -144,11 +144,11 @@
 .vb-btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .vb-btn:hover{transform:translateY(-1px)}
 .vb-btn:focus-visible{outline:2px solid #e0b54f;outline-offset:2px}
-.vb-talk{color:#fff;border:1.5px solid #e8b85a;background:linear-gradient(135deg,#76192a,#8f2433);
-        box-shadow:0 6px 14px -6px rgba(90,14,25,.6);animation:vb-ring 2.2s ease-out infinite}
+.vb-talk{color:#fff;border:1.5px solid #e8b85a;background:linear-gradient(135deg,#76192a,#80572b);
+        box-shadow:0 6px 14px -6px rgba(33,19,13,.6);animation:vb-ring 2.2s ease-out infinite}
 .vb-talk:hover{filter:brightness(1.08)}
 
-@keyframes vb-ring{0%{box-shadow:0 6px 14px -6px rgba(90,14,25,.6),0 0 0 0 rgba(232,184,90,.6)}70%,100%{box-shadow:0 6px 14px -6px rgba(90,14,25,.6),0 0 0 9px rgba(232,184,90,0)}}
+@keyframes vb-ring{0%{box-shadow:0 6px 14px -6px rgba(33,19,13,.6),0 0 0 0 rgba(232,184,90,.6)}70%,100%{box-shadow:0 6px 14px -6px rgba(33,19,13,.6),0 0 0 9px rgba(232,184,90,0)}}
 @keyframes vb-pulse{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.05)}}
 @keyframes vb-sub-in{from{opacity:0;transform:translate(-50%,4px)}to{opacity:1;transform:translate(-50%,0)}}
 

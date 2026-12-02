@@ -353,10 +353,10 @@ export default function CallMeCard({
 
   const btn =
     "cursor-pointer rounded-full border px-3 py-1.5 text-left text-[12px] leading-tight font-semibold shadow-[0_2px_6px_-3px_rgba(110,40,20,0.35)] transition disabled:cursor-default disabled:opacity-50";
-  const primary = `${btn} border-[#8f2433] bg-[linear-gradient(135deg,#8f2433,#6b1420)] text-white hover:brightness-110`;
-  const soft = `${btn} border-[#d9a441]/60 bg-[#fffaf1] text-[#6b1420] hover:border-[#d9a441] hover:bg-[#fbecd2]`;
+  const primary = `${btn} border-[#80572b] bg-[linear-gradient(135deg,#80572b,#5a3a18)] text-white hover:brightness-110`;
+  const soft = `${btn} border-[#d9a441]/60 bg-[#fffaf1] text-[#5a3a18] hover:border-[#d9a441] hover:bg-[#fbecd2]`;
   const input =
-    "w-full rounded-[12px] border border-[#ecd3a6] bg-white px-3 py-2 text-[13px] font-medium text-[#4a2a1a] outline-none focus:border-[#8f2433]/50 focus:ring-2 focus:ring-[#8f2433]/10";
+    "w-full rounded-[12px] border border-[#ecd3a6] bg-white px-3 py-2 text-[13px] font-medium text-[#4a2a1a] outline-none focus:border-[#80572b]/50 focus:ring-2 focus:ring-[#80572b]/10";
   const clock = (ms: number) => {
     const s = Math.max(0, Math.round(ms / 1000));
     return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
@@ -405,7 +405,7 @@ export default function CallMeCard({
 
       {step === "number" && (
         <div className="space-y-2">
-          <label className="block text-[11.5px] font-semibold text-[#6b1420]">{t.numberLabel}</label>
+          <label className="block text-[11.5px] font-semibold text-[#5a3a18]">{t.numberLabel}</label>
           <input value={phone} onChange={(e) => setPhone(e.target.value)} onKeyDown={(e) => e.key === "Enter" && sendOtp()} inputMode="tel" maxLength={14} placeholder="98XXXXXXXX" className={input} />
           <button type="button" disabled={working} onClick={sendOtp} className={primary}>
             {working ? t.working : t.sendOtp}
@@ -415,7 +415,7 @@ export default function CallMeCard({
 
       {step === "otp" && (
         <div className="space-y-2">
-          <label className="block text-[11.5px] font-semibold text-[#6b1420]">{t.otpLabel(last4)}</label>
+          <label className="block text-[11.5px] font-semibold text-[#5a3a18]">{t.otpLabel(last4)}</label>
           <input
             value={otp}
             onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}

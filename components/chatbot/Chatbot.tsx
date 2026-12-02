@@ -2936,7 +2936,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
               ? t.typing
               : config?.subtitle || t.subtitle;
   const blockedForever = blockedTill - clock > 30 * 24 * 60 * 60 * 1000;
-  const typingDots = [0, 0.15, 0.3].map((d) => <span key={d} className="mv-dot h-2 w-2 rounded-full bg-[#8f2433]" style={{ animationDelay: `${d}s` }} />);
+  const typingDots = [0, 0.15, 0.3].map((d) => <span key={d} className="mv-dot h-2 w-2 rounded-full bg-[#80572b]" style={{ animationDelay: `${d}s` }} />);
   const botAvatar = (visible: boolean) => (
     <span className={`flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#fff3df] shadow-[0_4px_10px_-4px_rgba(110,40,20,0.5)] ring-2 ring-[#d9a441]/80 ${visible ? "" : "invisible"}`}>
       <Image src={avatar} alt="" width={40} height={40} className="h-full w-full object-cover" />
@@ -3008,11 +3008,11 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
             aria-label={`${botName} chat`}
             data-lenis-prevent
             onKeyDown={(e) => e.key === "Escape" && closeChat()}
-            className={`${closing ? "mv-chat-out" : "mv-chat-in"} fixed z-[1000] flex flex-col overflow-hidden ${panelBg} ${chatFont.className} shadow-[0_24px_60px_-12px_rgba(90,14,25,0.45),0_0_0_1px_rgba(143,36,51,0.14)] inset-x-2 bottom-2 rounded-[24px] sm:inset-x-auto sm:right-5 sm:bottom-[88px] sm:w-[360px] ${isMinimized ? "" : "h-[80dvh] sm:h-[540px] sm:max-h-[calc(100vh-108px)]"
+            className={`${closing ? "mv-chat-out" : "mv-chat-in"} fixed z-[1000] flex flex-col overflow-hidden ${panelBg} ${chatFont.className} shadow-[0_24px_60px_-12px_rgba(33,19,13,0.45),0_0_0_1px_rgba(128,87,43,0.14)] inset-x-2 bottom-2 rounded-[24px] sm:inset-x-auto sm:right-5 sm:bottom-[88px] sm:w-[360px] ${isMinimized ? "" : "h-[80dvh] sm:h-[540px] sm:max-h-[calc(100vh-108px)]"
               }`}
           >
             {/* Header: deep maroon with a lotus, the avatar in a gold ring, and a gold wave into the cream body */}
-            <header className="mv-head-in relative shrink-0 bg-[linear-gradient(135deg,#560d18_0%,#76192a_55%,#8f2433_100%)] px-3.5 pt-4 pb-6 text-white">
+            <header className="mv-head-in relative shrink-0 bg-[linear-gradient(135deg,#21130D_0%,#76192a_55%,#80572b_100%)] px-3.5 pt-4 pb-6 text-white">
               <LotusMark className="pointer-events-none absolute top-1 left-1/2 h-[14px] w-[24px] -translate-x-1/2 text-[#e8b85a]" />
               <div className="relative flex items-center gap-2.5">
                 <div className="relative shrink-0">
@@ -3191,7 +3191,17 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
                 <div className={`relative min-h-0 flex-1 ${whiteBg ? "bg-white" : "bg-[linear-gradient(#fdf7ec,#f7ead3)]"}`}>
                   <div aria-hidden className={`pointer-events-none absolute inset-0 overflow-hidden ${whiteBg ? "hidden" : ""}`}>
                     <div className="absolute -top-12 -left-16 h-44 w-44 bg-contain bg-no-repeat opacity-35" style={{ backgroundImage: `url(${MANDALA})` }} />
-                    <div className="absolute top-0 right-0 h-[72px] w-[48%] bg-contain bg-right-top bg-no-repeat opacity-75" style={{ backgroundImage: `url(${TEMPLE_TOP})` }} />
+                    <div className="absolute top-0 right-0 h-[96px] w-[60%] bg-contain bg-right-top bg-no-repeat opacity-90" style={{ backgroundImage: `url(${TEMPLE_TOP})` }} />
+                    {/* Moksha Sewa: a faint mandir behind the Om */}
+                    <svg viewBox="0 0 160 200" className="absolute top-[34%] left-1/2 h-[230px] w-[184px] -translate-x-1/2 -translate-y-1/2 text-[#80572b] opacity-[0.08]" fill="currentColor">
+                      <path d="M80 4v14" stroke="currentColor" strokeWidth="2" />
+                      <path d="M80 4l14 5-14 5z" />
+                      <circle cx="80" cy="22" r="5" />
+                      <path d="M80 26C64 40 50 74 48 112h64c-2-38-16-72-32-86z" />
+                      <path d="M40 112h80v8H40z" />
+                      <path d="M30 120h100v62H30z" />
+                      <path d="M18 182h124v8H18zM10 190h140v8H10z" />
+                    </svg>
                     <span className="absolute top-[30%] left-1/2 -translate-x-1/2 -translate-y-1/2 text-[150px] leading-none text-[#c99a4a] opacity-[0.07] select-none">ॐ</span>
                     <div className="absolute inset-x-0 bottom-0 h-[62%] bg-bottom bg-no-repeat [background-size:100%_auto]" style={{ backgroundImage: `url(${CHAT_BG})` }} />
                   </div>
@@ -3210,7 +3220,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
                                   {word}&nbsp;
                                 </span>
                               ))}
-                              {intro === "on" && INTRO_WORDS.some(([, at]) => at > introTime) && <span className="mv-caret ml-0.5 inline-block h-[14px] w-[2px] translate-y-[2px] bg-[#8f2433]" />}
+                              {intro === "on" && INTRO_WORDS.some(([, at]) => at > introTime) && <span className="mv-caret ml-0.5 inline-block h-[14px] w-[2px] translate-y-[2px] bg-[#80572b]" />}
                             </div>
                           </div>
                         </div>
@@ -3253,7 +3263,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
                                         href={file.href}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="mb-1.5 flex items-center gap-2 rounded-[12px] border border-[#ecd3a6] bg-white/80 px-2.5 py-2 text-[12px] font-semibold text-[#6b1420] transition hover:bg-white"
+                                        className="mb-1.5 flex items-center gap-2 rounded-[12px] border border-[#ecd3a6] bg-white/80 px-2.5 py-2 text-[12px] font-semibold text-[#5a3a18] transition hover:bg-white"
                                       >
                                         <FileIcon className="h-4 w-4 shrink-0" />
                                         <span className="min-w-0 flex-1 truncate">{file.label}</span>
@@ -3275,7 +3285,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
                                 className={`relative rounded-[18px] border border-[#ecd3a6] bg-[#fffaf1]/95 px-3.5 py-2.5 text-[13px] leading-[1.6] font-medium text-[#4a2a1a] shadow-[0_8px_18px_-12px_rgba(110,40,20,0.4)] ${showAvatar(i) ? "rounded-tl-[6px]" : ""
                                   }`}
                               >
-                                {m.title && <p className="text-[15px] font-bold text-[#6b1420]">{m.title}</p>}
+                                {m.title && <p className="text-[15px] font-bold text-[#5a3a18]">{m.title}</p>}
                                 {m.text && <RichText text={m.text} onNavigate={onNavigate} />}
                                 {m.live && !m.text && <span className="flex items-center gap-1 py-1">{typingDots}</span>}
                                 {m.link && (
@@ -3314,7 +3324,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
                                       key={chip.label}
                                       type="button"
                                       onClick={() => onChip(chip)}
-                                      className="cursor-pointer rounded-full border border-[#d9a441]/60 bg-[#fffaf1] px-3 py-1.5 text-left text-[12px] leading-tight font-semibold text-[#6b1420] shadow-[0_2px_6px_-3px_rgba(110,40,20,0.35)] transition hover:border-[#d9a441] hover:bg-[#fbecd2]"
+                                      className="cursor-pointer rounded-full border border-[#d9a441]/60 bg-[#fffaf1] px-3 py-1.5 text-left text-[12px] leading-tight font-semibold text-[#5a3a18] shadow-[0_2px_6px_-3px_rgba(110,40,20,0.35)] transition hover:border-[#d9a441] hover:bg-[#fbecd2]"
                                     >
                                       {chip.label}
                                     </button>
@@ -3327,12 +3337,12 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
                           <div key={m.id} className="mv-msg-in mv-mine flex flex-col items-end">
                             {m.live ? (
                               // What the visitor is saying in the call, live
-                              <p className="max-w-[80%] rounded-[18px] rounded-tr-[6px] border border-dashed border-[#8f2433]/60 bg-[#fffaf1] px-3.5 py-2.5 text-[13px] leading-[1.5] font-medium whitespace-pre-line text-[#6b1420] [overflow-wrap:anywhere]">
+                              <p className="max-w-[80%] rounded-[18px] rounded-tr-[6px] border border-dashed border-[#80572b]/60 bg-[#fffaf1] px-3.5 py-2.5 text-[13px] leading-[1.5] font-medium whitespace-pre-line text-[#5a3a18] [overflow-wrap:anywhere]">
                                 <MicIcon className="-mt-0.5 mr-1.5 inline h-3.5 w-3.5 animate-pulse text-red-500" />
                                 {m.text || <span className="text-[#9c8a74] italic">{t.listeningCall}</span>}
                               </p>
                             ) : (
-                              <p className="max-w-[80%] rounded-[18px] rounded-tr-[6px] bg-[linear-gradient(135deg,#8f2433,#6b1420)] px-3.5 py-2.5 text-[13px] leading-[1.5] font-medium whitespace-pre-line text-white shadow-[0_8px_18px_-10px_rgba(107,20,32,0.7)] [overflow-wrap:anywhere]">
+                              <p className="max-w-[80%] rounded-[18px] rounded-tr-[6px] bg-[linear-gradient(135deg,#80572b,#5a3a18)] px-3.5 py-2.5 text-[13px] leading-[1.5] font-medium whitespace-pre-line text-white shadow-[0_8px_18px_-10px_rgba(90,58,24,0.7)] [overflow-wrap:anywhere]">
                                 {m.text}
                               </p>
                             )}
@@ -3369,13 +3379,13 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
                         <div role="status" className="mv-msg-in flex items-center gap-2">
                           {botAvatar(true)}
                           <div className="flex max-w-[80%] min-w-0 items-center gap-2 rounded-[18px] rounded-tl-[6px] border border-[#d9a441]/70 bg-[#fff4df] py-1.5 pr-1.5 pl-3 shadow-[0_8px_18px_-12px_rgba(110,40,20,0.4)]">
-                            <p className="text-[12.5px] leading-snug font-medium text-[#6b1420]">{t.holdNote}</p>
+                            <p className="text-[12.5px] leading-snug font-medium text-[#5a3a18]">{t.holdNote}</p>
                             <button
                               type="button"
                               onClick={toggleHold}
                               aria-label={t.holdResume}
                               title={t.holdResume}
-                              className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[linear-gradient(135deg,#8f2433,#6b1420)] text-white shadow-[0_4px_10px_-6px_rgba(107,20,32,0.7)] transition hover:brightness-110"
+                              className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[linear-gradient(135deg,#80572b,#5a3a18)] text-white shadow-[0_4px_10px_-6px_rgba(90,58,24,0.7)] transition hover:brightness-110"
                             >
                               <PlayIcon className="h-3 w-3" />
                             </button>
@@ -3389,11 +3399,11 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
                 {/* Input */}
                 {chatEnded && (
                   <div className={`flex shrink-0 items-center justify-between gap-3 border-t border-[#ecd3a6] ${panelBg} px-4 py-3`}>
-                    <span className="text-[13px] font-semibold text-[#6b1420]">{t.chatEnded}</span>
+                    <span className="text-[13px] font-semibold text-[#5a3a18]">{t.chatEnded}</span>
                     <button
                       type="button"
                       onClick={resumeChat}
-                      className="shrink-0 cursor-pointer rounded-full bg-[linear-gradient(135deg,#8f2433,#6b1420)] px-4 py-2 text-[12.5px] font-semibold text-white transition hover:brightness-110"
+                      className="shrink-0 cursor-pointer rounded-full bg-[linear-gradient(135deg,#80572b,#5a3a18)] px-4 py-2 text-[12.5px] font-semibold text-white transition hover:brightness-110"
                     >
                       {t.resume}
                     </button>
@@ -3414,7 +3424,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
                   )}
                   {inCall && (
                     <div className="mb-1.5 flex items-center justify-between gap-2 px-1">
-                      <span className="flex min-w-0 items-center gap-1.5 text-[11.5px] font-semibold text-[#6b1420]" title={noiseOn ? t.noiseOnHint : t.noiseOffHint}>
+                      <span className="flex min-w-0 items-center gap-1.5 text-[11.5px] font-semibold text-[#5a3a18]" title={noiseOn ? t.noiseOnHint : t.noiseOffHint}>
                         <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-[#22c55e]" />
                         <span className="truncate">{t.noise}</span>
                       </span>
@@ -3425,7 +3435,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
                         aria-label={t.noise}
                         title={noiseOn ? t.noiseOnHint : t.noiseOffHint}
                         onClick={toggleNoise}
-                        className={`relative flex h-[22px] w-[52px] shrink-0 cursor-pointer items-center rounded-full px-1 text-[9px] font-bold transition ${noiseOn ? "bg-[#8f2433] text-white" : "bg-[#eadcc4] text-[#7a6650]"}`}
+                        className={`relative flex h-[22px] w-[52px] shrink-0 cursor-pointer items-center rounded-full px-1 text-[9px] font-bold transition ${noiseOn ? "bg-[#80572b] text-white" : "bg-[#eadcc4] text-[#7a6650]"}`}
                       >
                         <span className={`absolute top-[3px] h-4 w-4 rounded-full bg-white shadow transition-all ${noiseOn ? "left-[33px]" : "left-[3px]"}`} />
                         <span className={noiseOn ? "pl-0.5" : "ml-auto pr-0.5"}>{noiseOn ? "ON" : "OFF"}</span>
@@ -3440,7 +3450,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
                           : "border-[#ead6b4] focus-within:border-[#d9a441]"
                       } ${blocked ? "opacity-60" : ""}`}
                   >
-                    <LotusMark className="h-[16px] w-[26px] shrink-0 text-[#8f2433]" />
+                    <LotusMark className="h-[16px] w-[26px] shrink-0 text-[#80572b]" />
                     <input
                       ref={inputRef}
                       value={input}
@@ -3463,9 +3473,9 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
                           title={micMuted ? t.callUnmute : t.callMute}
                           aria-label={micMuted ? t.callUnmute : t.callMute}
                           aria-pressed={micMuted}
-                          className={`relative flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full transition ${micMuted ? "bg-[#f1e6d3] text-[#9c8a74]" : "bg-[#fbecd2] text-[#8f2433]"}`}
+                          className={`relative flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full transition ${micMuted ? "bg-[#f1e6d3] text-[#9c8a74]" : "bg-[#fbecd2] text-[#80572b]"}`}
                         >
-                          {!micMuted && <span ref={micRingRef} className="absolute inset-0 rounded-full bg-[#8f2433]/20 transition-transform duration-100" />}
+                          {!micMuted && <span ref={micRingRef} className="absolute inset-0 rounded-full bg-[#80572b]/20 transition-transform duration-100" />}
                           {micMuted ? <MicOffIcon className="h-3.5 w-3.5" /> : <MicIcon className="relative h-3.5 w-3.5" />}
                         </button>
                         {/* Hold / Resume: she stops and the mic goes off; Resume carries on where they left off */}
@@ -3475,7 +3485,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
                           title={onHold ? t.callResume : t.callHold}
                           aria-label={onHold ? t.callResume : t.callHold}
                           aria-pressed={onHold}
-                          className={`flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full transition ${onHold ? "bg-[#8f2433] text-white hover:bg-[#7a1d2b]" : "bg-[#fbecd2] text-[#8f2433] hover:bg-[#f6dfb8]"}`}
+                          className={`flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full transition ${onHold ? "bg-[#80572b] text-white hover:bg-[#7a1d2b]" : "bg-[#fbecd2] text-[#80572b] hover:bg-[#f6dfb8]"}`}
                         >
                           {onHold ? <PlayIcon className="h-3 w-3" /> : <PauseIcon className="h-3 w-3" />}
                         </button>
@@ -3501,7 +3511,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
                           disabled={blocked || (busy && !canTalk) || mic === "transcribing" || callState === "connecting" || chatEnded}
                           aria-label={canTalk ? t.callStart(botNameFor(config, lang)) : mic === "recording" ? t.micStop : t.micStart}
                           title={canTalk ? t.callStart(botNameFor(config, lang)) : mic === "recording" ? t.micStop : t.micStart}
-                          className={`flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full transition disabled:cursor-default disabled:opacity-40 ${mic === "recording" ? "mv-recording bg-red-500 text-white" : "border border-[#8f2433]/25 text-[#8f2433] hover:bg-[#fbecd2]"
+                          className={`flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full transition disabled:cursor-default disabled:opacity-40 ${mic === "recording" ? "mv-recording bg-red-500 text-white" : "border border-[#80572b]/25 text-[#80572b] hover:bg-[#fbecd2]"
                             }`}
                         >
                           {mic === "transcribing" || callState === "connecting" ? <SpinnerIcon className="h-4 w-4 animate-spin" /> : <MicIcon className="h-4 w-4" />}
@@ -3512,7 +3522,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
                       type="submit"
                       disabled={!input.trim() || (busy && !inCall) || blocked}
                       aria-label="Send"
-                      className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[linear-gradient(135deg,#9b2a3a,#6b1420)] text-white shadow-[0_6px_14px_-6px_rgba(107,20,32,0.8)] transition hover:scale-105 hover:brightness-110 disabled:cursor-default disabled:opacity-55 disabled:hover:scale-100"
+                      className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[linear-gradient(135deg,#9b2a3a,#5a3a18)] text-white shadow-[0_6px_14px_-6px_rgba(90,58,24,0.8)] transition hover:scale-105 hover:brightness-110 disabled:cursor-default disabled:opacity-55 disabled:hover:scale-100"
                     >
                       <SendIcon className="h-4 w-4 -translate-x-px translate-y-px" />
                     </button>
@@ -3525,7 +3535,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
                   <div className="mt-1.5 flex items-center justify-center gap-1.5 text-[10.5px] font-medium text-[#6f5a43]">
                     <ShieldIcon className="h-3.5 w-3.5 shrink-0 text-[#c08a2e]" />
                     <span className="truncate">{t.footer}</span>
-                    <span title={t.privacy} aria-label={t.privacy} className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[#6b1420]">
+                    <span title={t.privacy} aria-label={t.privacy} className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[#5a3a18]">
                       <InfoIcon className="h-3.5 w-3.5" />
                     </span>
                     {/* Notification chime on/off (remembered in this browser) */}
@@ -3535,7 +3545,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
                       title={muted ? t.soundOff : t.soundOn}
                       aria-label={muted ? t.soundOff : t.soundOn}
                       aria-pressed={!muted}
-                      className="flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#6b1420] transition hover:bg-[#fbecd2]"
+                      className="flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#5a3a18] transition hover:bg-[#fbecd2]"
                     >
                       <BellIcon off={muted} className="h-3.5 w-3.5" />
                     </button>
@@ -3550,7 +3560,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
             type="button"
             onClick={closeChat}
             aria-label="Close chat"
-            className="mv-chat-in fixed right-6 bottom-5 z-[1000] hidden h-14 w-14 cursor-pointer items-center justify-center rounded-full bg-[linear-gradient(135deg,#8f2433,#560d18)] text-white shadow-[0_8px_20px_rgba(90,14,25,0.4)] ring-2 ring-[#e8b85a]/70 transition hover:scale-105 sm:flex"
+            className="mv-chat-in fixed right-6 bottom-5 z-[1000] hidden h-14 w-14 cursor-pointer items-center justify-center rounded-full bg-[linear-gradient(135deg,#80572b,#21130D)] text-white shadow-[0_8px_20px_rgba(33,19,13,0.4)] ring-2 ring-[#e8b85a]/70 transition hover:scale-105 sm:flex"
           >
             <CloseIcon className="h-6 w-6" />
           </button>
