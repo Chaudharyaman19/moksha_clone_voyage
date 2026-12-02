@@ -11,7 +11,7 @@ import { useRouter } from "next/navigation";
 import { imageOrFallback, useWebsiteSection } from "@/components/website/WebsiteContentContext";
 import { donationCauseCode, donationPageSections } from "@/lib/donationPageContent";
 import type { LandingSectionContent, LandingSectionItem } from "@/lib/landingContent";
-import { loadDonationDraft, saveDonationDraft } from "@/lib/donationDraft";
+import { clearDonationDraft, loadDonationDraft, saveDonationDraft } from "@/lib/donationDraft";
 
 const money = (amount: number) => `₹${amount.toLocaleString("en-IN")}`;
 const defaults = (key: string) => donationPageSections.find((section) => section.key === key)!;
@@ -67,10 +67,12 @@ export default function Donation() {
   const [amountMode, setAmountMode] = useState<"suggested" | "custom">("suggested");
   const [draftAmount, setDraftAmount] = useState("");
   const [customAmount, setCustomAmount] = useState("");
+  const [otherRemark, setOtherRemark] = useState("");
   const [customSelected, setCustomSelected] = useState(false);
   const [choosingPackage, setChoosingPackage] = useState(false);
   const [amountError, setAmountError] = useState("");
-  const [showForm, setShowForm] = useState(false);
+  const [showForm, setShowForm] = useState(true);
+  const [hydrated, setHydrated] = useState(false);
   const [frequency, setFrequency] = useState<"once" | "monthly">("once");
   const [anonymous, setAnonymous] = useState(false);
   const [donor, setDonor] = useState({ name: "", phone: "", email: "", pincode: "", pan: "", dedication: "" });
@@ -80,7 +82,7 @@ export default function Donation() {
   const dialog = useRef<HTMLDialogElement>(null);
   const formCard = useRef<HTMLElement>(null);
   const submitGuard = useRef(false);
-  const amount = customSelected ? Number(customAmount) : selected?.price ?? 0;
+  const amount = selected && !customSelected ? selected.price : Number(customAmount);
   const panRequired = amount > 1100;
   const draftValue = amountMode === "suggested" ? pending?.price ?? 0 : Number(draftAmount);
 
@@ -101,9 +103,9 @@ export default function Donation() {
   };
   const openPackageChooser = () => {
     setChoosingPackage(true);
-    setPending(selected);
-    setAmountMode(customSelected ? "custom" : "suggested");
-    setDraftAmount(customSelected ? customAmount : "");
+    setPending(selected ?? OTHER_PACKAGE);
+    setAmountMode(selected && !customSelected && selected.price > 0 ? "suggested" : "custom");
+    setDraftAmount(customSelected || !selected ? customAmount : "");
     setAmountError("");
   };
   const choosePackage = (sewa: SewaPackage) => {
@@ -134,41 +136,52 @@ export default function Donation() {
     setDonor((previous) => ({ ...previous, [name]: value }));
   };
 
-  // "Edit Details" / "Back to Donation Form" se aane par form ko pichhle data se bhar do
+  // Sirf "Edit Details" / "Back to Donation Form" (?edit=1) se aane par pichhla draft bharo; normal refresh par draft clear karo
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const isEdit = params.has("edit");
+    if (!isEdit) {
+      clearDonationDraft();
+      setHydrated(true);
+      return;
+    }
     const draft = loadDonationDraft();
     const sewa = draft && [...mainPackages, ...postPackages, OTHER_PACKAGE].find((item) => item.id === draft.sewaId);
-    if (!draft || !sewa) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- sessionStorage sirf browser me milta hai, isliye mount ke baad hi padh sakte hain
+    setHydrated(true);
+    if (!draft || !sewa) return;
     setSelected(sewa); setCustomAmount(draft.customAmount); setCustomSelected(draft.customSelected);
+    if (sewa.id === "other" && draft.sewaTitle.startsWith("Other - ")) setOtherRemark(draft.sewaTitle.slice(8));
     setFrequency(draft.frequency); setAnonymous(draft.anonymous); setDonor(draft.donor); setShowForm(true);
-    if (new URLSearchParams(window.location.search).has("edit") || window.location.hash === "#donate-form") {
-      requestAnimationFrame(() => formCard.current?.scrollIntoView({ block: "start" }));
-    }
+    requestAnimationFrame(() => formCard.current?.scrollIntoView({ block: "start" }));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- sirf page load par ek baar
   }, []);
 
   // Form me jo bhi bhara hai, use har change par yaad rakho (Back, refresh ya Donate link se wapas aane par bhi bhara mile)
   useEffect(() => {
-    if (!showForm || !selected) return;
+    if (!hydrated || !showForm || (!selected && !customAmount)) return;
+    const activePackage = selected ?? OTHER_PACKAGE;
+    const sewaTitle = activePackage.id === "other" && otherRemark.trim() ? `Other - ${otherRemark.trim()}` : activePackage.title;
     saveDonationDraft({
-      sewaId: selected.id, sewaTitle: selected.title, sewaPrice: selected.price, cause: selected.code,
-      amount, customAmount, customSelected, frequency, anonymous, donor,
+      sewaId: activePackage.id, sewaTitle, sewaPrice: activePackage.price, cause: activePackage.code,
+      amount, customAmount, customSelected: customSelected || !selected, frequency, anonymous, donor,
     });
-  }, [showForm, selected, amount, customAmount, customSelected, frequency, anonymous, donor]);
+  }, [hydrated, showForm, selected, otherRemark, amount, customAmount, customSelected, frequency, anonymous, donor]);
 
   const submitDonation = (event: FormEvent) => {
     event.preventDefault();
     if (submitGuard.current || !anonymous) return;
-    if (!selected || amount < 50 || !Number.isFinite(amount)) { setStatus({ type: "error", message: c("minimum") }); return; }
+    if (amount < 50 || !Number.isFinite(amount)) { setStatus({ type: "error", message: c("minimum") }); return; }
     if (panRequired && !donor.pan.trim()) {
       setStatus({ type: "error", message: "PAN is required for donations above ₹1,100." });
       return;
     }
+    const activePackage = selected ?? OTHER_PACKAGE;
+    const sewaTitle = activePackage.id === "other" && otherRemark.trim() ? `Other - ${otherRemark.trim()}` : activePackage.title;
     submitGuard.current = true; setBusy(true); setStatus(null);
     saveDonationDraft({
-      sewaId: selected.id, sewaTitle: selected.title, sewaPrice: selected.price, cause: selected.code,
-      amount, customAmount, customSelected, frequency, anonymous, donor,
+      sewaId: activePackage.id, sewaTitle, sewaPrice: activePackage.price, cause: activePackage.code,
+      amount, customAmount, customSelected: customSelected || !selected, frequency, anonymous, donor,
     });
     router.push("/donation/review");
   };
@@ -196,11 +209,13 @@ export default function Donation() {
     </section>
   );
   const fullCremation = selected?.title.toLowerCase().includes("antim sanskar") && amount >= selected.price;
-  const impactDescription = fullCremation
-    ? `Your ${money(amount)} can fund one complete Hindu cremation for an unclaimed person after official authorisation.`
-    : selected && selected.price > 0 && amount < selected.price
-      ? `Your ${money(amount)} helps towards ${selected.title}. A smaller donation helps towards the cost.`
-      : selected?.subtitle?.replaceAll("{amount}", money(amount)) || `Your ${money(amount)} supports ${selected?.title || "dignified last-rites assistance"}.`;
+  const impactDescription = amount <= 0
+    ? "Select a Sewa or enter an amount to support dignified last-rites assistance."
+    : fullCremation
+      ? `Your ${money(amount)} can fund one complete Hindu cremation for an unclaimed person after official authorisation.`
+      : selected && selected.price > 0 && amount < selected.price
+        ? `Your ${money(amount)} helps towards ${selected.title}. A smaller donation helps towards the cost.`
+        : selected?.subtitle?.replaceAll("{amount}", money(amount)) || `Your ${money(amount)} supports ${selected?.title || "dignified last-rites assistance"}.`;
 
   return <div id="donation-page" data-no-accent>
     <Topbar /><Navbar />
@@ -217,27 +232,43 @@ export default function Donation() {
       {renderPackages(causes, mainPackages, "choose-sewa", "Sacred Farewell")}
       {renderPackages(rites, postPackages, "post-cremation-sewa", "Sacred Rites")}
 
-      {showForm && selected && <section id="donate-form" ref={formCard} className="dn-donationSection" aria-labelledby="donation-form-heading">
+      {showForm && <section id="donate-form" ref={formCard} className="dn-donationSection" aria-labelledby="donation-form-heading">
         <div className="dn-container dn-formGrid"><div className="dn-formCard">
           <div className="dn-formEyebrow">{f("eyebrow")}</div><h2 id="donation-form-heading"><AccentTitle text={f("title")} accent="Their Dignity" /></h2>
-          <div className="dn-selection"><div><small>Selected Sewa</small><strong>{selected.title}</strong><span className="dn-selectedAmount" aria-live="polite">{amount > 0 ? money(amount) : "Enter an amount"}</span></div><button type="button" className="dn-changeSewa" onClick={openPackageChooser} aria-haspopup="dialog">{f("change")}</button></div>
+          <div className="dn-selection">
+            <div>
+              <small>Selected Sewa</small>
+              <strong>{selected ? (selected.id === "other" && otherRemark.trim() ? `${selected.title} / ${otherRemark.trim()}` : selected.title) : "No Sewa Selected"}</strong>
+              <span className="dn-selectedAmount" aria-live="polite">{amount > 0 ? money(amount) : "Enter an amount"}</span>
+            </div>
+            <button type="button" className="dn-changeSewa" onClick={openPackageChooser} aria-haspopup="dialog">Select Sewa</button>
+          </div>
           <form onSubmit={submitDonation}>
             <fieldset className="dn-frequency"><legend>{f("frequency")}</legend><div>{(["once", "monthly"] as const).map((value) => <button type="button" key={value} aria-pressed={frequency === value} className={frequency === value ? "dn-activeFrequency" : ""} onClick={() => setFrequency(value)}>{f(value)}</button>)}</div></fieldset>
             <div className="dn-fieldGrid">
-              {customSelected && <label htmlFor="donation-custom" className="dn-customFormAmount">Custom Amount *<input id="donation-custom" inputMode="numeric" value={customAmount} onChange={(event) => setCustomAmount(event.target.value.replace(/\D/g, "").slice(0, 7))} required placeholder={f("customPlaceholder")} /></label>}
+              {customSelected ? (
+                <label htmlFor="donation-custom">Custom Amount *<input id="donation-custom" inputMode="numeric" value={customAmount} onChange={(event) => setCustomAmount(event.target.value.replace(/\D/g, "").slice(0, 7))} required placeholder={f("customPlaceholder")} /></label>
+              ) : selected ? (
+                <label htmlFor="donation-amount">Donation Amount<input id="donation-amount" value={money(selected.price)} readOnly /></label>
+              ) : (
+                <>
+                  <label htmlFor="donation-amount">Donation Amount<input id="donation-amount" value="" readOnly placeholder="Select a Sewa" /></label>
+                  <label htmlFor="donation-custom">Custom Amount *<input id="donation-custom" inputMode="numeric" value={customAmount} onChange={(event) => setCustomAmount(event.target.value.replace(/\D/g, "").slice(0, 7))} required placeholder={f("customPlaceholder")} /></label>
+                </>
+              )}
               <label htmlFor="donation-name">{f("name")}<input id="donation-name" name="name" autoComplete="name" value={donor.name} onChange={(event) => updateDonor("name", event.target.value)} required minLength={2} maxLength={60} pattern="[A-Za-z][A-Za-z .'\-]*[A-Za-z.]" title="Enter your name using letters only" placeholder={f("namePlaceholder")} /></label>
               <label htmlFor="donation-phone">{f("phone")}<input id="donation-phone" name="phone" type="tel" inputMode="numeric" autoComplete="tel-national" value={donor.phone} onChange={(event) => updateDonor("phone", event.target.value)} required pattern="[6-9][0-9]{9}" title="Enter a valid 10-digit Indian mobile number" maxLength={10} placeholder={f("phonePlaceholder")} /></label>
               <label htmlFor="donation-email">{f("email")}<input id="donation-email" name="email" type="email" autoComplete="email" value={donor.email} onChange={(event) => updateDonor("email", event.target.value)} required maxLength={254} placeholder={f("emailPlaceholder")} /></label>
               <label htmlFor="donation-pincode">{f("pincode")}<input id="donation-pincode" name="pincode" inputMode="numeric" autoComplete="postal-code" value={donor.pincode} onChange={(event) => updateDonor("pincode", event.target.value)} pattern="[0-9]{6}" title="Enter a valid 6-digit PIN code" maxLength={6} placeholder={f("pincodePlaceholder")} /></label>
               <label htmlFor="donation-pan">{panRequired ? "PAN *" : f("pan")}<input id="donation-pan" name="pan" value={donor.pan} onChange={(event) => updateDonor("pan", event.target.value)} required={panRequired} pattern="[A-Z]{5}[0-9]{4}[A-Z]" title={panRequired ? "PAN is required for donations above ₹1,100. Enter a valid PAN." : "Enter a valid PAN, for example ABCDE1234F"} maxLength={10} placeholder={f("panPlaceholder")} /></label>
-              <label htmlFor="donation-dedication">{f("dedication")}<input id="donation-dedication" name="dedication" value={donor.dedication} onChange={(event) => updateDonor("dedication", event.target.value)} maxLength={60} placeholder={f("dedicationPlaceholder")} /></label>
+              <label htmlFor="donation-dedication" className={selected || customSelected ? "dn-customFormAmount" : undefined}>{f("dedication")}<input id="donation-dedication" name="dedication" value={donor.dedication} onChange={(event) => updateDonor("dedication", event.target.value)} maxLength={60} placeholder={f("dedicationPlaceholder")} /></label>
             </div>
             <label className="dn-anonymous"><input type="checkbox" required checked={anonymous} onChange={(event) => setAnonymous(event.target.checked)} />{f("anonymous")}</label>
             {status && <p role={status.type === "error" ? "alert" : "status"} className={status.type === "error" ? "dn-error" : "dn-success"}>{status.message}</p>}
             <button type="submit" className="dn-paymentButton" disabled={busy || !anonymous} aria-busy={busy}>{busy ? f("processing") : f("submit")}<ArrowRight aria-hidden="true" /></button>
           </form>
         </div><div className="dn-impactColumn">
-          <div className="dn-impactCard"><div className="dn-impactIcon"><HandHeart aria-hidden="true" /></div><div><div className="dn-impactEyebrow">{f("impactLabel")}</div><h3>{fullCremation ? f("impactTitle") : f("partialTitle")}</h3><p>{impactDescription}{frequency === "monthly" ? ` ${f("monthlySuffix")}` : ""}</p><ul>{(fullCremation ? selected.features?.slice(0, 2) : selected.features)?.map((feature, index) => <li key={`impact-${index}`}><Check aria-hidden="true" />{feature}</li>)}</ul></div></div>
+          <div className="dn-impactCard"><div className="dn-impactIcon"><HandHeart aria-hidden="true" /></div><div><div className="dn-impactEyebrow">{f("impactLabel")}</div><h3>{fullCremation ? f("impactTitle") : f("partialTitle")}</h3><p>{impactDescription}{frequency === "monthly" ? ` ${f("monthlySuffix")}` : ""}</p><ul>{(fullCremation ? selected?.features?.slice(0, 2) : selected?.features)?.map((feature, index) => <li key={`impact-${index}`}><Check aria-hidden="true" />{feature}</li>)}</ul></div></div>
           <div className="dn-reassurance"><div><span><FileText aria-hidden="true" /></span><div><h3>{f("receiptTitle")}</h3><p>{f("receiptDescription")}</p></div></div><div><span><ShieldCheck aria-hidden="true" /></span><div><h3>{f("securityTitle")}</h3><p>{f("securityDescription")}</p></div></div></div>
           <figure className="dn-closingPhoto"><div><Image src={imageOrFallback(f("image"), "/assets/donation/sewa-team.webp")} alt={f("imageAlt")} fill quality={100} sizes="(max-width: 1023px) 100vw, 50vw" /></div><figcaption>{f("caption")}</figcaption></figure>
         </div></div>
@@ -247,11 +278,11 @@ export default function Donation() {
     <dialog ref={dialog} className="dn-contributionDialog" style={choosingPackage ? { width: "min(680px, calc(100% - 24px))" } : undefined} aria-labelledby="contribution-title" onCancel={() => setPending(null)} onClick={(event) => { if (event.target === event.currentTarget) setPending(null); }}>
       {pending && <form onSubmit={continueContribution} className="dn-contributionForm" style={choosingPackage ? { padding: "22px 20px 18px" } : undefined}>
         <button type="button" onClick={() => setPending(null)} className="dn-closeDialog" aria-label={c("close")}><X /></button>
-        <h2 id="contribution-title">{choosingPackage ? "Change Sewa" : <AccentTitle text={c("title")} accent="Contribution" />}</h2>
+        <h2 id="contribution-title">{choosingPackage ? "Select Sewa" : <AccentTitle text={c("title")} accent="Contribution" />}</h2>
         {choosingPackage ? <fieldset className="dn-sewaChoices" style={{ border: 0, minWidth: 0, padding: 0, margin: "0 0 14px", textAlign: "left" }}>
           <legend style={{ fontSize: 14, marginBottom: 10 }}>Select a Sewa package or Other</legend>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 250px), 1fr))", gap: 8 }}>
-            {[...mainPackages, ...postPackages, OTHER_PACKAGE].map((sewa) => <label
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 250px), 1fr))", gap: 8, alignItems: "stretch" }}>
+            {[...mainPackages, ...postPackages].map((sewa) => <label
               key={`choice-${sewa.id}`}
               className={pending.id === sewa.id ? "dn-sewaChoiceSelected" : ""}
               style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0, minHeight: 54, padding: "8px 11px", border: `1px solid ${pending.id === sewa.id ? "#c89957" : "#dfd2c2"}`, borderRadius: 9, background: pending.id === sewa.id ? "#f8e8ce" : "#fffaf5", cursor: "pointer" }}
@@ -259,15 +290,30 @@ export default function Donation() {
               <input type="radio" name="sewa-package" checked={pending.id === sewa.id} onChange={() => choosePackage(sewa)} style={{ flexShrink: 0, width: 17, height: 17, accentColor: "#896337" }} />
               <span style={{ display: "flex", flexDirection: "column", gap: 3, minWidth: 0, fontSize: 13, lineHeight: 1.3 }}>
                 <span>{sewa.title}</span>
-                <small style={{ display: "block", color: "#80572b", fontSize: 12 }}>{sewa.price ? money(sewa.price) : sewa.id === "other" ? "Custom amount" : c("any")}</small>
+                <small style={{ display: "block", color: "#80572b", fontSize: 12 }}>{sewa.price ? money(sewa.price) : c("any")}</small>
               </span>
             </label>)}
+            <div style={{ gridColumn: "1 / -1", display: "flex", flexWrap: "wrap", alignItems: "flex-end", gap: 8, width: "100%" }}>
+              <label
+                key={`choice-${OTHER_PACKAGE.id}`}
+                className={pending.id === OTHER_PACKAGE.id ? "dn-sewaChoiceSelected" : ""}
+                style={{ flex: "0 1 160px", display: "flex", alignItems: "center", gap: 8, minWidth: 0, minHeight: 42, padding: "4px 10px", border: `1px solid ${pending.id === OTHER_PACKAGE.id ? "#c89957" : "#dfd2c2"}`, borderRadius: 9, background: pending.id === OTHER_PACKAGE.id ? "#f8e8ce" : "#fffaf5", cursor: "pointer" }}
+              >
+                <input type="radio" name="sewa-package" checked={pending.id === OTHER_PACKAGE.id} onChange={() => choosePackage(OTHER_PACKAGE)} style={{ flexShrink: 0, width: 16, height: 16, accentColor: "#896337" }} />
+                <span style={{ display: "flex", flexDirection: "column", gap: 1, minWidth: 0, fontSize: 13, lineHeight: 1.15 }}>
+                  <span>{OTHER_PACKAGE.title}</span>
+                  <small style={{ display: "block", marginTop: 0, color: "#80572b", fontSize: 11 }}>Custom amount</small>
+                </span>
+              </label>
+              {amountMode === "custom" && <label className="dn-customContribution" htmlFor="contribution-custom" style={{ flex: "1 1 150px", width: "100%", margin: 0, padding: 0, border: "none", background: "transparent", display: "flex", flexDirection: "column", alignItems: "stretch", justifyContent: "flex-end", gap: 2, fontSize: 11, lineHeight: 1.1, cursor: "default" }}><span>{c("other")}</span><input id="contribution-custom" inputMode="numeric" value={draftAmount} onChange={(event) => { setDraftAmount(event.target.value.replace(/\D/g, "").slice(0, 7)); setAmountError(""); }} placeholder={c("placeholder")} style={{ width: "100%", minHeight: 30, height: 30, padding: "3px 10px", fontSize: 13 }} /></label>}
+              {pending.id === OTHER_PACKAGE.id && <label className="dn-customContribution" htmlFor="contribution-remark" style={{ flex: "1 1 180px", width: "100%", margin: 0, padding: 0, border: "none", background: "transparent", display: "flex", flexDirection: "column", alignItems: "stretch", justifyContent: "flex-end", gap: 2, fontSize: 11, lineHeight: 1.1, cursor: "default" }}><span>Remark</span><input id="contribution-remark" type="text" value={otherRemark} onChange={(event) => setOtherRemark(event.target.value.slice(0, 80))} placeholder="Which sewa (optional)" style={{ width: "100%", minHeight: 30, height: 30, padding: "3px 10px", fontSize: 13 }} /></label>}
+            </div>
           </div>
         </fieldset> : <><h3>{pending.title}</h3><div className="dn-amountOptions">
           {pending.price > 0 && <label className={amountMode === "suggested" ? "dn-chosenAmount" : ""}><input type="radio" name="contribution-amount" checked={amountMode === "suggested"} onChange={() => { setAmountMode("suggested"); setAmountError(""); }} /><span><strong>{money(pending.price)}</strong><small>{c("suggested")}</small></span></label>}
           <label className={amountMode === "custom" ? "dn-chosenAmount" : ""}><input type="radio" name="contribution-amount" checked={amountMode === "custom"} onChange={() => { setAmountMode("custom"); setAmountError(""); }} /><strong>{pending.price ? c("other") : c("any")}</strong></label>
         </div></>}
-        {amountMode === "custom" && <label className="dn-customContribution" htmlFor="contribution-custom">{c("other")}<input id="contribution-custom" inputMode="numeric" value={draftAmount} onChange={(event) => { setDraftAmount(event.target.value.replace(/\D/g, "").slice(0, 7)); setAmountError(""); }} placeholder={c("placeholder")} /></label>}
+        {!choosingPackage && amountMode === "custom" && <label className="dn-customContribution" htmlFor="contribution-custom">{c("other")}<input id="contribution-custom" inputMode="numeric" value={draftAmount} onChange={(event) => { setDraftAmount(event.target.value.replace(/\D/g, "").slice(0, 7)); setAmountError(""); }} placeholder={c("placeholder")} /></label>}
         {!choosingPackage && <><p className="dn-contributionExplanation">{pending.price === 11000 ? `${money(pending.price)} supports one complete cremation after official authorisation.` : pending.subtitle?.replaceAll("{amount}", money(draftValue || pending.price)) || pending.description}</p>
         <p className="dn-partialNote">{c("partial")}</p></>}{amountError && <p role="alert" className="dn-error">{amountError}</p>}
         <button type="submit" className="dn-continueButton">{draftValue > 0 ? c("continue").replace("{amount}", money(draftValue)) : c("continueEmpty")}</button>{!choosingPackage && <p className="dn-noPayment">{c("note")}</p>}

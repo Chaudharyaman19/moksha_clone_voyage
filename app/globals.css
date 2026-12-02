@@ -1079,7 +1079,9 @@ body:has(.landing-typo) .footer-presence::before {
 #donation-page :is(.dn-main,.dn-contributionDialog) button { cursor:pointer; }
 #donation-page :is(.dn-main,.dn-contributionDialog) button:disabled { cursor:wait; opacity:.65; }
 #donation-page :is(.dn-main,.dn-contributionDialog) a { color:inherit; text-decoration:none; }
-#donation-page :is(.dn-main,.dn-contributionDialog) :is(button,a,input):focus-visible { outline:3px solid #bb8847; outline-offset:4px; }
+#donation-page :is(.dn-main,.dn-contributionDialog) :is(button,a,input:not(#contribution-custom):not(#contribution-remark)):focus-visible { outline:3px solid #bb8847; outline-offset:4px; }
+#donation-page .dn-contributionDialog :is(#contribution-custom,#contribution-remark):focus,
+#donation-page .dn-contributionDialog :is(#contribution-custom,#contribution-remark):focus-visible { outline:none; border-color:#bb8847; box-shadow:0 0 0 1px #bb8847; }
 .dn-container { width:min(1480px,89%); margin-inline:auto; }
 .dn-headerContainer { width:min(1480px,88%); margin-inline:auto; }
 .dn-textLink:hover { color:var(--brown); }
