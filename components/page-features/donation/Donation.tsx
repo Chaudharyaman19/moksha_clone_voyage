@@ -268,10 +268,10 @@ export default function Donation() {
             <button type="submit" className="dn-paymentButton" disabled={busy || !anonymous} aria-busy={busy}>{busy ? f("processing") : f("submit")}<ArrowRight aria-hidden="true" /></button>
           </form>
         </div><div className="dn-impactColumn">
-            <div className="dn-impactCard"><div className="dn-impactIcon"><HandHeart aria-hidden="true" /></div><div><div className="dn-impactEyebrow">{f("impactLabel")}</div><h3>{fullCremation ? f("impactTitle") : f("partialTitle")}</h3><p>{impactDescription}{frequency === "monthly" ? ` ${f("monthlySuffix")}` : ""}</p><ul>{(fullCremation ? selected?.features?.slice(0, 2) : selected?.features)?.map((feature, index) => <li key={`impact-${index}`}><Check aria-hidden="true" />{feature}</li>)}</ul></div></div>
-            <div className="dn-reassurance"><div><span><FileText aria-hidden="true" /></span><div><h3>{f("receiptTitle")}</h3><p>{f("receiptDescription")}</p></div></div><div><span><ShieldCheck aria-hidden="true" /></span><div><h3>{f("securityTitle")}</h3><p>{f("securityDescription")}</p></div></div></div>
-            <figure className="dn-closingPhoto"><div><Image src={imageOrFallback(f("image"), "/assets/donation/sewa-team.webp")} alt={f("imageAlt")} fill quality={100} sizes="(max-width: 1023px) 100vw, 50vw" /></div><figcaption>{f("caption")}</figcaption></figure>
-          </div></div>
+          <div className="dn-impactCard"><div className="dn-impactIcon"><HandHeart aria-hidden="true" /></div><div><div className="dn-impactEyebrow">{f("impactLabel")}</div><h3>{fullCremation ? f("impactTitle") : f("partialTitle")}</h3><p>{impactDescription}{frequency === "monthly" ? ` ${f("monthlySuffix")}` : ""}</p><ul>{(fullCremation ? selected?.features?.slice(0, 2) : selected?.features)?.map((feature, index) => <li key={`impact-${index}`}><Check aria-hidden="true" />{feature}</li>)}</ul></div></div>
+          <div className="dn-reassurance"><div><span><FileText aria-hidden="true" /></span><div><h3>{f("receiptTitle")}</h3><p>{f("receiptDescription")}</p></div></div><div><span><ShieldCheck aria-hidden="true" /></span><div><h3>{f("securityTitle")}</h3><p>{f("securityDescription")}</p></div></div></div>
+          <figure className="dn-closingPhoto"><div><Image src={imageOrFallback(f("image"), "/assets/donation/sewa-team.webp")} alt={f("imageAlt")} fill quality={100} sizes="(max-width: 1023px) 100vw, 50vw" /></div><figcaption>{f("caption")}</figcaption></figure>
+        </div></div>
       </section>}
     </main>
     <Footer />
@@ -315,7 +315,7 @@ export default function Donation() {
         </div></>}
         {!choosingPackage && amountMode === "custom" && <label className="dn-customContribution" htmlFor="contribution-custom">{c("other")}<input id="contribution-custom" inputMode="numeric" value={draftAmount} onChange={(event) => { setDraftAmount(event.target.value.replace(/\D/g, "").slice(0, 7)); setAmountError(""); }} placeholder={c("placeholder")} /></label>}
         {!choosingPackage && <><p className="dn-contributionExplanation">{pending.price === 11000 ? `${money(pending.price)} supports one complete cremation after official authorisation.` : pending.subtitle?.replaceAll("{amount}", money(draftValue || pending.price)) || pending.description}</p>
-          <p className="dn-partialNote">{c("partial")}</p></>}{amountError && <p role="alert" className="dn-error">{amountError}</p>}
+        <p className="dn-partialNote">{c("partial")}</p></>}{amountError && <p role="alert" className="dn-error">{amountError}</p>}
         <button type="submit" className="dn-continueButton">{draftValue > 0 ? c("continue").replace("{amount}", money(draftValue)) : c("continueEmpty")}</button>{!choosingPackage && <p className="dn-noPayment">{c("note")}</p>}
       </form>}
     </dialog>
