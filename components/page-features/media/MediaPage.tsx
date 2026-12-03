@@ -159,9 +159,8 @@ function CoverageCard({
         <button
           type="button"
           onClick={onOpen}
-          className={`mt-auto inline-flex w-fit items-center gap-1.5 pt-2.5 text-[14px] font-bold text-[#08244D] hover:text-[#C7851B] ${
-            variant === "print" ? "underline decoration-[1.5px] underline-offset-4" : ""
-          }`}
+          className={`mt-auto inline-flex w-fit items-center gap-1.5 pt-2.5 text-[14px] font-bold text-[#08244D] hover:text-[#C7851B] ${variant === "print" ? "underline decoration-[1.5px] underline-offset-4" : ""
+            }`}
         >
           {item.ctaLabel}
           {variant !== "print" && (
@@ -578,11 +577,20 @@ export default function MediaPage() {
                       {group.badge}
                     </span>
                   </div>
-                  <OutlineButton
-                    onClick={() => setArchiveModal({ title: group.archiveTitle, badge: group.badge, items: group.items })}
-                  >
-                    {group.button}
-                  </OutlineButton>
+                  {group.id === "newspapers" ? (
+                    <Link
+                      href="/moksha-in-the-newspapers#newspaper-reports"
+                      className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#08244D]/55 bg-white px-4 py-1.5 text-[13px] font-semibold text-[#08244D] transition hover:bg-[#F4F7FB]"
+                    >
+                      {group.button}
+                    </Link>
+                  ) : (
+                    <OutlineButton
+                      onClick={() => setArchiveModal({ title: group.archiveTitle, badge: group.badge, items: group.items })}
+                    >
+                      {group.button}
+                    </OutlineButton>
+                  )}
                 </div>
 
                 <div className="mt-3.5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -774,11 +782,10 @@ export default function MediaPage() {
                       key={tab.id}
                       type="button"
                       onClick={() => setSocialKind(tab.id as "all" | "video" | "post")}
-                      className={`h-8 rounded-full px-4 text-[13px] font-semibold transition ${
-                        active
-                          ? "bg-[#0A2A5E] text-white"
-                          : "border border-[#C9D5E5] bg-[#F3F6FA] text-[#08244D] hover:border-[#08244D]"
-                      }`}
+                      className={`h-8 rounded-full px-4 text-[13px] font-semibold transition ${active
+                        ? "bg-[#0A2A5E] text-white"
+                        : "border border-[#C9D5E5] bg-[#F3F6FA] text-[#08244D] hover:border-[#08244D]"
+                        }`}
                     >
                       {tab.label}
                     </button>
@@ -814,9 +821,8 @@ export default function MediaPage() {
                   className="flex min-w-0 flex-col overflow-hidden rounded-[10px] border border-[#D5DEEA] bg-white shadow-[0_4px_12px_rgba(8,36,77,0.06)]"
                 >
                   <div
-                    className={`relative w-full ${
-                      COMPACT_SOCIAL_IDS.has(post.id) ? "aspect-[554/200]" : "aspect-[554/212]"
-                    }`}
+                    className={`relative w-full ${COMPACT_SOCIAL_IDS.has(post.id) ? "aspect-[554/200]" : "aspect-[554/212]"
+                      }`}
                   >
                     <Image
                       src={post.image}
