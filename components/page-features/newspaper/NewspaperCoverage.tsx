@@ -24,7 +24,7 @@ const REPORTS: NewspaperReport[] = [
     dateLabel: "23 Nov 2026",
     language: "Hindi",
     headline: "Advance funeral planning at the Delhi trade fair",
-    image: "/images/newspaper/card-1-trade-fair.jpg",
+    image: "/images/newspaper/card-1-trade-fair.webp?v=2",
     summary:
       "At the Delhi trade fair, visitors engaged with the Moksha Voyage pavilion to learn how structured advance funeral planning and dignified last-rites support relieve families from last-minute stress.",
   },
@@ -34,7 +34,7 @@ const REPORTS: NewspaperReport[] = [
     dateLabel: "23 Nov 2026",
     language: "Hindi",
     headline: "A closer look at last rites assistance packages",
-    image: "/images/newspaper/card-2-consultation.jpg",
+    image: "/images/newspaper/card-2-consultation.webp?v=2",
     summary:
       "Dainik Jagran examined how Moksha Voyage and Moksha Sewa structure transparent last-rites assistance packages, covering ambulance transport, priest coordination, samagri, and ritual guidance.",
   },
@@ -45,7 +45,7 @@ const REPORTS: NewspaperReport[] = [
     isUpdated: true,
     language: "Hindi",
     headline: "A Delhi startup offers advance funeral arrangements",
-    image: "/images/newspaper/card-3-laptop-desk.jpg",
+    image: "/images/newspaper/card-3-laptop-desk.webp?v=2",
     summary:
       "Jansatta profiled how a Delhi-based initiative brings compassionate end-of-life planning online, helping families document wishes and arrange dignified rituals with clarity.",
   },
@@ -55,9 +55,9 @@ const REPORTS: NewspaperReport[] = [
     dateLabel: "24 Nov 2026",
     language: "Hindi",
     headline: "Support from the final journey to Pind Daan",
-    image: "/images/newspaper/card-4-pind-daan.jpg",
+    image: "/images/newspaper/card-4-pind-daan.webp?v=2",
     summary:
-      "Amrit Vichar highlighted end-to-end ritual support—from respectful cremation coordination to Asthi Visarjan and Pind Daan ceremonies along sacred river ghats.",
+      "Amrit Vichar highlighted end-of-end ritual support—from respectful cremation coordination to Asthi Visarjan and Pind Daan ceremonies along sacred river ghats.",
   },
   {
     id: "planning-funeral-arrangements-in-advance",
@@ -66,7 +66,7 @@ const REPORTS: NewspaperReport[] = [
     isUpdated: true,
     language: "English",
     headline: "Planning funeral arrangements in advance",
-    image: "/images/newspaper/card-5-signing-document.jpg",
+    image: "/images/newspaper/card-5-signing-document.webp?v=2",
     summary:
       "Hindustan Times covered the growing awareness around advance funeral planning in India, noting how documented preferences help families honour loved ones with calm and dignity.",
   },
@@ -76,7 +76,7 @@ const REPORTS: NewspaperReport[] = [
     dateLabel: "27 Nov 2026",
     language: "English",
     headline: "Advance funeral planning and support packages",
-    image: "/images/newspaper/card-6-times-laptop.jpg",
+    image: "/images/newspaper/card-6-times-laptop.webp?v=2",
     summary:
       "The Times of India reported on Moksha Voyage and Moksha Sewa support packages integrating 24x7 ambulance dispatch, ritual essentials, and family assistance under one roof.",
   },
@@ -87,7 +87,7 @@ const REPORTS: NewspaperReport[] = [
     isUpdated: true,
     language: "English",
     headline: "How Moksha Voyage approaches advance planning",
-    image: "/images/newspaper/card-7-polo-consultation.jpg",
+    image: "/images/newspaper/card-7-polo-consultation.webp?v=2",
     summary:
       "Education Times spoke with advisors on how empathetic conversations help senior citizens and families prepare practical, culturally respectful last-rites plans ahead of time.",
   },
@@ -98,7 +98,7 @@ const REPORTS: NewspaperReport[] = [
     isUpdated: true,
     language: "English",
     headline: "Advance funeral arrangements draw public reaction",
-    image: "/images/newspaper/card-8-tv-interview.jpg",
+    image: "/images/newspaper/card-8-tv-interview.webp?v=2",
     summary:
       "Free Press Journal documented public conversations and media interviews surrounding advance funeral planning, noting strong interest from families seeking dependable support.",
   },
@@ -108,7 +108,7 @@ const REPORTS: NewspaperReport[] = [
     dateLabel: "27 Nov 2026",
     language: "English",
     headline: "From cremation to Shraddh arrangements",
-    image: "/images/newspaper/card-9-cremation-pavilion.jpg",
+    image: "/images/newspaper/card-9-cremation-pavilion.webp?v=2",
     summary:
       "The Daily Jagran detailed how Moksha coordinates traditional Vedic cremation, pandit ji services, and post-cremation Shraddh rituals with complete reverence.",
   },
@@ -119,7 +119,7 @@ const REPORTS: NewspaperReport[] = [
     isUpdated: true,
     language: "Hindi",
     headline: "Moksha Sewa at the Health & Wellness Expo",
-    image: "/images/newspaper/card-10-wellness-expo.jpg",
+    image: "/images/newspaper/card-10-wellness-expo.webp?v=2",
     summary:
       "Amar Ujala featured Moksha Sewa's presence at the Health & Wellness Expo, where volunteers and coordinators shared their humanitarian mission for dignified last rites.",
   },
@@ -190,7 +190,7 @@ export default function NewspaperCoverage() {
       <section className="relative overflow-hidden bg-[#04233B] min-h-[260px] sm:min-h-[300px] flex items-center">
         <div
           className="absolute inset-y-0 right-0 w-full md:w-[68%] bg-cover bg-[position:right_bottom] bg-no-repeat"
-          style={{ backgroundImage: "url('/images/newspaper/hero-newspaper.jpg')" }}
+          style={{ backgroundImage: "url('/images/newspaper/hero-newspaper.webp?v=2')" }}
           aria-hidden="true"
         />
         <div
