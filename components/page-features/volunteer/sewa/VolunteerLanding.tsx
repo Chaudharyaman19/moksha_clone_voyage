@@ -11,7 +11,6 @@ import Footer from "@/components/layout/Footer/FooterNew";
 
 import {
   Eyebrow,
-  SewaLogo,
   StepNumber,
   VOLUNTEER_IMAGES,
   VOLUNTEER_ROUTES,
@@ -183,7 +182,7 @@ export default function VolunteerLanding() {
               alt="Moksha Sewa volunteer holding the hands of an elderly woman and listening to her"
               fill
               priority
-              quality={100}
+              unoptimized
               sizes="(min-width: 1024px) 56vw, 100vw"
               className="object-cover object-[50%_20%]"
             />
@@ -200,18 +199,17 @@ export default function VolunteerLanding() {
 
           <div className="relative mx-auto flex w-full max-w-7xl px-5 pb-8 pt-6 sm:px-8 lg:min-h-[460px] lg:items-center lg:py-12 xl:min-h-[500px]">
             <div className="w-full max-w-[540px] lg:w-[46%]">
-              <p className="text-[14px] font-medium text-[#5A4030] sm:text-[15px]">A Namo Gange Trust initiative</p>
-              <Eyebrow className="mt-2.5">Volunteer with Moksha Sewa</Eyebrow>
-              <h1 className="mt-1.5 text-[30px] font-extrabold leading-[1.08] tracking-[-0.015em] text-[#2C1810] sm:text-[36px] xl:text-[40px]">
+              <Eyebrow>Volunteer with Moksha Sewa</Eyebrow>
+              <h1 className="mt-2 text-[34px] font-extrabold leading-[1.08] tracking-[-0.015em] text-[#2C1810] sm:text-[42px] xl:text-[46px]">
                 Give your time.
                 <br />
                 Help someone say goodbye.
               </h1>
-              <p className="mt-2.5 max-w-[470px] text-[15px] leading-[1.55] text-[#5B4635] sm:text-[16.5px]">
+              <p className="mt-3 max-w-[490px] text-[16.5px] leading-[1.55] text-[#5B4635] sm:text-[18.5px]">
                 Help arrange dignified last rites for those who have no one to do so, and stand beside families facing loss
                 and financial hardship.
               </p>
-              <div className="mt-4 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
+              <div className="mt-5 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
                 <Link href={VOLUNTEER_ROUTES.register} className={primaryButtonClass}>
                   Become a Moksha Sewa Volunteer
                 </Link>
@@ -219,17 +217,16 @@ export default function VolunteerLanding() {
                   Explore Sewa Roles
                 </a>
               </div>
-              <p className="mt-2.5 text-[13px] text-[#7A6553]">Our team will guide you through every step after you apply.</p>
+              <p className="mt-3 text-[14px] text-[#7A6553] sm:text-[15px]">Our team will guide you through every step after you apply.</p>
             </div>
           </div>
         </section>
 
         {/* ── About Moksha Sewa ───────────────────────────────── */}
         <section className="mx-auto w-full max-w-7xl px-5 py-8 sm:px-8 sm:py-9 lg:py-10">
-          <div className="grid items-start gap-6 lg:grid-cols-[1fr_1.05fr] lg:gap-9">
+          <div className="grid items-center gap-6 lg:grid-cols-[1fr_1.05fr] lg:gap-9">
             <div className="min-w-0">
-              <SewaLogo className="h-[60px] w-[76px]" />
-              <Eyebrow className="mt-2">About Moksha Sewa</Eyebrow>
+              <Eyebrow>About Moksha Sewa</Eyebrow>
               <h2 className="mt-1.5 text-[30px] font-extrabold leading-[1.08] text-[#2C1810] sm:text-[36px]">
                 Every farewell
                 <br className="hidden sm:block" /> deserves dignity.
@@ -245,7 +242,7 @@ export default function VolunteerLanding() {
               </p>
             </div>
 
-            <div className="min-w-0 self-start rounded-[16px] border border-[#EBDCC7] bg-[#FBF5EA] p-5 sm:p-6">
+            <div className="min-w-0 rounded-[16px] border border-[#EBDCC7] bg-[#FBF5EA] p-5 sm:p-6">
               <h3 className="text-[22px] font-bold text-[#2C1810] sm:text-[24px]">Who we support</h3>
               <ul className="mt-3 divide-y divide-[#E6D5BE]">
                 {WHO_WE_SUPPORT.map(({ icon: Icon, title, description }) => (
@@ -315,7 +312,7 @@ export default function VolunteerLanding() {
                 src={VOLUNTEER_IMAGES.chairman}
                 alt="Vijay Sharma, Chairman, Namo Gange Trust"
                 fill
-                quality={100}
+                unoptimized
                 sizes="(min-width: 1024px) 430px, 85vw"
                 className="object-contain object-bottom lg:object-right-bottom"
               />
@@ -327,18 +324,23 @@ export default function VolunteerLanding() {
         <section id="sewa-roles" className="relative scroll-mt-28 overflow-hidden bg-gradient-to-br from-[#2C1810] via-[#3A2416] to-[#4E321D] text-white">
           <div aria-hidden className="pointer-events-none absolute -bottom-40 -left-32 h-[420px] w-[420px] rounded-full bg-[#C99A4B]/12 blur-3xl" />
           <div className="relative mx-auto w-full max-w-7xl px-5 py-8 sm:px-8 sm:py-9 lg:py-10">
-            <div className="grid gap-6 lg:grid-cols-[0.88fr_1.12fr] lg:gap-0">
-              <div className="min-w-0 lg:border-r lg:border-white/20 lg:pr-9">
-                <Eyebrow tone="dark" lead>
-                  Volunteer with Moksha Sewa
-                </Eyebrow>
-                <h2 className="mt-2.5 text-[28px] font-extrabold leading-[1.1] text-white sm:text-[34px]">Why volunteer locally?</h2>
-                <p className="mt-2.5 text-[17px] font-bold leading-snug text-[#FFF6E8] sm:text-[18.5px]">
-                  Serve in your own city, district or neighbourhood.
-                </p>
-                <p className="mt-2.5 text-[14.5px] leading-[1.58] text-[#EADCC8] sm:text-[15.5px]">
+            <div className="grid gap-6 lg:grid-cols-[0.88fr_1.12fr] lg:items-stretch lg:gap-0">
+              <div className="min-w-0 lg:flex lg:flex-col lg:justify-between lg:border-r lg:border-white/20 lg:pr-9">
+                <div>
+                  <Eyebrow tone="dark" lead>
+                    Volunteer with Moksha Sewa
+                  </Eyebrow>
+                  <h2 className="mt-2.5 text-[28px] font-extrabold leading-[1.1] text-white sm:text-[34px]">Why volunteer locally?</h2>
+                  <p className="mt-2.5 text-[17px] font-bold leading-snug text-[#FFF6E8] sm:text-[18.5px]">
+                    Serve in your own city, district or neighbourhood.
+                  </p>
+                </div>
+                <p className="mt-3 text-[15px] leading-[1.62] text-[#EADCC8] sm:text-[16px]">
                   When a family cannot afford last rites, or when someone dies with no one to claim them, you can help Moksha
-                  Sewa respond with dignity.
+                  Sewa respond with dignity. Your presence in your local area helps ensure that timely support reaches
+                  grieving families and forgotten individuals without delay, from sharing verified cases with our coordinators
+                  to assisting with local logistics, transport, or cremation arrangements—every small act of sewa brings
+                  comfort, respect, and peace during life’s most difficult hour.
                 </p>
               </div>
 
@@ -378,7 +380,7 @@ export default function VolunteerLanding() {
                 src={VOLUNTEER_IMAGES.howToJoin}
                 alt="A Moksha Sewa coordinator guiding two new volunteers through their notes"
                 fill
-                quality={100}
+                unoptimized
                 sizes="(min-width: 1024px) 46vw, 100vw"
                 className="object-cover object-center"
               />
@@ -431,7 +433,7 @@ export default function VolunteerLanding() {
               </p>
             </div>
 
-            <div className="mt-6 grid items-start gap-4 lg:grid-cols-[1fr_1fr_0.78fr] lg:gap-4">
+            <div className="mt-6 grid items-stretch gap-4 lg:grid-cols-[1fr_1fr_0.92fr] lg:gap-5">
               <div className="flex min-w-0 flex-col gap-2.5">
                 {firstColumn.map((faq) => (
                   <FaqItem
@@ -452,15 +454,15 @@ export default function VolunteerLanding() {
                   />
                 ))}
               </div>
-              <div className="flex min-w-0 flex-col items-center gap-3 lg:h-[290px] lg:self-start lg:justify-between">
-                <div className="relative aspect-[4/3] w-full max-w-[300px] lg:aspect-auto lg:min-h-0 lg:w-full lg:max-w-none lg:flex-1">
+              <div className="flex min-w-0 flex-col items-center gap-3 lg:-mt-28 lg:h-[calc(100%+7rem)] lg:justify-between">
+                <div className="relative aspect-[4/3] w-full max-w-[380px] overflow-hidden rounded-[12px] lg:aspect-auto lg:min-h-0 lg:w-full lg:max-w-none lg:flex-1">
                   <Image
                     src={VOLUNTEER_IMAGES.faq}
                     alt="A Moksha Sewa volunteer coordinator smiling at a desk"
                     fill
-                    quality={100}
-                    sizes="(min-width: 1024px) 26vw, 80vw"
-                    className="object-contain object-bottom"
+                    unoptimized
+                    sizes="(min-width: 1024px) 30vw, 90vw"
+                    className="object-cover object-top"
                   />
                 </div>
                 <Link href={VOLUNTEER_ROUTES.register} className={`${primaryButtonClass} w-full max-w-[260px] shrink-0`}>

@@ -6,7 +6,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowDown,
-  ArrowLeft,
   ArrowRight,
   BookOpen,
   BriefcaseBusiness,
@@ -63,7 +62,6 @@ import {
   VOLUNTEER_IMAGES,
   VOLUNTEER_ROUTES,
   goldButtonClass,
-  outlineButtonClass,
   primaryButtonClass,
   type StoredApplication,
 } from "./sewa/shared";
@@ -199,12 +197,6 @@ const GUIDELINES = [
   "Do not accept fees or donations directly.",
   "Ask before taking or sharing photos.",
 ];
-
-const STEPS = [
-  { id: 1, number: "01", title: "Personal Details" },
-  { id: 2, number: "02", title: "Sewa Preferences" },
-  { id: 3, number: "03", title: "Review & Consent" },
-] as const;
 
 /* ────────────────────────────────────────────────────────────────────────────
  * Presentational helpers
@@ -449,8 +441,6 @@ export default function VolunteerRegister() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [availabilityError, setAvailabilityError] = useState(false);
-  const [step, setStep] = useState<1 | 2 | 3>(1);
-  const [maxReachedStep, setMaxReachedStep] = useState<1 | 2 | 3>(1);
 
   const formRef = useRef<HTMLFormElement>(null);
   const availabilityRef = useRef<HTMLFieldSetElement>(null);
@@ -613,44 +603,6 @@ export default function VolunteerRegister() {
     document.getElementById("volunteer-registration")?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  const goToStep = (target: 1 | 2 | 3) => {
-    setStep(target);
-    setMaxReachedStep((prev) => (target > prev ? target : prev));
-    document.getElementById("volunteer-registration")?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
-
-  const handleNextStep = () => {
-    setError("");
-    if (formRef.current && !formRef.current.reportValidity()) return;
-
-    if (step === 2 && availabilityDays.length === 0) {
-      setAvailabilityError(true);
-      availabilityRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-      availabilityRef.current?.querySelector("input")?.focus({ preventScroll: true });
-      return;
-    }
-
-    if (step === 1) goToStep(2);
-    else if (step === 2) goToStep(3);
-  };
-
-  const handleStepperClick = (target: 1 | 2 | 3) => {
-    if (target === step) return;
-    if (target < step) {
-      setStep(target);
-      return;
-    }
-    if (target <= maxReachedStep) {
-      if (formRef.current && !formRef.current.reportValidity()) return;
-      if (step === 2 && availabilityDays.length === 0) {
-        setAvailabilityError(true);
-        availabilityRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-        return;
-      }
-      setStep(target);
-    }
-  };
-
   const submitRegistration = async () => {
     setError("");
     setIsSubmitting(true);
@@ -736,7 +688,6 @@ export default function VolunteerRegister() {
 
     if (availabilityDays.length === 0) {
       setAvailabilityError(true);
-      setStep(2);
       window.setTimeout(() => {
         availabilityRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
         availabilityRef.current?.querySelector("input")?.focus({ preventScroll: true });
@@ -776,15 +727,15 @@ export default function VolunteerRegister() {
       <main data-stage data-no-accent className="pt-[112px]">
         {/* ── Hero ─────────────────────────────────────────────── */}
         <section className="relative overflow-hidden bg-[#FBF5EA]">
-          <div className="relative h-[250px] w-full sm:h-[310px] lg:absolute lg:inset-y-0 lg:right-0 lg:h-auto lg:w-[56%]">
+          <div className="relative aspect-[16/9] w-full lg:aspect-auto lg:absolute lg:inset-y-0 lg:right-0 lg:h-full lg:w-[56%]">
             <Image
               src={VOLUNTEER_IMAGES.registration}
               alt="A Moksha Sewa coordinator going through a form with a family"
               fill
               priority
-              quality={100}
+              unoptimized
               sizes="(min-width: 1024px) 56vw, 100vw"
-              className="object-cover object-[50%_20%]"
+              className="object-cover object-[50%_25%]"
             />
             <div
               aria-hidden
@@ -797,7 +748,7 @@ export default function VolunteerRegister() {
             <div aria-hidden className="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-[#FBF5EA] to-transparent lg:hidden" />
           </div>
 
-          <div className="relative mx-auto flex w-full max-w-7xl px-5 pb-7 pt-5 sm:px-8 lg:min-h-[360px] lg:items-center lg:py-10 xl:min-h-[390px]">
+          <div className="relative mx-auto flex w-full max-w-7xl px-5 pb-7 pt-5 sm:px-8 lg:min-h-[430px] lg:items-center lg:py-10 xl:min-h-[460px]">
             <div className="w-full max-w-[520px] lg:w-[44%]">
               <Eyebrow trail>Volunteer registration</Eyebrow>
               <h1 className="mt-2.5 text-[28px] font-extrabold leading-[1.08] text-[#2C1810] sm:text-[36px] xl:text-[40px]">
@@ -829,50 +780,11 @@ export default function VolunteerRegister() {
           <div className="grid gap-5 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:items-start lg:gap-6">
             {/* Form column */}
             <div className="flex min-w-0 flex-col">
-              {/* 3-step stepper bar */}
-              <nav aria-label="Registration steps" className="mb-3 grid shrink-0 grid-cols-3 gap-2">
-                {STEPS.map((item) => {
-                  const isActive = step === item.id;
-                  const isCompleted = item.id < step || (item.id <= maxReachedStep && item.id !== step);
-                  const canJump = item.id <= maxReachedStep;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      disabled={!canJump && !isActive}
-                      onClick={() => handleStepperClick(item.id)}
-                      aria-current={isActive ? "step" : undefined}
-                      className={`flex min-w-0 items-center gap-2 rounded-[10px] border px-2.5 py-2 text-left transition sm:px-3 sm:py-2 ${
-                        isActive
-                          ? "border-[#8B6A3E] bg-[#FBF0DC] text-[#2C1810] shadow-[0_6px_14px_rgba(115,83,47,0.12)]"
-                          : isCompleted
-                            ? "border-[#D9BE93] bg-white text-[#2C1810] hover:border-[#8B6A3E]"
-                            : "cursor-default border-[#EFE2D0] bg-white/75 text-[#8A7562]"
-                      }`}
-                    >
-                      <span
-                        className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-[12px] font-extrabold ${
-                          isActive
-                            ? "bg-[#8B6A3E] text-white"
-                            : isCompleted
-                              ? "bg-[#2F7A4B] text-white"
-                              : "bg-[#FBF5EA] text-[#7A6553]"
-                        }`}
-                      >
-                        {isCompleted && item.id < step ? <CircleCheck className="h-3.5 w-3.5" /> : item.number}
-                      </span>
-                      <span className="min-w-0 truncate text-[12px] font-bold sm:text-[13px]">{item.title}</span>
-                    </button>
-                  );
-                })}
-              </nav>
-
-              <form ref={formRef} onSubmit={handleSubmit} className="flex flex-1 flex-col">
+              <form ref={formRef} onSubmit={handleSubmit} className="flex flex-1 flex-col gap-5">
                 {/* 01 — Personal details */}
-                {step === 1 && (
-                <FormSection number="01" title="Personal Details" className="flex flex-1 flex-col justify-between">
+                <FormSection number="01" title="Personal Details">
                   <div>
-                  <div className="grid gap-x-3.5 gap-y-3 sm:grid-cols-2">
+                  <div className="grid gap-x-3.5 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
                     <Field icon={UserRound} label="First name" required htmlFor="vr-firstName">
                       <input id="vr-firstName" name="firstName" autoComplete="given-name" required value={form.firstName} onChange={handleChange} className={inputClass} placeholder="Enter first name" />
                     </Field>
@@ -967,19 +879,10 @@ export default function VolunteerRegister() {
                     </span>
                   </label>
                   </div>
-
-                  <div className="mt-4 flex items-center justify-between gap-3 border-t border-[#EFE2D0] pt-3.5">
-                    <span className="text-[12px] font-medium text-[#7A6553]">Step 1 of 3</span>
-                    <button type="button" onClick={handleNextStep} className={`${primaryButtonClass} w-full sm:w-auto sm:min-w-[200px]`}>
-                      Next: Sewa Preferences <ArrowRight className="h-4 w-4" />
-                    </button>
-                  </div>
                 </FormSection>
-                )}
 
                 {/* 02 — Sewa preferences */}
-                {step === 2 && (
-                <FormSection number="02" title="Sewa Preferences" className="flex flex-1 flex-col justify-between">
+                <FormSection number="02" title="Sewa Preferences">
                   <div>
                   <div className="grid gap-x-3 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
                     <Field
@@ -1201,21 +1104,10 @@ export default function VolunteerRegister() {
                     </Field>
                   </div>
                   </div>
-
-                  <div className="mt-3.5 flex flex-col-reverse gap-2.5 border-t border-[#EFE2D0] pt-3 sm:flex-row sm:items-center sm:justify-between">
-                    <button type="button" onClick={() => goToStep(1)} className={outlineButtonClass}>
-                      <ArrowLeft className="h-4 w-4" /> Back
-                    </button>
-                    <button type="button" onClick={handleNextStep} className={`${primaryButtonClass} sm:min-w-[200px]`}>
-                      Next: Review & Consent <ArrowRight className="h-4 w-4" />
-                    </button>
-                  </div>
                 </FormSection>
-                )}
 
                 {/* 03 — Review & consent */}
-                {step === 3 && (
-                <FormSection number="03" title="Review & Consent" className="flex flex-1 flex-col justify-between">
+                <FormSection number="03" title="Review & Consent">
                   <div>
                   <h3 className="mb-2 text-[12px] font-bold uppercase tracking-[0.06em] text-[#8B6A3E]">Emergency contact</h3>
                   <div className="grid gap-x-3 gap-y-2.5 sm:grid-cols-3">
@@ -1370,11 +1262,8 @@ export default function VolunteerRegister() {
                   </div>
 
                   <div>
-                  <div className="mt-3.5 flex flex-col-reverse gap-2.5 border-t border-[#EFE2D0] pt-3 sm:flex-row sm:items-center sm:justify-between">
-                    <button type="button" onClick={() => goToStep(2)} className={outlineButtonClass}>
-                      <ArrowLeft className="h-4 w-4" /> Back
-                    </button>
-                    <button type="submit" disabled={isSubmitting} className={`${primaryButtonClass} w-full sm:w-auto sm:min-w-[220px]`}>
+                  <div className="mt-3.5 flex justify-end border-t border-[#EFE2D0] pt-3">
+                    <button type="submit" disabled={isSubmitting || !isAdult} className={`${primaryButtonClass} w-full sm:w-auto sm:min-w-[220px]`}>
                       {isSubmitting ? (
                         <>
                           <LoaderCircle className="h-4 w-4 animate-spin" /> Submitting…
@@ -1391,20 +1280,19 @@ export default function VolunteerRegister() {
                   </p>
                   </div>
                 </FormSection>
-                )}
               </form>
             </div>
 
             {/* Side column */}
             <aside className="flex min-w-0 flex-col gap-3 lg:sticky lg:top-[118px]">
-              <div className="relative aspect-[16/9] w-full overflow-hidden rounded-[12px] border border-[#EBDCC7] shadow-[0_8px_20px_rgba(90,64,48,0.08)] lg:aspect-auto lg:h-[160px]">
+              <div className="w-full overflow-hidden rounded-[12px] border border-[#EBDCC7] shadow-[0_8px_20px_rgba(90,64,48,0.08)]">
                 <Image
                   src={VOLUNTEER_IMAGES.registration}
                   alt="Moksha Sewa coordinator explaining the volunteer process to a family"
-                  fill
-                  quality={100}
-                  sizes="(min-width: 1024px) 36vw, 100vw"
-                  className="object-cover object-[50%_20%]"
+                  width={1376}
+                  height={768}
+                  unoptimized
+                  className="block h-auto w-full"
                 />
               </div>
 
