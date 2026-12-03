@@ -222,6 +222,12 @@ export default function Navbar() {
       ],
     },
     {
+      name: "Media",
+      path: "/media",
+      icon: <FaFileAlt />,
+      type: "page",
+    },
+    {
       name: "Careers",
       path: "/careers",
       icon: <FaBriefcase />,
