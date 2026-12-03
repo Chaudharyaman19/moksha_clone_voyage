@@ -87,6 +87,7 @@ interface SettingsResponse {
   mokshaGalleryPage?: { enabled?: boolean; seo?: any; sections?: ExtraSectionContent[] };
   mokshaVideoGalleryPage?: { enabled?: boolean; seo?: any; sections?: ExtraSectionContent[] };
   blogPage?: { enabled?: boolean; seo?: any; sections?: ExtraSectionContent[] };
+  mediaSocialPage?: { enabled?: boolean; seo?: any; sections?: ExtraSectionContent[] };
 }
 
 export type WebsitePageKey =
@@ -117,7 +118,8 @@ export type WebsitePageKey =
   | "disclaimer"
   | "mokshaGallery"
   | "mokshaVideoGallery"
-  | "blog";
+  | "blog"
+  | "mediaSocial";
 
 export function getMergedWebsiteSections(page: WebsitePageKey, settings?: SettingsResponse) {
   let pageSections;
@@ -197,6 +199,9 @@ export function getMergedWebsiteSections(page: WebsitePageKey, settings?: Settin
       break;
     case "blog":
       pageSections = (settings?.blogPage?.sections as ExtraSectionContent[] | undefined) ?? [];
+      break;
+    case "mediaSocial":
+      pageSections = (settings?.mediaSocialPage?.sections as ExtraSectionContent[] | undefined) ?? [];
       break;
     case "landing":
     default: {
@@ -299,6 +304,7 @@ export function isPageDisabled(page: WebsitePageKey, settings?: SettingsResponse
     "mokshaGallery": "mokshaGalleryPage",
     "mokshaVideoGallery": "mokshaVideoGalleryPage",
     "blog": "blogPage",
+    "mediaSocial": "mediaSocialPage",
   };
 
   const key = pageKeyMap[page];

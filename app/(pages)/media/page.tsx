@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import MediaPage from "@/components/page-features/media/MediaPage";
 import JsonLd from "@/components/seo/JsonLd";
+import { getMediaFeed } from "@/lib/mediaFeed.server";
 import { breadcrumbJsonLd } from "@/lib/seo";
 
 export const metadata: Metadata = {
@@ -12,11 +13,15 @@ export const metadata: Metadata = {
   },
 };
 
-export default function Page() {
+// The Social Media & Reels section shows what is approved in Admin → Media Feed, read on every visit
+export const dynamic = "force-dynamic";
+
+export default async function Page() {
+  const feed = await getMediaFeed();
   return (
     <div>
       <JsonLd data={breadcrumbJsonLd("/media", "Media")} id="schema-breadcrumb" />
-      <MediaPage />
+      <MediaPage initialFeed={feed} />
     </div>
   );
 }

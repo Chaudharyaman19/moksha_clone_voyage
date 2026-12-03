@@ -9,6 +9,7 @@ import {
   CalendarDays,
   Check,
   ChevronDown,
+  Eye,
   FileText,
   Forward,
   Headphones,
@@ -28,6 +29,10 @@ import {
 import Topbar from "@/components/layout/topbar/Topbar";
 import Navbar from "@/components/layout/navbar/Navbar";
 import Footer from "@/components/layout/Footer/FooterNew";
+import { PlatformMark, PlayBadge } from "@/components/page-features/media-social/icons";
+import { VideoModal } from "@/components/page-features/media-social/VideoModal";
+import { useMediaFeed } from "@/lib/mediaFeed";
+import { formatCount, formatDate, playsHere, type MediaFeed, type MediaItem } from "@/lib/mediaFeed.core";
 import {
   BUSINESS_MEDIA_ITEMS,
   DIGITAL_NEWS_ITEMS,
@@ -39,7 +44,6 @@ import {
   NEWSPAPER_ITEMS,
   PODCAST_EPISODE,
   RADIO_FEATURE,
-  SOCIAL_POSTS,
   TV_VIDEO_ITEMS,
   type CoverageCardItem,
   type FeaturedReportItem,
@@ -64,13 +68,44 @@ type ArchiveModalData = {
 
 const HERO_PILLS = ["Press", "Television", "Radio", "Social Media"];
 
-// Row-2 social extracts are 554x200 while row-1 extracts are 554x212; matching per card prevents pill/edge clipping even when filtered.
-const COMPACT_SOCIAL_IDS = new Set([
-  "x-harsh-goenka",
-  "x-beats-in-brief",
-  "x-indian-tech-infra",
-  "yt-namo-gange",
-]);
+// "Social Media & Reels": the newest posts and videos an admin approved in Admin → Media Feed (the full list is
+// /media/social-media-reels). Read when the page is served, then again in the browser.
+const SOCIAL_PREVIEW_COUNT = 8;
+
+const PLATFORM_NAMES: Record<MediaItem["platform"], string> = {
+  youtube: "YouTube",
+  instagram: "Instagram",
+  facebook: "Facebook",
+  x: "X",
+  linkedin: "LinkedIn",
+  reddit: "Reddit",
+  podcast: "Podcast",
+  news: "News",
+  web: "Website",
+};
+
+const isVideo = (item: MediaItem) => item.format === "short" || item.format === "video";
+
+/** "3 Likes", "52 Replies"… (only the figures the admin wrote) */
+function socialMetrics(item: MediaItem): string[] {
+  const s = item.stats;
+  if (!s) return [];
+  const x = item.platform === "x";
+  const rows: [number | undefined, string][] = [
+    [s.likes, "Likes"],
+    [s.comments, x ? "Replies" : "Comments"],
+    [s.shares, x ? "Reposts" : "Shares"],
+    [s.views, "Views"],
+  ];
+  return rows.filter(([n]) => typeof n === "number").map(([n, label]) => `${formatCount(n as number)} ${label}`);
+}
+
+function socialCta(item: MediaItem): string {
+  if (item.platform === "podcast") return "Listen";
+  if (item.format === "short") return "Watch Reel";
+  if (item.format === "video") return item.platform === "youtube" ? "Watch on YouTube" : "Watch Video";
+  return "View Post";
+}
 
 const ALL_COVERAGE: CoverageCardItem[] = [
   ...TV_VIDEO_ITEMS,
@@ -79,23 +114,11 @@ const ALL_COVERAGE: CoverageCardItem[] = [
   ...BUSINESS_MEDIA_ITEMS,
 ];
 
-const SOCIAL_ARCHIVE_ITEMS: CoverageCardItem[] = SOCIAL_POSTS.map((post) => ({
-  id: post.id,
-  outlet: post.author,
-  title: post.title,
-  language: post.platform,
-  date: post.date,
-  ctaLabel: post.ctaLabel,
-  image: post.image,
-  imageAlt: post.imageAlt,
-  summary: `${post.badge} on ${post.platform} (${post.metrics.join(" · ")}).`,
-  actionType: post.kind === "video" ? "video" : "article",
-}));
-
 /** Picks the icon shown before a social engagement figure ("260 Likes", "52 Replies", "27 Reposts"). */
 function metricIcon(metric: string): LucideIcon {
   if (/repost/i.test(metric)) return Repeat2;
   if (/comment|repl/i.test(metric)) return MessageCircle;
+  if (/view/i.test(metric)) return Eye;
   return Heart;
 }
 
@@ -172,7 +195,9 @@ function CoverageCard({
   );
 }
 
-export default function MediaPage() {
+export default function MediaPage({ initialFeed }: { initialFeed: MediaFeed }) {
+  const feed = useMediaFeed(initialFeed);
+  const [playingPost, setPlayingPost] = useState<MediaItem | null>(null);
   const [socialKind, setSocialKind] = useState<"all" | "video" | "post">("all");
   const [socialPlatform, setSocialPlatform] = useState<string>("all");
   const [openFaqId, setOpenFaqId] = useState<string>(MEDIA_FAQS[0]?.id ?? "");
@@ -193,13 +218,21 @@ export default function MediaPage() {
     message: "",
   });
 
+  const socialPlatforms = useMemo(
+    () => (Object.keys(PLATFORM_NAMES) as MediaItem["platform"][]).filter((p) => feed.social.some((item) => item.platform === p)),
+    [feed.social],
+  );
+
   const filteredSocial = useMemo(() => {
-    return SOCIAL_POSTS.filter((item) => {
-      if (socialKind !== "all" && item.kind !== socialKind) return false;
-      if (socialPlatform !== "all" && item.platform !== socialPlatform) return false;
-      return true;
-    });
-  }, [socialKind, socialPlatform]);
+    return feed.social
+      .filter((item) => {
+        if (socialKind === "video" && !isVideo(item)) return false;
+        if (socialKind === "post" && isVideo(item)) return false;
+        if (socialPlatform !== "all" && item.platform !== socialPlatform) return false;
+        return true;
+      })
+      .slice(0, SOCIAL_PREVIEW_COUNT);
+  }, [feed.social, socialKind, socialPlatform]);
 
   const visibleVideos = showAllVideos ? TV_VIDEO_ITEMS : TV_VIDEO_ITEMS.slice(0, 4);
 
@@ -216,8 +249,8 @@ export default function MediaPage() {
     });
   };
 
-  const handleShare = async (id: string, title: string) => {
-    const shareUrl = typeof window !== "undefined" ? `${window.location.origin}/media#${id}` : "/media";
+  const handleShare = async (id: string, title: string, url?: string) => {
+    const shareUrl = url || (typeof window !== "undefined" ? `${window.location.origin}/media#${id}` : "/media");
     try {
       if (navigator.share) {
         await navigator.share({ title, url: shareUrl });
@@ -577,9 +610,9 @@ export default function MediaPage() {
                       {group.badge}
                     </span>
                   </div>
-                  {group.id === "newspapers" ? (
+                  {group.id === "newspapers" || group.id === "business" ? (
                     <Link
-                      href="/moksha-in-the-newspapers#newspaper-reports"
+                      href={group.id === "business" ? "/business-media" : "/moksha-in-the-newspapers#newspaper-reports"}
                       className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#08244D]/55 bg-white px-4 py-1.5 text-[13px] font-semibold text-[#08244D] transition hover:bg-[#F4F7FB]"
                     >
                       {group.button}
@@ -691,10 +724,18 @@ export default function MediaPage() {
                   Listen to conversations and news briefs featuring Moksha Voyage.
                 </p>
               </div>
-              <p className="flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-[0.12em] text-[#08244D]">
-                <Headphones className="h-4 w-4 text-[#08244D]" />
-                <span>1 EPISODE</span>
-              </p>
+              <div className="flex flex-wrap items-center gap-3">
+                <p className="flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-[0.12em] text-[#08244D]">
+                  <Headphones className="h-4 w-4 text-[#08244D]" />
+                  <span>1 EPISODE</span>
+                </p>
+                <Link
+                  href="/audio-podcasts"
+                  className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#08244D]/55 bg-white px-4 py-1.5 text-[13px] font-semibold text-[#08244D] transition hover:bg-[#F4F7FB]"
+                >
+                  View All <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
             </div>
 
             <article className="mt-4 grid gap-4 overflow-hidden rounded-[12px] border border-[#E2D9CC] bg-white p-2.5 shadow-[0_8px_22px_rgba(8,36,77,0.07)] sm:grid-cols-[300px_1fr] lg:grid-cols-[340px_1fr]">
@@ -754,175 +795,204 @@ export default function MediaPage() {
                   Short videos and social posts featuring Moksha Voyage and Moksha Sewa.
                 </p>
               </div>
-              <OutlineButton
-                onClick={() => {
-                  setSocialKind("all");
-                  setSocialPlatform("all");
-                  setArchiveModal({
-                    title: "Social Media & Reels Archive",
-                    badge: `${SOCIAL_POSTS.length} social posts & reels`,
-                    items: SOCIAL_ARCHIVE_ITEMS,
-                  });
-                }}
+              {/* The full list, found by itself and approved in Admin → Media Feed */}
+              <Link
+                href="/media/social-media-reels"
+                className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#08244D]/55 bg-white px-4 py-1.5 text-[13px] font-semibold text-[#08244D] transition hover:bg-[#F4F7FB]"
               >
                 View All <ArrowRight className="h-3.5 w-3.5" />
-              </OutlineButton>
+              </Link>
             </div>
 
-            <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-2">
-                {[
-                  { id: "all", label: "All" },
-                  { id: "video", label: "Videos & Reels" },
-                  { id: "post", label: "Posts" },
-                ].map((tab) => {
-                  const active = socialKind === tab.id;
+            {socialPlatforms.length > 0 && (
+              <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  {[
+                    { id: "all", label: "All" },
+                    { id: "video", label: "Videos & Reels" },
+                    { id: "post", label: "Posts" },
+                  ].map((tab) => {
+                    const active = socialKind === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => setSocialKind(tab.id as "all" | "video" | "post")}
+                        className={`h-8 rounded-full px-4 text-[13px] font-semibold transition ${active
+                          ? "bg-[#0A2A5E] text-white"
+                          : "border border-[#C9D5E5] bg-[#F3F6FA] text-[#08244D] hover:border-[#08244D]"
+                          }`}
+                      >
+                        {tab.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="relative">
+                  <select
+                    aria-label="Filter by social platform"
+                    value={socialPlatform}
+                    onChange={(event) => setSocialPlatform(event.target.value)}
+                    className="h-9 w-[200px] cursor-pointer appearance-none rounded-[8px] border border-[#9FB0C8] bg-white pl-3.5 pr-8 text-[13px] font-medium text-[#08244D] outline-none focus:border-[#08244D]"
+                  >
+                    <option value="all">All Platforms</option>
+                    {socialPlatforms.map((platform) => (
+                      <option key={platform} value={platform}>
+                        {PLATFORM_NAMES[platform]}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown
+                    aria-hidden
+                    className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#08244D]"
+                  />
+                </div>
+              </div>
+            )}
+
+            {filteredSocial.length === 0 ? (
+              <p className="mt-6 rounded-[10px] border border-dashed border-[#C9D5E5] py-10 text-center text-[14px] text-[#3F5370]">
+                New posts and videos will appear here soon.
+              </p>
+            ) : (
+              <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {filteredSocial.map((post) => {
+                  const video = isVideo(post);
+                  const metrics = socialMetrics(post);
+                  const cta = socialCta(post);
+                  const who = post.sourceName && post.author ? `${post.sourceName} (${post.author})` : post.sourceName || post.author;
+                  const date = formatDate(post.publishedAt);
                   return (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      onClick={() => setSocialKind(tab.id as "all" | "video" | "post")}
-                      className={`h-8 rounded-full px-4 text-[13px] font-semibold transition ${active
-                        ? "bg-[#0A2A5E] text-white"
-                        : "border border-[#C9D5E5] bg-[#F3F6FA] text-[#08244D] hover:border-[#08244D]"
-                        }`}
+                    <article
+                      key={post.id}
+                      className="flex min-w-0 flex-col overflow-hidden rounded-[10px] border border-[#D5DEEA] bg-white shadow-[0_4px_12px_rgba(8,36,77,0.06)]"
                     >
-                      {tab.label}
-                    </button>
+                      <div className="relative aspect-[554/212] w-full bg-[#0A2A5E]">
+                        {post.image ? (
+                          <Image
+                            src={post.image}
+                            alt={post.imageAlt || post.title}
+                            fill
+                            sizes="(min-width: 1024px) 300px, (min-width: 640px) 50vw, 100vw"
+                            className="object-cover"
+                          />
+                        ) : (
+                          <span className="flex size-full items-center justify-center text-white/90">
+                            <PlatformMark platform={post.platform} className="size-12" />
+                          </span>
+                        )}
+                        {video && (
+                          <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                            <PlayBadge className="size-12 drop-shadow" />
+                          </span>
+                        )}
+                        {playsHere(post) ? (
+                          <button
+                            type="button"
+                            onClick={() => setPlayingPost(post)}
+                            aria-label={`Play ${post.title}`}
+                            className="absolute inset-0 cursor-pointer transition hover:bg-white/10"
+                          />
+                        ) : (
+                          <a
+                            href={post.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            tabIndex={-1}
+                            aria-hidden
+                            className="absolute inset-0 transition hover:bg-white/10"
+                          />
+                        )}
+                      </div>
+
+                      <div className="flex flex-1 flex-col px-3 pb-3 pt-2.5">
+                        <h3 className="line-clamp-2 text-[15px] font-extrabold leading-snug text-[#08244D]" title={post.title}>
+                          {post.title}
+                        </h3>
+                        <div className="mt-1 space-y-0.5 text-[12px] text-[#3F5370]">
+                          {who && (
+                            <p className="flex items-center gap-1.5">
+                              <UserRound className="h-3.5 w-3.5 shrink-0" />
+                              <span className="truncate">{who}</span>
+                            </p>
+                          )}
+                          <p className="flex items-center gap-1.5">
+                            <CalendarDays className="h-3.5 w-3.5 shrink-0" />
+                            <span className="truncate">{[PLATFORM_NAMES[post.platform], date].filter(Boolean).join(" · ")}</span>
+                          </p>
+                        </div>
+
+                        {metrics.length > 0 && (
+                          <div className="mt-2 flex flex-wrap items-center gap-x-1 gap-y-0.5 rounded-[6px] bg-[#F1F4F8] px-2 py-1.5 text-[11px] text-[#3F5370]">
+                            {metrics.map((metric, index) => {
+                              const MetricIcon = metricIcon(metric);
+                              return (
+                                <span key={metric} className="inline-flex items-center gap-1 whitespace-nowrap">
+                                  <MetricIcon className="h-3 w-3 shrink-0" />
+                                  <span>{metric}</span>
+                                  {/* Trailing dot, so a wrapped line never starts with a separator. */}
+                                  {index < metrics.length - 1 && <span aria-hidden className="ml-0.5">·</span>}
+                                </span>
+                              );
+                            })}
+                          </div>
+                        )}
+
+                        <div className="mt-auto flex items-center justify-between gap-1.5 pt-2.5">
+                          <button
+                            type="button"
+                            onClick={() => handleShare(post.id, post.title, post.url)}
+                            className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[5px] border border-[#08244D]/40 bg-white px-2.5 text-[12.5px] font-semibold text-[#08244D] transition hover:bg-[#F4F7FB]"
+                          >
+                            {copiedId === post.id ? (
+                              <>
+                                <Check className="h-3.5 w-3.5 text-emerald-700" /> Copied
+                              </>
+                            ) : (
+                              <>
+                                <Forward className="h-3.5 w-3.5" /> Share
+                              </>
+                            )}
+                          </button>
+                          {playsHere(post) ? (
+                            <button
+                              type="button"
+                              onClick={() => setPlayingPost(post)}
+                              className="inline-flex h-8 min-w-0 items-center gap-1 whitespace-nowrap rounded-[5px] bg-[#0A2A5E] px-2.5 text-[12.5px] font-bold text-white transition hover:bg-[#0C3168]"
+                            >
+                              {cta} <ArrowRight className="h-3.5 w-3.5" />
+                            </button>
+                          ) : (
+                            <a
+                              href={post.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex h-8 min-w-0 items-center gap-1 whitespace-nowrap rounded-[5px] bg-[#0A2A5E] px-2.5 text-[12.5px] font-bold text-white transition hover:bg-[#0C3168]"
+                            >
+                              {cta} <ArrowUpRight className="h-3.5 w-3.5" />
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                    </article>
                   );
                 })}
               </div>
+            )}
 
-              <div className="relative">
-                <select
-                  aria-label="Filter by social platform"
-                  value={socialPlatform}
-                  onChange={(event) => setSocialPlatform(event.target.value)}
-                  className="h-9 w-[200px] cursor-pointer appearance-none rounded-[8px] border border-[#9FB0C8] bg-white pl-3.5 pr-8 text-[13px] font-medium text-[#08244D] outline-none focus:border-[#08244D]"
+            {playingPost && <VideoModal item={playingPost} onClose={() => setPlayingPost(null)} />}
+
+            {feed.social.length > SOCIAL_PREVIEW_COUNT && (
+              <div className="mt-4 flex justify-center">
+                <Link
+                  href="/media/social-media-reels"
+                  className="inline-flex h-11 items-center gap-2 rounded-[8px] border-[1.5px] border-[#0A2A5E] bg-white px-14 text-[16px] font-bold text-[#08244D] transition hover:bg-[#F4F7FB]"
                 >
-                  <option value="all">All Platforms</option>
-                  <option value="Reddit">Reddit</option>
-                  <option value="Website Reel">Website Reel</option>
-                  <option value="YouTube">YouTube</option>
-                  <option value="X">X</option>
-                </select>
-                <ChevronDown
-                  aria-hidden
-                  className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#08244D]"
-                />
+                  Load More <ChevronDown className="h-4 w-4" />
+                </Link>
               </div>
-            </div>
-
-            <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {filteredSocial.map((post) => (
-                <article
-                  key={post.id}
-                  id={post.id}
-                  className="flex min-w-0 flex-col overflow-hidden rounded-[10px] border border-[#D5DEEA] bg-white shadow-[0_4px_12px_rgba(8,36,77,0.06)]"
-                >
-                  <div
-                    className={`relative w-full ${COMPACT_SOCIAL_IDS.has(post.id) ? "aspect-[554/200]" : "aspect-[554/212]"
-                      }`}
-                  >
-                    <Image
-                      src={post.image}
-                      alt={post.imageAlt}
-                      fill
-                      quality={95}
-                      sizes="(min-width: 1024px) 300px, (min-width: 640px) 50vw, 100vw"
-                      className="object-cover"
-                    />
-                    {post.kind === "video" && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setPreviewItem({
-                            title: post.title,
-                            outlet: post.author,
-                            category: `${post.platform} · ${post.badge}`,
-                            summary: `Watch ${post.author}'s ${post.platform} feature originally shared on ${post.date}.`,
-                            image: post.image,
-                            date: post.date,
-                            actionType: "video",
-                          })
-                        }
-                        aria-label={`Play ${post.title}`}
-                        className="absolute inset-0 cursor-pointer transition hover:bg-white/10"
-                      />
-                    )}
-                  </div>
-
-                  <div className="flex flex-1 flex-col px-3 pb-3 pt-2.5">
-                    <h3 className="text-[15px] font-extrabold leading-snug text-[#08244D]">{post.title}</h3>
-                    <div className="mt-1 space-y-0.5 text-[12px] text-[#3F5370]">
-                      <p className="flex items-center gap-1.5">
-                        <UserRound className="h-3.5 w-3.5 shrink-0" />
-                        <span className="truncate">{post.author}</span>
-                      </p>
-                      <p className="flex items-center gap-1.5">
-                        <CalendarDays className="h-3.5 w-3.5 shrink-0" />
-                        <span className="truncate">
-                          {post.platform} · {post.date}
-                        </span>
-                      </p>
-                    </div>
-
-                    <div className="mt-2 flex flex-wrap items-center gap-x-1 gap-y-0.5 rounded-[6px] bg-[#F1F4F8] px-2 py-1.5 text-[11px] text-[#3F5370]">
-                      {post.metrics.map((metric, index) => {
-                        const MetricIcon = metricIcon(metric);
-                        return (
-                          <span key={metric} className="inline-flex items-center gap-1 whitespace-nowrap">
-                            <MetricIcon className="h-3 w-3 shrink-0" />
-                            <span>{metric}</span>
-                            {/* Trailing dot, so a wrapped line never starts with a separator. */}
-                            {index < post.metrics.length - 1 && <span aria-hidden className="ml-0.5">·</span>}
-                          </span>
-                        );
-                      })}
-                    </div>
-
-                    <div className="mt-auto flex items-center justify-between gap-1.5 pt-2.5">
-                      <button
-                        type="button"
-                        onClick={() => handleShare(post.id, post.title)}
-                        className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[5px] border border-[#08244D]/40 bg-white px-2.5 text-[12.5px] font-semibold text-[#08244D] transition hover:bg-[#F4F7FB]"
-                      >
-                        {copiedId === post.id ? (
-                          <>
-                            <Check className="h-3.5 w-3.5 text-emerald-700" /> Copied
-                          </>
-                        ) : (
-                          <>
-                            <Forward className="h-3.5 w-3.5" /> Share
-                          </>
-                        )}
-                      </button>
-                      <Link
-                        href={post.externalHref}
-                        className="inline-flex h-8 min-w-0 items-center gap-1 whitespace-nowrap rounded-[5px] bg-[#0A2A5E] px-2.5 text-[12.5px] font-bold text-white transition hover:bg-[#0C3168]"
-                      >
-                        {post.ctaLabel} <ArrowUpRight className="h-3.5 w-3.5" />
-                      </Link>
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
-
-            <p className="mt-4 text-center text-[12.5px] text-[#3F5370]">
-              Illustrative thumbnails · Engagement figures are snapshots · — Not shown by source.
-            </p>
-            <div className="mt-4 flex justify-center">
-              <button
-                type="button"
-                onClick={() =>
-                  setArchiveModal({ title: "All Featured & Broadcast Coverage", badge: "63 total source links", items: ALL_COVERAGE })
-                }
-                className="inline-flex h-11 items-center gap-2 rounded-[8px] border-[1.5px] border-[#0A2A5E] bg-white px-14 text-[16px] font-bold text-[#08244D] transition hover:bg-[#F4F7FB]"
-              >
-                Load More <ChevronDown className="h-4 w-4" />
-              </button>
-            </div>
+            )}
           </div>
         </section>
 
