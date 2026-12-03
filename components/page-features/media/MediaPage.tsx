@@ -79,6 +79,19 @@ const ALL_COVERAGE: CoverageCardItem[] = [
   ...BUSINESS_MEDIA_ITEMS,
 ];
 
+const SOCIAL_ARCHIVE_ITEMS: CoverageCardItem[] = SOCIAL_POSTS.map((post) => ({
+  id: post.id,
+  outlet: post.author,
+  title: post.title,
+  language: post.platform,
+  date: post.date,
+  ctaLabel: post.ctaLabel,
+  image: post.image,
+  imageAlt: post.imageAlt,
+  summary: `${post.badge} on ${post.platform} (${post.metrics.join(" · ")}).`,
+  actionType: post.kind === "video" ? "video" : "article",
+}));
+
 /** Picks the icon shown before a social engagement figure ("260 Likes", "52 Replies", "27 Reposts"). */
 function metricIcon(metric: string): LucideIcon {
   if (/repost/i.test(metric)) return Repeat2;
@@ -599,14 +612,24 @@ export default function MediaPage() {
                 <h2 className="mt-2 text-[26px] font-extrabold text-white sm:text-[30px]">Radio Coverage</h2>
                 <p className="mt-0.5 text-[13.5px] text-[#D7E2EE]">Radio interviews and on-air features about Moksha Voyage.</p>
               </div>
-              <p className="flex items-center gap-2.5 text-[12px] font-semibold uppercase tracking-[0.3em] text-[#E6BE6C]">
-                <span aria-hidden className="inline-flex items-center gap-[2px]">
-                  {[6, 10, 14, 8, 16, 10, 6].map((h, i) => (
-                    <span key={i} className="w-[2px] rounded-full bg-[#E6BE6C]" style={{ height: h }} />
-                  ))}
-                </span>
-                <span>Media Archive</span>
-              </p>
+              <button
+                type="button"
+                onClick={() =>
+                  setPreviewItem({
+                    title: RADIO_FEATURE.title,
+                    outlet: "Radio Mirchi · Broadcast Desk",
+                    category: "Radio Coverage",
+                    summary: `${RADIO_FEATURE.description} (${RADIO_FEATURE.note}).`,
+                    image: RADIO_FEATURE.image,
+                    language: "Hindi & English",
+                    date: "Archive",
+                    actionType: "article",
+                  })
+                }
+                className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#D6A13C] bg-transparent px-4 py-1.5 text-[13px] font-semibold text-[#E6BE6C] transition hover:bg-white/10"
+              >
+                View More <ArrowRight className="h-3.5 w-3.5" />
+              </button>
             </div>
 
             <div className="mt-4 grid overflow-hidden rounded-[12px] border border-[#2A4A72] bg-[#0A2342] shadow-[0_14px_32px_rgba(0,0,0,0.3)] lg:grid-cols-[36%_1fr]">
@@ -715,11 +738,28 @@ export default function MediaPage() {
          * ═══════════════════════════════════════════════════════ */}
         <section id="social-media" className="scroll-mt-28 bg-white py-8">
           <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
-            <GoldBar />
-            <h2 className="mt-2 text-[26px] font-extrabold text-[#08244D] sm:text-[30px]">Social Media &amp; Reels</h2>
-            <p className="mt-0.5 text-[14px] text-[#3F5370]">
-              Short videos and social posts featuring Moksha Voyage and Moksha Sewa.
-            </p>
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <GoldBar />
+                <h2 className="mt-2 text-[26px] font-extrabold text-[#08244D] sm:text-[30px]">Social Media &amp; Reels</h2>
+                <p className="mt-0.5 text-[14px] text-[#3F5370]">
+                  Short videos and social posts featuring Moksha Voyage and Moksha Sewa.
+                </p>
+              </div>
+              <OutlineButton
+                onClick={() => {
+                  setSocialKind("all");
+                  setSocialPlatform("all");
+                  setArchiveModal({
+                    title: "Social Media & Reels Archive",
+                    badge: `${SOCIAL_POSTS.length} social posts & reels`,
+                    items: SOCIAL_ARCHIVE_ITEMS,
+                  });
+                }}
+              >
+                View All <ArrowRight className="h-3.5 w-3.5" />
+              </OutlineButton>
+            </div>
 
             <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2">
