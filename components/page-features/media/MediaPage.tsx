@@ -6,19 +6,23 @@ import Link from "next/link";
 import {
   ArrowRight,
   ArrowUpRight,
+  CalendarDays,
   Check,
   ChevronDown,
   FileText,
-  Globe,
+  Forward,
   Headphones,
+  Heart,
+  MessageCircle,
   MessageSquare,
   Minus,
   Plus,
+  Repeat2,
   Send,
-  Share2,
   Upload,
   UserRound,
   X,
+  type LucideIcon,
 } from "lucide-react";
 
 import Topbar from "@/components/layout/topbar/Topbar";
@@ -59,6 +63,102 @@ type ArchiveModalData = {
 };
 
 const HERO_PILLS = ["Press", "Television", "Radio", "Social Media"];
+
+// Row-2 social extracts are 554x200 while row-1 extracts are 554x212; matching per card prevents pill/edge clipping even when filtered.
+const COMPACT_SOCIAL_IDS = new Set([
+  "x-harsh-goenka",
+  "x-beats-in-brief",
+  "x-indian-tech-infra",
+  "yt-namo-gange",
+]);
+
+const ALL_COVERAGE: CoverageCardItem[] = [
+  ...TV_VIDEO_ITEMS,
+  ...DIGITAL_NEWS_ITEMS,
+  ...NEWSPAPER_ITEMS,
+  ...BUSINESS_MEDIA_ITEMS,
+];
+
+/** Picks the icon shown before a social engagement figure ("260 Likes", "52 Replies", "27 Reposts"). */
+function metricIcon(metric: string): LucideIcon {
+  if (/repost/i.test(metric)) return Repeat2;
+  if (/comment|repl/i.test(metric)) return MessageCircle;
+  return Heart;
+}
+
+function GoldBar({ className = "w-12" }: { className?: string }) {
+  return <span aria-hidden className={`block h-[3px] rounded-full bg-[#D6A13C] ${className}`} />;
+}
+
+function OutlineButton({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#08244D]/55 bg-white px-4 py-1.5 text-[13px] font-semibold text-[#08244D] transition hover:bg-[#F4F7FB]"
+    >
+      {children}
+    </button>
+  );
+}
+
+const CARD_SHELL = {
+  tv: "border border-[#D5DEEA] bg-white shadow-[0_4px_12px_rgba(8,36,77,0.06)]",
+  digital: "bg-[#F8F2E8] shadow-[0_10px_24px_rgba(0,0,0,0.25)]",
+  print: "border border-[#CFDDEE] bg-[#EEF4FC] shadow-[0_4px_12px_rgba(8,36,77,0.05)]",
+} as const;
+
+/**
+ * One coverage card. The thumbnail fills the card's top edge at the image's own
+ * aspect ratio (passed in), so baked-in play icons and subjects are not cropped.
+ */
+function CoverageCard({
+  item,
+  variant,
+  aspect,
+  onOpen,
+}: {
+  item: CoverageCardItem;
+  variant: keyof typeof CARD_SHELL;
+  aspect: string;
+  onOpen: () => void;
+}) {
+  return (
+    <article className={`flex min-w-0 flex-col overflow-hidden rounded-[10px] text-[#08244D] ${CARD_SHELL[variant]}`}>
+      <button
+        type="button"
+        onClick={onOpen}
+        aria-label={`${item.ctaLabel}: ${item.outlet}, ${item.title}`}
+        className={`group relative block w-full cursor-pointer overflow-hidden ${aspect}`}
+      >
+        <Image
+          src={item.image}
+          alt={item.imageAlt}
+          fill
+          quality={95}
+          sizes="(min-width: 1024px) 300px, (min-width: 640px) 50vw, 100vw"
+          className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+        />
+      </button>
+      <div className="flex flex-1 flex-col px-3.5 pb-3 pt-2.5">
+        <h3 className="text-[16px] font-extrabold leading-snug text-[#08244D]">{item.outlet}</h3>
+        <p className="mt-0.5 text-[13.5px] leading-snug text-[#3F5370]">{item.title}</p>
+        <button
+          type="button"
+          onClick={onOpen}
+          className={`mt-auto inline-flex w-fit items-center gap-1.5 pt-2.5 text-[14px] font-bold text-[#08244D] hover:text-[#C7851B] ${
+            variant === "print" ? "underline decoration-[1.5px] underline-offset-4" : ""
+          }`}
+        >
+          {item.ctaLabel}
+          {variant !== "print" && (
+            <ArrowRight className={`h-3.5 w-3.5 ${variant === "digital" ? "text-[#C7851B]" : ""}`} />
+          )}
+        </button>
+      </div>
+    </article>
+  );
+}
 
 export default function MediaPage() {
   const [socialKind, setSocialKind] = useState<"all" | "video" | "post">("all");
@@ -135,10 +235,10 @@ export default function MediaPage() {
 
       <main data-stage data-no-accent className="pt-[112px]">
         {/* ═══════════════════════════════════════════════════════
-         * 1. HERO — PRESS & MEDIA (Exact PDF Navy + Gold + Full End-to-End Match)
+         * 1. HERO — PRESS & MEDIA
          * ═══════════════════════════════════════════════════════ */}
         <section className="relative overflow-hidden bg-[#04233B] text-white">
-          <div className="relative aspect-[1680/1226] w-full lg:absolute lg:inset-y-0 lg:right-0 lg:aspect-auto lg:h-full lg:w-[61%] xl:w-[62%]">
+          <div className="relative aspect-[1680/1226] w-full lg:absolute lg:inset-y-0 lg:right-0 lg:aspect-auto lg:h-full lg:w-[60%] xl:w-[62%]">
             <Image
               src={MEDIA_IMAGES.heroInterview}
               alt="Journalist interviewing Moksha leadership"
@@ -146,62 +246,65 @@ export default function MediaPage() {
               priority
               quality={95}
               sizes="(min-width: 1024px) 62vw, 100vw"
-              className="object-cover object-[50%_22%]"
+              className="object-cover object-[50%_25%]"
             />
             <div
               aria-hidden
               className="absolute inset-0 hidden lg:block"
               style={{
                 background:
-                  "linear-gradient(90deg, #04233B 0%, rgba(4,35,59,0.88) 7%, rgba(4,35,59,0.28) 17%, rgba(4,35,59,0) 28%)",
+                  "linear-gradient(90deg, #04233B 0%, rgba(4,35,59,0.8) 6%, rgba(4,35,59,0.2) 16%, rgba(4,35,59,0) 26%)",
               }}
             />
             <div aria-hidden className="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-[#04233B] to-transparent lg:hidden" />
           </div>
 
-          <div className="relative mx-auto flex w-full max-w-7xl px-5 pb-7 pt-5 sm:px-8 lg:min-h-[470px] lg:items-center lg:py-10 xl:min-h-[530px]">
+          <div className="relative mx-auto flex w-full max-w-7xl px-5 pb-8 pt-6 sm:px-8 lg:min-h-[480px] lg:items-center lg:py-12 xl:min-h-[520px]">
             <div className="w-full max-w-[470px]">
-              <p className="flex items-center gap-3 text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#E6BE6C] sm:text-[11px]">
+              <p className="flex items-center gap-3 text-[12px] font-bold uppercase tracking-[0.12em] text-[#E6BE6C] sm:text-[13px]">
                 <span>PRESS &amp; MEDIA</span>
-                <span aria-hidden className="h-[1.5px] w-14 bg-[#C69C46]" />
+                <span aria-hidden className="h-[2px] w-16 bg-[#C69C46]" />
               </p>
 
-              <h1 className="mt-2 text-[32px] font-extrabold leading-[1.06] tracking-tight text-white sm:text-[38px] lg:text-[42px]">
-                Moksha
-                <br />
-                in the Media
+              <h1 className="mt-3 font-extrabold leading-[1.04] tracking-tight text-white">
+                <span className="block text-[40px] sm:text-[46px] lg:text-[52px]">Moksha</span>
+                <span className="block text-[32px] sm:text-[38px] lg:text-[42px]">in the Media</span>
               </h1>
 
-              <p className="mt-2 text-[14.5px] font-medium text-[#E5C178] sm:text-[16px]">
+              <p className="mt-2.5 text-[17px] font-semibold text-white sm:text-[19px]">
                 मीडिया में मोक्ष सेवा और मोक्ष वॉयेज
               </p>
 
-              <p className="mt-2 max-w-[390px] text-[12.5px] leading-[1.5] text-[#D7E2EE] sm:text-[13px]">
+              <p className="mt-2 max-w-[440px] text-[14.5px] leading-[1.45] text-white/90 sm:text-[16px]">
                 Read, watch and listen to coverage of Moksha Voyage and Moksha Sewa, and the people who help families
                 through loss.
               </p>
 
-              <div className="mt-4 flex flex-wrap items-center gap-2.5">
+              <div className="mt-6 flex flex-wrap items-center gap-3">
                 <button
                   type="button"
                   onClick={() => scrollToSection("featured-coverage")}
-                  className="inline-flex min-h-[36px] items-center justify-center gap-2 rounded-[6px] bg-[#E8BF6C] px-4 py-1.5 text-[12.5px] font-bold text-[#04233B] shadow-sm transition hover:brightness-105"
+                  className="inline-flex h-[42px] items-center justify-center gap-2 rounded-[6px] bg-[#E8BF6C] px-5 text-[15px] font-bold text-[#04233B] shadow-sm transition hover:brightness-105"
                 >
-                  Explore Coverage <ArrowRight className="h-3.5 w-3.5" />
+                  Explore Coverage <ArrowRight className="h-4 w-4" />
                 </button>
                 <button
                   type="button"
                   onClick={() => scrollToSection("media-enquiries")}
-                  className="inline-flex min-h-[36px] items-center justify-center rounded-[6px] border border-white/60 bg-transparent px-4 py-1.5 text-[12.5px] font-semibold text-white transition hover:bg-white/10"
+                  className="inline-flex h-[42px] items-center justify-center rounded-[6px] border border-white/80 bg-transparent px-5 text-[15px] font-semibold text-white transition hover:bg-white/10"
                 >
                   Contact Media Team
                 </button>
               </div>
 
-              <ul className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11.5px] font-medium text-[#C8D7E6]">
+              <ul className="mt-5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[14px] font-medium text-white/90">
                 {HERO_PILLS.map((pill, idx) => (
-                  <li key={pill} className="inline-flex items-center gap-2">
-                    {idx > 0 && <span aria-hidden>•</span>}
+                  <li key={pill} className="inline-flex items-center gap-2.5">
+                    {idx > 0 && (
+                      <span aria-hidden className="text-[#E6BE6C]">
+                        •
+                      </span>
+                    )}
                     <span>{pill}</span>
                   </li>
                 ))}
@@ -211,43 +314,35 @@ export default function MediaPage() {
         </section>
 
         {/* ═══════════════════════════════════════════════════════
-         * 2. COVERAGE AT A GLANCE BAR (#F5F0EB Cream Band)
+         * 2. COVERAGE AT A GLANCE
          * ═══════════════════════════════════════════════════════ */}
         <section className="border-y border-[#E6DFD6] bg-[#F5F0EB]">
-          <div className="mx-auto grid w-full max-w-7xl items-center gap-4 px-5 py-4 sm:px-8 lg:grid-cols-[0.78fr_2.22fr] lg:gap-4">
+          <div className="mx-auto grid w-full max-w-7xl items-center gap-4 px-5 py-5 sm:px-8 lg:grid-cols-[0.7fr_2.3fr] lg:gap-6">
             <div className="min-w-0">
-              <h2 className="text-[22px] font-extrabold leading-[1.12] text-[#08244D] sm:text-[25px]">
+              <GoldBar />
+              <h2 className="mt-2.5 text-[24px] font-extrabold leading-[1.1] text-[#08244D] sm:text-[27px]">
                 Coverage at
                 <br />a Glance
               </h2>
-              <p className="mt-1.5 text-[11.5px] font-medium text-[#475C77]">Archive through 2 December 2026</p>
+              <p className="mt-1.5 text-[12px] font-medium text-[#475C77]">Archive through 2 December 2026</p>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-3">
+            <div className="grid gap-4 md:grid-cols-3">
               {GLANCE_STATS.map((stat) => (
                 <div
                   key={stat.id}
-                  className="flex flex-col justify-between rounded-[10px] border border-[#E2D9CC] bg-white p-3 shadow-[0_4px_12px_rgba(8,36,77,0.04)]"
+                  className="rounded-[10px] border border-[#DDD7CE] bg-white p-3 shadow-[0_6px_16px_rgba(8,36,77,0.05)]"
                 >
-                  <div className="flex items-start justify-between gap-2.5">
-                    <div className="min-w-0">
-                      <p className="text-[26px] font-extrabold leading-none text-[#08244D] sm:text-[28px]">
-                        {stat.count}
-                      </p>
-                      <p className="mt-1 text-[12.5px] font-bold text-[#08244D]">{stat.label}</p>
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="min-w-0 border-l-[3px] border-[#E0B152] pl-2.5">
+                      <p className="text-[28px] font-extrabold leading-none text-[#08244D] sm:text-[30px]">{stat.count}</p>
+                      <p className="mt-1 text-[13.5px] font-bold text-[#08244D]">{stat.label}</p>
                     </div>
-                    <div className="relative h-[50px] w-[86px] shrink-0 overflow-hidden rounded-[5px] border border-[#E4EBF3]">
-                      <Image
-                        src={stat.image}
-                        alt={stat.imageAlt}
-                        fill
-                        quality={95}
-                        sizes="90px"
-                        className="object-cover"
-                      />
+                    <div className="relative aspect-[248/148] w-[80px] shrink-0 xl:w-[96px] overflow-hidden rounded-[6px]">
+                      <Image src={stat.image} alt={stat.imageAlt} fill quality={95} sizes="100px" className="object-cover" />
                     </div>
                   </div>
-                  <p className="mt-2 text-[11.5px] leading-snug text-[#4B5F7A]">{stat.description}</p>
+                  <p className="mt-2 text-[12.5px] leading-snug text-[#4B5F7A]">{stat.description}</p>
                 </div>
               ))}
             </div>
@@ -255,104 +350,102 @@ export default function MediaPage() {
         </section>
 
         {/* ═══════════════════════════════════════════════════════
-         * 3. FEATURED COVERAGE + TV & VIDEO (White Surface)
+         * 3. FEATURED COVERAGE + TV & VIDEO
          * ═══════════════════════════════════════════════════════ */}
-        <section id="featured-coverage" className="scroll-mt-28 bg-white py-6 sm:py-7">
+        <section id="featured-coverage" className="scroll-mt-28 bg-white py-8">
           <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
-                <span aria-hidden className="block h-[2px] w-10 bg-[#D19E3E]" />
-                <h2 className="mt-1.5 text-[20px] font-extrabold text-[#08244D] sm:text-[22px]">Featured Coverage</h2>
+                <GoldBar />
+                <h2 className="mt-2 text-[24px] font-extrabold text-[#08244D] sm:text-[27px]">Featured Coverage</h2>
               </div>
-              <button
-                type="button"
+              <OutlineButton
                 onClick={() =>
-                  setArchiveModal({
-                    title: "All Featured & Broadcast Coverage",
-                    badge: "63 total source links",
-                    items: [...TV_VIDEO_ITEMS, ...DIGITAL_NEWS_ITEMS, ...NEWSPAPER_ITEMS, ...BUSINESS_MEDIA_ITEMS],
-                  })
+                  setArchiveModal({ title: "All Featured & Broadcast Coverage", badge: "63 total source links", items: ALL_COVERAGE })
                 }
-                className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#B9C6D8] bg-white px-3 py-1 text-[11.5px] font-semibold text-[#08244D] transition hover:bg-[#F4F7FB]"
               >
-                View All Media Coverage <ArrowRight className="h-3 w-3" />
-              </button>
+                View All Media Coverage <ArrowRight className="h-3.5 w-3.5" />
+              </OutlineButton>
             </div>
 
-            {/* Asymmetric Featured Grid */}
-            <div className="mt-3.5 grid gap-3.5 lg:grid-cols-[1.06fr_1fr]">
-              {/* Left large TV video card */}
-              <article className="flex min-w-0 flex-col overflow-hidden rounded-[10px] border border-[#DCE4EF] bg-[#08244D] shadow-[0_6px_18px_rgba(8,36,77,0.1)]">
+            <div className="mt-4 grid gap-4 lg:grid-cols-2">
+              {/* Large TV bulletin card */}
+              <article className="flex min-w-0 flex-col overflow-hidden rounded-[10px] bg-[#0A2350] shadow-[0_10px_24px_rgba(8,36,77,0.14)]">
                 <button
                   type="button"
                   onClick={() => openReportPreview(FEATURED_MAIN_VIDEO)}
                   aria-label={`Watch ${FEATURED_MAIN_VIDEO.title}`}
-                  className="group relative aspect-[16/9] w-full flex-1 cursor-pointer overflow-hidden lg:min-h-[168px]"
+                  className="group relative aspect-[1156/376] w-full cursor-pointer overflow-hidden lg:aspect-auto lg:min-h-[150px] lg:flex-1"
                 >
                   <Image
                     src={FEATURED_MAIN_VIDEO.image}
                     alt={FEATURED_MAIN_VIDEO.imageAlt}
                     fill
                     quality={95}
-                    sizes="(min-width: 1024px) 46vw, 100vw"
+                    sizes="(min-width: 1024px) 50vw, 100vw"
                     className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
                   />
-                  <span aria-hidden className="absolute inset-0 transition group-hover:bg-white/10" />
                 </button>
-                <div className="bg-[#08244D] px-4 py-3 text-white">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.06em] text-[#E6BE6C]">
+                <div className="px-5 pb-4 pt-3 text-white">
+                  <p className="text-[14px] font-extrabold uppercase tracking-[0.04em] text-white">
                     {FEATURED_MAIN_VIDEO.outlet}
                   </p>
-                  <p className="mt-0.5 text-[9.5px] font-semibold uppercase tracking-[0.06em] text-[#B8C7DB]">
+                  <p className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-white/80">
                     {FEATURED_MAIN_VIDEO.category}
                   </p>
-                  <h3 className="mt-0.5 text-[16.5px] font-extrabold leading-snug text-white sm:text-[18px]">
+                  <h3 className="mt-1 text-[20px] font-extrabold leading-snug text-white sm:text-[22px]">
                     {FEATURED_MAIN_VIDEO.title}
                   </h3>
-                  <p className="mt-0.5 text-[11.5px] text-[#D7E2EE]">{FEATURED_MAIN_VIDEO.summary}</p>
+                  <p className="mt-0.5 text-[13px] text-[#D7E2EE]">{FEATURED_MAIN_VIDEO.summary}</p>
                   <button
                     type="button"
                     onClick={() => openReportPreview(FEATURED_MAIN_VIDEO)}
-                    className="mt-1.5 inline-flex items-center gap-1.5 text-[11.5px] font-bold text-[#E6BE6C] hover:underline"
+                    className="mt-2 inline-flex items-center gap-1.5 text-[14px] font-bold text-[#E6BE6C] hover:underline"
                   >
-                    {FEATURED_MAIN_VIDEO.ctaLabel} <ArrowRight className="h-3 w-3" />
+                    {FEATURED_MAIN_VIDEO.ctaLabel} <ArrowRight className="h-3.5 w-3.5" />
                   </button>
                 </div>
               </article>
 
-              {/* Right 2 stacked horizontal cards */}
-              <div className="flex flex-col gap-3">
+              {/* Two stacked report cards */}
+              <div className="flex flex-col gap-4">
                 {FEATURED_SIDE_REPORTS.map((report) => (
                   <article
                     key={report.id}
-                    className="grid flex-1 overflow-hidden rounded-[10px] border border-[#DCE4EF] bg-white shadow-[0_4px_14px_rgba(8,36,77,0.05)] sm:grid-cols-[0.95fr_1.05fr]"
+                    className="flex flex-1 flex-col gap-3 rounded-[10px] border border-[#D5DEEA] bg-white p-2 shadow-[0_6px_18px_rgba(8,36,77,0.06)] sm:flex-row sm:items-center sm:gap-4"
                   >
-                    <div className="relative min-h-[118px] w-full overflow-hidden">
-                      <Image
-                        src={report.image}
-                        alt={report.imageAlt}
-                        fill
-                        quality={95}
-                        sizes="(min-width: 1024px) 22vw, 100vw"
-                        className="object-cover"
-                      />
-                    </div>
-                    <div className="flex flex-col justify-center p-3.5 sm:px-4">
-                      <p className="text-[10.5px] font-extrabold uppercase tracking-[0.05em] text-[#08244D]">
-                        {report.outlet}
-                      </p>
-                      <p className="mt-0.5 text-[9.5px] font-semibold uppercase tracking-[0.06em] text-[#5D708A]">
+                    <button
+                      type="button"
+                      onClick={() => openReportPreview(report)}
+                      aria-label={`${report.ctaLabel}: ${report.title}`}
+                      className="relative aspect-[540/304] w-full shrink-0 overflow-hidden rounded-[7px] sm:aspect-[2/1] sm:w-[42%]"
+                    >
+                      {/* The source crops carry thin white edges (top on NDTV, bottom on Amar Ujala); this oversized box trims them off. */}
+                      <span className="absolute -inset-x-[2%] -bottom-[10%] -top-[12%]">
+                        <Image
+                          src={report.image}
+                          alt={report.imageAlt}
+                          fill
+                          quality={95}
+                          sizes="(min-width: 1024px) 22vw, (min-width: 640px) 42vw, 100vw"
+                          className="object-cover"
+                        />
+                      </span>
+                    </button>
+                    <div className="min-w-0 px-2 pb-1 sm:px-0 sm:py-1 sm:pr-3">
+                      <p className="text-[14px] font-extrabold uppercase tracking-[0.03em] text-[#08244D]">{report.outlet}</p>
+                      <p className="text-[11.5px] font-semibold uppercase tracking-[0.05em] text-[#08244D]/75">
                         {report.category}
                       </p>
-                      <h3 className="mt-1 text-[14.5px] font-extrabold leading-snug text-[#08244D] sm:text-[15.5px]">
+                      <h3 className="mt-1 text-[18px] font-extrabold leading-tight text-[#08244D] sm:text-[20px]">
                         {report.title}
                       </h3>
                       <button
                         type="button"
                         onClick={() => openReportPreview(report)}
-                        className="mt-2 inline-flex w-fit items-center gap-1.5 text-[11.5px] font-bold text-[#C7851B] hover:underline"
+                        className="mt-2 inline-flex w-fit items-center gap-1.5 text-[14px] font-bold text-[#C7851B] hover:underline"
                       >
-                        {report.ctaLabel} <ArrowRight className="h-3 w-3" />
+                        {report.ctaLabel} <ArrowRight className="h-3.5 w-3.5" />
                       </button>
                     </div>
                   </article>
@@ -360,58 +453,32 @@ export default function MediaPage() {
               </div>
             </div>
 
-            {/* TV & Video Subsection */}
-            <div id="tv-video" className="mt-6 scroll-mt-28">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <h2 className="text-[18px] font-extrabold text-[#08244D] sm:text-[20px]">TV &amp; Video</h2>
-                  <span className="rounded-full bg-[#F5EFE4] px-2.5 py-0.5 text-[10.5px] font-bold text-[#6E521C]">
-                    8 video links
-                  </span>
+            {/* TV & Video */}
+            <div id="tv-video" className="mt-8 scroll-mt-28">
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                  <GoldBar />
+                  <div className="mt-2 flex flex-wrap items-center gap-3">
+                    <h2 className="text-[24px] font-extrabold text-[#08244D] sm:text-[27px]">TV &amp; Video</h2>
+                    <span className="rounded-full bg-[#F5E7C8] px-3 py-0.5 text-[12px] font-bold text-[#6B4E1A]">
+                      8 video links
+                    </span>
+                  </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setShowAllVideos((prev) => !prev)}
-                  className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#B9C6D8] bg-white px-3 py-1 text-[11.5px] font-semibold text-[#08244D] transition hover:bg-[#F4F7FB]"
-                >
-                  {showAllVideos ? "Show Top 4 Videos" : "View All Video Links"} <ArrowRight className="h-3 w-3" />
-                </button>
+                <OutlineButton onClick={() => setShowAllVideos((prev) => !prev)}>
+                  {showAllVideos ? "Show Top 4 Videos" : "View All Video Links"} <ArrowRight className="h-3.5 w-3.5" />
+                </OutlineButton>
               </div>
 
-              <div className="mt-3 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {visibleVideos.map((item) => (
-                  <article
+                  <CoverageCard
                     key={item.id}
-                    className="flex min-w-0 flex-col justify-between rounded-[10px] border border-[#DCE4EF] bg-white p-2 shadow-[0_4px_12px_rgba(8,36,77,0.04)]"
-                  >
-                    <div>
-                      <button
-                        type="button"
-                        onClick={() => openReportPreview(item)}
-                        aria-label={`Play ${item.outlet}: ${item.title}`}
-                        className="group relative block aspect-[16/9] w-full cursor-pointer overflow-hidden rounded-[6px]"
-                      >
-                        <Image
-                          src={item.image}
-                          alt={item.imageAlt}
-                          fill
-                          quality={95}
-                          sizes="(min-width: 1024px) 22vw, (min-width: 640px) 46vw, 100vw"
-                          className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-                        />
-                        <span aria-hidden className="absolute inset-0 transition group-hover:bg-white/10" />
-                      </button>
-                      <h3 className="mt-2 px-1 text-[13px] font-extrabold leading-snug text-[#08244D]">{item.outlet}</h3>
-                      <p className="mt-0.5 px-1 text-[11.5px] leading-snug text-[#4B5F7A]">{item.title}</p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => openReportPreview(item)}
-                      className="mt-2 inline-flex w-fit items-center gap-1 px-1 pb-0.5 text-[11.5px] font-bold text-[#08244D] hover:text-[#C7851B]"
-                    >
-                      {item.ctaLabel} <ArrowRight className="h-3 w-3" />
-                    </button>
-                  </article>
+                    item={item}
+                    variant="tv"
+                    aspect="aspect-[540/198]"
+                    onOpen={() => openReportPreview(item)}
+                  />
                 ))}
               </div>
             </div>
@@ -419,224 +486,131 @@ export default function MediaPage() {
         </section>
 
         {/* ═══════════════════════════════════════════════════════
-         * 4. DIGITAL NEWS (Exact PDF Deep Navy #06193D)
+         * 4. DIGITAL NEWS
          * ═══════════════════════════════════════════════════════ */}
-        <section id="digital-news" className="scroll-mt-28 bg-[#06193D] py-6 text-white sm:py-7">
+        <section id="digital-news" className="scroll-mt-28 bg-[#081D45] py-8 text-white">
           <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
-            <div className="flex flex-wrap items-end justify-between gap-3">
+            <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <p className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.14em] text-[#E6BE6C]">
-                  <span aria-hidden className="h-[2px] w-6 bg-[#D19E3E]" />
-                  <span>PRESS COVERAGE</span>
-                </p>
-                <div className="mt-1 flex flex-wrap items-center gap-2.5">
-                  <h2 className="text-[20px] font-extrabold text-white sm:text-[23px]">Digital News</h2>
-                  <span className="rounded-full border border-[#425B84] bg-[#0D2552] px-2.5 py-0.5 text-[10.5px] font-semibold text-[#D7E2EE]">
+                <GoldBar />
+                <p className="mt-2 text-[12px] font-bold uppercase tracking-[0.14em] text-[#E6BE6C]">PRESS COVERAGE</p>
+                <div className="mt-0.5 flex flex-wrap items-center gap-3">
+                  <h2 className="text-[26px] font-extrabold text-white sm:text-[30px]">Digital News</h2>
+                  <span className="rounded-[6px] border border-white/50 px-2.5 py-0.5 text-[12px] font-semibold text-white">
                     31 digital news links
                   </span>
                 </div>
-                <p className="mt-0.5 text-[11.5px] text-[#C8D7E6]">Online reports on Moksha Voyage and Moksha Sewa.</p>
+                <p className="mt-0.5 text-[13.5px] text-[#D7E2EE]">Online reports on Moksha Voyage and Moksha Sewa.</p>
               </div>
               <button
                 type="button"
                 onClick={() =>
-                  setArchiveModal({
-                    title: "Digital News Coverage Archive",
-                    badge: "31 digital news links",
-                    items: DIGITAL_NEWS_ITEMS,
-                  })
+                  setArchiveModal({ title: "Digital News Coverage Archive", badge: "31 digital news links", items: DIGITAL_NEWS_ITEMS })
                 }
-                className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#C69C46] bg-transparent px-3.5 py-1 text-[11.5px] font-semibold text-[#E6BE6C] transition hover:bg-white/10"
+                className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#D6A13C] bg-transparent px-4 py-1.5 text-[13px] font-semibold text-[#E6BE6C] transition hover:bg-white/10"
               >
-                View All Digital News <ArrowRight className="h-3 w-3" />
+                View All Digital News <ArrowRight className="h-3.5 w-3.5" />
               </button>
             </div>
 
-            <div className="mt-3.5 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {DIGITAL_NEWS_ITEMS.slice(0, 4).map((item) => (
-                <article
+                <CoverageCard
                   key={item.id}
-                  className="flex min-w-0 flex-col justify-between rounded-[10px] bg-white p-2 text-[#08244D] shadow-[0_8px_18px_rgba(0,0,0,0.2)]"
-                >
-                  <div>
-                    <div className="relative aspect-[16/9] w-full overflow-hidden rounded-[6px]">
-                      <Image
-                        src={item.image}
-                        alt={item.imageAlt}
-                        fill
-                        quality={95}
-                        sizes="(min-width: 1024px) 22vw, (min-width: 640px) 46vw, 100vw"
-                        className="object-cover"
-                      />
-                    </div>
-                    <h3 className="mt-2 px-1 text-[13px] font-extrabold text-[#08244D]">{item.outlet}</h3>
-                    <p className="mt-0.5 px-1 text-[11.5px] leading-snug text-[#4B5F7A]">{item.title}</p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => openReportPreview(item)}
-                    className="mt-2 inline-flex w-fit items-center gap-1 px-1 pb-0.5 text-[11.5px] font-bold text-[#C7851B] hover:underline"
-                  >
-                    {item.ctaLabel} <ArrowRight className="h-3 w-3" />
-                  </button>
-                </article>
+                  item={item}
+                  variant="digital"
+                  aspect="aspect-[552/240]"
+                  onOpen={() => openReportPreview(item)}
+                />
               ))}
             </div>
 
-            <p className="mt-2.5 text-[10.5px] italic text-[#A5B8CF]">Thumbnails are illustrative.</p>
+            <p className="mt-3 text-[12px] italic text-[#C8D7E6]">Thumbnails are illustrative.</p>
           </div>
         </section>
 
         {/* ═══════════════════════════════════════════════════════
-         * 5. NEWSPAPERS & BUSINESS MEDIA (White Section + Soft Blue Pills)
+         * 5. NEWSPAPERS & BUSINESS MEDIA
          * ═══════════════════════════════════════════════════════ */}
-        <section id="print-business" className="scroll-mt-28 bg-white py-6 sm:py-7">
+        <section id="print-business" className="scroll-mt-28 bg-white py-8">
           <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
-            <span aria-hidden className="block h-[2px] w-10 bg-[#D19E3E]" />
-            <h2 className="mt-1.5 text-[20px] font-extrabold text-[#08244D] sm:text-[23px]">
-              Newspapers &amp; Business Media
-            </h2>
+            <GoldBar />
+            <h2 className="mt-2 text-[24px] font-extrabold text-[#08244D] sm:text-[27px]">Newspapers &amp; Business Media</h2>
 
-            {/* Newspapers */}
-            <div className="mt-3.5">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <h3 className="text-[17px] font-extrabold text-[#08244D] sm:text-[18.5px]">Newspapers</h3>
-                  <span className="rounded-full bg-[#DCE8F8] px-2.5 py-0.5 text-[10.5px] font-bold text-[#08244D]">
-                    10 newspaper links
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setArchiveModal({
-                      title: "Newspaper Reports Archive",
-                      badge: "10 newspaper links",
-                      items: NEWSPAPER_ITEMS,
-                    })
-                  }
-                  className="inline-flex items-center rounded-[6px] border border-[#B9C6D8] bg-white px-3 py-1 text-[11.5px] font-semibold text-[#08244D] transition hover:bg-[#F4F7FB]"
-                >
-                  View All Newspaper Reports
-                </button>
-              </div>
-
-              <div className="mt-3 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
-                {NEWSPAPER_ITEMS.slice(0, 4).map((item) => (
-                  <article
-                    key={item.id}
-                    className="flex min-w-0 flex-col justify-between rounded-[10px] border border-[#DCE4EF] bg-white p-2 shadow-[0_4px_12px_rgba(8,36,77,0.04)]"
+            {[
+              {
+                id: "newspapers",
+                heading: "Newspapers",
+                badge: "10 newspaper links",
+                button: "View All Newspaper Reports",
+                archiveTitle: "Newspaper Reports Archive",
+                items: NEWSPAPER_ITEMS,
+                aspect: "aspect-[548/218]",
+              },
+              {
+                id: "business",
+                heading: "Business Media",
+                badge: "6 business media links",
+                button: "View All Business Media",
+                archiveTitle: "Business Media Archive",
+                items: BUSINESS_MEDIA_ITEMS,
+                aspect: "aspect-[548/216]",
+              },
+            ].map((group, groupIdx) => (
+              <div key={group.id} className={groupIdx === 0 ? "mt-3" : "mt-6 border-t border-[#DCE5F2] pt-5"}>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <h3 className="text-[20px] font-extrabold text-[#08244D] sm:text-[22px]">{group.heading}</h3>
+                    <span className="rounded-full bg-[#DCE8F8] px-3 py-0.5 text-[12px] font-semibold text-[#08244D]">
+                      {group.badge}
+                    </span>
+                  </div>
+                  <OutlineButton
+                    onClick={() => setArchiveModal({ title: group.archiveTitle, badge: group.badge, items: group.items })}
                   >
-                    <div>
-                      <div className="relative aspect-[16/9] w-full overflow-hidden rounded-[6px]">
-                        <Image
-                          src={item.image}
-                          alt={item.imageAlt}
-                          fill
-                          quality={95}
-                          sizes="(min-width: 1024px) 22vw, (min-width: 640px) 46vw, 100vw"
-                          className="object-cover"
-                        />
-                      </div>
-                      <h4 className="mt-2 px-1 text-[13px] font-extrabold text-[#08244D]">{item.outlet}</h4>
-                      <p className="mt-0.5 px-1 text-[11.5px] leading-snug text-[#4B5F7A]">{item.title}</p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => openReportPreview(item)}
-                      className="mt-2 w-fit px-1 pb-0.5 text-[11.5px] font-bold text-[#08244D] underline underline-offset-4 hover:text-[#C7851B]"
-                    >
-                      {item.ctaLabel}
-                    </button>
-                  </article>
-                ))}
-              </div>
-            </div>
-
-            {/* Business Media */}
-            <div className="mt-6">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <h3 className="text-[17px] font-extrabold text-[#08244D] sm:text-[18.5px]">Business Media</h3>
-                  <span className="rounded-full bg-[#DCE8F8] px-2.5 py-0.5 text-[10.5px] font-bold text-[#08244D]">
-                    6 business media links
-                  </span>
+                    {group.button}
+                  </OutlineButton>
                 </div>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setArchiveModal({
-                      title: "Business Media Archive",
-                      badge: "6 business media links",
-                      items: BUSINESS_MEDIA_ITEMS,
-                    })
-                  }
-                  className="inline-flex items-center rounded-[6px] border border-[#B9C6D8] bg-white px-3 py-1 text-[11.5px] font-semibold text-[#08244D] transition hover:bg-[#F4F7FB]"
-                >
-                  View All Business Media
-                </button>
-              </div>
 
-              <div className="mt-3 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
-                {BUSINESS_MEDIA_ITEMS.map((item) => (
-                  <article
-                    key={item.id}
-                    className="flex min-w-0 flex-col justify-between rounded-[10px] border border-[#DCE4EF] bg-white p-2 shadow-[0_4px_12px_rgba(8,36,77,0.04)]"
-                  >
-                    <div>
-                      <div className="relative aspect-[16/9] w-full overflow-hidden rounded-[6px]">
-                        <Image
-                          src={item.image}
-                          alt={item.imageAlt}
-                          fill
-                          quality={95}
-                          sizes="(min-width: 1024px) 22vw, (min-width: 640px) 46vw, 100vw"
-                          className="object-cover"
-                        />
-                      </div>
-                      <h4 className="mt-2 px-1 text-[13px] font-extrabold text-[#08244D]">{item.outlet}</h4>
-                      <p className="mt-0.5 px-1 text-[11.5px] leading-snug text-[#4B5F7A]">{item.title}</p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => openReportPreview(item)}
-                      className="mt-2 w-fit px-1 pb-0.5 text-[11.5px] font-bold text-[#08244D] underline underline-offset-4 hover:text-[#C7851B]"
-                    >
-                      {item.ctaLabel}
-                    </button>
-                  </article>
-                ))}
+                <div className="mt-3.5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                  {group.items.slice(0, 4).map((item) => (
+                    <CoverageCard
+                      key={item.id}
+                      item={item}
+                      variant="print"
+                      aspect={group.aspect}
+                      onOpen={() => openReportPreview(item)}
+                    />
+                  ))}
+                </div>
               </div>
-            </div>
+            ))}
           </div>
         </section>
 
         {/* ═══════════════════════════════════════════════════════
-         * 6. RADIO COVERAGE (Exact PDF Deep Navy #04172D)
+         * 6. RADIO COVERAGE
          * ═══════════════════════════════════════════════════════ */}
-        <section id="radio-coverage" className="scroll-mt-28 bg-[#04172D] py-6 text-white sm:py-7">
+        <section id="radio-coverage" className="scroll-mt-28 bg-[#071B36] py-8 text-white">
           <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
-                <h2 className="text-[20px] font-extrabold text-white sm:text-[23px]">Radio Coverage</h2>
-                <p className="mt-0.5 text-[11.5px] text-[#C8D7E6]">
-                  Radio interviews and on-air features about Moksha Voyage.
-                </p>
+                <GoldBar />
+                <h2 className="mt-2 text-[26px] font-extrabold text-white sm:text-[30px]">Radio Coverage</h2>
+                <p className="mt-0.5 text-[13.5px] text-[#D7E2EE]">Radio interviews and on-air features about Moksha Voyage.</p>
               </div>
-              <p className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.14em] text-[#AFC3D8]">
-                <span aria-hidden className="inline-flex items-end gap-[2px]">
-                  <span className="h-1.5 w-[2px] bg-[#E6BE6C]" />
-                  <span className="h-3 w-[2px] bg-[#E6BE6C]" />
-                  <span className="h-2 w-[2px] bg-[#E6BE6C]" />
-                  <span className="h-3.5 w-[2px] bg-[#E6BE6C]" />
-                  <span className="h-2 w-[2px] bg-[#E6BE6C]" />
+              <p className="flex items-center gap-2.5 text-[12px] font-semibold uppercase tracking-[0.3em] text-[#E6BE6C]">
+                <span aria-hidden className="inline-flex items-center gap-[2px]">
+                  {[6, 10, 14, 8, 16, 10, 6].map((h, i) => (
+                    <span key={i} className="w-[2px] rounded-full bg-[#E6BE6C]" style={{ height: h }} />
+                  ))}
                 </span>
-                <span>MEDIA ARCHIVE</span>
+                <span>Media Archive</span>
               </p>
             </div>
 
-            <div className="mt-3.5 grid items-stretch gap-4 overflow-hidden rounded-[12px] border border-[#1E3B5C] bg-[#08213D]/70 p-3 shadow-[0_12px_28px_rgba(0,0,0,0.28)] lg:grid-cols-[0.82fr_1.18fr] lg:gap-5">
-              <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[8px] lg:aspect-auto lg:min-h-[210px]">
+            <div className="mt-4 grid overflow-hidden rounded-[12px] border border-[#2A4A72] bg-[#0A2342] shadow-[0_14px_32px_rgba(0,0,0,0.3)] lg:grid-cols-[36%_1fr]">
+              <div className="relative aspect-[858/664] w-full lg:aspect-auto lg:min-h-[300px]">
                 <Image
                   src={RADIO_FEATURE.image}
                   alt={RADIO_FEATURE.imageAlt}
@@ -647,27 +621,25 @@ export default function MediaPage() {
                 />
               </div>
 
-              <div className="flex flex-col justify-center py-0.5 pr-1">
-                <span className="w-fit rounded-[4px] border border-[#2D4D73] bg-[#0D2A4D] px-2.5 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.08em] text-[#D7E2EE]">
+              <div className="flex flex-col justify-center px-5 py-5 sm:px-7">
+                <span className="w-fit rounded-[5px] border border-[#C69C46]/60 bg-[#C69C46]/15 px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.08em] text-[#F0CD85]">
                   {RADIO_FEATURE.statusLabel}
                 </span>
 
-                <h3 className="mt-2 text-[19px] font-extrabold text-white sm:text-[22px]">{RADIO_FEATURE.title}</h3>
-                <p className="mt-0.5 text-[12px] leading-relaxed text-[#C8D7E6]">{RADIO_FEATURE.description}</p>
+                <h3 className="mt-2.5 text-[24px] font-extrabold text-white sm:text-[28px]">{RADIO_FEATURE.title}</h3>
+                <p className="mt-0.5 text-[14px] leading-relaxed text-[#D7E2EE]">{RADIO_FEATURE.description}</p>
 
-                <dl className="mt-3 grid grid-cols-1 gap-x-5 gap-y-2 border-y border-white/15 py-2.5 sm:grid-cols-2">
+                <dl className="mt-4 grid grid-cols-1 gap-x-8 sm:grid-cols-2">
                   {RADIO_FEATURE.metadata.map((entry) => (
-                    <div key={entry.label}>
-                      <dt className="text-[10px] font-medium text-[#9CB0C9]">{entry.label}</dt>
-                      <dd className="text-[12px] font-bold text-white">{entry.value}</dd>
+                    <div key={entry.label} className="border-t border-white/15 py-2">
+                      <dt className="text-[12.5px] text-[#C8D7E6]">{entry.label}</dt>
+                      <dd className="text-[14px] font-bold text-white">{entry.value}</dd>
                     </div>
                   ))}
                 </dl>
 
-                <div className="mt-2.5 flex items-center gap-2 text-[11.5px] font-medium text-[#C8D7E6]">
-                  <span className="grid h-6 w-6 place-items-center rounded-full border border-white/20 bg-white/10">
-                    <Headphones className="h-3 w-3 text-[#E6BE6C]" />
-                  </span>
+                <div className="mt-2 flex items-center gap-3 rounded-[8px] border border-[#2A4A72] bg-[#0F2D52] px-4 py-2.5 text-[14px] font-semibold text-white">
+                  <Headphones className="h-4 w-4 shrink-0 text-[#E6BE6C]" />
                   <span>{RADIO_FEATURE.note}</span>
                 </div>
               </div>
@@ -676,60 +648,61 @@ export default function MediaPage() {
         </section>
 
         {/* ═══════════════════════════════════════════════════════
-         * 7. PODCASTS & AUDIO BRIEFS (#F5F0EB Cream Band)
+         * 7. PODCASTS & AUDIO BRIEFS
          * ═══════════════════════════════════════════════════════ */}
-        <section id="podcasts" className="scroll-mt-28 border-b border-[#E6DFD6] bg-[#F5F0EB] py-6">
+        <section id="podcasts" className="scroll-mt-28 border-b border-[#E6DFD6] bg-[#F5F0EB] py-8">
           <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
-                <h2 className="text-[20px] font-extrabold text-[#08244D] sm:text-[23px]">Podcasts &amp; Audio Briefs</h2>
-                <p className="mt-0.5 text-[11.5px] text-[#4B5F7A]">
+                <GoldBar />
+                <h2 className="mt-2 text-[24px] font-extrabold text-[#08244D] sm:text-[27px]">Podcasts &amp; Audio Briefs</h2>
+                <p className="mt-0.5 text-[13.5px] text-[#4B5F7A]">
                   Listen to conversations and news briefs featuring Moksha Voyage.
                 </p>
               </div>
-              <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-[#08244D]">
-                <Headphones className="h-3.5 w-3.5 text-[#08244D]" />
+              <p className="flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-[0.12em] text-[#08244D]">
+                <Headphones className="h-4 w-4 text-[#08244D]" />
                 <span>1 EPISODE</span>
               </p>
             </div>
 
-            <article className="mt-3.5 grid overflow-hidden rounded-[12px] border border-[#E2D9CC] bg-white p-2 shadow-[0_6px_18px_rgba(8,36,77,0.05)] sm:grid-cols-[260px_1fr] lg:grid-cols-[290px_1fr]">
-              <div className="relative aspect-[16/9] w-full overflow-hidden rounded-[8px] sm:aspect-auto sm:min-h-[155px]">
+            <article className="mt-4 grid gap-4 overflow-hidden rounded-[12px] border border-[#E2D9CC] bg-white p-2.5 shadow-[0_8px_22px_rgba(8,36,77,0.07)] sm:grid-cols-[300px_1fr] lg:grid-cols-[340px_1fr]">
+              <div className="relative aspect-[856/452] w-full overflow-hidden rounded-[8px]">
                 <Image
                   src={PODCAST_EPISODE.image}
                   alt={PODCAST_EPISODE.imageAlt}
                   fill
                   quality={95}
-                  sizes="(min-width: 1024px) 290px, 100vw"
+                  sizes="(min-width: 1024px) 340px, 100vw"
                   className="object-cover"
                 />
               </div>
 
-              <div className="flex flex-col justify-between p-3.5 sm:px-5 sm:py-3.5">
+              <div className="flex flex-col justify-between px-2 pb-1 sm:py-1 sm:pr-4">
                 <div>
-                  <p className="text-[11px] font-semibold text-[#5D708A]">{PODCAST_EPISODE.showName}</p>
-                  <h3 className="mt-0.5 text-[17px] font-extrabold leading-snug text-[#08244D] sm:text-[19px]">
+                  <p className="text-[12.5px] font-semibold text-[#5D708A]">{PODCAST_EPISODE.showName}</p>
+                  <h3 className="mt-0.5 text-[18px] font-extrabold leading-snug text-[#08244D] sm:text-[21px]">
                     {PODCAST_EPISODE.title}
                   </h3>
-                  <p className="mt-1 max-w-[600px] text-[12px] leading-relaxed text-[#4B5F7A]">
+                  <p className="mt-1 max-w-[660px] text-[13.5px] leading-relaxed text-[#4B5F7A]">
                     {PODCAST_EPISODE.description}
                   </p>
                 </div>
 
                 <div className="mt-3 flex flex-wrap items-end justify-between gap-3 border-t border-[#EDF1F6] pt-2.5">
-                  <p className="text-[11.5px] font-medium text-[#4B5F7A]">
+                  <p className="text-[13px] font-medium text-[#4B5F7A]">
                     {PODCAST_EPISODE.date} · {PODCAST_EPISODE.hosts} · {PODCAST_EPISODE.languages}
                   </p>
                   <div className="flex flex-col items-end">
                     <button
                       type="button"
                       onClick={() => setPodcastOpen(true)}
-                      className="inline-flex items-center gap-1.5 rounded-[7px] bg-[#08244D] px-3.5 py-1.5 text-[12px] font-bold text-white shadow-sm transition hover:bg-[#0C3168]"
+                      className="inline-flex h-9 items-center gap-1.5 rounded-[6px] bg-[#08244D] px-4 text-[13px] font-bold text-white shadow-sm transition hover:bg-[#0C3168]"
                     >
-                      <Headphones className="h-3.5 w-3.5" />
+                      <Headphones className="h-4 w-4" />
                       Listen from {PODCAST_EPISODE.startTimestamp}
                     </button>
-                    <span className="mt-0.5 text-[10px] italic text-[#5D708A]">{PODCAST_EPISODE.segmentNote}</span>
+                    <span className="mt-0.5 text-[11px] italic text-[#5D708A]">{PODCAST_EPISODE.segmentNote}</span>
                   </div>
                 </div>
               </div>
@@ -738,18 +711,18 @@ export default function MediaPage() {
         </section>
 
         {/* ═══════════════════════════════════════════════════════
-         * 8. SOCIAL MEDIA & REELS (White Surface with Navy Active Tabs)
+         * 8. SOCIAL MEDIA & REELS
          * ═══════════════════════════════════════════════════════ */}
-        <section id="social-media" className="scroll-mt-28 bg-white py-6 sm:py-7">
+        <section id="social-media" className="scroll-mt-28 bg-white py-8">
           <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
-            <h2 className="text-[20px] font-extrabold text-[#08244D] sm:text-[23px]">Social Media &amp; Reels</h2>
-            <p className="mt-0.5 text-[11.5px] text-[#4B5F7A]">
+            <GoldBar />
+            <h2 className="mt-2 text-[26px] font-extrabold text-[#08244D] sm:text-[30px]">Social Media &amp; Reels</h2>
+            <p className="mt-0.5 text-[14px] text-[#3F5370]">
               Short videos and social posts featuring Moksha Voyage and Moksha Sewa.
             </p>
 
-            {/* Filter pills + platform dropdown */}
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-1.5">
+            <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2">
                 {[
                   { id: "all", label: "All" },
                   { id: "video", label: "Videos & Reels" },
@@ -761,10 +734,10 @@ export default function MediaPage() {
                       key={tab.id}
                       type="button"
                       onClick={() => setSocialKind(tab.id as "all" | "video" | "post")}
-                      className={`rounded-full px-3 py-1 text-[11.5px] font-bold transition ${
+                      className={`h-8 rounded-full px-4 text-[13px] font-semibold transition ${
                         active
-                          ? "bg-[#08244D] text-white"
-                          : "border border-[#D7E0EC] bg-white text-[#4B5F7A] hover:border-[#08244D]"
+                          ? "bg-[#0A2A5E] text-white"
+                          : "border border-[#C9D5E5] bg-[#F3F6FA] text-[#08244D] hover:border-[#08244D]"
                       }`}
                     >
                       {tab.label}
@@ -778,7 +751,7 @@ export default function MediaPage() {
                   aria-label="Filter by social platform"
                   value={socialPlatform}
                   onChange={(event) => setSocialPlatform(event.target.value)}
-                  className="h-7 cursor-pointer appearance-none rounded-[6px] border border-[#D7E0EC] bg-white pl-2.5 pr-7 text-[11.5px] font-medium text-[#08244D] outline-none focus:border-[#08244D]"
+                  className="h-9 w-[200px] cursor-pointer appearance-none rounded-[8px] border border-[#9FB0C8] bg-white pl-3.5 pr-8 text-[13px] font-medium text-[#08244D] outline-none focus:border-[#08244D]"
                 >
                   <option value="all">All Platforms</option>
                   <option value="Reddit">Reddit</option>
@@ -788,189 +761,207 @@ export default function MediaPage() {
                 </select>
                 <ChevronDown
                   aria-hidden
-                  className="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#08244D]"
+                  className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#08244D]"
                 />
               </div>
             </div>
 
-            <div className="mt-3.5 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {filteredSocial.map((post) => (
                 <article
                   key={post.id}
                   id={post.id}
-                  className="flex min-w-0 flex-col justify-between rounded-[10px] border border-[#DCE4EF] bg-white p-2 shadow-[0_4px_12px_rgba(8,36,77,0.04)]"
+                  className="flex min-w-0 flex-col overflow-hidden rounded-[10px] border border-[#D5DEEA] bg-white shadow-[0_4px_12px_rgba(8,36,77,0.06)]"
                 >
-                  <div>
-                    <div className="relative aspect-[16/9] w-full overflow-hidden rounded-[6px]">
-                      <Image
-                        src={post.image}
-                        alt={post.imageAlt}
-                        fill
-                        quality={95}
-                        sizes="(min-width: 1024px) 22vw, (min-width: 640px) 46vw, 100vw"
-                        className="object-cover"
+                  <div
+                    className={`relative w-full ${
+                      COMPACT_SOCIAL_IDS.has(post.id) ? "aspect-[554/200]" : "aspect-[554/212]"
+                    }`}
+                  >
+                    <Image
+                      src={post.image}
+                      alt={post.imageAlt}
+                      fill
+                      quality={95}
+                      sizes="(min-width: 1024px) 300px, (min-width: 640px) 50vw, 100vw"
+                      className="object-cover"
+                    />
+                    {post.kind === "video" && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setPreviewItem({
+                            title: post.title,
+                            outlet: post.author,
+                            category: `${post.platform} · ${post.badge}`,
+                            summary: `Watch ${post.author}'s ${post.platform} feature originally shared on ${post.date}.`,
+                            image: post.image,
+                            date: post.date,
+                            actionType: "video",
+                          })
+                        }
+                        aria-label={`Play ${post.title}`}
+                        className="absolute inset-0 cursor-pointer transition hover:bg-white/10"
                       />
-                      {post.kind === "video" && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setPreviewItem({
-                              title: post.title,
-                              outlet: post.author,
-                              category: `${post.platform} · ${post.badge}`,
-                              summary: `Watch ${post.author}'s ${post.platform} feature originally shared on ${post.date}.`,
-                              image: post.image,
-                              date: post.date,
-                              actionType: "video",
-                            })
-                          }
-                          aria-label={`Play ${post.title}`}
-                          className="absolute inset-0 cursor-pointer transition hover:bg-white/10"
-                        />
-                      )}
-                    </div>
+                    )}
+                  </div>
 
-                    <h3 className="mt-2 px-0.5 text-[12.5px] font-extrabold leading-snug text-[#08244D]">{post.title}</h3>
-                    <div className="mt-1 space-y-0.5 px-0.5 text-[10.5px] text-[#5D708A]">
-                      <p className="flex items-center gap-1.5 truncate">
-                        <UserRound className="h-3 w-3 shrink-0 text-[#5D708A]" />
+                  <div className="flex flex-1 flex-col px-3 pb-3 pt-2.5">
+                    <h3 className="text-[15px] font-extrabold leading-snug text-[#08244D]">{post.title}</h3>
+                    <div className="mt-1 space-y-0.5 text-[12px] text-[#3F5370]">
+                      <p className="flex items-center gap-1.5">
+                        <UserRound className="h-3.5 w-3.5 shrink-0" />
                         <span className="truncate">{post.author}</span>
                       </p>
-                      <p className="flex items-center gap-1.5 truncate">
-                        <Globe className="h-3 w-3 shrink-0 text-[#5D708A]" />
+                      <p className="flex items-center gap-1.5">
+                        <CalendarDays className="h-3.5 w-3.5 shrink-0" />
                         <span className="truncate">
                           {post.platform} · {post.date}
                         </span>
                       </p>
                     </div>
 
-                    <div className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 border-y border-[#EDF1F6] px-0.5 py-1 text-[10px] text-[#5D708A]">
-                      {post.metrics.map((metric, index) => (
-                        <span key={metric} className="inline-flex items-center gap-1.5">
-                          {index > 0 && <span aria-hidden>·</span>}
-                          <span>{metric}</span>
-                        </span>
-                      ))}
+                    <div className="mt-2 flex flex-wrap items-center gap-x-1 gap-y-0.5 rounded-[6px] bg-[#F1F4F8] px-2 py-1.5 text-[11px] text-[#3F5370]">
+                      {post.metrics.map((metric, index) => {
+                        const MetricIcon = metricIcon(metric);
+                        return (
+                          <span key={metric} className="inline-flex items-center gap-1 whitespace-nowrap">
+                            <MetricIcon className="h-3 w-3 shrink-0" />
+                            <span>{metric}</span>
+                            {/* Trailing dot, so a wrapped line never starts with a separator. */}
+                            {index < post.metrics.length - 1 && <span aria-hidden className="ml-0.5">·</span>}
+                          </span>
+                        );
+                      })}
                     </div>
-                  </div>
 
-                  <div className="mt-2 flex items-center justify-between gap-2 px-0.5 pb-0.5">
-                    <button
-                      type="button"
-                      onClick={() => handleShare(post.id, post.title)}
-                      className="inline-flex items-center gap-1 rounded-[5px] border border-[#D7E0EC] bg-white px-2.5 py-1 text-[10.5px] font-semibold text-[#08244D] transition hover:bg-[#F4F7FB]"
-                    >
-                      {copiedId === post.id ? (
-                        <>
-                          <Check className="h-3 w-3 text-emerald-700" /> Copied
-                        </>
-                      ) : (
-                        <>
-                          <Share2 className="h-3 w-3" /> Share
-                        </>
-                      )}
-                    </button>
-                    <Link
-                      href={post.externalHref}
-                      className="inline-flex items-center gap-1 rounded-[5px] bg-[#08244D] px-2.5 py-1 text-[10.5px] font-bold text-white transition hover:bg-[#0C3168]"
-                    >
-                      {post.ctaLabel} <ArrowUpRight className="h-3 w-3" />
-                    </Link>
+                    <div className="mt-auto flex items-center justify-between gap-1.5 pt-2.5">
+                      <button
+                        type="button"
+                        onClick={() => handleShare(post.id, post.title)}
+                        className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[5px] border border-[#08244D]/40 bg-white px-2.5 text-[12.5px] font-semibold text-[#08244D] transition hover:bg-[#F4F7FB]"
+                      >
+                        {copiedId === post.id ? (
+                          <>
+                            <Check className="h-3.5 w-3.5 text-emerald-700" /> Copied
+                          </>
+                        ) : (
+                          <>
+                            <Forward className="h-3.5 w-3.5" /> Share
+                          </>
+                        )}
+                      </button>
+                      <Link
+                        href={post.externalHref}
+                        className="inline-flex h-8 min-w-0 items-center gap-1 whitespace-nowrap rounded-[5px] bg-[#0A2A5E] px-2.5 text-[12.5px] font-bold text-white transition hover:bg-[#0C3168]"
+                      >
+                        {post.ctaLabel} <ArrowUpRight className="h-3.5 w-3.5" />
+                      </Link>
+                    </div>
                   </div>
                 </article>
               ))}
             </div>
 
-            <p className="mt-3 text-center text-[10.5px] text-[#5D708A]">
+            <p className="mt-4 text-center text-[12.5px] text-[#3F5370]">
               Illustrative thumbnails · Engagement figures are snapshots · — Not shown by source.
             </p>
+            <div className="mt-4 flex justify-center">
+              <button
+                type="button"
+                onClick={() =>
+                  setArchiveModal({ title: "All Featured & Broadcast Coverage", badge: "63 total source links", items: ALL_COVERAGE })
+                }
+                className="inline-flex h-11 items-center gap-2 rounded-[8px] border-[1.5px] border-[#0A2A5E] bg-white px-14 text-[16px] font-bold text-[#08244D] transition hover:bg-[#F4F7FB]"
+              >
+                Load More <ChevronDown className="h-4 w-4" />
+              </button>
+            </div>
           </div>
         </section>
 
         {/* ═══════════════════════════════════════════════════════
-         * 9. PRESS & MEDIA ENQUIRIES (Exact PDF Deep Navy #05253A)
+         * 9. PRESS & MEDIA ENQUIRIES
          * ═══════════════════════════════════════════════════════ */}
-        <section id="media-enquiries" className="relative scroll-mt-28 overflow-hidden bg-[#05253A] text-white">
-          <div className="relative h-[210px] w-full sm:h-[245px] lg:absolute lg:inset-y-0 lg:right-0 lg:h-auto lg:w-[50%]">
-            <Image
-              src={MEDIA_IMAGES.mediaDeskWoman}
-              alt="Moksha media coordinator smiling at her desk"
-              fill
-              quality={95}
-              sizes="(min-width: 1024px) 50vw, 100vw"
-              className="object-cover object-[50%_20%]"
-            />
-            <div
-              aria-hidden
-              className="absolute inset-0 hidden lg:block"
-              style={{
-                background:
-                  "linear-gradient(90deg, #05253A 0%, rgba(5,37,58,0.85) 8%, rgba(5,37,58,0.22) 22%, rgba(5,37,58,0) 38%)",
-              }}
-            />
-            <div aria-hidden className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[#05253A] to-transparent lg:hidden" />
-          </div>
-
-          <div className="relative mx-auto flex w-full max-w-7xl px-5 py-6 sm:px-8 lg:min-h-[260px] lg:items-center lg:py-7">
-            <div className="w-full max-w-[560px]">
-              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#E6BE6C]">MEDIA DESK</p>
-              <h2 className="mt-1 text-[24px] font-extrabold leading-tight text-white sm:text-[28px]">
+        <section id="media-enquiries" className="scroll-mt-28 bg-[#0A2540] text-white">
+          <div className="mx-auto grid w-full max-w-7xl items-stretch gap-6 px-5 py-8 sm:px-8 lg:grid-cols-[1fr_42%] lg:gap-0 lg:py-10">
+            <div className="flex flex-col justify-center lg:pr-8">
+              <GoldBar className="w-14" />
+              <p className="mt-2.5 text-[13px] font-bold uppercase tracking-[0.14em] text-[#E6BE6C]">MEDIA DESK</p>
+              <h2 className="mt-1 text-[30px] font-extrabold leading-tight text-white sm:text-[36px]">
                 Press &amp; Media Enquiries
               </h2>
-              <p className="mt-1.5 max-w-[460px] text-[12px] leading-relaxed text-[#D7E2EE]">
+              <p className="mt-2 max-w-[560px] text-[15px] leading-relaxed text-white/90 sm:text-[16px]">
                 Contact the Moksha Voyage media team for interviews, official statements or press materials about
                 Moksha Voyage and Moksha Sewa.
               </p>
 
-              <div className="mt-3.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11.5px] font-semibold text-[#E8F0F8]">
-                <span className="inline-flex items-center gap-1.5">
-                  <MessageSquare className="h-3.5 w-3.5 text-[#C8D7E6]" /> Interview Requests
+              <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[14px] font-medium text-white">
+                <span className="inline-flex items-center gap-2">
+                  <MessageSquare className="h-[18px] w-[18px]" /> Interview Requests
                 </span>
-                <span aria-hidden className="hidden h-3 w-px bg-white/25 sm:inline-block" />
-                <span className="inline-flex items-center gap-1.5">
-                  <FileText className="h-3.5 w-3.5 text-[#C8D7E6]" /> Press Materials
+                <span aria-hidden className="hidden h-5 w-px bg-white/35 sm:inline-block" />
+                <span className="inline-flex items-center gap-2">
+                  <FileText className="h-[18px] w-[18px]" /> Press Materials
                 </span>
-                <span aria-hidden className="hidden h-3 w-px bg-white/25 sm:inline-block" />
-                <span className="inline-flex items-center gap-1.5">
-                  <Upload className="h-3.5 w-3.5 text-[#C8D7E6]" /> Coverage Submissions
+                <span aria-hidden className="hidden h-5 w-px bg-white/35 sm:inline-block" />
+                <span className="inline-flex items-center gap-2">
+                  <Upload className="h-[18px] w-[18px]" /> Coverage Submissions
                 </span>
               </div>
 
-              <div className="mt-4">
+              <div className="mt-6">
                 <button
                   type="button"
                   onClick={() => {
                     setEnquirySubmitted(false);
                     setEnquiryOpen(true);
                   }}
-                  className="inline-flex min-h-[36px] items-center justify-center gap-2 rounded-[6px] bg-[#E8BF6C] px-4 py-1.5 text-[12.5px] font-bold text-[#05253A] shadow-sm transition hover:brightness-105"
+                  className="inline-flex h-[46px] items-center justify-center gap-2 rounded-[6px] bg-[#E8BF6C] px-6 text-[16px] font-bold text-[#05253A] shadow-sm transition hover:brightness-105"
                 >
-                  Send a Press Enquiry <ArrowRight className="h-3.5 w-3.5" />
+                  Send a Press Enquiry <ArrowRight className="h-4 w-4" />
                 </button>
-                <p className="mt-1.5 text-[10.5px] text-[#B8C7DB]">Share your publication, topic and deadline.</p>
+                <p className="mt-2 text-[13px] text-white/85">Share your publication, topic and deadline.</p>
               </div>
+            </div>
+
+            <div className="relative aspect-[1096/726] w-full overflow-hidden rounded-[12px] lg:aspect-auto lg:min-h-[300px] lg:rounded-l-none">
+              <Image
+                src={MEDIA_IMAGES.mediaDeskWoman}
+                alt="Moksha media coordinator smiling at her desk"
+                fill
+                quality={95}
+                sizes="(min-width: 1024px) 42vw, 100vw"
+                className="object-cover object-[60%_30%]"
+              />
+              <div
+                aria-hidden
+                className="absolute inset-0 hidden lg:block"
+                style={{
+                  background:
+                    "linear-gradient(90deg, #0A2540 0%, rgba(10,37,64,0.7) 8%, rgba(10,37,64,0.15) 22%, rgba(10,37,64,0) 34%)",
+                }}
+              />
             </div>
           </div>
         </section>
 
         {/* ═══════════════════════════════════════════════════════
-         * 10. MEDIA COVERAGE FAQS (White Section + Exact Navy Theme)
+         * 10. MEDIA COVERAGE FAQS
          * ═══════════════════════════════════════════════════════ */}
-        <section id="media-faqs" className="scroll-mt-28 bg-white py-7 sm:py-8">
-          <div className="mx-auto grid w-full max-w-7xl items-start gap-6 px-5 sm:px-8 lg:grid-cols-[0.78fr_1.22fr] lg:gap-8">
+        <section id="media-faqs" className="scroll-mt-28 bg-white py-10">
+          <div className="mx-auto grid w-full max-w-7xl items-start gap-8 px-5 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-10">
             <div>
-              <span aria-hidden className="block h-[2px] w-10 bg-[#D19E3E]" />
-              <p className="mt-2 text-[10px] font-bold uppercase tracking-[0.14em] text-[#5D708A]">QUICK ANSWERS</p>
-              <h2 className="mt-1 text-[24px] font-extrabold leading-[1.12] text-[#08244D] sm:text-[28px]">
+              <GoldBar />
+              <p className="mt-2.5 text-[12px] font-semibold uppercase tracking-[0.16em] text-[#3F5370]">QUICK ANSWERS</p>
+              <h2 className="mt-1 text-[30px] font-bold leading-[1.12] text-[#08244D] sm:text-[36px]">
                 Media Coverage
                 <br />
                 FAQs
               </h2>
-              <p className="mt-1.5 text-[12px] text-[#4B5F7A]">
-                Find original sources and get help with archive listings.
-              </p>
+              <p className="mt-2 text-[14px] text-[#3F5370]">Find original sources and get help with archive listings.</p>
 
-              <div className="relative mt-4 aspect-[16/9] w-full overflow-hidden rounded-[10px] border border-[#DCE4EF] shadow-[0_6px_16px_rgba(8,36,77,0.06)]">
+              <div className="relative mt-5 aspect-[816/426] w-full overflow-hidden rounded-[10px]">
                 <Image
                   src={MEDIA_IMAGES.faqTablet}
                   alt="Newspapers, tablet and reading glasses on press desk"
@@ -982,27 +973,30 @@ export default function MediaPage() {
               </div>
             </div>
 
-            <div className="divide-y divide-[#E4EBF3] overflow-hidden rounded-[10px] border border-[#DCE4EF] bg-white shadow-[0_4px_14px_rgba(8,36,77,0.04)]">
+            <div className="flex flex-col">
               {MEDIA_FAQS.map((faq) => {
                 const isOpen = openFaqId === faq.id;
                 return (
-                  <div key={faq.id}>
+                  <div
+                    key={faq.id}
+                    className={
+                      isOpen ? "rounded-[8px] border border-[#BCD3EE] bg-[#EAF3FD]" : "border-b border-[#D5DEEA] bg-white"
+                    }
+                  >
                     <button
                       type="button"
                       aria-expanded={isOpen}
                       onClick={() => setOpenFaqId(isOpen ? "" : faq.id)}
-                      className="flex w-full items-center justify-between gap-4 px-4 py-3 text-left transition hover:bg-[#F7FAFE]"
+                      className="flex w-full items-center justify-between gap-4 px-4 py-3 text-left"
                     >
-                      <span className="text-[13px] font-bold text-[#08244D] sm:text-[13.5px]">{faq.question}</span>
+                      <span className="text-[15px] font-medium text-[#08244D] sm:text-[16px]">{faq.question}</span>
                       {isOpen ? (
-                        <Minus className="h-3.5 w-3.5 shrink-0 text-[#08244D]" />
+                        <Minus className="h-5 w-5 shrink-0 text-[#08244D]" />
                       ) : (
-                        <Plus className="h-3.5 w-3.5 shrink-0 text-[#4B5F7A]" />
+                        <Plus className="h-5 w-5 shrink-0 text-[#08244D]" />
                       )}
                     </button>
-                    {isOpen && (
-                      <div className="px-4 pb-3.5 text-[12px] leading-relaxed text-[#4B5F7A]">{faq.answer}</div>
-                    )}
+                    {isOpen && <div className="-mt-1 px-4 pb-3.5 text-[14px] leading-relaxed text-[#3F5370]">{faq.answer}</div>}
                   </div>
                 );
               })}
