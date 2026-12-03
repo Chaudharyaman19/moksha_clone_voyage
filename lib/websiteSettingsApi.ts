@@ -218,37 +218,45 @@ export function getMergedWebsiteSections(page: WebsitePageKey, settings?: Settin
 }
 
 let settingsMemoryCache: { data: SettingsResponse | undefined; expires: number } | null = null;
-const SETTINGS_CACHE_TTL_MS = process.env.NODE_ENV === "production" ? 2000 : 0;
+let inFlightSettingsPromise: Promise<SettingsResponse | undefined> | null = null;
+const SETTINGS_CACHE_TTL_MS = process.env.NODE_ENV === "production" ? 10_000 : 0;
 
 export const getWebsiteSettings = cache(async (): Promise<SettingsResponse | undefined> => {
   const now = Date.now();
   if (settingsMemoryCache && settingsMemoryCache.expires > now) {
     return settingsMemoryCache.data;
   }
-
-  try {
-    let response: Response | null = null;
-    try {
-      const fetchPromise = fetch(`${API_BASE_URL}/settings`, { cache: "no-store" });
-      const timeoutPromise = new Promise<null>((resolve) => setTimeout(() => resolve(null), 4000));
-      response = (await Promise.race([fetchPromise, timeoutPromise])) as Response | null;
-    } catch {
-      response = null;
-    }
-
-
-
-    if (response && response.ok) {
-      const body = (await response.json()) as ApiEnvelope<SettingsResponse>;
-      settingsMemoryCache = { data: body.data, expires: now + SETTINGS_CACHE_TTL_MS };
-      return body.data;
-    }
-
-    if (settingsMemoryCache) return settingsMemoryCache.data;
-    return undefined;
-  } catch {
-    return settingsMemoryCache ? settingsMemoryCache.data : undefined;
+  if (inFlightSettingsPromise) {
+    return inFlightSettingsPromise;
   }
+
+  inFlightSettingsPromise = (async () => {
+    try {
+      let response: Response | null = null;
+      try {
+        const fetchPromise = fetch(`${API_BASE_URL}/settings`, { cache: "no-store" });
+        const timeoutPromise = new Promise<null>((resolve) => setTimeout(() => resolve(null), 4000));
+        response = (await Promise.race([fetchPromise, timeoutPromise])) as Response | null;
+      } catch {
+        response = null;
+      }
+
+      if (response && response.ok) {
+        const body = (await response.json()) as ApiEnvelope<SettingsResponse>;
+        settingsMemoryCache = { data: body.data, expires: Date.now() + SETTINGS_CACHE_TTL_MS };
+        return body.data;
+      }
+
+      if (settingsMemoryCache) return settingsMemoryCache.data;
+      return undefined;
+    } catch {
+      return settingsMemoryCache ? settingsMemoryCache.data : undefined;
+    } finally {
+      inFlightSettingsPromise = null;
+    }
+  })();
+
+  return inFlightSettingsPromise;
 });
 
 export function isSettingsPageDisabled(

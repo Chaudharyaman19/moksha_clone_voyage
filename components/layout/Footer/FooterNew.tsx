@@ -273,25 +273,25 @@ export default function FooterNew() {
       title: "Head Office – Delhi NCR, India",
       highlight: "India",
       company: "Namo Gange Trust",
-      address: "Plot No. 12/29, Site II Industrial Area,\nMohan Nagar, Ghaziabad – 201007,\nUttar Pradesh, India.",
-      phone: "+91 96549 00525",
-      tel: "tel:+919654900525",
+      address: "Plot No. 12/52, Site II Industrial Area,\nMohan Nagar, Ghaziabad – 201007,\nUttar Pradesh, India.",
+      phone: "+91 9220147229",
+      tel: "tel:+919220147229",
     },
     {
       title: "Regional Office – Visakhapatnam, India",
       highlight: "Visakhapatnam, India",
-      company: "Namo Gange Trust",
+      company: "Namo Gange Wellness Pvt. Ltd.",
       address: "Door No. 36-46-51, 2nd Floor, Main Road,\nKancharapalem, Visakhapatnam – 530008,\nAndhra Pradesh, India.",
-      phone: "+91 96549 00525",
-      tel: "tel:+919654900525",
+      phone: "+91 6281482342",
+      tel: "tel:+916281482342",
     },
     {
       title: "Global Office – Luton",
       highlight: "Luton",
       company: "Namo Gange Wellness Ltd.",
       address: "6 Liddel Close, Luton,\nBedfordshire, LU3 1TW,\nUnited Kingdom.",
-      phone: "+44 74248 78417",
-      tel: "tel:+447424878417",
+      phone: "+44 7429 519276",
+      tel: "tel:+447429519276",
     },
   ];
 
@@ -303,12 +303,10 @@ export default function FooterNew() {
     }
     const rawTitle = item.title?.trim() || "";
     const rawSubtitle = item.subtitle?.trim() || "";
-    const normalizedTitle = idx === 2 ? rawTitle.replace(/London,\s*UK/gi, "Luton").replace(/\bLondon\b/gi, "Luton") : rawTitle;
-    const normalizedSubtitle = idx === 2 ? rawSubtitle.replace(/London,\s*UK/gi, "Luton").replace(/\bLondon\b/gi, "Luton") : rawSubtitle;
-    const title = normalizedTitle
-      ? (normalizedTitle.includes("–") ? normalizedTitle : `${normalizedTitle}${normalizedSubtitle ? ` – ${normalizedSubtitle}` : ""}`)
+    const title = rawTitle
+      ? (rawTitle.includes("–") ? rawTitle : `${rawTitle}${rawSubtitle ? ` – ${rawSubtitle}` : ""}`)
       : fallback.title;
-    const highlight = normalizedSubtitle || fallback.highlight;
+    const highlight = rawSubtitle || fallback.highlight;
     const company = (item as any).company || (item as any).orgName || item.label || fallback.company;
     const address = item.description?.trim() || fallback.address;
     const phone = item.value?.trim() || fallback.phone;
@@ -761,8 +759,14 @@ export default function FooterNew() {
                           {/* Office Details */}
                           <div className="min-w-0 flex-1">
                             <h4 className="text-[11px] sm:text-[11.5px] font-semibold text-white tracking-[0.01em] leading-tight">
-                              {office.title.replace(office.highlight, "")}
-                              <span className="text-[#FFEB60] font-semibold">{office.highlight}</span>
+                              {office.highlight && office.title.includes(office.highlight) ? (
+                                <>
+                                  {office.title.replace(office.highlight, "")}
+                                  <span className="text-[#FFEB60] font-semibold">{office.highlight}</span>
+                                </>
+                              ) : (
+                                office.title
+                              )}
                             </h4>
                             <p className="text-[10px] sm:text-[10.5px] font-normal text-white/95 leading-tight mt-0.5">
                               {office.company}
