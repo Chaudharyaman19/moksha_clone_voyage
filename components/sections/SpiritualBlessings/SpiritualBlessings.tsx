@@ -1,20 +1,12 @@
 "use client";
 
-import { useRef, useState, type SyntheticEvent } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type SyntheticEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Play } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight, Play } from "lucide-react";
 import { imageOrFallback, itemOrFallback, textOrFallback, useWebsiteSection } from "@/components/website/WebsiteContentContext";
+import type { Blessing, PublishedBlessings } from "@/lib/blessingsApi";
 import AccentTitle from "../shared/AccentTitle";
-
-/*
- * Home: "Blessings from Spiritual Leaders" (sits right above "Sewa In Action").
- *
- * The video card adapts to the video's shape:
- *  - landscape (full-frame) video  -> fills the whole card
- *  - portrait (phone) video        -> centred 9:16 frame on a blurred, darkened backdrop
- * The shape is read from the video's metadata, or from the poster image when no video is set yet.
- */
 
 const DEFAULTS = {
   eyebrow: "Blessings & Good Wishes",
@@ -25,6 +17,8 @@ const DEFAULTS = {
   videoUrl: "/vedio/WhatsApp%20Video%202026-12-02%20at%204.36.23%20PM.mp4",
   barLabel: "Watch the Blessing",
   duration: "1:48",
+  blessingLabel: "Blessings for Moksha Sewa",
+  servicesTitle: "Services featured in the video",
   buttonLabel: "Watch More Moksha Sewa Videos",
   buttonHref: "/mokshavediogallery",
 };
@@ -34,7 +28,7 @@ const LEADER = {
   subtitle: "Founder, International Siddhashram Shakti Centre, Harrow, London",
   description:
     "Guruji founded the Centre in 2000. His work in the UK spans community service, interfaith dialogue and Hindu cultural programmes.",
-  label: "Blessings for Moksha Sewa",
+  label: DEFAULTS.blessingLabel,
   value:
     "Guruji offers his blessings to Moksha Sewa, a Namo Gange Trust initiative helping families arrange dignified final rites and receive practical support.",
 };
@@ -42,6 +36,7 @@ const LEADER = {
 const SERVICES = ["Final Journey Transport", "Cremation Coordination", "Ritual & Priest Support", "On-Ground Family Support"];
 
 type Orientation = "landscape" | "portrait";
+type Section = ReturnType<typeof useWebsiteSection>;
 
 function formatDuration(seconds: number) {
   if (!Number.isFinite(seconds) || seconds <= 0) return null;
@@ -50,6 +45,31 @@ function formatDuration(seconds: number) {
   const m = Math.floor((total % 3600) / 60);
   const s = String(total % 60).padStart(2, "0");
   return h ? `${h}:${String(m).padStart(2, "0")}:${s}` : `${m}:${s}`;
+}
+
+/** YouTube id and shape from a watch / youtu.be / shorts / embed link; null for any other video. */
+function youTube(url: string): { id: string; shape: Orientation } | null {
+  const match = url.match(/(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/i);
+  if (!match) return null;
+  return { id: match[1], shape: /\/shorts\//i.test(url) ? "portrait" : "landscape" };
+}
+
+/** The built-in blessing (as saved in the website CMS, else the text here): shown while the API is down or nothing is saved in admin yet. */
+function builtInBlessing(section: Section): Blessing {
+  const leader = itemOrFallback(section?.items, 0, LEADER);
+  return {
+    _id: "built-in",
+    leaderName: leader.title || LEADER.title,
+    leaderTitle: leader.subtitle,
+    bio: leader.description,
+    blessingLabel: leader.label,
+    blessingMessage: leader.value || LEADER.value,
+    services: SERVICES.map((fallback, index) => section?.items?.[index + 1]?.title?.trim() || fallback),
+    photo: imageOrFallback(section?.image, DEFAULTS.poster),
+    videoUrl: section?.videoUrl?.trim() || DEFAULTS.videoUrl,
+    videoLabel: section?.secondaryButtonLabel,
+    duration: section?.availabilityText || DEFAULTS.duration,
+  };
 }
 
 /** Razor-sharp vector golden-saffron lotus emblem with transparent background. */
@@ -118,98 +138,20 @@ function PlayBadge({ className = "" }: { className?: string }) {
   );
 }
 
-export default function SpiritualBlessings() {
+export default function SpiritualBlessings({ blessings = null }: { blessings?: PublishedBlessings | null }) {
   const section = useWebsiteSection("spiritual-blessings");
-  const leader = itemOrFallback(section?.items, 0, LEADER);
-  const services = SERVICES.map((fallback, index) => textOrFallback(section?.items?.[index + 1]?.title, fallback, 40));
+  // API down, or nothing saved in admin yet (fresh server): the built-in blessing.
+  // Blessings saved but all hidden by the admin: an empty list, so the section is hidden.
+  const list = !blessings || blessings.savedCount === 0 ? [builtInBlessing(section)] : blessings.items;
+  const [activeIndex, setActiveIndex] = useState(0);
+  const baseId = useId();
 
-  const videoUrl = section?.videoUrl?.trim() || DEFAULTS.videoUrl;
-  const poster = imageOrFallback(section?.image, DEFAULTS.poster);
-  const buttonHref = section?.buttonHref?.trim() || DEFAULTS.buttonHref;
+  if (list.length === 0) return null;
 
-  const [videoShape, setVideoShape] = useState<Orientation | null>(null);
-  const [posterShape, setPosterShape] = useState<Orientation | null>(null);
-  const [duration, setDuration] = useState<string | null>(null);
-  const [playing, setPlaying] = useState(false);
-  const videoRef = useRef<HTMLVideoElement>(null);
-
-  const shapeOf = (width: number, height: number): Orientation | null =>
-    width && height ? (width >= height ? "landscape" : "portrait") : null;
-
-  const onPosterLoad = (event: SyntheticEvent<HTMLImageElement>) => {
-    setPosterShape(shapeOf(event.currentTarget.naturalWidth, event.currentTarget.naturalHeight));
-  };
-
-  const readVideo = (video: HTMLVideoElement) => {
-    const shape = shapeOf(video.videoWidth, video.videoHeight);
-    if (shape) setVideoShape(shape);
-    setDuration(formatDuration(video.duration));
-  };
-
-  // the metadata can arrive before React hydrates, so also read it as soon as the element is attached
-  const attachVideo = (video: HTMLVideoElement | null) => {
-    videoRef.current = video;
-    if (video && video.readyState >= 1) readVideo(video);
-  };
-
-  const startPlayback = () => {
-    setPlaying(true);
-    if (videoRef.current && videoRef.current.currentTime < 0.25) {
-      videoRef.current.currentTime = 0;
-    }
-    void videoRef.current?.play().catch(() => undefined);
-  };
-
-  // the video decides the layout; without one (or before its metadata) the poster does
-  const orientation: Orientation = videoShape ?? posterShape ?? "portrait";
-  const isPortrait = orientation === "portrait";
-  // a poster of the wrong shape would be badly cropped, so then the video's own first frame is shown instead
-  const showPoster = !playing && (!videoUrl || !videoShape || posterShape === videoShape);
-  const durationLabel = duration ?? textOrFallback(section?.availabilityText, DEFAULTS.duration, 10);
-  const barLabel = textOrFallback(section?.secondaryButtonLabel, DEFAULTS.barLabel, 40);
-
-  /* poster / video; the same element sits in the full card (landscape) or the centred frame (portrait) */
-  const media = (
-    <>
-      <Image
-        src={poster}
-        alt={`${leader.title} sharing blessings for Moksha Sewa`}
-        fill
-        quality={95}
-        onLoad={onPosterLoad}
-        sizes={isPortrait ? "(min-width: 1024px) 220px, 45vw" : "(min-width: 1024px) 50vw, 100vw"}
-        className={`object-cover transition-opacity duration-300 ${showPoster ? "opacity-100" : "opacity-0"}`}
-      />
-      {videoUrl && (
-        <video
-          ref={attachVideo}
-          // #t=0.1 makes browsers paint the first frame while paused
-          src={`${videoUrl}#t=0.1`}
-          preload="metadata"
-          playsInline
-          controls={playing}
-          onLoadedMetadata={(event) => readVideo(event.currentTarget)}
-          onEnded={() => setPlaying(false)}
-          className={`absolute inset-0 h-full w-full bg-transparent ${isPortrait ? "object-contain" : "object-cover"} ${showPoster ? "opacity-0" : "opacity-100"}`}
-        />
-      )}
-    </>
-  );
-
-  const playOverlay = !playing && (
-    <PlayTrigger
-      videoUrl={videoUrl}
-      href={buttonHref}
-      onPlay={startPlayback}
-      label={`Play: ${barLabel}`}
-      // play button sits exactly where the design places it for each shape
-      badgeClassName={
-        isPortrait
-          ? "absolute left-1/2 top-[55.7%] w-[33%] -translate-x-1/2 -translate-y-1/2"
-          : "absolute left-[84.6%] top-[49.7%] w-[clamp(58px,12%,86px)] -translate-x-1/2 -translate-y-1/2"
-      }
-    />
-  );
+  const index = Math.min(activeIndex, list.length - 1);
+  const active = list[index];
+  const tabId = (i: number) => `${baseId}-tab-${i}`;
+  const panelId = `${baseId}-panel`;
 
   return (
     <section
@@ -257,57 +199,198 @@ export default function SpiritualBlessings() {
           </header>
         </div>
 
-        <div className="relative z-20 grid gap-5 lg:grid-cols-2 lg:gap-6">
-          {/* ── Video card ── */}
-          <article className="flex min-w-0 flex-col overflow-hidden rounded-[14px] bg-[#261912] shadow-[0_12px_30px_rgba(44,24,16,0.18)]">
-            <div className={`relative w-full overflow-hidden lg:aspect-auto lg:min-h-[268px] lg:flex-1 ${isPortrait ? "aspect-[4/3] sm:aspect-video" : "aspect-video"}`}>
-              {isPortrait ? (
-                <>
-                  {/* Balanced warm medium-dark blurred backdrop around the centered portrait video */}
-                  <div aria-hidden className="absolute inset-0">
-                    <Image src={poster} alt="" fill sizes="50vw" quality={50} className="scale-110 object-cover opacity-80 blur-lg brightness-75" />
-                    <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(36,23,15,0.28)_0%,rgba(28,17,11,0.56)_60%,rgba(20,12,8,0.74)_100%)]" />
-                  </div>
-                  <div className="absolute inset-y-0 left-1/2 aspect-[190/338] -translate-x-1/2 overflow-hidden bg-[#1D120C] shadow-[0_0_32px_rgba(0,0,0,0.34)]">
-                    {media}
-                    {playOverlay}
-                  </div>
-                </>
-              ) : (
-                <>
-                  {media}
-                  {playOverlay}
-                </>
-              )}
-            </div>
+        <div
+          id={panelId}
+          role={list.length > 1 ? "tabpanel" : undefined}
+          aria-labelledby={list.length > 1 ? tabId(index) : undefined}
+        >
+          {/* keyed by blessing: switching starts the new one fresh (its own video, shape and duration) */}
+          <BlessingCards key={active._id} blessing={active} section={section} />
+        </div>
 
-            <div className="flex min-h-[46px] items-center justify-between gap-3 border-t border-[#C99A4B]/40 bg-gradient-to-r from-[#2C1810] via-[#3A2216] to-[#2C1810] px-5 py-2 sm:px-6">
-              <p className="min-w-0 truncate text-[15.5px] font-semibold text-white sm:text-[17px]">{barLabel}</p>
-              <span className="shrink-0 rounded-[5px] bg-white px-2.5 py-0.5 text-[12.5px] font-bold tabular-nums text-[#2C1810] sm:text-[13px]">
-                {durationLabel}
-              </span>
-            </div>
-          </article>
+        {list.length > 1 && (
+          <BlessingPicker list={list} index={index} onSelect={setActiveIndex} tabId={tabId} panelId={panelId} />
+        )}
+      </div>
+    </section>
+  );
+}
 
-          {/* ── Details card ── */}
-          <article className="flex min-w-0 flex-col rounded-[14px] border border-[#EBDCC7] bg-white px-5 py-4 shadow-[0_10px_28px_rgba(90,64,48,0.08)] sm:px-6 sm:py-5">
-            <h3 className="text-[21px] font-bold leading-tight text-[#21130D] sm:text-[24px]">{textOrFallback(leader.title, LEADER.title, 70)}</h3>
-            <p className="mt-1 text-[12.5px] font-medium leading-snug text-[#5A4030] sm:text-[13.5px]">
-              {textOrFallback(leader.subtitle, LEADER.subtitle, 120)}
-            </p>
-            <p className="mt-2 text-[12.5px] leading-[1.55] text-[#5B4635] sm:text-[13.5px]">
-              {textOrFallback(leader.description, LEADER.description, 260)}
-            </p>
+/** The video card + the details card for one blessing (the original two-card design). */
+function BlessingCards({ blessing, section }: { blessing: Blessing; section: Section }) {
+  const rawVideo = blessing.videoUrl?.trim() ?? "";
+  const yt = rawVideo ? youTube(rawVideo) : null;
+  const videoUrl = yt ? "" : rawVideo;
+  const photo = blessing.photo?.trim() ? imageOrFallback(blessing.photo, "") : "";
+  // YouTube without a photo: the video's own thumbnail is the cover
+  const poster = photo || (yt ? `https://i.ytimg.com/vi/${yt.id}/hqdefault.jpg` : "");
+  const buttonHref = blessing.moreHref?.trim() || section?.buttonHref?.trim() || DEFAULTS.buttonHref;
+  const buttonLabel = blessing.moreLabel?.trim() || textOrFallback(section?.buttonLabel, DEFAULTS.buttonLabel, 45);
+  const services = (blessing.services ?? []).map((s) => s.trim()).filter(Boolean);
+  const leaderName = textOrFallback(blessing.leaderName, LEADER.title, 90);
+  // alt text written in Admin > Spiritual Blessings, else a description made from the name
+  const photoAlt = blessing.photoAlt?.trim() || `${leaderName} sharing blessings for Moksha Sewa`;
 
-            <div className="mt-3 rounded-[8px] border border-[#EFE2CF] bg-[#FBF5EA] px-3.5 py-2.5">
-              <p className="text-[11px] font-bold uppercase tracking-[0.04em] text-[#B76B16] sm:text-[11.5px]">
-                {textOrFallback(leader.label, LEADER.label, 60)}
-              </p>
-              <p className="mt-1 text-[12.5px] leading-[1.55] text-[#3D2A1E] sm:text-[13.5px]">{textOrFallback(leader.value, LEADER.value, 280)}</p>
-            </div>
+  const [videoShape, setVideoShape] = useState<Orientation | null>(yt?.shape ?? null);
+  const [posterShape, setPosterShape] = useState<Orientation | null>(null);
+  const [duration, setDuration] = useState<string | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
 
+  const shapeOf = (width: number, height: number): Orientation | null =>
+    width && height ? (width >= height ? "landscape" : "portrait") : null;
+
+  const onPosterLoad = (event: SyntheticEvent<HTMLImageElement>) => {
+    setPosterShape(shapeOf(event.currentTarget.naturalWidth, event.currentTarget.naturalHeight));
+  };
+
+  const readVideo = (video: HTMLVideoElement) => {
+    const shape = shapeOf(video.videoWidth, video.videoHeight);
+    if (shape) setVideoShape(shape);
+    setDuration(formatDuration(video.duration));
+  };
+
+  // the metadata can arrive before React hydrates, so also read it as soon as the element is attached
+  const attachVideo = (video: HTMLVideoElement | null) => {
+    videoRef.current = video;
+    if (video && video.readyState >= 1) readVideo(video);
+  };
+
+  const startPlayback = () => {
+    setPlaying(true);
+    if (yt) return;
+    if (videoRef.current && videoRef.current.currentTime < 0.25) {
+      videoRef.current.currentTime = 0;
+    }
+    void videoRef.current?.play().catch(() => undefined);
+  };
+
+  const hasVideo = Boolean(videoUrl || yt);
+  // the video decides the layout; without one (or before its metadata) the photo does. Most blessings are Reels
+  // (9:16), so portrait is assumed until the video says otherwise: no layout jump while it loads.
+  const orientation: Orientation = videoShape ?? posterShape ?? "portrait";
+  const isPortrait = orientation === "portrait";
+  // a photo of the wrong shape would be badly cropped, so then the video's own first frame is shown instead
+  const showPoster = Boolean(poster) && !playing && (!videoUrl || !videoShape || posterShape === videoShape || Boolean(yt));
+  const durationLabel = duration ?? (blessing.duration?.trim() || null);
+  const barLabel = blessing.videoLabel?.trim() || textOrFallback(section?.secondaryButtonLabel, DEFAULTS.barLabel, 40);
+
+  /* photo / video; the same element sits in the full card (landscape) or the centred frame (portrait) */
+  const media = (
+    <>
+      {poster &&
+        (photo ? (
+          <Image
+            src={poster}
+            alt={photoAlt}
+            fill
+            quality={95}
+            onLoad={onPosterLoad}
+            sizes={isPortrait ? "(min-width: 1024px) 220px, 45vw" : "(min-width: 1024px) 50vw, 100vw"}
+            className={`object-cover transition-opacity duration-300 ${showPoster ? "opacity-100" : "opacity-0"}`}
+          />
+        ) : (
+          // YouTube's own thumbnail (not a site image, so not run through the image loader)
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={poster}
+            alt={`${leaderName} sharing blessings for Moksha Sewa`}
+            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${showPoster ? "opacity-100" : "opacity-0"}`}
+          />
+        ))}
+      {videoUrl && (
+        <video
+          ref={attachVideo}
+          // #t=0.1 makes browsers paint the first frame while paused
+          src={`${videoUrl}#t=0.1`}
+          preload="metadata"
+          playsInline
+          controls={playing}
+          onLoadedMetadata={(event) => readVideo(event.currentTarget)}
+          onEnded={() => setPlaying(false)}
+          className={`absolute inset-0 h-full w-full bg-transparent ${isPortrait ? "object-contain" : "object-cover"} ${showPoster ? "opacity-0" : "opacity-100"}`}
+        />
+      )}
+      {yt && playing && (
+        <iframe
+          src={`https://www.youtube-nocookie.com/embed/${yt.id}?autoplay=1&rel=0&playsinline=1&modestbranding=1`}
+          title={`${barLabel}: ${leaderName}`}
+          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+          className="absolute inset-0 h-full w-full border-0 bg-black"
+        />
+      )}
+    </>
+  );
+
+  const playOverlay = !playing && (
+    <PlayTrigger
+      hasVideo={hasVideo}
+      href={buttonHref}
+      onPlay={startPlayback}
+      label={`Play: ${barLabel} - ${leaderName}`}
+      // play button sits exactly where the design places it for each shape
+      badgeClassName={
+        isPortrait
+          ? "absolute left-1/2 top-[55.7%] w-[33%] -translate-x-1/2 -translate-y-1/2"
+          : "absolute left-[84.6%] top-[49.7%] w-[clamp(58px,12%,86px)] -translate-x-1/2 -translate-y-1/2"
+      }
+    />
+  );
+
+  return (
+    <div className="relative z-20 grid gap-5 lg:grid-cols-2 lg:gap-6">
+      {/* ── Video card ── */}
+      <article className="flex min-w-0 flex-col overflow-hidden rounded-[14px] bg-[#261912] shadow-[0_12px_30px_rgba(44,24,16,0.18)]">
+        <div className={`relative w-full overflow-hidden lg:aspect-auto lg:min-h-[268px] lg:flex-1 ${isPortrait ? "aspect-[4/5] sm:aspect-video" : "aspect-video"}`}>
+          {isPortrait ? (
+            <>
+              {/* Balanced warm medium-dark blurred backdrop around the centered portrait video */}
+              <div aria-hidden className="absolute inset-0">
+                {photo && <Image src={photo} alt="" fill sizes="50vw" quality={50} className="scale-110 object-cover opacity-80 blur-lg brightness-75" />}
+                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(36,23,15,0.28)_0%,rgba(28,17,11,0.56)_60%,rgba(20,12,8,0.74)_100%)]" />
+              </div>
+              <div className="absolute inset-y-0 left-1/2 aspect-[190/338] -translate-x-1/2 overflow-hidden bg-[#1D120C] shadow-[0_0_32px_rgba(0,0,0,0.34)]">
+                {media}
+                {playOverlay}
+              </div>
+            </>
+          ) : (
+            <>
+              {media}
+              {playOverlay}
+            </>
+          )}
+        </div>
+
+        <div className="flex min-h-[46px] items-center justify-between gap-3 border-t border-[#C99A4B]/40 bg-gradient-to-r from-[#2C1810] via-[#3A2216] to-[#2C1810] px-5 py-2 sm:px-6">
+          <p className="min-w-0 truncate text-[15.5px] font-semibold text-white sm:text-[17px]">{barLabel}</p>
+          {durationLabel && (
+            <span className="shrink-0 rounded-[5px] bg-white px-2.5 py-0.5 text-[12.5px] font-bold tabular-nums text-[#2C1810] sm:text-[13px]">
+              {durationLabel}
+            </span>
+          )}
+        </div>
+      </article>
+
+      {/* ── Details card ── */}
+      <article className="flex min-w-0 flex-col rounded-[14px] border border-[#EBDCC7] bg-white px-5 py-4 shadow-[0_10px_28px_rgba(90,64,48,0.08)] sm:px-6 sm:py-5">
+        <h3 className="text-[21px] font-bold leading-tight text-[#21130D] sm:text-[24px]">{leaderName}</h3>
+        {blessing.leaderTitle?.trim() && (
+          <p className="mt-1 text-[12.5px] font-medium leading-snug text-[#5A4030] sm:text-[13.5px]">{blessing.leaderTitle.trim()}</p>
+        )}
+        {blessing.bio?.trim() && <p className="mt-2 text-[12.5px] leading-[1.55] text-[#5B4635] sm:text-[13.5px]">{blessing.bio.trim()}</p>}
+
+        <div className="mt-3 rounded-[8px] border border-[#EFE2CF] bg-[#FBF5EA] px-3.5 py-2.5">
+          <p className="text-[11px] font-bold uppercase tracking-[0.04em] text-[#B76B16] sm:text-[11.5px]">
+            {blessing.blessingLabel?.trim() || DEFAULTS.blessingLabel}
+          </p>
+          <p className="mt-1 text-[12.5px] leading-[1.55] text-[#3D2A1E] sm:text-[13.5px]">{blessing.blessingMessage.trim()}</p>
+        </div>
+
+        {services.length > 0 && (
+          <>
             <p className="mt-3 text-[11px] font-bold uppercase tracking-[0.04em] text-[#2C1810] sm:text-[11.5px]">
-              {textOrFallback(section?.secondaryTitle, "Services featured in the video", 60)}
+              {textOrFallback(section?.secondaryTitle, DEFAULTS.servicesTitle, 60)}
             </p>
             <ul className="mt-1.5 grid gap-1.5 sm:grid-cols-2 sm:gap-2">
               {services.map((service) => (
@@ -316,43 +399,147 @@ export default function SpiritualBlessings() {
                   className="flex min-w-0 items-center gap-2 rounded-[5px] border border-[#F0E4D2] bg-[#FDF8EF] px-2.5 py-1.5 text-[12px] font-semibold text-[#3D2A1E] sm:text-[12.5px]"
                 >
                   <span aria-hidden className="h-[5px] w-[5px] shrink-0 rounded-full bg-[#D58A1E]" />
-                  <span className="min-w-0 truncate">{service}</span>
+                  <span className="min-w-0 truncate" title={service}>
+                    {service}
+                  </span>
                 </li>
               ))}
             </ul>
+          </>
+        )}
 
-            <div className="mt-3.5">
-              <Link
-                href={buttonHref}
-                className="inline-flex min-h-[38px] max-w-full items-center justify-center gap-2.5 rounded-[6px] bg-gradient-to-b from-[#9C794C] to-[#7A5A31] px-4 py-1.5 text-center text-[13px] font-semibold leading-tight text-white shadow-[0_6px_16px_rgba(115,83,47,0.24)] transition hover:from-[#8B6A3E] hover:to-[#6B4E2A] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#C99A4B]/35 sm:px-5 sm:text-[13.5px]"
-              >
-                {textOrFallback(section?.buttonLabel, DEFAULTS.buttonLabel, 45)}
-                <ArrowRight className="h-3.5 w-3.5 shrink-0" />
-              </Link>
-            </div>
-          </article>
+        <div className="mt-3.5">
+          <Link
+            href={buttonHref}
+            className="inline-flex min-h-[38px] max-w-full items-center justify-center gap-2.5 rounded-[6px] bg-gradient-to-b from-[#9C794C] to-[#7A5A31] px-4 py-1.5 text-center text-[13px] font-semibold leading-tight text-white shadow-[0_6px_16px_rgba(115,83,47,0.24)] transition hover:from-[#8B6A3E] hover:to-[#6B4E2A] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#C99A4B]/35 sm:px-5 sm:text-[13.5px]"
+          >
+            {buttonLabel}
+            <ArrowRight className="h-3.5 w-3.5 shrink-0" />
+          </Link>
         </div>
-      </div>
-    </section>
+      </article>
+    </div>
   );
 }
 
-/** Plays the video inline; with no video uploaded yet it opens the video gallery instead. */
+/** Row of leaders under the cards (only with 2+ blessings): photo + name + title, arrows, and "2 / 4". */
+function BlessingPicker({
+  list,
+  index,
+  onSelect,
+  tabId,
+  panelId,
+}: {
+  list: Blessing[];
+  index: number;
+  onSelect: (index: number) => void;
+  tabId: (index: number) => string;
+  panelId: string;
+}) {
+  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+  const userChanged = useRef(false);
+
+  // keep the chosen leader visible in the row (only after a visitor's choice, never on page load)
+  useEffect(() => {
+    if (!userChanged.current) return;
+    tabs.current[index]?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
+  }, [index]);
+
+  const go = (next: number, focus = false) => {
+    const target = (next + list.length) % list.length;
+    userChanged.current = true;
+    onSelect(target);
+    if (focus) tabs.current[target]?.focus();
+  };
+
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const keys: Record<string, number> = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: list.length - 1 };
+    if (!(event.key in keys)) return;
+    event.preventDefault();
+    go(keys[event.key], true);
+  };
+
+  const arrow =
+    "grid size-9 shrink-0 cursor-pointer place-items-center rounded-full border border-[#E5D3B8] bg-white text-[#5A4030] shadow-[0_4px_12px_rgba(90,64,48,0.08)] transition hover:border-[#C99A4B] hover:bg-[#FBF5EA] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#C99A4B]/35";
+
+  return (
+    <div className="mt-4 flex items-center gap-2.5 sm:mt-5 sm:gap-3">
+      <button type="button" aria-label="Previous blessing" onClick={() => go(index - 1)} className={arrow}>
+        <ChevronLeft className="size-[18px]" />
+      </button>
+
+      <div
+        role="tablist"
+        aria-label="Choose a blessing"
+        onKeyDown={onKeyDown}
+        className="flex min-w-0 flex-1 snap-x gap-2.5 overflow-x-auto px-0.5 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {list.map((b, i) => {
+          const selected = i === index;
+          const photo = b.photo?.trim() ? imageOrFallback(b.photo, "") : "";
+          return (
+            <button
+              key={b._id}
+              ref={(el) => {
+                tabs.current[i] = el;
+              }}
+              id={tabId(i)}
+              type="button"
+              role="tab"
+              aria-selected={selected}
+              aria-controls={panelId}
+              tabIndex={selected ? 0 : -1}
+              onClick={() => go(i)}
+              className={`flex w-[230px] shrink-0 cursor-pointer snap-start items-center gap-2.5 rounded-full border py-1 pr-4 pl-1 text-left transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#C99A4B]/35 sm:w-[260px] ${selected
+                  ? "border-[#D58A1E] bg-[#FBF5EA] ring-1 ring-[#D58A1E]/40"
+                  : "border-[#EFE2CF] bg-white hover:border-[#D9B98A] hover:bg-[#FFFCF6]"
+                }`}
+            >
+              <span className={`relative size-10 shrink-0 overflow-hidden rounded-full ${selected ? "ring-2 ring-[#D58A1E]" : "ring-1 ring-[#EBDCC7]"}`}>
+                {photo ? (
+                  <Image src={photo} alt="" fill sizes="40px" className="object-cover object-top" />
+                ) : (
+                  <span aria-hidden className="grid h-full w-full place-items-center bg-[#F3E6D2] text-[14px] font-bold text-[#7A5A31]">
+                    {b.leaderName.trim().charAt(0)}
+                  </span>
+                )}
+              </span>
+              <span className="min-w-0">
+                <span className="block truncate text-[13px] font-semibold text-[#21130D]">{b.leaderName}</span>
+                {b.leaderTitle?.trim() && <span className="block truncate text-[11px] text-[#6B5442]">{b.leaderTitle.trim()}</span>}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      <span className="hidden shrink-0 text-[12.5px] font-semibold tabular-nums text-[#6B5442] sm:block" aria-live="polite">
+        {index + 1} / {list.length}
+      </span>
+
+      <button type="button" aria-label="Next blessing" onClick={() => go(index + 1)} className={arrow}>
+        <ChevronRight className="size-[18px]" />
+      </button>
+    </div>
+  );
+}
+
+/** Plays the video inline; with no video set it opens the video gallery instead. */
 function PlayTrigger({
-  videoUrl,
+  hasVideo,
   href,
   onPlay,
   label,
   badgeClassName,
 }: {
-  videoUrl: string;
+  hasVideo: boolean;
   href: string;
   onPlay: () => void;
   label: string;
   badgeClassName: string;
 }) {
   const className = "group absolute inset-0 z-10 block cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-[#F4C46A]/60";
-  if (videoUrl) {
+  if (hasVideo) {
     return (
       <button type="button" onClick={onPlay} aria-label={label} className={className}>
         <PlayBadge className={badgeClassName} />

@@ -2,24 +2,18 @@ import Topbar from "@/components/layout/topbar/Topbar";
 import Navbar from "@/components/layout/navbar/Navbar";
 import Hero from "@/components/sections/hero/Hero";
 import CompassionSection from "@/components/sections/CompassionSection/CompassionSection";
-import OurSewa from "@/components/sections/OurSewa/HowHelp";
 import Howwehelp from "@/components/sections/Who We Help/WhoWeHelp";
 import PracticalSewaSupport from "@/components/sections/PracticalSewaSupport/PracticalSewaSupport";
 import FamilyNeed from "@/components/sections/FamilyNeed/FamilyNeed";
 import OurHumanitarianCommitment from "@/components/sections/OurHumanitarianCommitment/OurHumanitarianCommitment";
-import WhyFamiliesTrust from "@/components/sections/WhyFamiliesTrust/WhyFamiliesTrust";
-import Serving from "@/components/sections/Serving/Serving";
-import HowItWorks from "@/components/sections/HowItWorks/HowItWorks";
 import HowSewaWorks from "@/components/sections/HowSewaWorks/HowSewaWorks";
-import SacredJourney from "@/components/sections/SacredJourney/SacredJourney";
-import VoicesOfGratitude from "@/components/sections/VoicesOfGratitude/VoicesOfGratitude";
 import GlimpseOfJourney from "@/components/sections/GlimpseOfJourney/GlimpseOfJourney";
 import SpiritualBlessings from "@/components/sections/SpiritualBlessings/SpiritualBlessings";
 import Footer from "@/components/layout/Footer/FooterNew";
 import FAQ from "@/components/sections/FAQ/FAQ";
 import LocationCityPills from "@/components/seo/LocationCityPills";
 import JsonLd from "@/components/seo/JsonLd";
-import { breadcrumbJsonLd, createPageMetadata, getPageSchemaMarkup } from "@/lib/seo";
+import { breadcrumbJsonLd, getPageSchemaMarkup } from "@/lib/seo";
 import SewaStories from "@/components/sections/SewaStories/SewaStories";
 import WhyYourSupportMatters from "@/components/sections/WhyYourSupportMatters/WhyYourSupportMatters";
 import JoinTheMission from "@/components/sections/JoinTheMission/JoinTheMission";
@@ -27,6 +21,7 @@ import OneFinalActOfHumanity from "@/components/sections/OneFinalActOfHumanity/O
 import YourSupportInAction from "@/components/sections/YourSupportInAction/YourSupportInAction";
 import TrustTransparency from "@/components/sections/TrustTransparency/TrustTransparency";
 import { getWebsiteSections } from "@/lib/websiteSettingsApi";
+import { getPublishedBlessings } from "@/lib/blessingsApi";
 import { WebsiteContentProvider, WebsiteSection } from "@/components/website/WebsiteContentContext";
 import { createDynamicMetadata } from "@/lib/seo";
 
@@ -38,9 +33,10 @@ export async function generateMetadata() {
 }
 
 export default async function Page() {
-  const [websiteSections, customSchema] = await Promise.all([
+  const [websiteSections, customSchema, blessings] = await Promise.all([
     getWebsiteSections(),
     getPageSchemaMarkup("/", "landing").catch(() => null),
+    getPublishedBlessings(),
   ]);
 
   return (
@@ -86,7 +82,7 @@ export default async function Page() {
         {/* <SacredJourney /> */}
         {/* <WhyFamiliesTrust /> */}
         {/* <VoicesOfGratitude /> */}
-        <WebsiteSection name="spiritual-blessings"><SpiritualBlessings /></WebsiteSection>
+        <WebsiteSection name="spiritual-blessings"><SpiritualBlessings blessings={blessings} /></WebsiteSection>
         <WebsiteSection name="journey-glimpse"><GlimpseOfJourney /></WebsiteSection>
         <WebsiteSection name="final-act"><OneFinalActOfHumanity /></WebsiteSection>
         <WebsiteSection name="faq"><FAQ /></WebsiteSection>

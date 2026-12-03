@@ -3,6 +3,8 @@ import type { NextRequest } from 'next/server';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/v1";
 
+let warnedBackendDown = false;
+
 interface RedirectRule {
   source: string;
   destination: string;
@@ -28,9 +30,11 @@ export async function proxy(request: NextRequest) {
     // or use a much more efficient lookup strategy instead of fetching all redirects on every request.
     const res = await fetch(`${API_URL}/redirects`, {
       next: { revalidate: 60 }, // Cache for 60 seconds
+      signal: AbortSignal.timeout(3000), // a slow / stopped backend must not hold up the page
     });
 
     if (res.ok) {
+      warnedBackendDown = false;
       const data = await res.json();
       const redirects: RedirectRule[] = data.data || [];
 
@@ -44,8 +48,13 @@ export async function proxy(request: NextRequest) {
       }
     }
   } catch (error) {
-    // If backend is unreachable, just proceed normally
-    console.error("Proxy Redirect Fetch Error:", error);
+    // Backend unreachable (e.g. not started locally): carry on without redirects. Said once, as one line,
+    // instead of a stack trace on every page request.
+    if (!warnedBackendDown) {
+      warnedBackendDown = true;
+      const reason = (error as { cause?: { code?: string } })?.cause?.code || (error as Error)?.name || "unknown error";
+      console.warn(`[proxy] Redirect rules not loaded: backend at ${API_URL} is not reachable (${reason}). Pages still work.`);
+    }
   }
 
   // Handle WWW to Non-WWW standardisation

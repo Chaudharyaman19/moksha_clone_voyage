@@ -521,6 +521,8 @@ export default function Hero() {
   const isJourneyPrayerSlide = activeSlide.journeyPrayerLayout === true;
   const isVolunteerImpactSlide = activeSlide.volunteerImpactLayout === true;
   const isImageOnlySlide = activeSlide.imageOnly === true;
+  // the photo fills the full width only on mobile (and image-only slides); on laptop it sits in the right part
+  const heroImageSizes = isFamilySupportSlide || isJourneyPrayerSlide || isVolunteerImpactSlide ? "(min-width: 768px) 64vw, 100vw" : "100vw";
 
   const nextSlide = useCallback(() => {
     setCurrentIndex((previous) => (previous + 1) % images.length);
@@ -764,8 +766,9 @@ export default function Hero() {
                 alt=""
                 aria-hidden
                 fill
+                loading="eager"
                 quality={75}
-                sizes="100vw"
+                sizes={heroImageSizes}
                 className="object-cover object-right"
               />
             )}
@@ -774,10 +777,10 @@ export default function Hero() {
               src={activeImage}
               alt={activeSlide.alt}
               fill
-              priority={currentIndex === 0}
-              fetchPriority={currentIndex === 0 ? "high" : "auto"}
+              // the hero is always above the fold: the first slide is preloaded, later ones load straight away (never lazy)
+              {...(currentIndex === 0 ? { priority: true, fetchPriority: "high" as const } : { loading: "eager" as const })}
               quality={75}
-              sizes="100vw"
+              sizes={heroImageSizes}
               className={`${outgoingImage ? "hero-img-fade " : ""}${
                 isImageOnlySlide
                   ? "object-contain object-center"
