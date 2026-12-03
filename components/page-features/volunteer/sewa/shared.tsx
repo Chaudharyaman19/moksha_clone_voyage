@@ -12,12 +12,12 @@ import type { ReactNode } from "react";
 export const SEWA_LOGO_SRC = "/homelogo/mok.png";
 
 export const VOLUNTEER_IMAGES = {
-  landingHero: "/volunteer-sewa/hero-volunteer-comfort.jpg",
-  chairman: "/volunteer-sewa/chairman-vijay-sharma.png",
-  howToJoin: "/volunteer-sewa/how-to-join-guidance.jpg",
-  faq: "/volunteer-sewa/faq-coordinator.png",
-  registration: "/volunteer-sewa/registration-family.jpg",
-  applicationReceived: "/volunteer-sewa/application-coordinator.jpg",
+  landingHero: "/volunteer-sewa/hero-volunteer-comfort.webp",
+  chairman: "/volunteer-sewa/chairman-vijay-sharma.webp",
+  howToJoin: "/volunteer-sewa/how-to-join-guidance.webp",
+  faq: "/volunteer-sewa/faq-coordinator.webp",
+  registration: "/volunteer-sewa/registration-family.webp",
+  applicationReceived: "/volunteer-sewa/application-coordinator.webp",
 } as const;
 
 export const VOLUNTEER_ROUTES = {

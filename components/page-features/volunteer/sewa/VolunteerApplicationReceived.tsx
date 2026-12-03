@@ -67,15 +67,15 @@ export default function VolunteerApplicationReceived() {
       <main data-stage data-no-accent className="pt-[112px]">
         {/* ── Hero ─────────────────────────────────────────────── */}
         <section className="relative overflow-hidden bg-[#FBF5EA]">
-          <div className="relative h-[240px] w-full sm:h-[280px] lg:absolute lg:inset-y-0 lg:right-[max(0px,calc(50%-640px))] lg:h-auto lg:w-[440px] xl:w-[480px]">
+          <div className="relative aspect-[16/9] w-full lg:aspect-auto lg:absolute lg:inset-y-0 lg:right-[max(0px,calc(50%-640px))] lg:h-full lg:w-[500px] xl:w-[540px]">
             <Image
               src={VOLUNTEER_IMAGES.applicationReceived}
               alt="A Moksha Sewa volunteer coordinator smiling at her desk"
               fill
               priority
-              quality={100}
-              sizes="(min-width: 1280px) 480px, (min-width: 1024px) 440px, 100vw"
-              className="object-cover object-[50%_45%]"
+              unoptimized
+              sizes="(min-width: 1280px) 540px, (min-width: 1024px) 500px, 100vw"
+              className="object-cover object-[50%_35%]"
             />
             <div
               aria-hidden
@@ -91,7 +91,7 @@ export default function VolunteerApplicationReceived() {
             />
           </div>
 
-          <div className="relative mx-auto flex w-full max-w-7xl px-5 pb-6 pt-5 sm:px-8 lg:min-h-[285px] lg:items-center lg:py-8 xl:min-h-[300px]">
+          <div className="relative mx-auto flex w-full max-w-7xl px-5 pb-6 pt-5 sm:px-8 lg:min-h-[280px] lg:items-center lg:py-8 xl:min-h-[300px]">
             <div className="w-full max-w-[580px] lg:w-[56%]">
               <div className="flex flex-wrap items-center gap-3">
                 <Eyebrow trail>Volunteer application</Eyebrow>
