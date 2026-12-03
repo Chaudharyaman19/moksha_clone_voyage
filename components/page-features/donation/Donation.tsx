@@ -116,7 +116,10 @@ export default function Donation() {
   };
   const continueContribution = (event: FormEvent) => {
     event.preventDefault();
-    if (!pending || !Number.isFinite(draftValue) || draftValue < 50) { setAmountError(c("minimum")); return; }
+    if (!pending || !Number.isFinite(draftValue) || draftValue < 100) {
+      setAmountError(c("minimum").replace(/₹\s*50\b/g, "₹100"));
+      return;
+    }
     setSelected(pending); setCustomAmount(amountMode === "custom" ? draftAmount : "");
     setCustomSelected(amountMode === "custom");
     setPending(null); setShowForm(true); setStatus(null);
@@ -171,7 +174,10 @@ export default function Donation() {
   const submitDonation = (event: FormEvent) => {
     event.preventDefault();
     if (submitGuard.current || !anonymous) return;
-    if (amount < 50 || !Number.isFinite(amount)) { setStatus({ type: "error", message: c("minimum") }); return; }
+    if (amount < 100 || !Number.isFinite(amount)) {
+      setStatus({ type: "error", message: c("minimum").replace(/₹\s*50\b/g, "₹100") });
+      return;
+    }
     if (panRequired && !donor.pan.trim()) {
       setStatus({ type: "error", message: "PAN is required for donations above ₹1,100." });
       return;
@@ -247,13 +253,13 @@ export default function Donation() {
             <fieldset className="dn-frequency"><legend>{f("frequency")}</legend><div>{(["once", "monthly"] as const).map((value) => <button type="button" key={value} aria-pressed={frequency === value} className={frequency === value ? "dn-activeFrequency" : ""} onClick={() => setFrequency(value)}>{f(value)}</button>)}</div></fieldset>
             <div className="dn-fieldGrid">
               {customSelected ? (
-                <label htmlFor="donation-custom">Custom Amount *<input id="donation-custom" inputMode="numeric" value={customAmount} onChange={(event) => setCustomAmount(event.target.value.replace(/\D/g, "").slice(0, 7))} required placeholder={f("customPlaceholder")} /></label>
+                <label htmlFor="donation-custom">Custom Amount *<input id="donation-custom" inputMode="numeric" value={customAmount} onChange={(event) => { setCustomAmount(event.target.value.replace(/\D/g, "").slice(0, 7)); setStatus(null); }} required placeholder={f("customPlaceholder").replace(/₹\s*50\b/g, "₹100")} /></label>
               ) : selected ? (
                 <label htmlFor="donation-amount">Donation Amount<input id="donation-amount" value={money(selected.price)} readOnly /></label>
               ) : (
                 <>
                   <label htmlFor="donation-amount">Donation Amount<input id="donation-amount" value="" readOnly placeholder="Select a Sewa" /></label>
-                  <label htmlFor="donation-custom">Custom Amount *<input id="donation-custom" inputMode="numeric" value={customAmount} onChange={(event) => setCustomAmount(event.target.value.replace(/\D/g, "").slice(0, 7))} required placeholder={f("customPlaceholder")} /></label>
+                  <label htmlFor="donation-custom">Custom Amount *<input id="donation-custom" inputMode="numeric" value={customAmount} onChange={(event) => { setCustomAmount(event.target.value.replace(/\D/g, "").slice(0, 7)); setStatus(null); }} required placeholder={f("customPlaceholder").replace(/₹\s*50\b/g, "₹100")} /></label>
                 </>
               )}
               <label htmlFor="donation-name">{f("name")}<input id="donation-name" name="name" autoComplete="name" value={donor.name} onChange={(event) => updateDonor("name", event.target.value)} required minLength={2} maxLength={60} pattern="[A-Za-z][A-Za-z .'\-]*[A-Za-z.]" title="Enter your name using letters only" placeholder={f("namePlaceholder")} /></label>
@@ -305,7 +311,7 @@ export default function Donation() {
                   <small style={{ display: "block", marginTop: 0, color: "#80572b", fontSize: 11 }}>Custom amount</small>
                 </span>
               </label>
-              {amountMode === "custom" && <label className="dn-customContribution" htmlFor="contribution-custom" style={{ flex: "1 1 150px", width: "100%", margin: 0, padding: 0, border: "none", background: "transparent", display: "flex", flexDirection: "column", alignItems: "stretch", justifyContent: "flex-end", gap: 2, fontSize: 11, lineHeight: 1.1, cursor: "default" }}><span>{c("other")}</span><input id="contribution-custom" inputMode="numeric" value={draftAmount} onChange={(event) => { setDraftAmount(event.target.value.replace(/\D/g, "").slice(0, 7)); setAmountError(""); }} placeholder={c("placeholder")} style={{ width: "100%", minHeight: 30, height: 30, padding: "3px 10px", fontSize: 13 }} /></label>}
+              {amountMode === "custom" && <label className="dn-customContribution" htmlFor="contribution-custom" style={{ flex: "1 1 150px", width: "100%", margin: 0, padding: 0, border: "none", background: "transparent", display: "flex", flexDirection: "column", alignItems: "stretch", justifyContent: "flex-end", gap: 2, fontSize: 11, lineHeight: 1.1, cursor: "default" }}><span>{c("other")}</span><input id="contribution-custom" inputMode="numeric" value={draftAmount} onChange={(event) => { setDraftAmount(event.target.value.replace(/\D/g, "").slice(0, 7)); setAmountError(""); }} placeholder={c("placeholder").replace(/₹\s*50\b/g, "₹100")} style={{ width: "100%", minHeight: 30, height: 30, padding: "3px 10px", fontSize: 13 }} /></label>}
               {pending.id === OTHER_PACKAGE.id && <label className="dn-customContribution" htmlFor="contribution-remark" style={{ flex: "1 1 180px", width: "100%", margin: 0, padding: 0, border: "none", background: "transparent", display: "flex", flexDirection: "column", alignItems: "stretch", justifyContent: "flex-end", gap: 2, fontSize: 11, lineHeight: 1.1, cursor: "default" }}><span>Remark</span><input id="contribution-remark" type="text" value={otherRemark} onChange={(event) => setOtherRemark(event.target.value.slice(0, 80))} placeholder="Which sewa (optional)" style={{ width: "100%", minHeight: 30, height: 30, padding: "3px 10px", fontSize: 13 }} /></label>}
             </div>
           </div>
@@ -313,7 +319,7 @@ export default function Donation() {
           {pending.price > 0 && <label className={amountMode === "suggested" ? "dn-chosenAmount" : ""}><input type="radio" name="contribution-amount" checked={amountMode === "suggested"} onChange={() => { setAmountMode("suggested"); setAmountError(""); }} /><span><strong>{money(pending.price)}</strong><small>{c("suggested")}</small></span></label>}
           <label className={amountMode === "custom" ? "dn-chosenAmount" : ""}><input type="radio" name="contribution-amount" checked={amountMode === "custom"} onChange={() => { setAmountMode("custom"); setAmountError(""); }} /><strong>{pending.price ? c("other") : c("any")}</strong></label>
         </div></>}
-        {!choosingPackage && amountMode === "custom" && <label className="dn-customContribution" htmlFor="contribution-custom">{c("other")}<input id="contribution-custom" inputMode="numeric" value={draftAmount} onChange={(event) => { setDraftAmount(event.target.value.replace(/\D/g, "").slice(0, 7)); setAmountError(""); }} placeholder={c("placeholder")} /></label>}
+        {!choosingPackage && amountMode === "custom" && <label className="dn-customContribution" htmlFor="contribution-custom">{c("other")}<input id="contribution-custom" inputMode="numeric" value={draftAmount} onChange={(event) => { setDraftAmount(event.target.value.replace(/\D/g, "").slice(0, 7)); setAmountError(""); }} placeholder={c("placeholder").replace(/₹\s*50\b/g, "₹100")} /></label>}
         {!choosingPackage && <><p className="dn-contributionExplanation">{pending.price === 11000 ? `${money(pending.price)} supports one complete cremation after official authorisation.` : pending.subtitle?.replaceAll("{amount}", money(draftValue || pending.price)) || pending.description}</p>
           <p className="dn-partialNote">{c("partial")}</p></>}{amountError && <p role="alert" className="dn-error">{amountError}</p>}
         <button type="submit" className="dn-continueButton">{draftValue > 0 ? c("continue").replace("{amount}", money(draftValue)) : c("continueEmpty")}</button>{!choosingPackage && <p className="dn-noPayment">{c("note")}</p>}

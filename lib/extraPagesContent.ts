@@ -1155,8 +1155,8 @@ export const defaultContactSections: ExtraSectionContent[] = [
         image: "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788165096/moksha-sewa/assets/contact/im.png",
       },
       {
-        title: "Global Office – London, UK",
-        subtitle: "London, UK",
+        title: "Global Office – Luton",
+        subtitle: "Luton",
         orgName: "Namo Gange Wellness Ltd.",
         company: "Namo Gange Wellness Ltd.",
         description: "6 Liddel Close, Luton,\nBedfordshire, LU3 1TW,\nUnited Kingdom.",

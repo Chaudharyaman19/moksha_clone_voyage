@@ -286,8 +286,8 @@ export default function FooterNew() {
       tel: "tel:+919654900525",
     },
     {
-      title: "Global Office – London, UK",
-      highlight: "London, UK",
+      title: "Global Office – Luton",
+      highlight: "Luton",
       company: "Namo Gange Wellness Ltd.",
       address: "6 Liddel Close, Luton,\nBedfordshire, LU3 1TW,\nUnited Kingdom.",
       phone: "+44 74248 78417",
@@ -303,10 +303,12 @@ export default function FooterNew() {
     }
     const rawTitle = item.title?.trim() || "";
     const rawSubtitle = item.subtitle?.trim() || "";
-    const title = rawTitle
-      ? (rawTitle.includes("–") ? rawTitle : `${rawTitle}${rawSubtitle ? ` – ${rawSubtitle}` : ""}`)
+    const normalizedTitle = idx === 2 ? rawTitle.replace(/London,\s*UK/gi, "Luton").replace(/\bLondon\b/gi, "Luton") : rawTitle;
+    const normalizedSubtitle = idx === 2 ? rawSubtitle.replace(/London,\s*UK/gi, "Luton").replace(/\bLondon\b/gi, "Luton") : rawSubtitle;
+    const title = normalizedTitle
+      ? (normalizedTitle.includes("–") ? normalizedTitle : `${normalizedTitle}${normalizedSubtitle ? ` – ${normalizedSubtitle}` : ""}`)
       : fallback.title;
-    const highlight = rawSubtitle || fallback.highlight;
+    const highlight = normalizedSubtitle || fallback.highlight;
     const company = (item as any).company || (item as any).orgName || item.label || fallback.company;
     const address = item.description?.trim() || fallback.address;
     const phone = item.value?.trim() || fallback.phone;
