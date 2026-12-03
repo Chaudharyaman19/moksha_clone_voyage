@@ -320,7 +320,7 @@ export default function Navbar() {
       >
         <div className="max-w-7xl mx-auto px-0">
           <div className="flex items-center h-[68px] relative">
-            <div className="flex-shrink-0 pl-2 min-[1296px]:pl-6 pr-4 py-1">
+            <div className="flex-shrink-0 pl-2 min-[1296px]:pl-6 pr-4 lg:pr-2 xl:pr-4 py-1">
               <Link
                 href="/"
                 onClick={() => {
@@ -343,7 +343,7 @@ export default function Navbar() {
                 </div>
               </Link>
             </div>
-            <div className="hidden lg:flex items-center space-x-0 dropdown-container ml-auto h-full whitespace-nowrap">
+            <div className="hidden lg:flex items-center space-x-0 dropdown-container ml-auto h-full whitespace-nowrap text-[13px] xl:text-[15px] min-[1366px]:text-[16px]">
               {allNavItems.map((item, index) => (
                 <div
                   key={navKey(item, index)}
@@ -352,7 +352,7 @@ export default function Navbar() {
                   {item.dropdown ? (
                     <button
                       onClick={() => toggleDropdown(item.name)}
-                      className={`relative px-2.5 py-2 transition-colors duration-200 flex items-center gap-1 h-full ${isItemActive(item)
+                      className={`relative px-1 xl:px-1.5 min-[1366px]:px-2.5 py-2 transition-colors duration-200 flex items-center gap-1 h-full ${isItemActive(item)
                         ? "text-[#8B6A3E]"
                         : "text-[#5A4030] hover:text-[#8B6A3E]"
                         }`}
@@ -376,7 +376,7 @@ export default function Navbar() {
                         setOpen(false);
                         setOpenDropdown(null);
                       }}
-                      className="donate-nav-sparkle group relative ml-1 flex items-center gap-1.5 overflow-hidden rounded-full border border-[#F4C46A] bg-gradient-to-r from-[#B76B16] via-[#E5A93E] to-[#B76B16] px-3 py-1.5 text-[16px] font-semibold text-white shadow-[0_0_18px_rgba(229,169,62,0.45)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_0_26px_rgba(229,169,62,0.72)]"
+                      className="donate-nav-sparkle group relative ml-1 flex items-center gap-1.5 overflow-hidden rounded-full border border-[#F4C46A] bg-gradient-to-r from-[#B76B16] via-[#E5A93E] to-[#B76B16] px-2 xl:px-2.5 min-[1366px]:px-3 py-1.5 text-[13px] xl:text-[15px] min-[1366px]:text-[16px] font-semibold text-white shadow-[0_0_18px_rgba(229,169,62,0.45)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_0_26px_rgba(229,169,62,0.72)]"
                     >
                       <span className="donate-nav-shine" aria-hidden />
                       <span className="relative z-10">{item.name}</span>
@@ -392,7 +392,7 @@ export default function Navbar() {
                         setOpen(false);
                         setOpenDropdown(null);
                       }}
-                      className="ml-1 flex items-center gap-1.5 rounded-full bg-[#8B6A3E] px-3 py-1.5 text-[16px] font-semibold text-white shadow-sm transition-all duration-200 hover:bg-[#73532F] hover:shadow-md"
+                      className="ml-1 flex items-center gap-1.5 rounded-full bg-[#8B6A3E] px-2 xl:px-2.5 min-[1366px]:px-3 py-1.5 text-[13px] xl:text-[15px] min-[1366px]:text-[16px] font-semibold text-white shadow-sm transition-all duration-200 hover:bg-[#73532F] hover:shadow-md"
                     >
                       {item.name}
                     </Link>
@@ -400,7 +400,7 @@ export default function Navbar() {
                     <button
                       onClick={() => handleNavigation(item.path)}
                       aria-current={isItemActive(item) ? "page" : undefined}
-                      className={`relative px-2.5 py-2 transition-colors duration-200 flex items-center gap-1 h-full ${isItemActive(item)
+                      className={`relative px-1 xl:px-1.5 min-[1366px]:px-2.5 py-2 transition-colors duration-200 flex items-center gap-1 h-full ${isItemActive(item)
                         ? "text-[#8B6A3E]"
                         : "text-[#5A4030] hover:text-[#8B6A3E]"
                         }`}
@@ -422,7 +422,7 @@ export default function Navbar() {
                         setOpenDropdown(null);
                       }}
                       aria-current={isItemActive(item) ? "page" : undefined}
-                      className={`relative px-2.5 py-2 transition-colors duration-200 flex items-center gap-1 h-full ${isItemActive(item)
+                      className={`relative px-1 xl:px-1.5 min-[1366px]:px-2.5 py-2 transition-colors duration-200 flex items-center gap-1 h-full ${isItemActive(item)
                         ? "text-[#8B6A3E]"
                         : "text-[#5A4030] hover:text-[#8B6A3E]"
                         }`}
