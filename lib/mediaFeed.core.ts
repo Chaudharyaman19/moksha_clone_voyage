@@ -1,9 +1,16 @@
 // The Media Archive's feed: types and helpers with no React, used by the page on the server (lib/mediaFeed.server.ts)
 // and in the browser (lib/mediaFeed.ts).
 
+/** The Media page sections (Admin → Media Feed works out each item's, or the admin picks it) */
+export const MEDIA_SECTIONS = ["social", "tv", "digital", "newspaper", "business", "radio", "podcast"] as const;
+export type MediaSection = (typeof MEDIA_SECTIONS)[number];
+
 export interface MediaItem {
   id: string;
   kind: "social" | "news";
+  section: MediaSection;
+  /** marked for /media's Featured Coverage */
+  featured?: boolean;
   platform: "youtube" | "instagram" | "facebook" | "x" | "linkedin" | "reddit" | "podcast" | "news" | "web";
   format: "short" | "video" | "post" | "thread" | "article";
   /** the filter tabs it belongs to: short | youtube | x | community | official */
@@ -29,9 +36,22 @@ export interface MediaItem {
 }
 
 export interface MediaFeed {
+  /** Social Media & Reels */
   social: MediaItem[];
+  /** every news report (Digital News, Newspapers, Business Media) */
   news: MediaItem[];
+  /** each Media page section's items, newest first */
+  sections: Record<MediaSection, MediaItem[]>;
+  /** /media's Featured Coverage */
+  featured: MediaItem[];
+  /** /media's Coverage at a Glance */
+  stats: { items: number; languages: number; outlets: number };
 }
+
+export const emptySections = (): Record<MediaSection, MediaItem[]> =>
+  Object.fromEntries(MEDIA_SECTIONS.map((key) => [key, []])) as unknown as Record<MediaSection, MediaItem[]>;
+
+export const EMPTY_FEED: MediaFeed = { social: [], news: [], sections: emptySections(), featured: [], stats: { items: 0, languages: 0, outlets: 0 } };
 
 const isItem = (v: unknown): v is MediaItem => {
   const o = v as MediaItem;
@@ -40,10 +60,24 @@ const isItem = (v: unknown): v is MediaItem => {
 
 /** The API's answer, checked (null when it is not a feed) */
 export function parseFeed(data: unknown): MediaFeed | null {
-  const d = data as { social?: unknown; news?: unknown } | null;
+  const d = data as { social?: unknown; news?: unknown; sections?: Record<string, unknown>; featured?: unknown; stats?: Partial<MediaFeed["stats"]> } | null;
   if (!d || !Array.isArray(d.social) || !Array.isArray(d.news)) return null;
-  const fix = (item: MediaItem) => ({ ...item, tabs: Array.isArray(item.tabs) ? item.tabs : [] });
-  return { social: d.social.filter(isItem).map(fix), news: d.news.filter(isItem).map(fix) };
+  const fix = (item: MediaItem): MediaItem => ({
+    ...item,
+    tabs: Array.isArray(item.tabs) ? item.tabs : [],
+    section: (MEDIA_SECTIONS as readonly string[]).includes(item.section) ? item.section : item.kind === "news" ? "digital" : "social",
+  });
+  const list = (v: unknown) => (Array.isArray(v) ? v.filter(isItem).map(fix) : []);
+  const sections = emptySections();
+  for (const key of MEDIA_SECTIONS) sections[key] = list(d.sections?.[key]);
+  const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
+  return {
+    social: list(d.social),
+    news: list(d.news),
+    sections,
+    featured: list(d.featured),
+    stats: { items: num(d.stats?.items), languages: num(d.stats?.languages), outlets: num(d.stats?.outlets) },
+  };
 }
 
 /** The backend (moksha-backend-v1); the same choice as lib/websiteSettingsApi.ts */

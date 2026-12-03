@@ -1,6 +1,6 @@
-import { mediaFeedApiBase, parseFeed, type MediaFeed } from "./mediaFeed.core";
+import { EMPTY_FEED, mediaFeedApiBase, parseFeed, type MediaFeed } from "./mediaFeed.core";
 
-const EMPTY: MediaFeed = { social: [], news: [] };
+const EMPTY: MediaFeed = EMPTY_FEED;
 
 /**
  * The approved posts and news for "/media/social-media-reels", read when the page is served. Only what an admin

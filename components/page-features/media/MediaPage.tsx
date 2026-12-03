@@ -32,44 +32,23 @@ import Footer from "@/components/layout/Footer/FooterNew";
 import { PlatformMark, PlayBadge } from "@/components/page-features/media-social/icons";
 import { VideoModal } from "@/components/page-features/media-social/VideoModal";
 import { useMediaFeed } from "@/lib/mediaFeed";
-import { formatCount, formatDate, playsHere, type MediaFeed, type MediaItem } from "@/lib/mediaFeed.core";
-import {
-  BUSINESS_MEDIA_ITEMS,
-  DIGITAL_NEWS_ITEMS,
-  FEATURED_MAIN_VIDEO,
-  FEATURED_SIDE_REPORTS,
-  GLANCE_STATS,
-  MEDIA_FAQS,
-  MEDIA_IMAGES,
-  NEWSPAPER_ITEMS,
-  PODCAST_EPISODE,
-  RADIO_FEATURE,
-  TV_VIDEO_ITEMS,
-  type CoverageCardItem,
-  type FeaturedReportItem,
-} from "./mediaData";
+import { formatCount, formatDate, formatDuration, playsHere, type MediaFeed, type MediaItem } from "@/lib/mediaFeed.core";
+import { websiteSubmissionsApi } from "@/lib/websiteSubmissionsApi";
+import { MEDIA_FAQS, MEDIA_IMAGES } from "./mediaData";
 
-type PreviewModalData = {
-  title: string;
-  outlet: string;
-  category: string;
-  summary: string;
-  image: string;
-  language?: string;
-  date?: string;
-  actionType: "video" | "article";
-};
+// /media. Every report, video, post and count below comes from Admin → Media Feed (only what an admin approved):
+// read when the page is served, then again in the browser. A section with nothing approved yet stays hidden.
 
 type ArchiveModalData = {
   title: string;
   badge: string;
-  items: CoverageCardItem[];
+  items: MediaItem[];
 };
 
 const HERO_PILLS = ["Press", "Television", "Radio", "Social Media"];
 
-// "Social Media & Reels": the newest posts and videos an admin approved in Admin → Media Feed (the full list is
-// /media/social-media-reels). Read when the page is served, then again in the browser.
+/** Cards shown in each section before its View All */
+const PREVIEW_COUNT = 4;
 const SOCIAL_PREVIEW_COUNT = 8;
 
 const PLATFORM_NAMES: Record<MediaItem["platform"], string> = {
@@ -84,7 +63,23 @@ const PLATFORM_NAMES: Record<MediaItem["platform"], string> = {
   web: "Website",
 };
 
+const SECTION_LABELS: Record<MediaItem["section"], string> = {
+  social: "Social Media",
+  tv: "TV & Video",
+  digital: "Digital News",
+  newspaper: "Newspaper",
+  business: "Business Media",
+  radio: "Radio",
+  podcast: "Podcast",
+};
+
 const isVideo = (item: MediaItem) => item.format === "short" || item.format === "video";
+
+/** "1 video link" / "8 video links" */
+const links = (n: number, what: string) => `${n} ${what} link${n === 1 ? "" : "s"}`;
+
+/** The outlet, channel or account that published it */
+const outletOf = (item: MediaItem) => item.sourceName || item.author || PLATFORM_NAMES[item.platform];
 
 /** "3 Likes", "52 Replies"… (only the figures the admin wrote) */
 function socialMetrics(item: MediaItem): string[] {
@@ -107,12 +102,12 @@ function socialCta(item: MediaItem): string {
   return "View Post";
 }
 
-const ALL_COVERAGE: CoverageCardItem[] = [
-  ...TV_VIDEO_ITEMS,
-  ...DIGITAL_NEWS_ITEMS,
-  ...NEWSPAPER_ITEMS,
-  ...BUSINESS_MEDIA_ITEMS,
-];
+/** The button on a report card */
+function reportCta(item: MediaItem): string {
+  if (item.section === "podcast" || item.section === "radio") return "Listen";
+  if (isVideo(item) || item.section === "tv") return "Watch Report";
+  return "Read Report";
+}
 
 /** Picks the icon shown before a social engagement figure ("260 Likes", "52 Replies", "27 Reposts"). */
 function metricIcon(metric: string): LucideIcon {
@@ -138,58 +133,96 @@ function OutlineButton({ onClick, children }: { onClick: () => void; children: R
   );
 }
 
+/**
+ * Opens an item: a YouTube video plays on this page, anything else opens on its publisher's site. Rendered as a
+ * button or a link around `children`.
+ */
+function OpenItem({
+  item,
+  onPlay,
+  className,
+  label,
+  tabIndex,
+  children,
+}: {
+  item: MediaItem;
+  onPlay: (item: MediaItem) => void;
+  className: string;
+  label?: string;
+  tabIndex?: number;
+  children?: React.ReactNode;
+}) {
+  if (playsHere(item)) {
+    return (
+      <button type="button" onClick={() => onPlay(item)} aria-label={label} tabIndex={tabIndex} className={`cursor-pointer ${className}`}>
+        {children}
+      </button>
+    );
+  }
+  return (
+    <a href={item.url} target="_blank" rel="noopener noreferrer" aria-label={label} tabIndex={tabIndex} className={className}>
+      {children}
+    </a>
+  );
+}
+
+/** The item's picture, or (when it has none) its platform's mark on navy */
+function Thumb({ item, sizes, markClass = "size-12" }: { item: MediaItem; sizes: string; markClass?: string }) {
+  return item.image ? (
+    <Image src={item.image} alt={item.imageAlt || item.title} fill sizes={sizes} className="object-cover" />
+  ) : (
+    <span className="flex size-full items-center justify-center bg-[#0A2A5E] text-white/90">
+      <PlatformMark platform={item.section === "social" || item.section === "podcast" ? item.platform : "news"} className={markClass} />
+    </span>
+  );
+}
+
 const CARD_SHELL = {
   tv: "border border-[#D5DEEA] bg-white shadow-[0_4px_12px_rgba(8,36,77,0.06)]",
   digital: "bg-[#F8F2E8] shadow-[0_10px_24px_rgba(0,0,0,0.25)]",
   print: "border border-[#CFDDEE] bg-[#EEF4FC] shadow-[0_4px_12px_rgba(8,36,77,0.05)]",
 } as const;
 
-/**
- * One coverage card. The thumbnail fills the card's top edge at the image's own
- * aspect ratio (passed in), so baked-in play icons and subjects are not cropped.
- */
+/** One coverage card: the picture, the outlet, the headline and its button */
 function CoverageCard({
   item,
   variant,
   aspect,
-  onOpen,
+  onPlay,
 }: {
-  item: CoverageCardItem;
+  item: MediaItem;
   variant: keyof typeof CARD_SHELL;
   aspect: string;
-  onOpen: () => void;
+  onPlay: (item: MediaItem) => void;
 }) {
+  const cta = reportCta(item);
+  const meta = [item.language, formatDate(item.publishedAt)].filter(Boolean).join(" · ");
   return (
     <article className={`flex min-w-0 flex-col overflow-hidden rounded-[10px] text-[#08244D] ${CARD_SHELL[variant]}`}>
-      <button
-        type="button"
-        onClick={onOpen}
-        aria-label={`${item.ctaLabel}: ${item.outlet}, ${item.title}`}
-        className={`group relative block w-full cursor-pointer overflow-hidden ${aspect}`}
-      >
-        <Image
-          src={item.image}
-          alt={item.imageAlt}
-          fill
-          quality={95}
-          sizes="(min-width: 1024px) 300px, (min-width: 640px) 50vw, 100vw"
-          className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-        />
-      </button>
+      <OpenItem item={item} onPlay={onPlay} label={`${cta}: ${outletOf(item)}, ${item.title}`} tabIndex={-1} className={`group relative block w-full overflow-hidden ${aspect}`}>
+        <Thumb item={item} sizes="(min-width: 1024px) 300px, (min-width: 640px) 50vw, 100vw" />
+        {playsHere(item) && (
+          <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
+            <PlayBadge className="size-11 drop-shadow" />
+          </span>
+        )}
+      </OpenItem>
       <div className="flex flex-1 flex-col px-3.5 pb-3 pt-2.5">
-        <h3 className="text-[16px] font-extrabold leading-snug text-[#08244D]">{item.outlet}</h3>
-        <p className="mt-0.5 text-[13.5px] leading-snug text-[#3F5370]">{item.title}</p>
-        <button
-          type="button"
-          onClick={onOpen}
-          className={`mt-auto inline-flex w-fit items-center gap-1.5 pt-2.5 text-[14px] font-bold text-[#08244D] hover:text-[#C7851B] ${variant === "print" ? "underline decoration-[1.5px] underline-offset-4" : ""
-            }`}
+        <h3 className="truncate text-[16px] font-extrabold leading-snug text-[#08244D]">{outletOf(item)}</h3>
+        <p className="mt-0.5 line-clamp-2 text-[13.5px] leading-snug text-[#3F5370]" title={item.title}>
+          {item.title}
+        </p>
+        {meta && <p className="mt-1 text-[11.5px] text-[#5D708A]">{meta}</p>}
+        <OpenItem
+          item={item}
+          onPlay={onPlay}
+          className={`mt-auto inline-flex w-fit items-center gap-1.5 pt-2.5 text-[14px] font-bold text-[#08244D] hover:text-[#C7851B] ${
+            variant === "print" ? "underline decoration-[1.5px] underline-offset-4" : ""
+          }`}
         >
-          {item.ctaLabel}
-          {variant !== "print" && (
-            <ArrowRight className={`h-3.5 w-3.5 ${variant === "digital" ? "text-[#C7851B]" : ""}`} />
-          )}
-        </button>
+          {cta}
+          {variant !== "print" && <ArrowRight className={`h-3.5 w-3.5 ${variant === "digital" ? "text-[#C7851B]" : ""}`} />}
+        </OpenItem>
       </div>
     </article>
   );
@@ -197,6 +230,7 @@ function CoverageCard({
 
 export default function MediaPage({ initialFeed }: { initialFeed: MediaFeed }) {
   const feed = useMediaFeed(initialFeed);
+  const { sections } = feed;
   const [playingPost, setPlayingPost] = useState<MediaItem | null>(null);
   const [socialKind, setSocialKind] = useState<"all" | "video" | "post">("all");
   const [socialPlatform, setSocialPlatform] = useState<string>("all");
@@ -204,18 +238,19 @@ export default function MediaPage({ initialFeed }: { initialFeed: MediaFeed }) {
   const [showAllVideos, setShowAllVideos] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
-  const [previewItem, setPreviewItem] = useState<PreviewModalData | null>(null);
   const [archiveModal, setArchiveModal] = useState<ArchiveModalData | null>(null);
-  const [podcastOpen, setPodcastOpen] = useState(false);
   const [enquiryOpen, setEnquiryOpen] = useState(false);
   const [enquirySubmitted, setEnquirySubmitted] = useState(false);
+  const [enquirySending, setEnquirySending] = useState(false);
+  const [enquiryError, setEnquiryError] = useState("");
   const [enquiryForm, setEnquiryForm] = useState({
     name: "",
     publication: "",
     email: "",
+    phone: "",
     topic: "",
     deadline: "",
-    message: "",
+    consent: false,
   });
 
   const socialPlatforms = useMemo(
@@ -234,20 +269,55 @@ export default function MediaPage({ initialFeed }: { initialFeed: MediaFeed }) {
       .slice(0, SOCIAL_PREVIEW_COUNT);
   }, [feed.social, socialKind, socialPlatform]);
 
-  const visibleVideos = showAllVideos ? TV_VIDEO_ITEMS : TV_VIDEO_ITEMS.slice(0, 4);
+  /** Every report (all sections but Social Media): "View All Media Coverage" */
+  const allCoverage = useMemo(
+    () =>
+      [...sections.tv, ...sections.digital, ...sections.newspaper, ...sections.business, ...sections.radio, ...sections.podcast].sort(
+        (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime(),
+      ),
+    [sections],
+  );
 
-  const openReportPreview = (item: CoverageCardItem | FeaturedReportItem) => {
-    setPreviewItem({
-      title: item.title,
-      outlet: item.outlet,
-      category: "category" in item ? item.category : item.actionType === "video" ? "TV & Video" : "Press Coverage",
-      summary: "sourceNote" in item ? item.sourceNote : item.summary,
-      image: item.image,
-      language: item.language,
-      date: item.date,
-      actionType: item.actionType,
-    });
-  };
+  /** The newest approved item's date: "Archive through …" */
+  const archiveThrough = useMemo(() => {
+    const newest = [...allCoverage, ...feed.social].reduce<string | undefined>(
+      (max, item) => (!max || new Date(item.publishedAt) > new Date(max) ? item.publishedAt : max),
+      undefined,
+    );
+    return newest ? formatDate(newest) : "";
+  }, [allCoverage, feed.social]);
+
+  const glanceStats = [
+    {
+      id: "source-links",
+      count: feed.stats.items,
+      label: feed.stats.items === 1 ? "Source Link" : "Source Links",
+      description: "News reports, broadcasts and public posts",
+      image: MEDIA_IMAGES.glance1,
+      imageAlt: "Reporter holding broadcast microphone in front of camera",
+    },
+    {
+      id: "languages",
+      count: feed.stats.languages,
+      label: feed.stats.languages === 1 ? "Language" : "Languages",
+      description: "Reports in English and Indian languages",
+      image: MEDIA_IMAGES.glance2,
+      imageAlt: "Print newspapers in English and regional languages",
+    },
+    {
+      id: "outlets",
+      count: feed.stats.outlets,
+      label: feed.stats.outlets === 1 ? "Outlet" : "Outlets",
+      description: "News outlets, channels and creators",
+      image: MEDIA_IMAGES.glance3,
+      imageAlt: "Moksha Sewa volunteers assisting a family",
+    },
+  ];
+
+  const [mainFeatured, ...sideFeatured] = feed.featured;
+  const visibleVideos = showAllVideos ? sections.tv : sections.tv.slice(0, PREVIEW_COUNT);
+  const radio = sections.radio[0];
+  const podcast = sections.podcast[0];
 
   const handleShare = async (id: string, title: string, url?: string) => {
     const shareUrl = url || (typeof window !== "undefined" ? `${window.location.origin}/media#${id}` : "/media");
@@ -268,10 +338,30 @@ export default function MediaPage({ initialFeed }: { initialFeed: MediaFeed }) {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  const handleEnquirySubmit = (event: React.FormEvent) => {
+  // a press enquiry goes to Admin → Enquiries (as a partnership enquiry marked "Press / media enquiry")
+  const handleEnquirySubmit = async (event: React.FormEvent) => {
     event.preventDefault();
-    setEnquirySubmitted(true);
+    setEnquirySending(true);
+    setEnquiryError("");
+    try {
+      await websiteSubmissionsApi.partnership({
+        name: enquiryForm.name,
+        organization: enquiryForm.publication,
+        email: enquiryForm.email,
+        phone: enquiryForm.phone.replace(/\D/g, "").slice(-10),
+        interest: "Press / media enquiry",
+        message: [enquiryForm.topic.trim(), enquiryForm.deadline.trim() ? `Deadline: ${enquiryForm.deadline.trim()}` : ""].filter(Boolean).join("\n\n"),
+        consent: enquiryForm.consent,
+      });
+      setEnquirySubmitted(true);
+    } catch (error) {
+      setEnquiryError(error instanceof Error ? error.message : "Could not send your enquiry. Please try again.");
+    } finally {
+      setEnquirySending(false);
+    }
   };
+
+  const openArchive = (title: string, items: MediaItem[], what: string) => setArchiveModal({ title, badge: links(items.length, what), items });
 
   return (
     <div className="min-h-screen overflow-x-clip bg-white font-sans text-[#08244D]">
@@ -317,18 +407,17 @@ export default function MediaPage({ initialFeed }: { initialFeed: MediaFeed }) {
               </h1>
 
               <p className="mt-2.5 text-[17px] font-semibold text-white sm:text-[19px]">
-                मीडिया में मोक्ष सेवा और मोक्ष वॉयेज
+                मीडिया में मोक्ष सेवा
               </p>
 
               <p className="mt-2 max-w-[440px] text-[14.5px] leading-[1.45] text-white/90 sm:text-[16px]">
-                Read, watch and listen to coverage of Moksha Voyage and Moksha Sewa, and the people who help families
-                through loss.
+                Read, watch and listen to coverage of Moksha Sewa and the people who help families through loss.
               </p>
 
               <div className="mt-6 flex flex-wrap items-center gap-3">
                 <button
                   type="button"
-                  onClick={() => scrollToSection("featured-coverage")}
+                  onClick={() => scrollToSection(feed.featured.length || sections.tv.length ? "featured-coverage" : "social-media")}
                   className="inline-flex h-[42px] items-center justify-center gap-2 rounded-[6px] bg-[#E8BF6C] px-5 text-[15px] font-bold text-[#04233B] shadow-sm transition hover:brightness-105"
                 >
                   Explore Coverage <ArrowRight className="h-4 w-4" />
@@ -359,428 +448,396 @@ export default function MediaPage({ initialFeed }: { initialFeed: MediaFeed }) {
         </section>
 
         {/* ═══════════════════════════════════════════════════════
-         * 2. COVERAGE AT A GLANCE
+         * 2. COVERAGE AT A GLANCE (counted from the approved items)
          * ═══════════════════════════════════════════════════════ */}
-        <section className="border-y border-[#E6DFD6] bg-[#F5F0EB]">
-          <div className="mx-auto grid w-full max-w-7xl items-center gap-4 px-5 py-5 sm:px-8 lg:grid-cols-[0.7fr_2.3fr] lg:gap-6">
-            <div className="min-w-0">
-              <GoldBar />
-              <h2 className="mt-2.5 text-[24px] font-extrabold leading-[1.1] text-[#08244D] sm:text-[27px]">
-                Coverage at
-                <br />a Glance
-              </h2>
-              <p className="mt-1.5 text-[12px] font-medium text-[#475C77]">Archive through 2 December 2026</p>
-            </div>
+        {feed.stats.items > 0 && (
+          <section className="border-y border-[#E6DFD6] bg-[#F5F0EB]">
+            <div className="mx-auto grid w-full max-w-7xl items-center gap-4 px-5 py-5 sm:px-8 lg:grid-cols-[0.7fr_2.3fr] lg:gap-6">
+              <div className="min-w-0">
+                <GoldBar />
+                <h2 className="mt-2.5 text-[24px] font-extrabold leading-[1.1] text-[#08244D] sm:text-[27px]">
+                  Coverage at
+                  <br />a Glance
+                </h2>
+                {archiveThrough && <p className="mt-1.5 text-[12px] font-medium text-[#475C77]">Archive through {archiveThrough}</p>}
+              </div>
 
-            <div className="grid gap-4 md:grid-cols-3">
-              {GLANCE_STATS.map((stat) => (
-                <div
-                  key={stat.id}
-                  className="rounded-[10px] border border-[#DDD7CE] bg-white p-3 shadow-[0_6px_16px_rgba(8,36,77,0.05)]"
-                >
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="min-w-0 border-l-[3px] border-[#E0B152] pl-2.5">
-                      <p className="text-[28px] font-extrabold leading-none text-[#08244D] sm:text-[30px]">{stat.count}</p>
-                      <p className="mt-1 text-[13.5px] font-bold text-[#08244D]">{stat.label}</p>
+              <div className="grid gap-4 md:grid-cols-3">
+                {glanceStats.map((stat) => (
+                  <div
+                    key={stat.id}
+                    className="rounded-[10px] border border-[#DDD7CE] bg-white p-3 shadow-[0_6px_16px_rgba(8,36,77,0.05)]"
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="min-w-0 border-l-[3px] border-[#E0B152] pl-2.5">
+                        <p className="text-[28px] font-extrabold leading-none text-[#08244D] sm:text-[30px]">{stat.count}</p>
+                        <p className="mt-1 text-[13.5px] font-bold text-[#08244D]">{stat.label}</p>
+                      </div>
+                      <div className="relative aspect-[248/148] w-[80px] shrink-0 xl:w-[96px] overflow-hidden rounded-[6px]">
+                        <Image src={stat.image} alt={stat.imageAlt} fill quality={95} sizes="100px" className="object-cover" />
+                      </div>
                     </div>
-                    <div className="relative aspect-[248/148] w-[80px] shrink-0 xl:w-[96px] overflow-hidden rounded-[6px]">
-                      <Image src={stat.image} alt={stat.imageAlt} fill quality={95} sizes="100px" className="object-cover" />
-                    </div>
+                    <p className="mt-2 text-[12.5px] leading-snug text-[#4B5F7A]">{stat.description}</p>
                   </div>
-                  <p className="mt-2 text-[12.5px] leading-snug text-[#4B5F7A]">{stat.description}</p>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+        )}
 
         {/* ═══════════════════════════════════════════════════════
          * 3. FEATURED COVERAGE + TV & VIDEO
          * ═══════════════════════════════════════════════════════ */}
-        <section id="featured-coverage" className="scroll-mt-28 bg-white py-8">
-          <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
-            <div className="flex flex-wrap items-end justify-between gap-3">
-              <div>
-                <GoldBar />
-                <h2 className="mt-2 text-[24px] font-extrabold text-[#08244D] sm:text-[27px]">Featured Coverage</h2>
-              </div>
-              <OutlineButton
-                onClick={() =>
-                  setArchiveModal({ title: "All Featured & Broadcast Coverage", badge: "63 total source links", items: ALL_COVERAGE })
-                }
-              >
-                View All Media Coverage <ArrowRight className="h-3.5 w-3.5" />
-              </OutlineButton>
-            </div>
-
-            <div className="mt-4 grid gap-4 lg:grid-cols-2">
-              {/* Large TV bulletin card */}
-              <article className="flex min-w-0 flex-col overflow-hidden rounded-[10px] bg-[#0A2350] shadow-[0_10px_24px_rgba(8,36,77,0.14)]">
-                <button
-                  type="button"
-                  onClick={() => openReportPreview(FEATURED_MAIN_VIDEO)}
-                  aria-label={`Watch ${FEATURED_MAIN_VIDEO.title}`}
-                  className="group relative aspect-[1156/376] w-full cursor-pointer overflow-hidden lg:aspect-auto lg:min-h-[150px] lg:flex-1"
-                >
-                  <Image
-                    src={FEATURED_MAIN_VIDEO.image}
-                    alt={FEATURED_MAIN_VIDEO.imageAlt}
-                    fill
-                    quality={95}
-                    sizes="(min-width: 1024px) 50vw, 100vw"
-                    className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-                  />
-                </button>
-                <div className="px-5 pb-4 pt-3 text-white">
-                  <p className="text-[14px] font-extrabold uppercase tracking-[0.04em] text-white">
-                    {FEATURED_MAIN_VIDEO.outlet}
-                  </p>
-                  <p className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-white/80">
-                    {FEATURED_MAIN_VIDEO.category}
-                  </p>
-                  <h3 className="mt-1 text-[20px] font-extrabold leading-snug text-white sm:text-[22px]">
-                    {FEATURED_MAIN_VIDEO.title}
-                  </h3>
-                  <p className="mt-0.5 text-[13px] text-[#D7E2EE]">{FEATURED_MAIN_VIDEO.summary}</p>
-                  <button
-                    type="button"
-                    onClick={() => openReportPreview(FEATURED_MAIN_VIDEO)}
-                    className="mt-2 inline-flex items-center gap-1.5 text-[14px] font-bold text-[#E6BE6C] hover:underline"
-                  >
-                    {FEATURED_MAIN_VIDEO.ctaLabel} <ArrowRight className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              </article>
-
-              {/* Two stacked report cards */}
-              <div className="flex flex-col gap-4">
-                {FEATURED_SIDE_REPORTS.map((report) => (
-                  <article
-                    key={report.id}
-                    className="flex flex-1 flex-col gap-3 rounded-[10px] border border-[#D5DEEA] bg-white p-2 shadow-[0_6px_18px_rgba(8,36,77,0.06)] sm:flex-row sm:items-center sm:gap-4"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => openReportPreview(report)}
-                      aria-label={`${report.ctaLabel}: ${report.title}`}
-                      className="relative aspect-[540/304] w-full shrink-0 overflow-hidden rounded-[7px] sm:aspect-[2/1] sm:w-[42%]"
-                    >
-                      {/* The source crops carry thin white edges (top on NDTV, bottom on Amar Ujala); this oversized box trims them off. */}
-                      <span className="absolute -inset-x-[2%] -bottom-[10%] -top-[12%]">
-                        <Image
-                          src={report.image}
-                          alt={report.imageAlt}
-                          fill
-                          quality={95}
-                          sizes="(min-width: 1024px) 22vw, (min-width: 640px) 42vw, 100vw"
-                          className="object-cover"
-                        />
-                      </span>
-                    </button>
-                    <div className="min-w-0 px-2 pb-1 sm:px-0 sm:py-1 sm:pr-3">
-                      <p className="text-[14px] font-extrabold uppercase tracking-[0.03em] text-[#08244D]">{report.outlet}</p>
-                      <p className="text-[11.5px] font-semibold uppercase tracking-[0.05em] text-[#08244D]/75">
-                        {report.category}
-                      </p>
-                      <h3 className="mt-1 text-[18px] font-extrabold leading-tight text-[#08244D] sm:text-[20px]">
-                        {report.title}
-                      </h3>
-                      <button
-                        type="button"
-                        onClick={() => openReportPreview(report)}
-                        className="mt-2 inline-flex w-fit items-center gap-1.5 text-[14px] font-bold text-[#C7851B] hover:underline"
-                      >
-                        {report.ctaLabel} <ArrowRight className="h-3.5 w-3.5" />
-                      </button>
+        {(mainFeatured || sections.tv.length > 0) && (
+          <section id="featured-coverage" className="scroll-mt-28 bg-white py-8">
+            <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
+              {mainFeatured && (
+                <>
+                  <div className="flex flex-wrap items-end justify-between gap-3">
+                    <div>
+                      <GoldBar />
+                      <h2 className="mt-2 text-[24px] font-extrabold text-[#08244D] sm:text-[27px]">Featured Coverage</h2>
                     </div>
-                  </article>
-                ))}
-              </div>
-            </div>
+                    {allCoverage.length > feed.featured.length && (
+                      <OutlineButton onClick={() => openArchive("All Media Coverage", allCoverage, "source")}>
+                        View All Media Coverage <ArrowRight className="h-3.5 w-3.5" />
+                      </OutlineButton>
+                    )}
+                  </div>
 
-            {/* TV & Video */}
-            <div id="tv-video" className="mt-8 scroll-mt-28">
-              <div className="flex flex-wrap items-end justify-between gap-3">
-                <div>
-                  <GoldBar />
-                  <div className="mt-2 flex flex-wrap items-center gap-3">
-                    <h2 className="text-[24px] font-extrabold text-[#08244D] sm:text-[27px]">TV &amp; Video</h2>
-                    <span className="rounded-full bg-[#F5E7C8] px-3 py-0.5 text-[12px] font-bold text-[#6B4E1A]">
-                      8 video links
-                    </span>
+                  <div className={`mt-4 grid gap-4 ${sideFeatured.length ? "lg:grid-cols-2" : ""}`}>
+                    {/* Large card */}
+                    <article className="flex min-w-0 flex-col overflow-hidden rounded-[10px] bg-[#0A2350] shadow-[0_10px_24px_rgba(8,36,77,0.14)]">
+                      <OpenItem
+                        item={mainFeatured}
+                        onPlay={setPlayingPost}
+                        label={`${reportCta(mainFeatured)}: ${mainFeatured.title}`}
+                        className="group relative block aspect-[16/7] w-full overflow-hidden lg:aspect-auto lg:min-h-[220px] lg:flex-1"
+                      >
+                        <Thumb item={mainFeatured} sizes="(min-width: 1024px) 50vw, 100vw" markClass="size-16" />
+                        {playsHere(mainFeatured) && (
+                          <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                            <PlayBadge className="size-14 drop-shadow" />
+                          </span>
+                        )}
+                      </OpenItem>
+                      <div className="px-5 pb-4 pt-3 text-white">
+                        <p className="text-[14px] font-extrabold uppercase tracking-[0.04em] text-white">{outletOf(mainFeatured)}</p>
+                        <p className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-white/80">
+                          {[SECTION_LABELS[mainFeatured.section], formatDate(mainFeatured.publishedAt)].filter(Boolean).join(" · ")}
+                        </p>
+                        <h3 className="mt-1 line-clamp-2 text-[20px] font-extrabold leading-snug text-white sm:text-[22px]">{mainFeatured.title}</h3>
+                        {mainFeatured.summary && <p className="mt-0.5 line-clamp-2 text-[13px] text-[#D7E2EE]">{mainFeatured.summary}</p>}
+                        <OpenItem
+                          item={mainFeatured}
+                          onPlay={setPlayingPost}
+                          className="mt-2 inline-flex items-center gap-1.5 text-[14px] font-bold text-[#E6BE6C] hover:underline"
+                        >
+                          {reportCta(mainFeatured)} <ArrowRight className="h-3.5 w-3.5" />
+                        </OpenItem>
+                      </div>
+                    </article>
+
+                    {/* Stacked cards */}
+                    {sideFeatured.length > 0 && (
+                      <div className="flex flex-col gap-4">
+                        {sideFeatured.map((report) => (
+                          <article
+                            key={report.id}
+                            className="flex flex-1 flex-col gap-3 rounded-[10px] border border-[#D5DEEA] bg-white p-2 shadow-[0_6px_18px_rgba(8,36,77,0.06)] sm:flex-row sm:items-center sm:gap-4"
+                          >
+                            <OpenItem
+                              item={report}
+                              onPlay={setPlayingPost}
+                              label={`${reportCta(report)}: ${report.title}`}
+                              tabIndex={-1}
+                              className="relative block aspect-[540/304] w-full shrink-0 overflow-hidden rounded-[7px] sm:aspect-[2/1] sm:w-[42%]"
+                            >
+                              <Thumb item={report} sizes="(min-width: 1024px) 22vw, (min-width: 640px) 42vw, 100vw" />
+                            </OpenItem>
+                            <div className="min-w-0 px-2 pb-1 sm:px-0 sm:py-1 sm:pr-3">
+                              <p className="truncate text-[14px] font-extrabold uppercase tracking-[0.03em] text-[#08244D]">{outletOf(report)}</p>
+                              <p className="text-[11.5px] font-semibold uppercase tracking-[0.05em] text-[#08244D]/75">
+                                {[SECTION_LABELS[report.section], formatDate(report.publishedAt)].filter(Boolean).join(" · ")}
+                              </p>
+                              <h3 className="mt-1 line-clamp-3 text-[18px] font-extrabold leading-tight text-[#08244D] sm:text-[20px]">{report.title}</h3>
+                              <OpenItem
+                                item={report}
+                                onPlay={setPlayingPost}
+                                className="mt-2 inline-flex w-fit items-center gap-1.5 text-[14px] font-bold text-[#C7851B] hover:underline"
+                              >
+                                {reportCta(report)} <ArrowRight className="h-3.5 w-3.5" />
+                              </OpenItem>
+                            </div>
+                          </article>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </>
+              )}
+
+              {/* TV & Video */}
+              {sections.tv.length > 0 && (
+                <div id="tv-video" className={`scroll-mt-28 ${mainFeatured ? "mt-8" : ""}`}>
+                  <div className="flex flex-wrap items-end justify-between gap-3">
+                    <div>
+                      <GoldBar />
+                      <div className="mt-2 flex flex-wrap items-center gap-3">
+                        <h2 className="text-[24px] font-extrabold text-[#08244D] sm:text-[27px]">TV &amp; Video</h2>
+                        <span className="rounded-full bg-[#F5E7C8] px-3 py-0.5 text-[12px] font-bold text-[#6B4E1A]">
+                          {links(sections.tv.length, "video")}
+                        </span>
+                      </div>
+                    </div>
+                    {sections.tv.length > PREVIEW_COUNT && (
+                      <OutlineButton onClick={() => setShowAllVideos((prev) => !prev)}>
+                        {showAllVideos ? "Show Top 4 Videos" : "View All Video Links"} <ArrowRight className="h-3.5 w-3.5" />
+                      </OutlineButton>
+                    )}
+                  </div>
+
+                  <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    {visibleVideos.map((item) => (
+                      <CoverageCard key={item.id} item={item} variant="tv" aspect="aspect-video" onPlay={setPlayingPost} />
+                    ))}
                   </div>
                 </div>
-                <OutlineButton onClick={() => setShowAllVideos((prev) => !prev)}>
-                  {showAllVideos ? "Show Top 4 Videos" : "View All Video Links"} <ArrowRight className="h-3.5 w-3.5" />
-                </OutlineButton>
-              </div>
-
-              <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                {visibleVideos.map((item) => (
-                  <CoverageCard
-                    key={item.id}
-                    item={item}
-                    variant="tv"
-                    aspect="aspect-[540/198]"
-                    onOpen={() => openReportPreview(item)}
-                  />
-                ))}
-              </div>
+              )}
             </div>
-          </div>
-        </section>
+          </section>
+        )}
 
         {/* ═══════════════════════════════════════════════════════
          * 4. DIGITAL NEWS
          * ═══════════════════════════════════════════════════════ */}
-        <section id="digital-news" className="scroll-mt-28 bg-[#081D45] py-8 text-white">
-          <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <GoldBar />
-                <p className="mt-2 text-[12px] font-bold uppercase tracking-[0.14em] text-[#E6BE6C]">PRESS COVERAGE</p>
-                <div className="mt-0.5 flex flex-wrap items-center gap-3">
-                  <h2 className="text-[26px] font-extrabold text-white sm:text-[30px]">Digital News</h2>
-                  <span className="rounded-[6px] border border-white/50 px-2.5 py-0.5 text-[12px] font-semibold text-white">
-                    31 digital news links
-                  </span>
-                </div>
-                <p className="mt-0.5 text-[13.5px] text-[#D7E2EE]">Online reports on Moksha Voyage and Moksha Sewa.</p>
-              </div>
-              <button
-                type="button"
-                onClick={() =>
-                  setArchiveModal({ title: "Digital News Coverage Archive", badge: "31 digital news links", items: DIGITAL_NEWS_ITEMS })
-                }
-                className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#D6A13C] bg-transparent px-4 py-1.5 text-[13px] font-semibold text-[#E6BE6C] transition hover:bg-white/10"
-              >
-                View All Digital News <ArrowRight className="h-3.5 w-3.5" />
-              </button>
-            </div>
-
-            <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {DIGITAL_NEWS_ITEMS.slice(0, 4).map((item) => (
-                <CoverageCard
-                  key={item.id}
-                  item={item}
-                  variant="digital"
-                  aspect="aspect-[552/240]"
-                  onOpen={() => openReportPreview(item)}
-                />
-              ))}
-            </div>
-
-            <p className="mt-3 text-[12px] italic text-[#C8D7E6]">Thumbnails are illustrative.</p>
-          </div>
-        </section>
-
-        {/* ═══════════════════════════════════════════════════════
-         * 5. NEWSPAPERS & BUSINESS MEDIA
-         * ═══════════════════════════════════════════════════════ */}
-        <section id="print-business" className="scroll-mt-28 bg-white py-8">
-          <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
-            <GoldBar />
-            <h2 className="mt-2 text-[24px] font-extrabold text-[#08244D] sm:text-[27px]">Newspapers &amp; Business Media</h2>
-
-            {[
-              {
-                id: "newspapers",
-                heading: "Newspapers",
-                badge: "10 newspaper links",
-                button: "View All Newspaper Reports",
-                archiveTitle: "Newspaper Reports Archive",
-                items: NEWSPAPER_ITEMS,
-                aspect: "aspect-[548/218]",
-              },
-              {
-                id: "business",
-                heading: "Business Media",
-                badge: "6 business media links",
-                button: "View All Business Media",
-                archiveTitle: "Business Media Archive",
-                items: BUSINESS_MEDIA_ITEMS,
-                aspect: "aspect-[548/216]",
-              },
-            ].map((group, groupIdx) => (
-              <div key={group.id} className={groupIdx === 0 ? "mt-3" : "mt-6 border-t border-[#DCE5F2] pt-5"}>
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex flex-wrap items-center gap-3">
-                    <h3 className="text-[20px] font-extrabold text-[#08244D] sm:text-[22px]">{group.heading}</h3>
-                    <span className="rounded-full bg-[#DCE8F8] px-3 py-0.5 text-[12px] font-semibold text-[#08244D]">
-                      {group.badge}
+        {sections.digital.length > 0 && (
+          <section id="digital-news" className="scroll-mt-28 bg-[#081D45] py-8 text-white">
+            <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <GoldBar />
+                  <p className="mt-2 text-[12px] font-bold uppercase tracking-[0.14em] text-[#E6BE6C]">PRESS COVERAGE</p>
+                  <div className="mt-0.5 flex flex-wrap items-center gap-3">
+                    <h2 className="text-[26px] font-extrabold text-white sm:text-[30px]">Digital News</h2>
+                    <span className="rounded-[6px] border border-white/50 px-2.5 py-0.5 text-[12px] font-semibold text-white">
+                      {links(sections.digital.length, "digital news")}
                     </span>
                   </div>
-                  {group.id === "newspapers" || group.id === "business" ? (
-                    <Link
-                      href={group.id === "business" ? "/business-media" : "/moksha-in-the-newspapers#newspaper-reports"}
-                      className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#08244D]/55 bg-white px-4 py-1.5 text-[13px] font-semibold text-[#08244D] transition hover:bg-[#F4F7FB]"
-                    >
-                      {group.button}
-                    </Link>
+                  <p className="mt-0.5 text-[13.5px] text-[#D7E2EE]">Online reports on Moksha Sewa.</p>
+                </div>
+                {sections.digital.length > PREVIEW_COUNT && (
+                  <button
+                    type="button"
+                    onClick={() => openArchive("Digital News", sections.digital, "digital news")}
+                    className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#D6A13C] bg-transparent px-4 py-1.5 text-[13px] font-semibold text-[#E6BE6C] transition hover:bg-white/10"
+                  >
+                    View All Digital News <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
+
+              <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {sections.digital.slice(0, PREVIEW_COUNT).map((item) => (
+                  <CoverageCard key={item.id} item={item} variant="digital" aspect="aspect-[552/240]" onPlay={setPlayingPost} />
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* ═══════════════════════════════════════════════════════
+         * 5. NEWSPAPERS & BUSINESS MEDIA (each has its own page)
+         * ═══════════════════════════════════════════════════════ */}
+        {(sections.newspaper.length > 0 || sections.business.length > 0) && (
+          <section id="print-business" className="scroll-mt-28 bg-white py-8">
+            <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
+              <GoldBar />
+              {sections.newspaper.length > 0 && sections.business.length > 0 && (
+                <h2 className="mt-2 text-[24px] font-extrabold text-[#08244D] sm:text-[27px]">Newspapers &amp; Business Media</h2>
+              )}
+
+              {[
+                {
+                  id: "newspapers",
+                  heading: "Newspapers",
+                  badge: links(sections.newspaper.length, "newspaper"),
+                  button: "View All Newspaper Reports",
+                  href: "/moksha-in-the-newspapers#newspaper-reports",
+                  items: sections.newspaper,
+                },
+                {
+                  id: "business",
+                  heading: "Business Media",
+                  badge: links(sections.business.length, "business media"),
+                  button: "View All Business Media",
+                  href: "/business-media#business-reports",
+                  items: sections.business,
+                },
+              ]
+                .filter((group) => group.items.length > 0)
+                .map((group, groupIdx) => (
+                  <div key={group.id} className={groupIdx === 0 ? "mt-3" : "mt-6 border-t border-[#DCE5F2] pt-5"}>
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex flex-wrap items-center gap-3">
+                        {sections.newspaper.length > 0 && sections.business.length > 0 ? (
+                          <h3 className="text-[20px] font-extrabold text-[#08244D] sm:text-[22px]">{group.heading}</h3>
+                        ) : (
+                          <h2 className="text-[24px] font-extrabold text-[#08244D] sm:text-[27px]">{group.heading}</h2>
+                        )}
+                        <span className="rounded-full bg-[#DCE8F8] px-3 py-0.5 text-[12px] font-semibold text-[#08244D]">{group.badge}</span>
+                      </div>
+                      <Link
+                        href={group.href}
+                        className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#08244D]/55 bg-white px-4 py-1.5 text-[13px] font-semibold text-[#08244D] transition hover:bg-[#F4F7FB]"
+                      >
+                        {group.button}
+                      </Link>
+                    </div>
+
+                    <div className="mt-3.5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                      {group.items.slice(0, PREVIEW_COUNT).map((item) => (
+                        <CoverageCard key={item.id} item={item} variant="print" aspect="aspect-[548/218]" onPlay={setPlayingPost} />
+                      ))}
+                    </div>
+                  </div>
+                ))}
+            </div>
+          </section>
+        )}
+
+        {/* ═══════════════════════════════════════════════════════
+         * 6. RADIO COVERAGE (the newest; View More lists them all)
+         * ═══════════════════════════════════════════════════════ */}
+        {radio && (
+          <section id="radio-coverage" className="scroll-mt-28 bg-[#071B36] py-8 text-white">
+            <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                  <GoldBar />
+                  <h2 className="mt-2 text-[26px] font-extrabold text-white sm:text-[30px]">Radio Coverage</h2>
+                  <p className="mt-0.5 text-[13.5px] text-[#D7E2EE]">Radio interviews and on-air features about Moksha Sewa.</p>
+                </div>
+                {sections.radio.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => openArchive("Radio Coverage", sections.radio, "radio")}
+                    className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#D6A13C] bg-transparent px-4 py-1.5 text-[13px] font-semibold text-[#E6BE6C] transition hover:bg-white/10"
+                  >
+                    View More <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
+
+              <div className="mt-4 grid overflow-hidden rounded-[12px] border border-[#2A4A72] bg-[#0A2342] shadow-[0_14px_32px_rgba(0,0,0,0.3)] lg:grid-cols-[36%_1fr]">
+                <div className="relative aspect-[858/664] w-full lg:aspect-auto lg:min-h-[300px]">
+                  {radio.image ? (
+                    <Image src={radio.image} alt={radio.imageAlt || radio.title} fill sizes="(min-width: 1024px) 36vw, 100vw" className="object-cover" />
                   ) : (
-                    <OutlineButton
-                      onClick={() => setArchiveModal({ title: group.archiveTitle, badge: group.badge, items: group.items })}
-                    >
-                      {group.button}
-                    </OutlineButton>
+                    <Image src={MEDIA_IMAGES.radioStudio} alt="Broadcast microphone in a radio studio" fill quality={95} sizes="(min-width: 1024px) 36vw, 100vw" className="object-cover" />
                   )}
                 </div>
 
-                <div className="mt-3.5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                  {group.items.slice(0, 4).map((item) => (
-                    <CoverageCard
-                      key={item.id}
-                      item={item}
-                      variant="print"
-                      aspect={group.aspect}
-                      onOpen={() => openReportPreview(item)}
-                    />
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
+                <div className="flex flex-col justify-center px-5 py-5 sm:px-7">
+                  <span className="w-fit rounded-[5px] border border-[#C69C46]/60 bg-[#C69C46]/15 px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.08em] text-[#F0CD85]">
+                    {outletOf(radio)}
+                  </span>
 
-        {/* ═══════════════════════════════════════════════════════
-         * 6. RADIO COVERAGE
-         * ═══════════════════════════════════════════════════════ */}
-        <section id="radio-coverage" className="scroll-mt-28 bg-[#071B36] py-8 text-white">
-          <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
-            <div className="flex flex-wrap items-end justify-between gap-3">
-              <div>
-                <GoldBar />
-                <h2 className="mt-2 text-[26px] font-extrabold text-white sm:text-[30px]">Radio Coverage</h2>
-                <p className="mt-0.5 text-[13.5px] text-[#D7E2EE]">Radio interviews and on-air features about Moksha Voyage.</p>
-              </div>
-              <button
-                type="button"
-                onClick={() =>
-                  setPreviewItem({
-                    title: RADIO_FEATURE.title,
-                    outlet: "Radio Mirchi · Broadcast Desk",
-                    category: "Radio Coverage",
-                    summary: `${RADIO_FEATURE.description} (${RADIO_FEATURE.note}).`,
-                    image: RADIO_FEATURE.image,
-                    language: "Hindi & English",
-                    date: "Archive",
-                    actionType: "article",
-                  })
-                }
-                className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#D6A13C] bg-transparent px-4 py-1.5 text-[13px] font-semibold text-[#E6BE6C] transition hover:bg-white/10"
-              >
-                View More <ArrowRight className="h-3.5 w-3.5" />
-              </button>
-            </div>
+                  <h3 className="mt-2.5 text-[24px] font-extrabold text-white sm:text-[28px]">{radio.title}</h3>
+                  {radio.summary && <p className="mt-0.5 text-[14px] leading-relaxed text-[#D7E2EE]">{radio.summary}</p>}
 
-            <div className="mt-4 grid overflow-hidden rounded-[12px] border border-[#2A4A72] bg-[#0A2342] shadow-[0_14px_32px_rgba(0,0,0,0.3)] lg:grid-cols-[36%_1fr]">
-              <div className="relative aspect-[858/664] w-full lg:aspect-auto lg:min-h-[300px]">
-                <Image
-                  src={RADIO_FEATURE.image}
-                  alt={RADIO_FEATURE.imageAlt}
-                  fill
-                  quality={95}
-                  sizes="(min-width: 1024px) 36vw, 100vw"
-                  className="object-cover"
-                />
-              </div>
+                  <dl className="mt-4 grid grid-cols-1 gap-x-8 sm:grid-cols-2">
+                    {[
+                      { label: "Station / Show", value: outletOf(radio) },
+                      { label: "Date", value: formatDate(radio.publishedAt) },
+                      { label: "Language", value: radio.language },
+                      { label: "Duration", value: formatDuration(radio.durationSec) },
+                    ]
+                      .filter((entry) => entry.value)
+                      .map((entry) => (
+                        <div key={entry.label} className="border-t border-white/15 py-2">
+                          <dt className="text-[12.5px] text-[#C8D7E6]">{entry.label}</dt>
+                          <dd className="text-[14px] font-bold text-white">{entry.value}</dd>
+                        </div>
+                      ))}
+                  </dl>
 
-              <div className="flex flex-col justify-center px-5 py-5 sm:px-7">
-                <span className="w-fit rounded-[5px] border border-[#C69C46]/60 bg-[#C69C46]/15 px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.08em] text-[#F0CD85]">
-                  {RADIO_FEATURE.statusLabel}
-                </span>
-
-                <h3 className="mt-2.5 text-[24px] font-extrabold text-white sm:text-[28px]">{RADIO_FEATURE.title}</h3>
-                <p className="mt-0.5 text-[14px] leading-relaxed text-[#D7E2EE]">{RADIO_FEATURE.description}</p>
-
-                <dl className="mt-4 grid grid-cols-1 gap-x-8 sm:grid-cols-2">
-                  {RADIO_FEATURE.metadata.map((entry) => (
-                    <div key={entry.label} className="border-t border-white/15 py-2">
-                      <dt className="text-[12.5px] text-[#C8D7E6]">{entry.label}</dt>
-                      <dd className="text-[14px] font-bold text-white">{entry.value}</dd>
-                    </div>
-                  ))}
-                </dl>
-
-                <div className="mt-2 flex items-center gap-3 rounded-[8px] border border-[#2A4A72] bg-[#0F2D52] px-4 py-2.5 text-[14px] font-semibold text-white">
-                  <Headphones className="h-4 w-4 shrink-0 text-[#E6BE6C]" />
-                  <span>{RADIO_FEATURE.note}</span>
+                  <OpenItem
+                    item={radio}
+                    onPlay={setPlayingPost}
+                    className="mt-2 flex w-fit items-center gap-3 rounded-[8px] border border-[#2A4A72] bg-[#0F2D52] px-4 py-2.5 text-[14px] font-semibold text-white transition hover:bg-[#143a68]"
+                  >
+                    <Headphones className="h-4 w-4 shrink-0 text-[#E6BE6C]" />
+                    <span>Listen to the recording</span>
+                  </OpenItem>
                 </div>
               </div>
             </div>
-          </div>
-        </section>
+          </section>
+        )}
 
         {/* ═══════════════════════════════════════════════════════
-         * 7. PODCASTS & AUDIO BRIEFS
+         * 7. PODCASTS & AUDIO BRIEFS (the newest; View All → /audio-podcasts)
          * ═══════════════════════════════════════════════════════ */}
-        <section id="podcasts" className="scroll-mt-28 border-b border-[#E6DFD6] bg-[#F5F0EB] py-8">
-          <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
-            <div className="flex flex-wrap items-end justify-between gap-3">
-              <div>
-                <GoldBar />
-                <h2 className="mt-2 text-[24px] font-extrabold text-[#08244D] sm:text-[27px]">Podcasts &amp; Audio Briefs</h2>
-                <p className="mt-0.5 text-[13.5px] text-[#4B5F7A]">
-                  Listen to conversations and news briefs featuring Moksha Voyage.
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-3">
-                <p className="flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-[0.12em] text-[#08244D]">
-                  <Headphones className="h-4 w-4 text-[#08244D]" />
-                  <span>1 EPISODE</span>
-                </p>
-                <Link
-                  href="/audio-podcasts"
-                  className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#08244D]/55 bg-white px-4 py-1.5 text-[13px] font-semibold text-[#08244D] transition hover:bg-[#F4F7FB]"
-                >
-                  View All <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-              </div>
-            </div>
-
-            <article className="mt-4 grid gap-4 overflow-hidden rounded-[12px] border border-[#E2D9CC] bg-white p-2.5 shadow-[0_8px_22px_rgba(8,36,77,0.07)] sm:grid-cols-[300px_1fr] lg:grid-cols-[340px_1fr]">
-              <div className="relative aspect-[856/452] w-full overflow-hidden rounded-[8px]">
-                <Image
-                  src={PODCAST_EPISODE.image}
-                  alt={PODCAST_EPISODE.imageAlt}
-                  fill
-                  quality={95}
-                  sizes="(min-width: 1024px) 340px, 100vw"
-                  className="object-cover"
-                />
-              </div>
-
-              <div className="flex flex-col justify-between px-2 pb-1 sm:py-1 sm:pr-4">
+        {podcast && (
+          <section id="podcasts" className="scroll-mt-28 border-b border-[#E6DFD6] bg-[#F5F0EB] py-8">
+            <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
+              <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
-                  <p className="text-[12.5px] font-semibold text-[#5D708A]">{PODCAST_EPISODE.showName}</p>
-                  <h3 className="mt-0.5 text-[18px] font-extrabold leading-snug text-[#08244D] sm:text-[21px]">
-                    {PODCAST_EPISODE.title}
-                  </h3>
-                  <p className="mt-1 max-w-[660px] text-[13.5px] leading-relaxed text-[#4B5F7A]">
-                    {PODCAST_EPISODE.description}
+                  <GoldBar />
+                  <h2 className="mt-2 text-[24px] font-extrabold text-[#08244D] sm:text-[27px]">Podcasts &amp; Audio Briefs</h2>
+                  <p className="mt-0.5 text-[13.5px] text-[#4B5F7A]">Listen to conversations and news briefs featuring Moksha Sewa.</p>
+                </div>
+                <div className="flex flex-wrap items-center gap-3">
+                  <p className="flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-[0.12em] text-[#08244D]">
+                    <Headphones className="h-4 w-4 text-[#08244D]" />
+                    <span>
+                      {sections.podcast.length} {sections.podcast.length === 1 ? "EPISODE" : "EPISODES"}
+                    </span>
                   </p>
+                  <Link
+                    href="/audio-podcasts"
+                    className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#08244D]/55 bg-white px-4 py-1.5 text-[13px] font-semibold text-[#08244D] transition hover:bg-[#F4F7FB]"
+                  >
+                    View All <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+              </div>
+
+              <article className="mt-4 grid gap-4 overflow-hidden rounded-[12px] border border-[#E2D9CC] bg-white p-2.5 shadow-[0_8px_22px_rgba(8,36,77,0.07)] sm:grid-cols-[300px_1fr] lg:grid-cols-[340px_1fr]">
+                <div className="relative aspect-[856/452] w-full overflow-hidden rounded-[8px]">
+                  {podcast.image ? (
+                    <Image src={podcast.image} alt={podcast.imageAlt || podcast.title} fill sizes="(min-width: 1024px) 340px, 100vw" className="object-cover" />
+                  ) : (
+                    <Image src={MEDIA_IMAGES.podcastMic} alt="Podcast microphone and headphones" fill quality={95} sizes="(min-width: 1024px) 340px, 100vw" className="object-cover" />
+                  )}
                 </div>
 
-                <div className="mt-3 flex flex-wrap items-end justify-between gap-3 border-t border-[#EDF1F6] pt-2.5">
-                  <p className="text-[13px] font-medium text-[#4B5F7A]">
-                    {PODCAST_EPISODE.date} · {PODCAST_EPISODE.hosts} · {PODCAST_EPISODE.languages}
-                  </p>
-                  <div className="flex flex-col items-end">
-                    <button
-                      type="button"
-                      onClick={() => setPodcastOpen(true)}
+                <div className="flex flex-col justify-between px-2 pb-1 sm:py-1 sm:pr-4">
+                  <div>
+                    <p className="text-[12.5px] font-semibold text-[#5D708A]">{outletOf(podcast)}</p>
+                    <h3 className="mt-0.5 text-[18px] font-extrabold leading-snug text-[#08244D] sm:text-[21px]">{podcast.title}</h3>
+                    {podcast.summary && <p className="mt-1 line-clamp-3 max-w-[660px] text-[13.5px] leading-relaxed text-[#4B5F7A]">{podcast.summary}</p>}
+                  </div>
+
+                  <div className="mt-3 flex flex-wrap items-end justify-between gap-3 border-t border-[#EDF1F6] pt-2.5">
+                    <p className="text-[13px] font-medium text-[#4B5F7A]">
+                      {[formatDate(podcast.publishedAt), podcast.language, formatDuration(podcast.durationSec)].filter(Boolean).join(" · ")}
+                    </p>
+                    <OpenItem
+                      item={podcast}
+                      onPlay={setPlayingPost}
                       className="inline-flex h-9 items-center gap-1.5 rounded-[6px] bg-[#08244D] px-4 text-[13px] font-bold text-white shadow-sm transition hover:bg-[#0C3168]"
                     >
                       <Headphones className="h-4 w-4" />
-                      Listen from {PODCAST_EPISODE.startTimestamp}
-                    </button>
-                    <span className="mt-0.5 text-[11px] italic text-[#5D708A]">{PODCAST_EPISODE.segmentNote}</span>
+                      Listen
+                    </OpenItem>
                   </div>
                 </div>
-              </div>
-            </article>
-          </div>
-        </section>
+              </article>
+            </div>
+          </section>
+        )}
 
         {/* ═══════════════════════════════════════════════════════
          * 8. SOCIAL MEDIA & REELS
@@ -792,7 +849,7 @@ export default function MediaPage({ initialFeed }: { initialFeed: MediaFeed }) {
                 <GoldBar />
                 <h2 className="mt-2 text-[26px] font-extrabold text-[#08244D] sm:text-[30px]">Social Media &amp; Reels</h2>
                 <p className="mt-0.5 text-[14px] text-[#3F5370]">
-                  Short videos and social posts featuring Moksha Voyage and Moksha Sewa.
+                  Short videos and social posts featuring Moksha Sewa.
                 </p>
               </div>
               {/* The full list, found by itself and approved in Admin → Media Feed */}
@@ -981,7 +1038,6 @@ export default function MediaPage({ initialFeed }: { initialFeed: MediaFeed }) {
               </div>
             )}
 
-            {playingPost && <VideoModal item={playingPost} onClose={() => setPlayingPost(null)} />}
 
             {feed.social.length > SOCIAL_PREVIEW_COUNT && (
               <div className="mt-4 flex justify-center">
@@ -1008,8 +1064,8 @@ export default function MediaPage({ initialFeed }: { initialFeed: MediaFeed }) {
                 Press &amp; Media Enquiries
               </h2>
               <p className="mt-2 max-w-[560px] text-[15px] leading-relaxed text-white/90 sm:text-[16px]">
-                Contact the Moksha Voyage media team for interviews, official statements or press materials about
-                Moksha Voyage and Moksha Sewa.
+                Contact the Moksha Sewa media team for interviews, official statements or press materials about
+                Moksha Sewa.
               </p>
 
               <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[14px] font-medium text-white">
@@ -1031,6 +1087,7 @@ export default function MediaPage({ initialFeed }: { initialFeed: MediaFeed }) {
                   type="button"
                   onClick={() => {
                     setEnquirySubmitted(false);
+                    setEnquiryError("");
                     setEnquiryOpen(true);
                   }}
                   className="inline-flex h-[46px] items-center justify-center gap-2 rounded-[6px] bg-[#E8BF6C] px-6 text-[16px] font-bold text-[#05253A] shadow-sm transition hover:brightness-105"
@@ -1123,55 +1180,6 @@ export default function MediaPage({ initialFeed }: { initialFeed: MediaFeed }) {
 
       <Footer />
 
-      {/* ── Article / Video Report Preview Modal ── */}
-      {previewItem && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={previewItem.title}
-          className="fixed inset-0 z-[80] flex items-center justify-center bg-black/65 p-4"
-          onClick={(event) => {
-            if (event.target === event.currentTarget) setPreviewItem(null);
-          }}
-        >
-          <div className="w-full max-w-lg overflow-hidden rounded-[12px] border border-[#DCE4EF] bg-white shadow-2xl">
-            <div className="flex items-center justify-between bg-[#08244D] px-5 py-3 text-white">
-              <div className="min-w-0">
-                <p className="text-[10.5px] font-bold uppercase tracking-[0.08em] text-[#E6BE6C]">{previewItem.outlet}</p>
-                <p className="truncate text-[11.5px] text-[#C8D7E6]">{previewItem.category}</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setPreviewItem(null)}
-                aria-label="Close report preview"
-                className="grid h-7 w-7 place-items-center rounded-full bg-white/10 text-white hover:bg-white/25"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <div className="p-4 sm:p-5">
-              <div className="relative aspect-[16/9] w-full overflow-hidden rounded-[8px] border border-[#DCE4EF]">
-                <Image src={previewItem.image} alt={previewItem.title} fill quality={95} sizes="520px" className="object-cover" />
-              </div>
-              <h3 className="mt-3 text-[18px] font-extrabold text-[#08244D]">{previewItem.title}</h3>
-              <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#4B5F7A]">{previewItem.summary}</p>
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#E4EBF3] pt-3">
-                <span className="text-[11.5px] font-semibold text-[#5D708A]">
-                  {[previewItem.language, previewItem.date].filter(Boolean).join(" · ")}
-                </span>
-                <Link
-                  href={previewItem.actionType === "video" ? "/mokshavediogallery" : "/contact"}
-                  className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#08244D] px-3.5 py-1.5 text-[12px] font-bold text-white"
-                >
-                  {previewItem.actionType === "video" ? "Open Video Gallery" : "Request Full Source"}{" "}
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
       {/* ── Archive Modal ("View All ...") ── */}
       {archiveModal && (
         <div
@@ -1187,9 +1195,7 @@ export default function MediaPage({ initialFeed }: { initialFeed: MediaFeed }) {
             <div className="flex items-center justify-between bg-[#08244D] px-5 py-3 text-white">
               <div className="flex flex-wrap items-center gap-2.5">
                 <h3 className="text-[16px] font-extrabold">{archiveModal.title}</h3>
-                <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[10.5px] font-semibold text-[#E6BE6C]">
-                  {archiveModal.badge}
-                </span>
+                <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[10.5px] font-semibold text-[#E6BE6C]">{archiveModal.badge}</span>
               </div>
               <button
                 type="button"
@@ -1202,29 +1208,26 @@ export default function MediaPage({ initialFeed }: { initialFeed: MediaFeed }) {
             </div>
             <div className="grid gap-3 overflow-y-auto p-4 sm:grid-cols-2 sm:p-5">
               {archiveModal.items.map((entry) => (
-                <div
-                  key={`${entry.id}-${entry.outlet}`}
-                  className="flex flex-col justify-between rounded-[8px] border border-[#DCE4EF] bg-[#FAFBFD] p-3"
-                >
+                <div key={entry.id} className="flex flex-col justify-between rounded-[8px] border border-[#DCE4EF] bg-[#FAFBFD] p-3">
                   <div>
-                    <p className="text-[11px] font-extrabold text-[#C7851B]">{entry.outlet}</p>
+                    <p className="text-[11px] font-extrabold text-[#C7851B]">
+                      {outletOf(entry)} · {SECTION_LABELS[entry.section]}
+                    </p>
                     <h4 className="mt-0.5 text-[13.5px] font-bold text-[#08244D]">{entry.title}</h4>
-                    <p className="mt-1 text-[11.5px] text-[#4B5F7A]">{entry.summary}</p>
+                    {entry.summary && <p className="mt-1 line-clamp-3 text-[11.5px] text-[#4B5F7A]">{entry.summary}</p>}
                   </div>
                   <div className="mt-2 flex items-center justify-between border-t border-[#E4EBF3] pt-2 text-[11px]">
-                    <span className="text-[#5D708A]">
-                      {entry.language} · {entry.date}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => {
+                    <span className="text-[#5D708A]">{[entry.language, formatDate(entry.publishedAt)].filter(Boolean).join(" · ")}</span>
+                    <OpenItem
+                      item={entry}
+                      onPlay={(item) => {
                         setArchiveModal(null);
-                        openReportPreview(entry);
+                        setPlayingPost(item);
                       }}
                       className="font-bold text-[#08244D] underline hover:text-[#C7851B]"
                     >
-                      {entry.ctaLabel}
-                    </button>
+                      {reportCta(entry)}
+                    </OpenItem>
                   </div>
                 </div>
               ))}
@@ -1233,67 +1236,7 @@ export default function MediaPage({ initialFeed }: { initialFeed: MediaFeed }) {
         </div>
       )}
 
-      {/* ── Podcast Segment Modal (Listen from 6:19) ── */}
-      {podcastOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={PODCAST_EPISODE.title}
-          className="fixed inset-0 z-[80] flex items-center justify-center bg-black/65 p-4"
-          onClick={(event) => {
-            if (event.target === event.currentTarget) setPodcastOpen(false);
-          }}
-        >
-          <div className="w-full max-w-md overflow-hidden rounded-[12px] border border-[#DCE4EF] bg-white shadow-2xl">
-            <div className="flex items-center justify-between bg-[#08244D] px-5 py-3 text-white">
-              <div>
-                <p className="text-[10.5px] font-bold uppercase tracking-[0.08em] text-[#E6BE6C]">
-                  {PODCAST_EPISODE.showName}
-                </p>
-                <p className="text-[11.5px] text-[#C8D7E6]">Queued at {PODCAST_EPISODE.startTimestamp}</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setPodcastOpen(false)}
-                aria-label="Close podcast player"
-                className="grid h-7 w-7 place-items-center rounded-full bg-white/10 text-white hover:bg-white/25"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <div className="p-5">
-              <div className="flex items-center gap-3.5">
-                <div className="relative h-16 w-20 shrink-0 overflow-hidden rounded-[6px] border border-[#DCE4EF]">
-                  <Image
-                    src={PODCAST_EPISODE.image}
-                    alt={PODCAST_EPISODE.imageAlt}
-                    fill
-                    quality={95}
-                    sizes="84px"
-                    className="object-cover"
-                  />
-                </div>
-                <div>
-                  <h3 className="text-[15px] font-extrabold text-[#08244D]">{PODCAST_EPISODE.title}</h3>
-                  <p className="mt-0.5 text-[11.5px] text-[#5D708A]">
-                    {PODCAST_EPISODE.date} · {PODCAST_EPISODE.hosts}
-                  </p>
-                </div>
-              </div>
-              <p className="mt-3 text-[12.5px] leading-relaxed text-[#4B5F7A]">{PODCAST_EPISODE.description}</p>
-              <div className="mt-3.5 rounded-[8px] border border-[#E2D9CC] bg-[#F5F0EB] p-3">
-                <div className="flex items-center justify-between text-[11px] font-bold text-[#08244D]">
-                  <span>Segment start: {PODCAST_EPISODE.startTimestamp}</span>
-                  <span>{PODCAST_EPISODE.segmentNote}</span>
-                </div>
-                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#DCE4EF]">
-                  <div className="h-full w-[68%] rounded-full bg-[#08244D]" />
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+      {playingPost && <VideoModal item={playingPost} onClose={() => setPlayingPost(null)} />}
 
       {/* ── Press Enquiry Modal ── */}
       {enquiryOpen && (
@@ -1327,7 +1270,7 @@ export default function MediaPage({ initialFeed }: { initialFeed: MediaFeed }) {
                 <div className="mx-auto grid h-11 w-11 place-items-center rounded-full bg-[#DCE8F8] text-[#08244D]">
                   <Check className="h-5 w-5" />
                 </div>
-                <h4 className="mt-3 text-[16px] font-extrabold text-[#08244D]">Press Enquiry Noted</h4>
+                <h4 className="mt-3 text-[16px] font-extrabold text-[#08244D]">Press Enquiry Received</h4>
                 <p className="mt-1 text-[12.5px] text-[#4B5F7A]">
                   Thank you, {enquiryForm.name || "Journalist"}. Our media desk will respond shortly regarding{" "}
                   <span className="font-semibold">{enquiryForm.publication || "your request"}</span>.
@@ -1385,6 +1328,20 @@ export default function MediaPage({ initialFeed }: { initialFeed: MediaFeed }) {
                     />
                   </label>
                   <label className="block text-[12px] font-semibold text-[#08244D]">
+                    Phone*
+                    <input
+                      type="tel"
+                      required
+                      inputMode="numeric"
+                      title="A 10-digit Indian mobile number"
+                      value={enquiryForm.phone}
+                      onChange={(e) => setEnquiryForm((f) => ({ ...f, phone: e.target.value }))}
+                      placeholder="10-digit mobile"
+                      className="mt-1 h-8 w-full rounded-[6px] border border-[#D7E0EC] bg-white px-2.5 text-[12.5px] outline-none focus:border-[#08244D]"
+                    />
+                  </label>
+                </div>
+                <label className="block text-[12px] font-semibold text-[#08244D]">
                     Deadline
                     <input
                       value={enquiryForm.deadline}
@@ -1393,18 +1350,30 @@ export default function MediaPage({ initialFeed }: { initialFeed: MediaFeed }) {
                       className="mt-1 h-8 w-full rounded-[6px] border border-[#D7E0EC] bg-white px-2.5 text-[12.5px] outline-none focus:border-[#08244D]"
                     />
                   </label>
-                </div>
                 <label className="block text-[12px] font-semibold text-[#08244D]">
                   Topic / request*
                   <textarea
                     required
                     rows={3}
+                    minLength={10}
+                    maxLength={2800}
                     value={enquiryForm.topic}
                     onChange={(e) => setEnquiryForm((f) => ({ ...f, topic: e.target.value }))}
                     placeholder="Share your publication, topic and deadline"
                     className="mt-1 w-full rounded-[6px] border border-[#D7E0EC] bg-white px-2.5 py-2 text-[12.5px] outline-none focus:border-[#08244D]"
                   />
                 </label>
+                <label className="flex items-start gap-2 text-[11.5px] text-[#4B5F7A]">
+                  <input
+                    type="checkbox"
+                    required
+                    checked={enquiryForm.consent}
+                    onChange={(e) => setEnquiryForm((f) => ({ ...f, consent: e.target.checked }))}
+                    className="mt-0.5"
+                  />
+                  <span>I agree that Moksha Sewa may contact me about this enquiry.</span>
+                </label>
+                {enquiryError && <p className="text-[12px] font-medium text-[#B42318]">{enquiryError}</p>}
                 <div className="flex justify-end gap-2 pt-1.5">
                   <button
                     type="button"
@@ -1415,9 +1384,10 @@ export default function MediaPage({ initialFeed }: { initialFeed: MediaFeed }) {
                   </button>
                   <button
                     type="submit"
-                    className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#08244D] px-3.5 py-1.5 text-[12px] font-bold text-white"
+                    disabled={enquirySending}
+                    className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#08244D] px-3.5 py-1.5 text-[12px] font-bold text-white disabled:opacity-60"
                   >
-                    <Send className="h-3.5 w-3.5" /> Submit Enquiry
+                    <Send className="h-3.5 w-3.5" /> {enquirySending ? "Sending…" : "Submit Enquiry"}
                   </button>
                 </div>
               </form>
