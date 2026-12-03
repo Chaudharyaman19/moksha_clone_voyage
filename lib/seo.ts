@@ -110,6 +110,18 @@ export const seoRoutes: RouteSeo[] = [
     changeFrequency: "weekly",
   },
   {
+    path: "/media/social-media-reels",
+    label: "Social Media & Reels",
+    title: "Social Media & Reels | Moksha Sewa",
+    description:
+      "Short videos, social posts, community discussions and news reports about Moksha Sewa, in one place.",
+    ogImage: "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788165059/moksha-sewa/assets/about-reference/story-evening-ghat.png",
+    ogImageAlt: "Moksha Sewa social media posts, reels and news reports",
+    keywords: ["Moksha Sewa reels", "Moksha Sewa videos", "Moksha Sewa news", "Moksha Sewa social media"],
+    priority: 0.6,
+    changeFrequency: "daily",
+  },
+  {
     path: "/services",
     label: "Our Services",
     title: "Moksha Sewa Services – Compassionate Final Journey Support",
@@ -798,6 +810,7 @@ export async function createDynamicMetadata(path: string, pageKey: WebsitePageKe
     mokshaGallery: "mokshaGalleryPage",
     mokshaVideoGallery: "mokshaVideoGalleryPage",
     blog: "blogPage",
+    mediaSocial: "mediaSocialPage",
   };
 
   const pageSettings = settings?.[pageFieldMap[pageKey] as keyof typeof settings];
@@ -1246,6 +1259,7 @@ export async function getPageSchemaMarkup(path: string, pageKey?: WebsitePageKey
       mokshaGallery: "mokshaGalleryPage",
       mokshaVideoGallery: "mokshaVideoGalleryPage",
       blog: "blogPage",
+      mediaSocial: "mediaSocialPage",
     };
 
     const pageSettings = settings?.[pageFieldMap[resolvedKey] as keyof typeof settings];
