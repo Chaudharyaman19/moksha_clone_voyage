@@ -22,6 +22,7 @@ import {
   FaFileAlt,
 } from "@/lib/icons/fa";
 import { useGlobalAudio } from "@/contexts/GlobalAudioContext";
+import { useHeaderMenu, type HeaderMenuItem } from "@/components/website/WebsiteContentContext";
 
 type NavItem = {
   name: string;
@@ -29,13 +30,19 @@ type NavItem = {
   icon: ReactNode;
   type: "page" | "dropdown";
   disabled?: boolean;
+  newTab?: boolean;
   dropdown?: NavItem[];
 };
+
+/** Top-level links drawn as buttons: chosen by where they go, so renaming them in the admin keeps the look. */
+const buttonVariant = (item: Pick<NavItem, "path" | "dropdown">): "donate" | "request" | null =>
+  item.dropdown?.length ? null : item.path === "/donation" ? "donate" : item.path === "/request-help" ? "request" : null;
 
 export default function Navbar() {
   const router = useRouter();
   const pathname = usePathname() ?? "/";
   const { isMusicOn, toggleMusic } = useGlobalAudio();
+  const headerMenu = useHeaderMenu();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [hideTopBar, setHideTopBar] = useState(false);
@@ -163,7 +170,8 @@ export default function Navbar() {
     }
   };
 
-  const navItems: NavItem[] = [
+  // Built-in links, used when admin → Navigation Menus has no active Header menu (or the API is down).
+  const defaultNavItems: NavItem[] = [
     {
       name: "Home",
       path: "/",
@@ -253,6 +261,33 @@ export default function Navbar() {
     },
   ];
 
+  const iconByPath = new Map<string, ReactNode>();
+  for (const item of defaultNavItems) {
+    iconByPath.set(item.path, item.icon);
+    item.dropdown?.forEach((child) => iconByPath.set(child.path, child.icon));
+  }
+  const fromMenu = (item: HeaderMenuItem): NavItem => {
+    const children = (item.children ?? []).map(fromMenu);
+    return {
+      name: item.label,
+      path: item.path,
+      icon: iconByPath.get(item.path) ?? <FaStar />,
+      type: children.length ? "dropdown" : "page",
+      newTab: item.openInNewTab,
+      dropdown: children.length ? children : undefined,
+    };
+  };
+  // A link saved twice in the admin menu (e.g. two "Donate" entries) is drawn once, so the bar stays one row.
+  const seenLinks = new Set<string>();
+  const navItems: NavItem[] = headerMenu
+    ? headerMenu.map(fromMenu).filter((item) => {
+        const k = item.dropdown ? `menu:${item.name}` : `link:${item.path}`;
+        if (seenLinks.has(k)) return false;
+        seenLinks.add(k);
+        return true;
+      })
+    : defaultNavItems;
+
   const allNavItems = navItems
     .map(item => {
       if (item.dropdown) {
@@ -308,7 +343,7 @@ export default function Navbar() {
                 </div>
               </Link>
             </div>
-            <div className="hidden lg:flex items-center space-x-0 dropdown-container ml-auto h-full">
+            <div className="hidden lg:flex items-center space-x-0 dropdown-container ml-auto h-full whitespace-nowrap">
               {allNavItems.map((item, index) => (
                 <div
                   key={navKey(item, index)}
@@ -332,9 +367,11 @@ export default function Navbar() {
                           }`}
                       />
                     </button>
-                  ) : item.name === "Donate" ? (
+                  ) : buttonVariant(item) === "donate" ? (
                     <Link
                       href={item.path}
+                      target={item.newTab ? "_blank" : undefined}
+                      rel={item.newTab ? "noopener noreferrer" : undefined}
                       onClick={() => {
                         setOpen(false);
                         setOpenDropdown(null);
@@ -346,9 +383,11 @@ export default function Navbar() {
                       <FaStar className="donate-star donate-star-one" aria-hidden />
                       <FaStar className="donate-star donate-star-two" aria-hidden />
                     </Link>
-                  ) : item.name === "Request Help" ? (
+                  ) : buttonVariant(item) === "request" ? (
                     <Link
                       href={item.path}
+                      target={item.newTab ? "_blank" : undefined}
+                      rel={item.newTab ? "noopener noreferrer" : undefined}
                       onClick={() => {
                         setOpen(false);
                         setOpenDropdown(null);
@@ -376,6 +415,8 @@ export default function Navbar() {
                   ) : (
                     <Link
                       href={item.path}
+                      target={item.newTab ? "_blank" : undefined}
+                      rel={item.newTab ? "noopener noreferrer" : undefined}
                       onClick={() => {
                         setOpen(false);
                         setOpenDropdown(null);
@@ -424,6 +465,8 @@ export default function Navbar() {
                             <Link
                               key={navKey(subItem, subIndex)}
                               href={subItem.path}
+                              target={subItem.newTab ? "_blank" : undefined}
+                              rel={subItem.newTab ? "noopener noreferrer" : undefined}
                               onClick={() => {
                                 setOpen(false);
                                 setOpenDropdown(null);
@@ -560,9 +603,11 @@ export default function Navbar() {
                         }`}
                     />
                   </button>
-                ) : item.name === "Donate" ? (
+                ) : buttonVariant(item) === "donate" ? (
                   <Link
                     href={item.path}
+                    target={item.newTab ? "_blank" : undefined}
+                    rel={item.newTab ? "noopener noreferrer" : undefined}
                     onClick={() => {
                       setOpen(false);
                       setOpenDropdown(null);
@@ -588,6 +633,8 @@ export default function Navbar() {
                 ) : (
                   <Link
                     href={item.path}
+                    target={item.newTab ? "_blank" : undefined}
+                    rel={item.newTab ? "noopener noreferrer" : undefined}
                     onClick={() => {
                       setOpen(false);
                       setOpenDropdown(null);
@@ -629,6 +676,8 @@ export default function Navbar() {
                         <Link
                           key={navKey(subItem, subIndex)}
                           href={subItem.path}
+                          target={subItem.newTab ? "_blank" : undefined}
+                          rel={subItem.newTab ? "noopener noreferrer" : undefined}
                           onClick={() => {
                             setOpen(false);
                             setOpenDropdown(null);

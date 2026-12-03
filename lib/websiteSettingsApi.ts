@@ -259,6 +259,51 @@ export const getWebsiteSettings = cache(async (): Promise<SettingsResponse | und
   return inFlightSettingsPromise;
 });
 
+type MenuItemJson = { label?: string; path?: string; type?: string; openInNewTab?: boolean; order?: number; children?: MenuItemJson[] };
+export type SiteMenuItem = { label: string; path: string; type?: string; openInNewTab?: boolean; children?: SiteMenuItem[] };
+
+let headerMenuCache: { data: SiteMenuItem[] | null; expires: number } | null = null;
+
+function toMenuItems(items: MenuItemJson[] | undefined): SiteMenuItem[] {
+  return (items ?? [])
+    .filter((it) => it && it.label?.trim() && it.path?.trim())
+    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+    .map((it) => ({
+      label: it.label!.trim(),
+      path: it.path!.trim(),
+      type: it.type,
+      openInNewTab: Boolean(it.openInNewTab),
+      children: toMenuItems(it.children),
+    }));
+}
+
+/**
+ * The active "Header" menu from admin → Navigation Menus, for the site Navbar.
+ * null when the API is down or has no such menu: the Navbar then keeps its built-in links.
+ */
+export const getHeaderMenu = cache(async (): Promise<SiteMenuItem[] | null> => {
+  const now = Date.now();
+  if (headerMenuCache && headerMenuCache.expires > now) return headerMenuCache.data;
+  try {
+    const res = (await Promise.race([
+      fetch(`${API_BASE_URL}/navigation-menus/location/Header`, { cache: "no-store" }),
+      new Promise<null>((resolve) => setTimeout(() => resolve(null), 4000)),
+    ])) as Response | null;
+    if (!res) return headerMenuCache?.data ?? null;
+    if (!res.ok) {
+      headerMenuCache = { data: null, expires: Date.now() + SETTINGS_CACHE_TTL_MS };
+      return null;
+    }
+    const body = (await res.json()) as ApiEnvelope<{ items?: MenuItemJson[] }>;
+    const items = toMenuItems(body.data?.items);
+    const data = items.length ? items : null;
+    headerMenuCache = { data, expires: Date.now() + SETTINGS_CACHE_TTL_MS };
+    return data;
+  } catch {
+    return headerMenuCache?.data ?? null;
+  }
+});
+
 export function isSettingsPageDisabled(
   settings: SettingsResponse | undefined,
   configKey: keyof SettingsResponse,

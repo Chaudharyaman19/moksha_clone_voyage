@@ -5,6 +5,7 @@ import { useState } from "react";
 import JsonLd from "@/components/seo/JsonLd";
 
 import AccentTitle from "../shared/AccentTitle";
+import { cmsText, useWebsiteSection } from "@/components/website/WebsiteContentContext";
 interface FAQItem {
   id: number;
   lines: string[];
@@ -76,8 +77,23 @@ const FAQ_DATA: FAQItem[] = [
 
 const GOLD_LINE = "bg-gradient-to-r from-transparent via-[#E9A92E] to-[#E9A92E]";
 
+const squash = (v?: string) => (v ?? "").replace(/\s+/g, " ").trim().toLowerCase();
+
 export default function FAQSection() {
   const [openId, setOpenId] = useState<number | null>(null);
+  const section = useWebsiteSection("faq");
+  const eyebrow = cmsText(section?.eyebrow, "Help & Information", [], 40);
+  const heading = cmsText(section?.title, "Frequently Asked Questions", [], 80).replace(/\s+/g, " ");
+  const intro = cmsText(section?.description, "Find quick answers to common questions about Moksha Sewa, our services and how you can get involved.", [], 200);
+  // Admin → Pages & CMS → Home → FAQ: question i replaces built-in question i (an unchanged seed
+  // question keeps its two-line layout); extra admin questions are added at the end.
+  const adminFaqs = (section?.items ?? []).filter((it) => it.title?.trim() && it.description?.trim());
+  const faqs: FAQItem[] = [...FAQ_DATA, ...adminFaqs.slice(FAQ_DATA.length).map(() => null)].map((builtIn, i) => {
+    const custom = adminFaqs[i];
+    if (!custom) return builtIn!;
+    if (builtIn && squash(custom.title) === squash(builtIn.lines.join(" ")) && squash(custom.description) === squash(builtIn.answer)) return builtIn;
+    return { id: i + 1, lines: [custom.title!.trim()], answer: custom.description!.trim() };
+  });
 
   return (
     <section className="relative w-full overflow-hidden bg-[linear-gradient(180deg,#FCEEE1_0%,#FDF1E5_45%,#FBEAD6_100%)] font-sans pb-[calc(var(--u)*8)] pt-8 [--u:12px] sm:[--u:14px] lg:h-[calc(var(--u)*50)] lg:pt-0 lg:[--u:min(calc((100vw-64px)/100),16px)]">
@@ -86,7 +102,7 @@ export default function FAQSection() {
         data={{
           "@context": "https://schema.org",
           "@type": "FAQPage",
-          mainEntity: FAQ_DATA.map((faq) => ({
+          mainEntity: faqs.map((faq) => ({
             "@type": "Question",
             name: faq.lines.join(" "),
             acceptedAnswer: { "@type": "Answer", text: faq.answer },
@@ -116,13 +132,13 @@ export default function FAQSection() {
           <div className="flex items-center justify-center gap-[calc(var(--u)*0.9)] lg:-translate-x-[calc(var(--u)*0.6)]">
             <span className={`hidden h-[2px] w-[calc(var(--u)*4.25)] sm:block ${GOLD_LINE} rotate-180`} />
             <span className="lt-eyebrow faq-pill inline-flex h-[calc(var(--u)*2.3)] min-h-[32px] items-center rounded-full border-[1.5px] border-[#DDAB62] bg-[#FFF7EC]/75 px-[calc(var(--u)*1.5)] font-sans text-[calc(var(--u)*1.05)] font-bold uppercase tracking-[0.03em] text-[#9C5306] lg:min-h-0 lg:w-[calc(var(--u)*15.5)] lg:justify-center lg:px-0">
-              Help &amp; Information
+              {eyebrow}
             </span>
             <span className={`hidden h-[2px] w-[calc(var(--u)*4.25)] sm:block ${GOLD_LINE}`} />
           </div>
 
           <h2 className="mt-[calc(var(--u)*0.5)] font-sans text-[calc(var(--u)*2.2)] font-semibold leading-[1.15] tracking-tight text-[#4A1208] lg:text-[calc(var(--u)*2.7)] lg:leading-[calc(var(--u)*3.1)]">
-            <AccentTitle text="Frequently Asked Questions" accent="Asked Questions" />
+            <AccentTitle text={heading} accent={heading.includes("Asked Questions") ? "Asked Questions" : undefined} />
           </h2>
 
           <div className="flex items-center justify-center gap-[calc(var(--u)*0.8)]">
@@ -132,7 +148,7 @@ export default function FAQSection() {
           </div>
 
           <p className="mx-auto mt-[calc(var(--u)*0.2)] max-w-[640px] font-sans text-[calc(var(--u)*1.0)] leading-[calc(var(--u)*1.5)] text-[#263447] lg:max-w-none lg:whitespace-nowrap lg:translate-x-[calc(var(--u)*1.1)] lg:text-[calc(var(--u)*0.98)] lg:leading-[calc(var(--u)*1.45)]">
-            Find quick answers to common questions about Moksha Sewa, our services and how you can get involved.
+            {intro}
           </p>
         </div>
 
@@ -142,7 +158,7 @@ export default function FAQSection() {
 
         {/* FAQ grid */}
         <div className="mx-auto mt-[calc(var(--u)*2.06)] grid max-w-[640px] grid-cols-1 items-start gap-[calc(var(--u)*0.62)] lg:ml-[calc(var(--u)*29.6)] lg:mr-0 lg:max-w-none lg:w-[calc(min(50vw_+_592px,100vw_-_76px)_-_var(--u)*29.6)] lg:grid-cols-[31.75fr_34.4fr] lg:gap-x-[calc(var(--u)*2.2)]">
-          {FAQ_DATA.map((faq) => {
+          {faqs.map((faq) => {
             const isOpen = openId === faq.id;
             return (
               <div
@@ -158,8 +174,12 @@ export default function FAQSection() {
                   <span className="absolute left-[calc(var(--u)*2.3)] top-1/2 h-[calc(var(--u)*2.9)] w-[3px] -translate-y-1/2 rounded-full bg-[#EEA725]" />
                   <span className="min-w-0 flex-1 pr-3 font-sans text-[calc(var(--u)*1.05)] font-semibold leading-[calc(var(--u)*1.45)] text-[#1B1410] lg:text-[calc(var(--u)*1.05)]">
                     {faq.lines[0]}
-                    <br className="hidden lg:block" />{" "}
-                    {faq.lines[1]}
+                    {faq.lines[1] && (
+                      <>
+                        <br className="hidden lg:block" />{" "}
+                        {faq.lines[1]}
+                      </>
+                    )}
                   </span>
                   <span className="flex h-[calc(var(--u)*2.25)] min-h-[30px] w-[calc(var(--u)*2.25)] min-w-[30px] shrink-0 items-center justify-center rounded-full border-[1.6px] border-[#DDA032] text-[#C9780A]">
                     <svg viewBox="0 0 20 20" className="h-[55%] w-[55%]" aria-hidden="true">

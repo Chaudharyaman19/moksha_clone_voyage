@@ -24,7 +24,12 @@ export default async function ServicesPage() {
   if (isPageDisabled("services", settings)) {
     notFound();
   }
-  const sections = getMergedWebsiteSections("services", settings);
+  // /services shows the Home page's "Essential Support" block, so it uses the same admin section
+  // (Pages & CMS → Home → practical-support) instead of the built-in copy.
+  const sections = [
+    ...getMergedWebsiteSections("services", settings),
+    ...getMergedWebsiteSections("landing", settings).filter((s) => s.key === "practical-support"),
+  ];
 
   const serviceJsonLd = {
     "@context": "https://schema.org",

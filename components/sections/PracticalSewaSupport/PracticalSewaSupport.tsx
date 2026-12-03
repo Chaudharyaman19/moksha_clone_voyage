@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { ClipboardList, Flame, PhoneCall, Truck, Users } from "lucide-react";
-import { itemOrFallback, textOrFallback, useWebsiteSection } from "@/components/website/WebsiteContentContext";
+import { cmsText, itemOrFallback, textOrFallback, useWebsiteSection } from "@/components/website/WebsiteContentContext";
 import AccentTitle from "../shared/AccentTitle";
 
 const SEWA_CARDS = [
@@ -65,8 +65,15 @@ export default function PracticalSewaSupport({ isH1 = false }: { isH1?: boolean 
     };
   });
 
-  const headingText = "Essential Support for a Dignified Final Journey";
-  const headingAccent = "Dignified Final Journey";
+  const headingText = cmsText(websiteSection?.title, "Essential Support for a Dignified Final Journey", [], 120).replace(/\s+/g, " ");
+  const headingAccent = headingText.includes("Dignified Final Journey") ? "Dignified Final Journey" : undefined;
+  const eyebrow = cmsText(websiteSection?.eyebrow, "Our Sewa", [], 40);
+  const intro = cmsText(
+    websiteSection?.description,
+    "Moksha Sewa provides free last-rites assistance in Delhi NCR for eligible cases.",
+    ["Moksha Sewa ensures that every individual—regardless of their circumstances—receives a respectful and dignified farewell with complete care and compassion."],
+    240,
+  );
   const HeadingTag = isH1 ? "h1" : "h2";
 
   return (
@@ -96,7 +103,7 @@ export default function PracticalSewaSupport({ isH1 = false }: { isH1?: boolean 
             <span className="h-px w-[52px] bg-gradient-to-r from-transparent to-[#B88335]" />
             <span className="h-1.5 w-1.5 rounded-full bg-[#B88335]" />
             <span className="lt-eyebrow font-sans font-semibold uppercase text-[#B77912]">
-              Our Sewa
+              {eyebrow}
             </span>
             <span className="h-1.5 w-1.5 rounded-full bg-[#B88335]" />
             <span className="h-px w-[52px] bg-gradient-to-l from-transparent to-[#B88335]" />
@@ -107,7 +114,7 @@ export default function PracticalSewaSupport({ isH1 = false }: { isH1?: boolean 
           </HeadingTag>
 
           <p className="mx-auto mt-1.5 max-w-[760px] text-[14.5px] leading-[1.45] text-[#2B2623]">
-            Moksha Sewa provides free last-rites assistance in Delhi NCR for eligible cases.
+            {intro}
           </p>
         </header>
 

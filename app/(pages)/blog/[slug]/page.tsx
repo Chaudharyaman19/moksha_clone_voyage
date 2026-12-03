@@ -6,6 +6,7 @@ import Navbar from "@/components/layout/navbar/Navbar";
 import Footer from "@/components/layout/Footer/FooterNew";
 import { blogsApi, BlogPost } from "@/lib/blogsApi";
 import JsonLd from "@/components/seo/JsonLd";
+import { cleanBlogHtml } from "@/lib/blogHtml";
 import { breadcrumbJsonLd, languageAlternates } from "@/lib/seo";
 import { toOgImage } from "@/lib/cloudinary";
 import ShareBar from "@/components/page-features/blog/ShareBar";
@@ -114,7 +115,9 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
     : "Recent";
 
   // Approximate reading time
-  const wordCount = blog.content ? blog.content.split(/\s+/).length : 200;
+  const wordCount = blog.content
+    ? blog.content.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").split(/\s+/).filter(Boolean).length
+    : 200;
   const readTimeMinutes = Math.max(1, Math.ceil(wordCount / 180));
 
   const currentUrl = blog.seo?.canonicalUrl || `https://mokshasewa.org/blog/${blog.slug}`;
@@ -176,12 +179,10 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   }
 
   // Clean content from excessive empty paragraphs and multiple consecutive breaks
-  const cleanContent = blog.content
-    ? blog.content
-        .replace(/(<p>(?:\s|&nbsp;|<br\s*\/?>)*<\/p>\s*)+/gi, "")
-        .replace(/(<br\s*\/?>\s*){2,}/gi, "<br>")
-        .replace(/\n{3,}/g, "\n\n")
-    : "";
+  // Strips pasted Docs/Word/web styling (backgrounds, colours, line-heights, empty lines).
+  const cleanContent = cleanBlogHtml(blog.content)
+    .replace(/<table\b/gi, '<div class="blog-table-wrap"><table')
+    .replace(/<\/table>/gi, "</table></div>");
 
   return (
     <div className="min-h-screen w-full overflow-x-hidden bg-[#FAF7F2] text-[#2C1810] antialiased">
@@ -333,15 +334,12 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
             )}
 
             {/* Formatted Content with tight typography */}
-            <article className="prose max-w-none text-[#5A3E2B] text-sm sm:text-[15px] leading-relaxed prose-headings:font-bold prose-headings:tracking-tight prose-headings:text-[#2C1810] prose-h1:text-2xl prose-h1:mt-3 prose-h1:mb-1 prose-h2:text-lg sm:prose-h2:text-xl prose-h2:mt-3 prose-h2:mb-1 prose-h3:text-base sm:prose-h3:text-lg prose-h3:mt-2.5 prose-h3:mb-1 prose-p:text-[#5A3E2B] prose-p:leading-relaxed prose-p:mb-1.5 [&_p:empty]:hidden [&_p:has(>br:only-child)]:hidden [&_br+br]:hidden prose-li:text-[#5A3E2B] prose-li:my-0.5 prose-blockquote:border-l-3 prose-blockquote:border-[#C99A4B] prose-blockquote:bg-[#FAF7F2] prose-blockquote:text-[#5A3E2B] prose-blockquote:italic prose-blockquote:py-1.5 prose-blockquote:px-3 prose-blockquote:my-2 prose-blockquote:rounded-r-lg prose-a:text-[#8B6A3E] prose-a:font-semibold hover:prose-a:underline">
-              {cleanContent.includes("<") ? (
-                <div dangerouslySetInnerHTML={{ __html: cleanContent }} />
-              ) : (
-                <div className="space-y-1.5 whitespace-pre-line text-[#5A3E2B] text-sm sm:text-[15px] leading-relaxed">
-                  {cleanContent}
-                </div>
-              )}
-            </article>
+            <article
+              data-stage
+              data-no-accent
+              className="blog-content"
+              dangerouslySetInnerHTML={{ __html: cleanContent }}
+            />
 
             {/* Tags List */}
             {blog.tags && blog.tags.length > 0 && (

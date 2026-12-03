@@ -179,7 +179,7 @@ export default function WhoWeHelp() {
             <span className="h-px w-[52px] bg-gradient-to-r from-transparent to-[#B88335]" />
             <span className="h-1.5 w-1.5 rounded-full bg-[#B88335]" />
             <span className="lt-eyebrow font-sans font-semibold uppercase text-[#B77912]">
-              {textOrFallback(websiteSection?.eyebrow, "Who We Help", 60)}
+              {textOrFallback(websiteSection?.eyebrow || websiteSection?.title, "Who We Help", 60)}
             </span>
             <span className="h-1.5 w-1.5 rounded-full bg-[#B88335]" />
             <span className="h-px w-[52px] bg-gradient-to-l from-transparent to-[#B88335]" />
