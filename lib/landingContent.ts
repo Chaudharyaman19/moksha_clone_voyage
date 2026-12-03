@@ -700,6 +700,7 @@ export const defaultLandingSections: LandingSectionContent[] = [
       { label: "Our Work", href: "/mortal-records" }, { label: "Photo Gallery", href: "/mokshagallery" }, { label: "Videos", href: "/mokshavediogallery" },
       { label: "Join Us", href: "/volunteer/register" }, { label: "Become a Volunteer", href: "/volunteer/register" }, { label: "CSR Partnership", href: "/csr" }, { label: "Partner With Us", href: "/partnership" },
       { label: "Help & Information", href: "/request-help" }, { label: "How to Request Help", href: "/request-help" }, { label: "Blog & Awareness", href: "/blog" },
+      { label: "Media", href: "/media" }, { label: "Careers", href: "/careers" },
       { label: "Contact Us", href: "/contact" }, { label: "Request Help", href: "/request-help" }, { label: "Donate", href: "/donation" },
     ],
   },
