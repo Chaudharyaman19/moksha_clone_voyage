@@ -117,6 +117,11 @@ export const MEDIA_IMAGES = {
   social8: "/media/social-8.webp",
   mediaDeskWoman: "/media/media-desk-woman.webp",
   faqTablet: "/media/faq-tablet-newspapers.webp",
+  enquiriesHero: "/media/enquiries-hero.webp",
+  podcastBriefHero: "/media/podcast-brief-hero.webp",
+  podcastEpRbi: "/media/podcast-ep-rbi.webp",
+  podcastEpBharatgen: "/media/podcast-ep-bharatgen.webp",
+  podcastEpPhonepe: "/media/podcast-ep-phonepe.webp",
 } as const;
 
 export const GLANCE_STATS: MediaStatCard[] = [

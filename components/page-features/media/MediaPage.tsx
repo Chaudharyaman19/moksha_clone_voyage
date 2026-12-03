@@ -18,7 +18,6 @@ import {
   Minus,
   Plus,
   Repeat2,
-  Send,
   Upload,
   UserRound,
   X,
@@ -181,17 +180,6 @@ export default function MediaPage() {
 
   const [previewItem, setPreviewItem] = useState<PreviewModalData | null>(null);
   const [archiveModal, setArchiveModal] = useState<ArchiveModalData | null>(null);
-  const [podcastOpen, setPodcastOpen] = useState(false);
-  const [enquiryOpen, setEnquiryOpen] = useState(false);
-  const [enquirySubmitted, setEnquirySubmitted] = useState(false);
-  const [enquiryForm, setEnquiryForm] = useState({
-    name: "",
-    publication: "",
-    email: "",
-    topic: "",
-    deadline: "",
-    message: "",
-  });
 
   const filteredSocial = useMemo(() => {
     return SOCIAL_POSTS.filter((item) => {
@@ -233,11 +221,6 @@ export default function MediaPage() {
 
   const scrollToSection = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
-
-  const handleEnquirySubmit = (event: React.FormEvent) => {
-    event.preventDefault();
-    setEnquirySubmitted(true);
   };
 
   return (
@@ -691,10 +674,12 @@ export default function MediaPage() {
                   Listen to conversations and news briefs featuring Moksha Voyage.
                 </p>
               </div>
-              <p className="flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-[0.12em] text-[#08244D]">
-                <Headphones className="h-4 w-4 text-[#08244D]" />
-                <span>1 EPISODE</span>
-              </p>
+              <Link
+                href="/media/podcast"
+                className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#08244D]/55 bg-white px-4 py-1.5 text-[13px] font-semibold text-[#08244D] transition hover:bg-[#F4F7FB]"
+              >
+                View More <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
             </div>
 
             <article className="mt-4 grid gap-4 overflow-hidden rounded-[12px] border border-[#E2D9CC] bg-white p-2.5 shadow-[0_8px_22px_rgba(8,36,77,0.07)] sm:grid-cols-[300px_1fr] lg:grid-cols-[340px_1fr]">
@@ -725,14 +710,13 @@ export default function MediaPage() {
                     {PODCAST_EPISODE.date} · {PODCAST_EPISODE.hosts} · {PODCAST_EPISODE.languages}
                   </p>
                   <div className="flex flex-col items-end">
-                    <button
-                      type="button"
-                      onClick={() => setPodcastOpen(true)}
+                    <Link
+                      href="/media/podcast"
                       className="inline-flex h-9 items-center gap-1.5 rounded-[6px] bg-[#08244D] px-4 text-[13px] font-bold text-white shadow-sm transition hover:bg-[#0C3168]"
                     >
                       <Headphones className="h-4 w-4" />
                       Listen from {PODCAST_EPISODE.startTimestamp}
-                    </button>
+                    </Link>
                     <span className="mt-0.5 text-[11px] italic text-[#5D708A]">{PODCAST_EPISODE.segmentNote}</span>
                   </div>
                 </div>
@@ -957,16 +941,12 @@ export default function MediaPage() {
               </div>
 
               <div className="mt-6">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEnquirySubmitted(false);
-                    setEnquiryOpen(true);
-                  }}
+                <Link
+                  href="/media/enquiries"
                   className="inline-flex h-[46px] items-center justify-center gap-2 rounded-[6px] bg-[#E8BF6C] px-6 text-[16px] font-bold text-[#05253A] shadow-sm transition hover:brightness-105"
                 >
                   Send a Press Enquiry <ArrowRight className="h-4 w-4" />
-                </button>
+                </Link>
                 <p className="mt-2 text-[13px] text-white/85">Share your publication, topic and deadline.</p>
               </div>
             </div>
@@ -1159,199 +1139,6 @@ export default function MediaPage() {
                 </div>
               ))}
             </div>
-          </div>
-        </div>
-      )}
-
-      {/* ── Podcast Segment Modal (Listen from 6:19) ── */}
-      {podcastOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={PODCAST_EPISODE.title}
-          className="fixed inset-0 z-[80] flex items-center justify-center bg-black/65 p-4"
-          onClick={(event) => {
-            if (event.target === event.currentTarget) setPodcastOpen(false);
-          }}
-        >
-          <div className="w-full max-w-md overflow-hidden rounded-[12px] border border-[#DCE4EF] bg-white shadow-2xl">
-            <div className="flex items-center justify-between bg-[#08244D] px-5 py-3 text-white">
-              <div>
-                <p className="text-[10.5px] font-bold uppercase tracking-[0.08em] text-[#E6BE6C]">
-                  {PODCAST_EPISODE.showName}
-                </p>
-                <p className="text-[11.5px] text-[#C8D7E6]">Queued at {PODCAST_EPISODE.startTimestamp}</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setPodcastOpen(false)}
-                aria-label="Close podcast player"
-                className="grid h-7 w-7 place-items-center rounded-full bg-white/10 text-white hover:bg-white/25"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <div className="p-5">
-              <div className="flex items-center gap-3.5">
-                <div className="relative h-16 w-20 shrink-0 overflow-hidden rounded-[6px] border border-[#DCE4EF]">
-                  <Image
-                    src={PODCAST_EPISODE.image}
-                    alt={PODCAST_EPISODE.imageAlt}
-                    fill
-                    quality={95}
-                    sizes="84px"
-                    className="object-cover"
-                  />
-                </div>
-                <div>
-                  <h3 className="text-[15px] font-extrabold text-[#08244D]">{PODCAST_EPISODE.title}</h3>
-                  <p className="mt-0.5 text-[11.5px] text-[#5D708A]">
-                    {PODCAST_EPISODE.date} · {PODCAST_EPISODE.hosts}
-                  </p>
-                </div>
-              </div>
-              <p className="mt-3 text-[12.5px] leading-relaxed text-[#4B5F7A]">{PODCAST_EPISODE.description}</p>
-              <div className="mt-3.5 rounded-[8px] border border-[#E2D9CC] bg-[#F5F0EB] p-3">
-                <div className="flex items-center justify-between text-[11px] font-bold text-[#08244D]">
-                  <span>Segment start: {PODCAST_EPISODE.startTimestamp}</span>
-                  <span>{PODCAST_EPISODE.segmentNote}</span>
-                </div>
-                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#DCE4EF]">
-                  <div className="h-full w-[68%] rounded-full bg-[#08244D]" />
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ── Press Enquiry Modal ── */}
-      {enquiryOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Send a Press Enquiry"
-          className="fixed inset-0 z-[80] flex items-center justify-center bg-black/65 p-4"
-          onClick={(event) => {
-            if (event.target === event.currentTarget) setEnquiryOpen(false);
-          }}
-        >
-          <div className="w-full max-w-md overflow-hidden rounded-[12px] border border-[#DCE4EF] bg-white shadow-2xl">
-            <div className="flex items-center justify-between bg-[#05253A] px-5 py-3 text-white">
-              <div>
-                <p className="text-[10.5px] font-bold uppercase tracking-[0.1em] text-[#E6BE6C]">MEDIA DESK</p>
-                <h3 className="text-[16px] font-extrabold">Send a Press Enquiry</h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setEnquiryOpen(false)}
-                aria-label="Close press enquiry dialog"
-                className="grid h-7 w-7 place-items-center rounded-full bg-white/10 text-white hover:bg-white/25"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            {enquirySubmitted ? (
-              <div className="p-6 text-center">
-                <div className="mx-auto grid h-11 w-11 place-items-center rounded-full bg-[#DCE8F8] text-[#08244D]">
-                  <Check className="h-5 w-5" />
-                </div>
-                <h4 className="mt-3 text-[16px] font-extrabold text-[#08244D]">Press Enquiry Noted</h4>
-                <p className="mt-1 text-[12.5px] text-[#4B5F7A]">
-                  Thank you, {enquiryForm.name || "Journalist"}. Our media desk will respond shortly regarding{" "}
-                  <span className="font-semibold">{enquiryForm.publication || "your request"}</span>.
-                </p>
-                <div className="mt-4 flex justify-center gap-2.5">
-                  <Link
-                    href="/contact"
-                    className="rounded-[6px] border border-[#B9C6D8] px-3.5 py-1.5 text-[12px] font-semibold text-[#08244D]"
-                  >
-                    Visit Contact Page
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() => setEnquiryOpen(false)}
-                    className="rounded-[6px] bg-[#08244D] px-3.5 py-1.5 text-[12px] font-bold text-white"
-                  >
-                    Done
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <form onSubmit={handleEnquirySubmit} className="space-y-2.5 p-5">
-                <div className="grid gap-2.5 sm:grid-cols-2">
-                  <label className="block text-[12px] font-semibold text-[#08244D]">
-                    Your name*
-                    <input
-                      required
-                      value={enquiryForm.name}
-                      onChange={(e) => setEnquiryForm((f) => ({ ...f, name: e.target.value }))}
-                      placeholder="Full name"
-                      className="mt-1 h-8 w-full rounded-[6px] border border-[#D7E0EC] bg-white px-2.5 text-[12.5px] outline-none focus:border-[#08244D]"
-                    />
-                  </label>
-                  <label className="block text-[12px] font-semibold text-[#08244D]">
-                    Publication / outlet*
-                    <input
-                      required
-                      value={enquiryForm.publication}
-                      onChange={(e) => setEnquiryForm((f) => ({ ...f, publication: e.target.value }))}
-                      placeholder="e.g., Times Now, Mint"
-                      className="mt-1 h-8 w-full rounded-[6px] border border-[#D7E0EC] bg-white px-2.5 text-[12.5px] outline-none focus:border-[#08244D]"
-                    />
-                  </label>
-                </div>
-                <div className="grid gap-2.5 sm:grid-cols-2">
-                  <label className="block text-[12px] font-semibold text-[#08244D]">
-                    Email*
-                    <input
-                      type="email"
-                      required
-                      value={enquiryForm.email}
-                      onChange={(e) => setEnquiryForm((f) => ({ ...f, email: e.target.value }))}
-                      placeholder="you@publication.com"
-                      className="mt-1 h-8 w-full rounded-[6px] border border-[#D7E0EC] bg-white px-2.5 text-[12.5px] outline-none focus:border-[#08244D]"
-                    />
-                  </label>
-                  <label className="block text-[12px] font-semibold text-[#08244D]">
-                    Deadline
-                    <input
-                      value={enquiryForm.deadline}
-                      onChange={(e) => setEnquiryForm((f) => ({ ...f, deadline: e.target.value }))}
-                      placeholder="e.g., Today, 6 PM IST"
-                      className="mt-1 h-8 w-full rounded-[6px] border border-[#D7E0EC] bg-white px-2.5 text-[12.5px] outline-none focus:border-[#08244D]"
-                    />
-                  </label>
-                </div>
-                <label className="block text-[12px] font-semibold text-[#08244D]">
-                  Topic / request*
-                  <textarea
-                    required
-                    rows={3}
-                    value={enquiryForm.topic}
-                    onChange={(e) => setEnquiryForm((f) => ({ ...f, topic: e.target.value }))}
-                    placeholder="Share your publication, topic and deadline"
-                    className="mt-1 w-full rounded-[6px] border border-[#D7E0EC] bg-white px-2.5 py-2 text-[12.5px] outline-none focus:border-[#08244D]"
-                  />
-                </label>
-                <div className="flex justify-end gap-2 pt-1.5">
-                  <button
-                    type="button"
-                    onClick={() => setEnquiryOpen(false)}
-                    className="rounded-[6px] border border-[#D7E0EC] px-3.5 py-1.5 text-[12px] font-semibold text-[#4B5F7A]"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#08244D] px-3.5 py-1.5 text-[12px] font-bold text-white"
-                  >
-                    <Send className="h-3.5 w-3.5" /> Submit Enquiry
-                  </button>
-                </div>
-              </form>
-            )}
           </div>
         </div>
       )}
