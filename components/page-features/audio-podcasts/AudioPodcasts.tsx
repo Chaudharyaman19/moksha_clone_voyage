@@ -5,11 +5,11 @@ import { useMemo, useState } from "react";
 import Topbar from "@/components/layout/topbar/Topbar";
 import Navbar from "@/components/layout/navbar/Navbar";
 import Footer from "@/components/layout/Footer/FooterNew";
-import { FeedThumb, languageOf, outletOf } from "@/components/page-features/media/feedItem";
+import { FeedThumb, languageOf, openLabel, outletOf } from "@/components/page-features/media/feedItem";
 import { VideoModal } from "@/components/page-features/media-social/VideoModal";
 import { AUDIO_PODCASTS_HERO } from "@/lib/audioPodcasts";
 import { useMediaFeed } from "@/lib/mediaFeed";
-import { formatDate, formatDuration, playsHere, type MediaFeed, type MediaItem } from "@/lib/mediaFeed.core";
+import { byPosition, formatDate, formatDuration, playsHere, type MediaFeed, type MediaItem } from "@/lib/mediaFeed.core";
 
 // /audio-podcasts: podcasts and radio features approved in Admin → Media Feed. The newest is Featured; the other
 // audio, then TV videos and news reports, are "Related Videos & Articles". Each opens on its publisher's site
@@ -115,7 +115,7 @@ export default function AudioPodcasts({ initialFeed }: { initialFeed: MediaFeed 
   const [playing, setPlaying] = useState<MediaItem | null>(null);
 
   const audio = useMemo(
-    () => [...sections.podcast, ...sections.radio].sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()),
+    () => [...sections.podcast, ...sections.radio].sort(byPosition),
     [sections],
   );
   const featured = audio[0];
@@ -300,7 +300,7 @@ export default function AudioPodcasts({ initialFeed }: { initialFeed: MediaFeed 
                       featured,
                       "inline-flex items-center gap-2 rounded-lg bg-[#0d2d58] px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-[#081f3f] active:scale-[0.99] sm:text-[13.5px]",
                       <>
-                        <span>{playsHere(featured) ? "Play Episode" : `Listen on ${outletOf(featured)}`}</span>
+                        <span>{playsHere(featured) ? "Play Episode" : openLabel(featured, "Listen")}</span>
                         {!playsHere(featured) && <ExternalBoxIcon className="h-3.5 w-3.5" />}
                       </>,
                     )}

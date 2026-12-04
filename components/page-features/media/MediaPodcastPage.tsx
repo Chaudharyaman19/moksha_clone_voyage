@@ -10,15 +10,13 @@ import Navbar from "@/components/layout/navbar/Navbar";
 import Footer from "@/components/layout/Footer/FooterNew";
 import { VideoModal } from "@/components/page-features/media-social/VideoModal";
 import { useMediaFeed } from "@/lib/mediaFeed";
-import { formatDate, formatDuration, playsHere, type MediaFeed, type MediaItem } from "@/lib/mediaFeed.core";
-import { FeedThumb, outletOf } from "./feedItem";
+import { byPosition, formatDate, formatDuration, playsHere, type MediaFeed, type MediaItem } from "@/lib/mediaFeed.core";
+import { FeedThumb, openLabel, outletOf } from "./feedItem";
 import { MEDIA_IMAGES } from "./mediaData";
 
 // /media/podcast (View All of /media → Podcasts & Audio Briefs): the podcasts and radio features approved in
 // Admin → Media Feed. The newest one is the episode on top; the rest are listed below. A YouTube episode plays here,
 // any other opens on its publisher's site.
-
-const newestFirst = (a: MediaItem, b: MediaItem) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime();
 
 function kindOf(item: MediaItem): string {
   return item.section === "radio" ? "RADIO FEATURE" : "PODCAST EPISODE";
@@ -28,7 +26,7 @@ export default function MediaPodcastPage({ initialFeed }: { initialFeed: MediaFe
   const feed = useMediaFeed(initialFeed);
   const [playing, setPlaying] = useState<MediaItem | null>(null);
 
-  const episodes = [...feed.sections.podcast, ...feed.sections.radio].sort(newestFirst);
+  const episodes = [...feed.sections.podcast, ...feed.sections.radio].sort(byPosition);
   const [main, ...previous] = episodes;
 
   /** A button that plays a YouTube episode here, or a link to the publisher's page */
@@ -126,7 +124,7 @@ export default function MediaPodcastPage({ initialFeed }: { initialFeed: MediaFe
                       "mt-3 flex h-[38px] w-full items-center justify-start gap-2.5 rounded-[8px] bg-[#F2C974] px-4 text-[14px] font-extrabold text-[#08244D] transition hover:brightness-105",
                       <>
                         <Play className="h-4 w-4 fill-current" />
-                        <span>{playsHere(main) ? "Play Episode" : `Listen on ${outletOf(main)}`}</span>
+                        <span>{playsHere(main) ? "Play Episode" : openLabel(main, "Listen")}</span>
                         {!playsHere(main) && <ExternalLink className="ml-auto h-3.5 w-3.5" />}
                       </>,
                     )}

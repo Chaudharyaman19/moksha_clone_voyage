@@ -20,6 +20,8 @@ export interface MediaItem {
   /** a recording or a video uploaded in Admin → Media Feed (plays on this page) */
   mediaUrl?: string;
   mediaType?: "audio" | "video";
+  /** the original page was removed: `url` is its archived copy (web.archive.org) */
+  archived?: boolean;
   title: string;
   summary?: string;
   sourceName?: string;
@@ -36,7 +38,15 @@ export interface MediaItem {
   publishedAt: string;
   official: boolean;
   pinned?: boolean;
+  /** the admin's position in its section (1 = first) */
+  rank?: number;
 }
+
+/** Admin → Media Feed's order: positions (1, 2, 3…) first, then pinned, then newest */
+export const byPosition = (a: MediaItem, b: MediaItem) =>
+  (a.rank || Infinity) - (b.rank || Infinity) ||
+  Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)) ||
+  new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime();
 
 export interface MediaFeed {
   /** Social Media & Reels */
@@ -70,6 +80,7 @@ export function parseFeed(data: unknown): MediaFeed | null {
     tabs: Array.isArray(item.tabs) ? item.tabs : [],
     mediaUrl: typeof item.mediaUrl === "string" && /^https:\/\//i.test(item.mediaUrl) ? item.mediaUrl : undefined,
     mediaType: item.mediaType === "audio" ? "audio" : "video",
+    archived: item.archived === true || undefined,
     section: (MEDIA_SECTIONS as readonly string[]).includes(item.section) ? item.section : item.kind === "news" ? "digital" : "social",
   });
   const list = (v: unknown) => (Array.isArray(v) ? v.filter(isItem).map(fix) : []);

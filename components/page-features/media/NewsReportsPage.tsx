@@ -6,8 +6,8 @@ import Link from "next/link";
 import { FiSearch, FiChevronDown, FiArrowRight, FiLink2, FiCheck, FiX, FiExternalLink } from "react-icons/fi";
 import { FaWhatsapp } from "react-icons/fa";
 import { useMediaFeed } from "@/lib/mediaFeed";
-import { formatDate, type MediaFeed, type MediaItem, type MediaSection } from "@/lib/mediaFeed.core";
-import { FeedThumb, languageOf, languagesOf, outletOf } from "./feedItem";
+import { byPosition, formatDate, type MediaFeed, type MediaItem, type MediaSection } from "@/lib/mediaFeed.core";
+import { FeedThumb, languageOf, languagesOf, openLabel, outletOf } from "./feedItem";
 
 // A Media View All page of news reports (/online-news: Digital News, /business-media: Business Media). Its reports
 // are what Admin → Media Feed approved for that section, read on every visit; the language filter lists only the
@@ -38,12 +38,9 @@ const ALL = "All languages";
 const PAGE_SIZE = 12;
 const SITE = "https://mokshasewa.org";
 
-const newestFirst = (a: MediaItem, b: MediaItem) =>
-  Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)) || new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime();
-
 export default function NewsReportsPage({ initialFeed, copy }: { initialFeed: MediaFeed; copy: NewsReportsCopy }) {
   const feed = useMediaFeed(initialFeed);
-  const reports = useMemo(() => [...feed.sections[copy.section]].sort(newestFirst), [feed, copy.section]);
+  const reports = useMemo(() => [...feed.sections[copy.section]].sort(byPosition), [feed, copy.section]);
   const languages = useMemo(() => languagesOf(reports), [reports]);
 
   const [searchQuery, setSearchQuery] = useState("");
@@ -341,6 +338,9 @@ export default function NewsReportsPage({ initialFeed, copy }: { initialFeed: Me
               <h3 id={`${copy.anchor}-modal-title`} className="mt-2 text-[20px] font-bold leading-snug text-[#111]">
                 {activeReport.title}
               </h3>
+              {activeReport.archived && (
+                <p className="mt-2 text-[12.5px] text-[#7a4a1e]">The publisher removed the original page; the link opens a saved copy from the Internet Archive.</p>
+              )}
               {activeReport.summary && <p className="mt-3 text-[14.5px] leading-relaxed text-[#333]">{activeReport.summary}</p>}
               <a
                 href={activeReport.url}
@@ -348,7 +348,7 @@ export default function NewsReportsPage({ initialFeed, copy }: { initialFeed: Me
                 rel="noopener noreferrer"
                 className="mt-4 inline-flex items-center gap-2 rounded-[8px] bg-[#E3B652] px-4 py-2 text-[13.5px] font-semibold text-[#0A1D37] transition-colors hover:bg-[#D5A73E]"
               >
-                Read on {outletOf(activeReport)} <FiExternalLink className="h-4 w-4" aria-hidden="true" />
+                {openLabel(activeReport, "Read")} <FiExternalLink className="h-4 w-4" aria-hidden="true" />
               </a>
             </div>
           </div>

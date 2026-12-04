@@ -8,29 +8,20 @@ import Navbar from "@/components/layout/navbar/Navbar";
 import Footer from "@/components/layout/Footer/FooterNew";
 import { VideoModal } from "@/components/page-features/media-social/VideoModal";
 import { useMediaFeed } from "@/lib/mediaFeed";
-import { formatDate, formatDuration, playsHere, type MediaFeed, type MediaItem } from "@/lib/mediaFeed.core";
-import { FeedThumb, languageOf, languagesOf, outletOf } from "./feedItem";
+import { byPosition, formatDate, formatDuration, playsHere, type MediaFeed, type MediaItem } from "@/lib/mediaFeed.core";
+import { FeedThumb, languageOf, languagesOf, openLabel, outletOf } from "./feedItem";
 
 // /media/tv-video (View All of /media → TV & Video Coverage): what Admin → Media Feed approved for the TV & Video
-// section, and our own official videos. Filters come from the items themselves (who made it, its language), so an
+// section, the same items as /media shows there. Filters come from the items themselves (who made it, its language), so an
 // empty filter never shows. A YouTube video or an uploaded video plays on this page; any other opens on its site.
 
 type Category = "all" | "news" | "official";
 const CATEGORY_NAMES: Record<Category, string> = { all: "All Coverage", news: "News Channels", official: "Official Videos" };
 const PAGE_SIZE = 12;
 
-const newestFirst = (a: MediaItem, b: MediaItem) =>
-  Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)) || new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime();
-
-/** TV & Video items, and our own videos posted elsewhere in the feed (each once) */
-function videosOf(feed: MediaFeed): MediaItem[] {
-  const seen = new Set<string>();
-  const isVideo = (item: MediaItem) =>
-    (item.mediaUrl && item.mediaType !== "audio") || item.format === "video" || (item.platform === "youtube" && !!item.videoId);
-  return [...feed.sections.tv, ...feed.social.filter((item) => item.official && isVideo(item))]
-    .filter((item) => (seen.has(item.id) ? false : (seen.add(item.id), true)))
-    .sort(newestFirst);
-}
+/** Exactly the TV & Video section (the same items as /media's TV & Video, in the admin's order). An official video
+ *  shows here when Admin → Media Feed puts it in TV & Video; Social videos stay on Social Media & Reels. */
+const videosOf = (feed: MediaFeed): MediaItem[] => [...feed.sections.tv].sort(byPosition);
 
 export default function TvVideoCoveragePage({ initialFeed }: { initialFeed: MediaFeed }) {
   const feed = useMediaFeed(initialFeed);
@@ -131,7 +122,7 @@ export default function TvVideoCoveragePage({ initialFeed }: { initialFeed: Medi
                 </div>
                 <h2 className="mt-1.5 text-[24px] font-extrabold text-[#111] sm:text-[28px]">TV &amp; Video Coverage</h2>
                 <p className="mt-0.5 text-[13px] text-[#333]">
-                  {videos.length ? `${videos.length} video${videos.length === 1 ? "" : "s"}: news channels and our own.` : "Watch television bulletins, online reports and our own videos."}
+                  {videos.length ? `${videos.length} video link${videos.length === 1 ? "" : "s"}.` : "Watch television bulletins, online reports and our own videos."}
                 </p>
               </div>
 
@@ -272,7 +263,7 @@ function VideoCard({ item, onPlay }: { item: MediaItem; onPlay: (item: MediaItem
             </>
           ) : (
             <>
-              Watch on {outletOf(item)} <ExternalLink className="h-3 w-3" />
+              {openLabel(item, "Watch")} <ExternalLink className="h-3 w-3" />
             </>
           )}
         </span>

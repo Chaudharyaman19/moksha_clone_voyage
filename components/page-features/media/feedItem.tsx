@@ -22,6 +22,9 @@ const PLATFORM_NAMES: Record<MediaItem["platform"], string> = {
 /** The outlet, channel or account that published it */
 export const outletOf = (item: MediaItem) => item.sourceName || item.author || PLATFORM_NAMES[item.platform];
 
+/** The words of a card's outside link: "Read on Aaj Tak", or "Read archived copy" when the original was removed */
+export const openLabel = (item: MediaItem, verb: "Read" | "Watch" | "Listen") => (item.archived ? `${verb === "Read" ? "Read" : "Open"} archived copy` : `${verb} on ${outletOf(item)}`);
+
 /** The item's language ("English" when the feed has none: a title in Latin letters) */
 export const languageOf = (item: MediaItem) => item.language || "English";
 
