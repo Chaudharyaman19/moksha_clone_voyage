@@ -23,7 +23,7 @@ export function MediaSocialHero() {
         <div aria-hidden className="absolute inset-0 bg-[#002854]/80 xl:bg-transparent xl:bg-[linear-gradient(90deg,#002854_0%,rgb(0_40_84/0.85)_10%,rgb(0_40_84/0.35)_24%,transparent_38%)]" />
       </div>
 
-      <div className="mx-auto flex w-full max-w-7xl flex-col px-5 sm:px-8 justify-center py-12 sm:py-14 xl:h-[calc(var(--d)*263)] xl:max-w-none xl:px-0 xl:py-0 xl:pl-[calc(var(--d)*72)]">
+      <div className="mx-auto flex w-full max-w-7xl flex-col px-5 sm:px-8 justify-center py-12 sm:py-14 xl:h-[calc(var(--d)*263)] xl:py-0">
         <p className="text-[14px] leading-none font-normal tracking-[0.02em] text-[#f5c62e] uppercase xl:text-[calc(var(--d)*17)]">{c.eyebrow}</p>
         <h1 className="mt-3 text-[32px] leading-[1.15] font-normal [font-size-adjust:none] sm:text-[38px] xl:mt-[calc(var(--d)*12)] xl:text-[calc(var(--d)*36)] xl:leading-[calc(var(--d)*42)]">
           {c.title}
