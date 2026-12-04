@@ -159,15 +159,11 @@ export default function BusinessMediaPage() {
     });
   }, [searchQuery, selectedLanguage]);
 
-  const getShareUrl = (reportId: string) => {
-    if (typeof window === "undefined") {
-      return `https://mokshasewa.org/business-media#${reportId}`;
-    }
-    return `${window.location.origin}/business-media#${reportId}`;
-  };
+  const getShareUrl = (reportId: string) => `https://mokshasewa.org/business-media#${reportId}`;
 
   const handleCopyLink = async (reportId: string) => {
-    const url = getShareUrl(reportId);
+    const baseUrl = typeof window !== "undefined" ? window.location.origin : "https://mokshasewa.org";
+    const url = `${baseUrl}/business-media#${reportId}`;
     try {
       await navigator.clipboard.writeText(url);
       setCopiedId(reportId);
