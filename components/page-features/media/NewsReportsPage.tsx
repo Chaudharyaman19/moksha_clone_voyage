@@ -92,8 +92,9 @@ export default function NewsReportsPage({ initialFeed, copy }: { initialFeed: Me
     }
   };
 
+  // the live site's address (the same on the server and in the browser, so the page hydrates cleanly)
   const whatsAppHref = (report: MediaItem) =>
-    `https://wa.me/?text=${encodeURIComponent(`${report.title} - ${outletOf(report)} | ${shareUrl(report.id)}`)}`;
+    `https://wa.me/?text=${encodeURIComponent(`${report.title} - ${outletOf(report)} | ${SITE}${copy.path}#${report.id}`)}`;
 
   const resetFilters = () => {
     setSearchQuery("");
