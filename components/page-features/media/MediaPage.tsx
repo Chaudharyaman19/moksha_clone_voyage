@@ -587,15 +587,12 @@ export default function MediaPage({ initialFeed }: { initialFeed: MediaFeed }) {
                   </div>
                   <p className="mt-0.5 text-[13.5px] text-[#D7E2EE]">Online reports on Moksha Sewa.</p>
                 </div>
-                {sections.digital.length > PREVIEW_COUNT && (
-                  <button
-                    type="button"
-                    onClick={() => openArchive("Digital News", sections.digital, "digital news")}
-                    className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#D6A13C] bg-transparent px-4 py-1.5 text-[13px] font-semibold text-[#E6BE6C] transition hover:bg-white/10"
-                  >
-                    View All Digital News <ArrowRight className="h-3.5 w-3.5" />
-                  </button>
-                )}
+                <Link
+                  href="/online-news#online-news-reports"
+                  className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#D6A13C] bg-transparent px-4 py-1.5 text-[13px] font-semibold text-[#E6BE6C] transition hover:bg-white/10"
+                >
+                  View All Digital News <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
               </div>
 
               <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
