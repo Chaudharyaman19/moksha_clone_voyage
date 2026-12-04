@@ -551,11 +551,12 @@ export default function MediaPage({ initialFeed }: { initialFeed: MediaFeed }) {
                         </span>
                       </div>
                     </div>
-                    {sections.tv.length > PREVIEW_COUNT && (
-                      <OutlineButton onClick={() => setShowAllVideos((prev) => !prev)}>
-                        {showAllVideos ? "Show Top 4 Videos" : "View All Video Links"} <ArrowRight className="h-3.5 w-3.5" />
-                      </OutlineButton>
-                    )}
+                    <Link
+                      href="/media/tv-video"
+                      className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#08244D]/55 bg-white px-4 py-1.5 text-[13px] font-semibold text-[#08244D] transition hover:bg-[#F4F7FB]"
+                    >
+                      View All Video Links <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
                   </div>
 
                   <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

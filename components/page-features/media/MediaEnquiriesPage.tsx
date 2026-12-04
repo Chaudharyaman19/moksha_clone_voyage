@@ -292,7 +292,7 @@ export default function MediaEnquiriesPage() {
          * 1. HERO — PRESS & MEDIA ENQUIRIES
          * ═══════════════════════════════════════════════════════ */}
         <section className="relative overflow-hidden bg-[#02213F] text-white">
-          <div className="relative aspect-[1380/530] w-full lg:absolute lg:inset-y-0 lg:right-0 lg:aspect-auto lg:h-full lg:w-[58%] xl:w-[57%]">
+          <div className="relative aspect-[1380/530] w-full lg:absolute lg:inset-y-0 lg:right-0 lg:aspect-auto lg:h-full lg:w-[60%] xl:w-[62%]">
             <Image
               src={MEDIA_IMAGES.enquiriesHero}
               alt="Studio microphone next to spiral notepad and gold-accented pen"
@@ -316,7 +316,7 @@ export default function MediaEnquiriesPage() {
             />
           </div>
 
-          <div className="relative mx-auto flex w-full max-w-7xl px-5 pb-7 pt-5 sm:px-8 lg:min-h-[285px] lg:items-center lg:py-9 xl:min-h-[305px]">
+          <div className="relative mx-auto flex w-full max-w-7xl px-5 pb-8 pt-6 sm:px-8 lg:min-h-[480px] lg:items-center lg:py-12 xl:min-h-[520px]">
             <div className="w-full max-w-[540px]">
               <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#E6BE6C] sm:text-[13px]">
                 MEDIA CENTRE
