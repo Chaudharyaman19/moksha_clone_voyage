@@ -5,7 +5,7 @@ import Topbar from "@/components/layout/topbar/Topbar";
 import Navbar from "@/components/layout/navbar/Navbar";
 import Footer from "@/components/layout/Footer/FooterNew";
 import { blogsApi, BlogPost } from "@/lib/blogsApi";
-import JsonLd from "@/components/seo/JsonLd";
+import { ServerJsonLd } from "@/components/seo/JsonLd";
 import { cleanBlogHtml } from "@/lib/blogHtml";
 import { breadcrumbJsonLd, languageAlternates } from "@/lib/seo";
 import { toOgImage } from "@/lib/cloudinary";
@@ -228,8 +228,8 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
       <Topbar />
       <Navbar />
 
-      <JsonLd data={breadcrumbJsonLd(`/blog/${blog.slug}`, blog.title)} />
-      <JsonLd data={parsedCustomSchema || blogPostingJsonLd} />
+      <ServerJsonLd id="schema-blog-breadcrumb" data={breadcrumbJsonLd(`/blog/${blog.slug}`, blog.title)} />
+      <ServerJsonLd id="schema-blog-post" data={parsedCustomSchema || blogPostingJsonLd} />
 
       {/* ===================== HERO HEADER (COMPACT & TIGHT SPACING) ===================== */}
       <header className="relative w-full overflow-hidden border-b border-[#E7D5C2]/70 bg-[#FAF7F2]">
