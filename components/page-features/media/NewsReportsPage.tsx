@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { FiSearch, FiChevronDown, FiArrowRight, FiLink2, FiCheck, FiX, FiExternalLink } from "react-icons/fi";
 import { FaWhatsapp } from "react-icons/fa";
 import { useMediaFeed } from "@/lib/mediaFeed";
@@ -64,8 +65,11 @@ export default function NewsReportsPage({ initialFeed, copy }: { initialFeed: Me
     const id = window.location.hash.slice(1);
     const index = id ? reports.findIndex((r) => r.id === id) : -1;
     if (index < 0) return;
-    if (index >= PAGE_SIZE) setShown(index + 1);
-    window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "center" }), 50);
+    const timer = window.setTimeout(() => {
+      if (index >= PAGE_SIZE) setShown((n) => Math.max(n, index + 1));
+      window.requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "center" }));
+    }, 50);
+    return () => window.clearTimeout(timer);
   }, [reports]);
 
   // Esc closes the report
@@ -213,9 +217,9 @@ export default function NewsReportsPage({ initialFeed, copy }: { initialFeed: Me
         {reports.length === 0 ? (
           <div className="rounded-[12px] border border-[#E2E8F0] bg-white p-10 text-center">
             <p className="text-[15px] font-medium text-[#333]">New {copy.noun} will appear here soon.</p>
-            <a href="/media" className="mt-3 inline-block text-[13.5px] font-semibold text-[#111] underline underline-offset-4">
+            <Link href="/media" className="mt-3 inline-block text-[13.5px] font-semibold text-[#111] underline underline-offset-4">
               See all our media coverage
-            </a>
+            </Link>
           </div>
         ) : filteredReports.length === 0 ? (
           <div className="rounded-[12px] border border-[#E2E8F0] bg-white p-10 text-center">
