@@ -129,7 +129,30 @@ export function formatCount(n: number): string {
 }
 
 /** Plays on this page (YouTube, or a file uploaded in the admin): the others open on their own site */
-export const playsHere = (item: MediaItem) => !!item.mediaUrl || (item.platform === "youtube" && !!item.videoId);
+export const playsHere = (item: MediaItem) => !!item.mediaUrl || (item.platform === "youtube" && !!item.videoId) || !!socialEmbed(item);
+
+/**
+ * An Instagram / Facebook post shown on this page through Instagram's / Facebook's own embed (their official embed page,
+ * opened by the visitor's browser: no token, no login, nothing read by our server). Null for other links.
+ */
+export function socialEmbed(item: MediaItem): string | null {
+  let u: URL;
+  try {
+    u = new URL(item.url);
+  } catch {
+    return null;
+  }
+  const host = u.hostname.replace(/^(www|m|mobile|web)\./, "");
+  if (host.endsWith("instagram.com")) {
+    const m = u.pathname.match(/\/(p|reels?|tv)\/([A-Za-z0-9_-]+)/);
+    return m ? `https://www.instagram.com/${m[1] === "reels" ? "reel" : m[1]}/${m[2]}/embed/captioned/` : null;
+  }
+  if (host.endsWith("facebook.com") || host === "fb.watch") {
+    const video = host === "fb.watch" || /\/(reel|videos?|watch)\b/.test(u.pathname);
+    return `https://www.facebook.com/plugins/${video ? "video" : "post"}.php?href=${encodeURIComponent(item.url)}&show_text=true&width=500`;
+  }
+  return null;
+}
 
 /** An uploaded recording (radio / podcast): plays with an audio player */
 export const isAudio = (item: MediaItem) => !!item.mediaUrl && item.mediaType === "audio";

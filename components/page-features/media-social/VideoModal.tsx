@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
-import { isAudio, type MediaItem } from "@/lib/mediaFeed.core";
+import { isAudio, socialEmbed, type MediaItem } from "@/lib/mediaFeed.core";
 import { CloseIcon } from "./icons";
 
 // A YouTube video or Short, played on this page (youtube-nocookie: no YouTube cookies until it plays).
@@ -13,7 +13,9 @@ import { CloseIcon } from "./icons";
 export function VideoModal({ item, onClose }: { item: MediaItem; onClose: () => void }) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const audio = isAudio(item);
-  const tall = item.format === "short" && !audio;
+  // an uploaded video / recording wins; else an Instagram / Facebook post plays in their own embed
+  const embed = item.mediaUrl ? null : socialEmbed(item);
+  const tall = item.format === "short" && !audio && !embed;
 
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;
@@ -32,7 +34,7 @@ export function VideoModal({ item, onClose }: { item: MediaItem; onClose: () => 
   return createPortal(
     <div role="dialog" aria-modal="true" aria-label={item.title} className="fixed inset-0 z-[2147483000] flex items-center justify-center bg-black/85 p-4 pt-16" onClick={onClose}>
       <div
-        className={`relative w-full ${audio ? "max-w-[560px]" : tall ? "max-w-[min(420px,calc((100dvh-10rem)*9/16))]" : "max-w-[min(1100px,calc((100dvh-10rem)*16/9))]"}`}
+        className={`relative w-full ${embed ? "max-w-[500px]" : audio ? "max-w-[560px]" : tall ? "max-w-[min(420px,calc((100dvh-10rem)*9/16))]" : "max-w-[min(1100px,calc((100dvh-10rem)*16/9))]"}`}
         onClick={(e) => e.stopPropagation()}
       >
         <button
@@ -44,7 +46,12 @@ export function VideoModal({ item, onClose }: { item: MediaItem; onClose: () => 
         >
           <CloseIcon className="size-5" />
         </button>
-        {audio ? (
+        {embed ? (
+          // Instagram / Facebook's own post embed: scrolls inside when the caption is long
+          <div className="overflow-hidden rounded-xl bg-white">
+            <iframe src={embed} title={item.title} allow="autoplay; encrypted-media; picture-in-picture; web-share" allowFullScreen className="h-[min(760px,calc(100dvh-10rem))] w-full border-0" />
+          </div>
+        ) : audio ? (
           <div className="overflow-hidden rounded-xl bg-[#111]">
             {item.image && (
               // eslint-disable-next-line @next/next/no-img-element

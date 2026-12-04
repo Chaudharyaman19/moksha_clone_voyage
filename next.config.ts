@@ -18,7 +18,7 @@ const csp = [
   "media-src 'self' blob: data: https://res.cloudinary.com",
   "font-src 'self' data: https://fonts.gstatic.com",
   `connect-src 'self' ${apiOrigins} ${wsOrigins} blob: https://res.cloudinary.com https://*.razorpay.com https://api.postalpincode.in https://api.zippopotam.us https://www.googletagmanager.com https://www.google-analytics.com https://analytics.google.com https://region1.google-analytics.com`,
-  "frame-src https://www.youtube-nocookie.com https://*.razorpay.com https://checkout.razorpay.com https://maps.google.com https://www.google.com",
+  "frame-src https://www.youtube-nocookie.com https://www.instagram.com https://www.facebook.com https://*.razorpay.com https://checkout.razorpay.com https://maps.google.com https://www.google.com",
   "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",
