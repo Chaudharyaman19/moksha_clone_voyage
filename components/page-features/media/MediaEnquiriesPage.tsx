@@ -22,7 +22,8 @@ import {
 import Topbar from "@/components/layout/topbar/Topbar";
 import Navbar from "@/components/layout/navbar/Navbar";
 import Footer from "@/components/layout/Footer/FooterNew";
-import { enquiryApi } from "@/lib/enquiryApi";
+import { ApiRequestError } from "@/lib/api";
+import { websiteSubmissionsApi } from "@/lib/websiteSubmissionsApi";
 import { MEDIA_IMAGES } from "./mediaData";
 
 interface IncludeGuideItem {
@@ -74,12 +75,10 @@ const ENQUIRY_TYPES = [
   "Documentary / Feature",
 ];
 
-const BRAND_INITIATIVES = [
-  "Moksha Voyage / Moksha Sewa",
-  "Moksha Voyage",
-  "Moksha Sewa",
-  "Namo Gange Trust",
-];
+const BRAND_INITIATIVES = ["Moksha Sewa", "Namo Gange Trust"];
+
+/** Where the media team answers (also the mailto on this page) */
+const MEDIA_EMAIL = "info@mokshasewa.org";
 
 const COVERAGE_MEDIUMS = [
   "Print, TV, radio, digital or social",
@@ -113,7 +112,66 @@ const INITIAL_FORM = {
   plannedDate: "",
   publishedLink: "",
   requestDetails: "",
+  consent: false,
 };
+
+type FormState = typeof INITIAL_FORM;
+type FieldKey = "fullName" | "role" | "organisation" | "workEmail" | "phone" | "enquiryType" | "topicHeadline" | "responseDeadline" | "publishedLink" | "requestDetails";
+
+const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/;
+const FIX_FIELDS = "Please correct the highlighted fields.";
+const PHONE_RE = /^[6-9]\d{9}$/;
+const digits = (v: string) => v.replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "");
+
+/** What is wrong with each field (empty: nothing) */
+function validateForm(form: FormState): Partial<Record<FieldKey, string>> {
+  const e: Partial<Record<FieldKey, string>> = {};
+  const name = form.fullName.trim();
+  if (name.length < 2) e.fullName = "Enter your full name.";
+  else if (name.length > 120) e.fullName = "Keep the name under 120 characters.";
+  else if (!/^[\p{L}\p{M} .'-]+$/u.test(name)) e.fullName = "Use letters only in the name.";
+  const role = form.role.trim();
+  if (role.length < 2) e.role = "Enter your role or designation.";
+  else if (role.length > 120) e.role = "Keep the role under 120 characters.";
+  const org = form.organisation.trim();
+  if (org.length < 2) e.organisation = "Enter your organisation or outlet.";
+  else if (org.length > 180) e.organisation = "Keep the organisation under 180 characters.";
+  const email = form.workEmail.trim();
+  if (!email) e.workEmail = "Enter your work email.";
+  else if (!EMAIL_RE.test(email) || email.length > 160) e.workEmail = "Enter a valid email address.";
+  if (!form.phone.trim()) e.phone = "Enter your mobile number.";
+  else if (!PHONE_RE.test(digits(form.phone))) e.phone = "Enter a valid 10-digit Indian mobile number.";
+  if (!form.enquiryType) e.enquiryType = "Select an enquiry type.";
+  const topic = form.topicHeadline.trim();
+  if (topic.length < 3) e.topicHeadline = "Enter the topic or working headline.";
+  else if (topic.length > 150) e.topicHeadline = "Keep the topic under 150 characters.";
+  if (form.responseDeadline.trim().length > 100) e.responseDeadline = "Keep the deadline under 100 characters.";
+  const link = form.publishedLink.trim();
+  if (link) {
+    let ok = false;
+    try {
+      const u = new URL(link);
+      ok = (u.protocol === "https:" || u.protocol === "http:") && u.hostname.includes(".");
+    } catch {
+      ok = false;
+    }
+    if (!ok) e.publishedLink = "Enter a full link starting with https://";
+    else if (link.length > 500) e.publishedLink = "Keep the link under 500 characters.";
+  }
+  const details = form.requestDetails.trim();
+  if (details.length < 10) e.requestDetails = "Tell us a little more (at least 10 characters).";
+  else if (details.length > 2500) e.requestDetails = "Keep the details under 2,500 characters.";
+  return e;
+}
+
+function FieldError({ id, message }: { id: string; message?: string }) {
+  if (!message) return null;
+  return (
+    <span id={id} role="alert" className="mt-1 block text-[11.5px] font-semibold text-[#B42318]">
+      {message}
+    </span>
+  );
+}
 
 function SectionRuleHeading({ title }: { title: string }) {
   return (
@@ -128,7 +186,19 @@ export default function MediaEnquiriesPage() {
   const [form, setForm] = useState(INITIAL_FORM);
   const [dateInputType, setDateInputType] = useState<"text" | "date">("text");
   const [submitting, setSubmitting] = useState(false);
-  const [submissionCount, setSubmissionCount] = useState(0);
+  const [submitError, setSubmitError] = useState("");
+  const [touched, setTouched] = useState<Partial<Record<FieldKey, boolean>>>({});
+  const [tried, setTried] = useState(false);
+  const errors = validateForm(form);
+  const errorOf = (key: FieldKey) => (tried || touched[key] ? errors[key] : undefined);
+  const touch = (key: FieldKey) => setTouched((prev) => ({ ...prev, [key]: true }));
+  /** aria wiring and the red border for a field with an error */
+  const fieldProps = (key: FieldKey) => ({
+    onBlur: () => touch(key),
+    "aria-invalid": Boolean(errorOf(key)),
+    "aria-describedby": errorOf(key) ? `err-${key}` : undefined,
+  });
+  const invalidClass = (key: FieldKey) => (errorOf(key) ? " !border-[#B42318]" : "");
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
   const [copiedRef, setCopiedRef] = useState(false);
 
@@ -140,48 +210,57 @@ export default function MediaEnquiriesPage() {
     window.setTimeout(() => fullNameInputRef.current?.focus({ preventScroll: true }), 350);
   };
 
+  // Saved in Admin → Enquiries (Partnership enquiries, interest "Press / media enquiry: …"); the reference is the
+  // saved enquiry's own id, so the media team can find it
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (submitting) return;
+    if (submitting || !form.consent) return;
+    setTried(true);
+    const first = (Object.keys(errors) as FieldKey[])[0];
+    if (first) {
+      setSubmitError(FIX_FIELDS);
+      document.getElementById(`field-${first}`)?.focus();
+      return;
+    }
+    const phone = digits(form.phone);
     setSubmitting(true);
-
-    const nextSeq = submissionCount + 1;
-    const referenceCode = `ME-2026-${String(nextSeq).padStart(4, "0")}`;
-
-    // Dispatch to enquiry endpoint when backend is available without blocking confirmation UX.
+    setSubmitError("");
+    const details = [
+      `Enquiry type: ${form.enquiryType}`,
+      `Brand / initiative: ${form.brandInitiative}`,
+      `Topic / working headline: ${form.topicHeadline}`,
+      `Preferred contact: ${form.preferredContact}`,
+      form.coverageMedium && form.coverageMedium !== COVERAGE_MEDIUMS[0] ? `Coverage medium: ${form.coverageMedium}` : "",
+      form.responseDeadline ? `Response deadline: ${form.responseDeadline}` : "",
+      form.plannedDate ? `Planned publication / air date: ${form.plannedDate}` : "",
+      form.publishedLink ? `Published link: ${form.publishedLink}` : "",
+      "",
+      form.requestDetails.trim(),
+    ]
+      .filter((line, i, all) => line !== "" || (i > 0 && all[i - 1] !== ""))
+      .join("\n");
     try {
-      const summaryLines = [
-        `[Media Enquiry ${referenceCode}]`,
-        `Role: ${form.role}`,
-        `Organisation: ${form.organisation}`,
-        `Type: ${form.enquiryType}`,
-        `Brand: ${form.brandInitiative}`,
-        `Topic: ${form.topicHeadline}`,
-        `Preferred Contact: ${form.preferredContact}`,
-        form.coverageMedium ? `Medium: ${form.coverageMedium}` : "",
-        form.responseDeadline ? `Deadline: ${form.responseDeadline}` : "",
-        form.plannedDate ? `Planned Date: ${form.plannedDate}` : "",
-        form.publishedLink ? `Published Link: ${form.publishedLink}` : "",
-        `Details: ${form.requestDetails}`,
-      ]
-        .filter(Boolean)
-        .join("\n");
-
-      await Promise.race([
-        enquiryApi.create({
-          name: form.fullName,
-          phone: form.phone.trim() || "0000000000",
-          email: form.workEmail,
-          message: summaryLines,
-        }),
-        new Promise((resolve) => window.setTimeout(resolve, 2500)),
-      ]);
-    } catch {
-      /* Preserve deterministic confirmation flow even if optional backend relay rejects */
-    } finally {
-      setSubmissionCount(nextSeq);
-      setSubmittedRef(referenceCode);
+      const saved = await websiteSubmissionsApi.partnership({
+        name: form.fullName.trim(),
+        phone,
+        email: form.workEmail.trim(),
+        organization: form.organisation.trim(),
+        designation: form.role.trim(),
+        interest: `Press / media enquiry: ${form.enquiryType}`,
+        message: details.slice(0, 3000),
+        consent: true,
+      });
+      setTouched({});
+      setTried(false);
+      setSubmittedRef(`ME-${String(saved?._id ?? "").slice(-6).toUpperCase() || "RECEIVED"}`);
       setCopiedRef(false);
+    } catch (error) {
+      setSubmitError(
+        error instanceof ApiRequestError && error.message
+          ? error.message
+          : "Could not send your enquiry. Please try again, or email " + MEDIA_EMAIL + ".",
+      );
+    } finally {
       setSubmitting(false);
     }
   };
@@ -246,7 +325,7 @@ export default function MediaEnquiriesPage() {
                 Press &amp; Media Enquiries
               </h1>
               <p className="mt-2.5 max-w-[490px] text-[15px] leading-[1.45] text-white/90 sm:text-[16px]">
-                Interview requests, background information and media assets for Moksha Voyage and Moksha Sewa.
+                Interview requests, background information and media assets for Moksha Sewa.
               </p>
 
               <div className="mt-5">
@@ -269,7 +348,7 @@ export default function MediaEnquiriesPage() {
           <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
             <div className="grid items-start gap-7 lg:grid-cols-[1.58fr_1fr] xl:gap-8">
               {/* Left Form Column */}
-              <form onSubmit={handleSubmit} className="min-w-0">
+              <form onSubmit={handleSubmit} noValidate className="min-w-0">
                 <h2 className="text-[26px] font-extrabold leading-tight text-[#08244D] sm:text-[30px]">
                   Send a Media Enquiry
                 </h2>
@@ -289,9 +368,12 @@ export default function MediaEnquiriesPage() {
                         type="text"
                         required
                         value={form.fullName}
+                        id="field-fullName"
+                        {...fieldProps("fullName")}
                         onChange={(event) => setForm((prev) => ({ ...prev, fullName: event.target.value }))}
-                        className={INPUT_CLASS}
+                        className={`${INPUT_CLASS}${invalidClass("fullName")}`}
                       />
+                      <FieldError id="err-fullName" message={errorOf("fullName")} />
                     </label>
 
                     <label className="block text-[13px] font-bold text-[#08244D]">
@@ -300,9 +382,12 @@ export default function MediaEnquiriesPage() {
                         type="text"
                         required
                         value={form.role}
+                        id="field-role"
+                        {...fieldProps("role")}
                         onChange={(event) => setForm((prev) => ({ ...prev, role: event.target.value }))}
-                        className={INPUT_CLASS}
+                        className={`${INPUT_CLASS}${invalidClass("role")}`}
                       />
+                      <FieldError id="err-role" message={errorOf("role")} />
                     </label>
 
                     <label className="block text-[13px] font-bold text-[#08244D]">
@@ -311,9 +396,12 @@ export default function MediaEnquiriesPage() {
                         type="text"
                         required
                         value={form.organisation}
+                        id="field-organisation"
+                        {...fieldProps("organisation")}
                         onChange={(event) => setForm((prev) => ({ ...prev, organisation: event.target.value }))}
-                        className={INPUT_CLASS}
+                        className={`${INPUT_CLASS}${invalidClass("organisation")}`}
                       />
+                      <FieldError id="err-organisation" message={errorOf("organisation")} />
                     </label>
 
                     <label className="block text-[13px] font-bold text-[#08244D]">
@@ -322,19 +410,29 @@ export default function MediaEnquiriesPage() {
                         type="email"
                         required
                         value={form.workEmail}
+                        id="field-workEmail"
+                        {...fieldProps("workEmail")}
                         onChange={(event) => setForm((prev) => ({ ...prev, workEmail: event.target.value }))}
-                        className={INPUT_CLASS}
+                        className={`${INPUT_CLASS}${invalidClass("workEmail")}`}
                       />
+                      <FieldError id="err-workEmail" message={errorOf("workEmail")} />
                     </label>
 
                     <label className="block text-[13px] font-bold text-[#08244D]">
-                      Phone (Optional)
+                      Mobile Number
                       <input
                         type="tel"
+                        required
+                        inputMode="numeric"
+                        maxLength={16}
+                        placeholder="10-digit mobile number"
                         value={form.phone}
+                        id="field-phone"
+                        {...fieldProps("phone")}
                         onChange={(event) => setForm((prev) => ({ ...prev, phone: event.target.value }))}
-                        className={INPUT_CLASS}
+                        className={`${INPUT_CLASS}${invalidClass("phone")}`}
                       />
+                      <FieldError id="err-phone" message={errorOf("phone")} />
                     </label>
 
                     <label className="block text-[13px] font-bold text-[#08244D]">
@@ -371,6 +469,8 @@ export default function MediaEnquiriesPage() {
                         <select
                           required
                           value={form.enquiryType}
+                          id="field-enquiryType"
+                          {...fieldProps("enquiryType")}
                           onChange={(event) => setForm((prev) => ({ ...prev, enquiryType: event.target.value }))}
                           className={SELECT_CLASS}
                         >
@@ -388,6 +488,7 @@ export default function MediaEnquiriesPage() {
                           className="pointer-events-none absolute right-3 top-1/2 mt-[3px] h-4 w-4 -translate-y-1/2 text-[#08244D]"
                         />
                       </div>
+                      <FieldError id="err-enquiryType" message={errorOf("enquiryType")} />
                     </label>
 
                     <label className="block text-[13px] font-bold text-[#08244D]">
@@ -417,9 +518,12 @@ export default function MediaEnquiriesPage() {
                         type="text"
                         required
                         value={form.topicHeadline}
+                        id="field-topicHeadline"
+                        {...fieldProps("topicHeadline")}
                         onChange={(event) => setForm((prev) => ({ ...prev, topicHeadline: event.target.value }))}
-                        className={INPUT_CLASS}
+                        className={`${INPUT_CLASS}${invalidClass("topicHeadline")}`}
                       />
+                      <FieldError id="err-topicHeadline" message={errorOf("topicHeadline")} />
                     </label>
 
                     <label className="block text-[13px] font-bold text-[#08244D]">
@@ -449,9 +553,12 @@ export default function MediaEnquiriesPage() {
                         type="text"
                         placeholder="Date, time and time zone"
                         value={form.responseDeadline}
+                        id="field-responseDeadline"
+                        {...fieldProps("responseDeadline")}
                         onChange={(event) => setForm((prev) => ({ ...prev, responseDeadline: event.target.value }))}
-                        className={INPUT_CLASS}
+                        className={`${INPUT_CLASS}${invalidClass("responseDeadline")}`}
                       />
+                      <FieldError id="err-responseDeadline" message={errorOf("responseDeadline")} />
                     </label>
 
                     <label className="block text-[13px] font-bold text-[#08244D]">
@@ -483,9 +590,12 @@ export default function MediaEnquiriesPage() {
                         type="text"
                         placeholder="https://"
                         value={form.publishedLink}
+                        id="field-publishedLink"
+                        {...fieldProps("publishedLink")}
                         onChange={(event) => setForm((prev) => ({ ...prev, publishedLink: event.target.value }))}
-                        className={INPUT_CLASS}
+                        className={`${INPUT_CLASS}${invalidClass("publishedLink")}`}
                       />
+                      <FieldError id="err-publishedLink" message={errorOf("publishedLink")} />
                     </label>
 
                     <label className="block text-[13px] font-bold text-[#08244D]">
@@ -493,11 +603,16 @@ export default function MediaEnquiriesPage() {
                       <textarea
                         rows={3}
                         required
+                        minLength={10}
+                        maxLength={2500}
                         placeholder="Tell us what you need and how it will be used."
                         value={form.requestDetails}
+                        id="field-requestDetails"
+                        {...fieldProps("requestDetails")}
                         onChange={(event) => setForm((prev) => ({ ...prev, requestDetails: event.target.value }))}
-                        className="mt-1 w-full rounded-[6px] border border-[#AEBCCE] bg-white px-3 py-2 text-[13px] font-medium text-[#08244D] placeholder:text-[#526580] outline-none transition focus:border-[#08244D] focus:ring-1 focus:ring-[#08244D]/20"
+                        className={`mt-1 w-full rounded-[6px] border border-[#AEBCCE] bg-white px-3 py-2 text-[13px] font-medium text-[#08244D] placeholder:text-[#526580] outline-none transition focus:border-[#08244D] focus:ring-1 focus:ring-[#08244D]/20${invalidClass("requestDetails")}`}
                       />
+                      <FieldError id="err-requestDetails" message={errorOf("requestDetails")} />
                     </label>
                   </div>
 
@@ -505,11 +620,29 @@ export default function MediaEnquiriesPage() {
                     Please do not include private family or case details.
                   </p>
 
+                  <label className="mt-2.5 flex cursor-pointer items-start gap-2 text-[12.5px] font-medium text-[#08244D]">
+                    <input
+                      type="checkbox"
+                      required
+                      checked={form.consent}
+                      onChange={(event) => setForm((prev) => ({ ...prev, consent: event.target.checked }))}
+                      className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-[#052340]"
+                    />
+                    <span>I agree that Moksha Sewa may contact me about this enquiry using the details above.</span>
+                  </label>
+
+                  {submitError && (submitError !== FIX_FIELDS || Object.keys(errors).length > 0) && (
+                    <p role="alert" className="mt-2 text-[13px] font-semibold text-[#B42318]">
+                      {submitError}
+                    </p>
+                  )}
+
                   <div className="mt-3.5">
                     <button
                       type="submit"
-                      disabled={submitting}
-                      className="inline-flex h-[40px] items-center justify-center gap-2 rounded-[7px] bg-[#052340] px-6 text-[14px] font-bold text-white shadow-sm transition hover:bg-[#0B325B] disabled:opacity-65"
+                      disabled={submitting || !form.consent}
+                      title={form.consent ? undefined : "Tick the consent box to send"}
+                      className="inline-flex h-[40px] items-center justify-center gap-2 rounded-[7px] bg-[#052340] px-6 text-[14px] font-bold text-white shadow-sm transition hover:bg-[#0B325B] disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {submitting ? "Submitting..." : "Submit Enquiry"}
                       <ArrowRight className="h-4 w-4" />
@@ -543,11 +676,11 @@ export default function MediaEnquiriesPage() {
                 <div className="mt-1.5 border-t border-[#D6E0EB] pt-3">
                   <h3 className="text-[19px] font-extrabold text-[#08244D]">Media Contact</h3>
                   <a
-                    href="mailto:info@mokshavoyage.in"
+                    href={`mailto:${MEDIA_EMAIL}`}
                     className="mt-2 inline-flex items-center gap-2 text-[15px] font-extrabold text-[#08244D] hover:text-[#C7851B]"
                   >
                     <Mail className="h-[18px] w-[18px] shrink-0 text-[#D8A73A]" />
-                    <span>info@mokshavoyage.in</span>
+                    <span>{MEDIA_EMAIL}</span>
                   </a>
                   <p className="mt-1.5 text-[13px] text-[#3F5370]">
                     For service assistance, use{" "}

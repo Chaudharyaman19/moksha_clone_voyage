@@ -8,7 +8,7 @@ export interface MediaFaqItem {
 }
 
 export const MEDIA_IMAGES = {
-  heroInterview: "/media/hero-interview.webp",
+  heroInterview: "/media/hero-interview-vijay.webp",
   glance1: "/media/glance-1.webp",
   glance2: "/media/glance-2.webp",
   glance3: "/media/glance-3.webp",

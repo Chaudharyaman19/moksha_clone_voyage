@@ -19,7 +19,6 @@ import {
   Minus,
   Plus,
   Repeat2,
-  Send,
   Upload,
   UserRound,
   X,
@@ -33,7 +32,6 @@ import { PlatformMark, PlayBadge } from "@/components/page-features/media-social
 import { VideoModal } from "@/components/page-features/media-social/VideoModal";
 import { useMediaFeed } from "@/lib/mediaFeed";
 import { formatCount, formatDate, formatDuration, playsHere, type MediaFeed, type MediaItem } from "@/lib/mediaFeed.core";
-import { websiteSubmissionsApi } from "@/lib/websiteSubmissionsApi";
 import { MEDIA_FAQS, MEDIA_IMAGES } from "./mediaData";
 
 // /media. Every report, video, post and count below comes from Admin → Media Feed (only what an admin approved):
@@ -239,16 +237,6 @@ export default function MediaPage({ initialFeed }: { initialFeed: MediaFeed }) {
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const [archiveModal, setArchiveModal] = useState<ArchiveModalData | null>(null);
-  const [enquiryOpen, setEnquiryOpen] = useState(false);
-  const [enquirySubmitted, setEnquirySubmitted] = useState(false);
-  const [enquiryForm, setEnquiryForm] = useState({
-    name: "",
-    publication: "",
-    email: "",
-    topic: "",
-    deadline: "",
-    message: "",
-  });
 
   const socialPlatforms = useMemo(
     () => (Object.keys(PLATFORM_NAMES) as MediaItem["platform"][]).filter((p) => feed.social.some((item) => item.platform === p)),
@@ -335,11 +323,6 @@ export default function MediaPage({ initialFeed }: { initialFeed: MediaFeed }) {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  // a press enquiry goes to Admin → Enquiries (as a partnership enquiry marked "Press / media enquiry")
-  const handleEnquirySubmit = async (event: React.FormEvent) => {
-    event.preventDefault();
-    setEnquirySubmitted(true);
-  };
 
   const openArchive = (title: string, items: MediaItem[], what: string) => setArchiveModal({ title, badge: links(items.length, what), items });
   return (
@@ -401,13 +384,12 @@ export default function MediaPage({ initialFeed }: { initialFeed: MediaFeed }) {
                 >
                   Explore Coverage <ArrowRight className="h-4 w-4" />
                 </button>
-                <button
-                  type="button"
-                  onClick={() => scrollToSection("media-enquiries")}
+                <Link
+                  href="/media/enquiries"
                   className="inline-flex h-[42px] items-center justify-center rounded-[6px] border border-white/80 bg-transparent px-5 text-[15px] font-semibold text-white transition hover:bg-white/10"
                 >
                   Contact Media Team
-                </button>
+                </Link>
               </div>
 
               <ul className="mt-5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[14px] font-medium text-white/90">
@@ -775,7 +757,7 @@ export default function MediaPage({ initialFeed }: { initialFeed: MediaFeed }) {
                     </span>
                   </p>
                   <Link
-                    href="/audio-podcasts"
+                    href="/media/podcast"
                     className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#08244D]/55 bg-white px-4 py-1.5 text-[13px] font-semibold text-[#08244D] transition hover:bg-[#F4F7FB]"
                   >
                     View All <ArrowRight className="h-3.5 w-3.5" />
@@ -1062,16 +1044,12 @@ export default function MediaPage({ initialFeed }: { initialFeed: MediaFeed }) {
               </div>
 
               <div className="mt-6">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEnquirySubmitted(false);
-                    setEnquiryOpen(true);
-                  }}
+                <Link
+                  href="/media/enquiries"
                   className="inline-flex h-[46px] items-center justify-center gap-2 rounded-[6px] bg-[#E8BF6C] px-6 text-[16px] font-bold text-[#05253A] shadow-sm transition hover:brightness-105"
                 >
                   Send a Press Enquiry <ArrowRight className="h-4 w-4" />
-                </button>
+                </Link>
                 <p className="mt-2 text-[13px] text-white/85">Share your publication, topic and deadline.</p>
               </div>
             </div>
@@ -1213,136 +1191,7 @@ export default function MediaPage({ initialFeed }: { initialFeed: MediaFeed }) {
           </div>
         </div>
       )}
-      {/* ── Press Enquiry Modal ── */}
-      {enquiryOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Send a Press Enquiry"
-          className="fixed inset-0 z-[80] flex items-center justify-center bg-black/65 p-4"
-          onClick={(event) => {
-            if (event.target === event.currentTarget) setEnquiryOpen(false);
-          }}
-        >
-          <div className="w-full max-w-md overflow-hidden rounded-[12px] border border-[#DCE4EF] bg-white shadow-2xl">
-            <div className="flex items-center justify-between bg-[#05253A] px-5 py-3 text-white">
-              <div>
-                <p className="text-[10.5px] font-bold uppercase tracking-[0.1em] text-[#E6BE6C]">MEDIA DESK</p>
-                <h3 className="text-[16px] font-extrabold">Send a Press Enquiry</h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setEnquiryOpen(false)}
-                aria-label="Close press enquiry dialog"
-                className="grid h-7 w-7 place-items-center rounded-full bg-white/10 text-white hover:bg-white/25"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            {enquirySubmitted ? (
-              <div className="p-6 text-center">
-                <div className="mx-auto grid h-11 w-11 place-items-center rounded-full bg-[#DCE8F8] text-[#08244D]">
-                  <Check className="h-5 w-5" />
-                </div>
-                <h4 className="mt-3 text-[16px] font-extrabold text-[#08244D]">Press Enquiry Noted</h4>
-                <p className="mt-1 text-[12.5px] text-[#4B5F7A]">
-                  Thank you, {enquiryForm.name || "Journalist"}. Our media desk will respond shortly regarding{" "}
-                  <span className="font-semibold">{enquiryForm.publication || "your request"}</span>.
-                </p>
-                <div className="mt-4 flex justify-center gap-2.5">
-                  <Link
-                    href="/contact"
-                    className="rounded-[6px] border border-[#B9C6D8] px-3.5 py-1.5 text-[12px] font-semibold text-[#08244D]"
-                  >
-                    Visit Contact Page
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() => setEnquiryOpen(false)}
-                    className="rounded-[6px] bg-[#08244D] px-3.5 py-1.5 text-[12px] font-bold text-white"
-                  >
-                    Done
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <form onSubmit={handleEnquirySubmit} className="space-y-2.5 p-5">
-                <div className="grid gap-2.5 sm:grid-cols-2">
-                  <label className="block text-[12px] font-semibold text-[#08244D]">
-                    Your name*
-                    <input
-                      required
-                      value={enquiryForm.name}
-                      onChange={(e) => setEnquiryForm((f) => ({ ...f, name: e.target.value }))}
-                      placeholder="Full name"
-                      className="mt-1 h-8 w-full rounded-[6px] border border-[#D7E0EC] bg-white px-2.5 text-[12.5px] outline-none focus:border-[#08244D]"
-                    />
-                  </label>
-                  <label className="block text-[12px] font-semibold text-[#08244D]">
-                    Publication / outlet*
-                    <input
-                      required
-                      value={enquiryForm.publication}
-                      onChange={(e) => setEnquiryForm((f) => ({ ...f, publication: e.target.value }))}
-                      placeholder="e.g., Times Now, Mint"
-                      className="mt-1 h-8 w-full rounded-[6px] border border-[#D7E0EC] bg-white px-2.5 text-[12.5px] outline-none focus:border-[#08244D]"
-                    />
-                  </label>
-                </div>
-                <div className="grid gap-2.5 sm:grid-cols-2">
-                  <label className="block text-[12px] font-semibold text-[#08244D]">
-                    Email*
-                    <input
-                      type="email"
-                      required
-                      value={enquiryForm.email}
-                      onChange={(e) => setEnquiryForm((f) => ({ ...f, email: e.target.value }))}
-                      placeholder="you@publication.com"
-                      className="mt-1 h-8 w-full rounded-[6px] border border-[#D7E0EC] bg-white px-2.5 text-[12.5px] outline-none focus:border-[#08244D]"
-                    />
-                  </label>
-                  <label className="block text-[12px] font-semibold text-[#08244D]">
-                    Deadline
-                    <input
-                      value={enquiryForm.deadline}
-                      onChange={(e) => setEnquiryForm((f) => ({ ...f, deadline: e.target.value }))}
-                      placeholder="e.g., Today, 6 PM IST"
-                      className="mt-1 h-8 w-full rounded-[6px] border border-[#D7E0EC] bg-white px-2.5 text-[12.5px] outline-none focus:border-[#08244D]"
-                    />
-                  </label>
-                </div>
-                <label className="block text-[12px] font-semibold text-[#08244D]">
-                  Topic / request*
-                  <textarea
-                    required
-                    rows={3}
-                    value={enquiryForm.topic}
-                    onChange={(e) => setEnquiryForm((f) => ({ ...f, topic: e.target.value }))}
-                    placeholder="Share your publication, topic and deadline"
-                    className="mt-1 w-full rounded-[6px] border border-[#D7E0EC] bg-white px-2.5 py-2 text-[12.5px] outline-none focus:border-[#08244D]"
-                  />
-                </label>
-                <div className="flex justify-end gap-2 pt-1.5">
-                  <button
-                    type="button"
-                    onClick={() => setEnquiryOpen(false)}
-                    className="rounded-[6px] border border-[#D7E0EC] px-3.5 py-1.5 text-[12px] font-semibold text-[#4B5F7A]"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#08244D] px-3.5 py-1.5 text-[12px] font-bold text-white"
-                  >
-                    <Send className="h-3.5 w-3.5" /> Submit Enquiry
-                  </button>
-                </div>
-              </form>
-            )}
-          </div>
-        </div>
-      )}
+      {playingPost && <VideoModal item={playingPost} onClose={() => setPlayingPost(null)} />}
     </div>
   );
 }
