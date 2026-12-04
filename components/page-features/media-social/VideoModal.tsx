@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
-import type { MediaItem } from "@/lib/mediaFeed.core";
+import { isAudio, type MediaItem } from "@/lib/mediaFeed.core";
 import { CloseIcon } from "./icons";
 
 // A YouTube video or Short, played on this page (youtube-nocookie: no YouTube cookies until it plays).
@@ -12,7 +12,8 @@ import { CloseIcon } from "./icons";
 
 export function VideoModal({ item, onClose }: { item: MediaItem; onClose: () => void }) {
   const closeRef = useRef<HTMLButtonElement>(null);
-  const tall = item.format === "short";
+  const audio = isAudio(item);
+  const tall = item.format === "short" && !audio;
 
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;
@@ -31,7 +32,7 @@ export function VideoModal({ item, onClose }: { item: MediaItem; onClose: () => 
   return createPortal(
     <div role="dialog" aria-modal="true" aria-label={item.title} className="fixed inset-0 z-[2147483000] flex items-center justify-center bg-black/85 p-4 pt-16" onClick={onClose}>
       <div
-        className={`relative w-full ${tall ? "max-w-[min(420px,calc((100dvh-10rem)*9/16))]" : "max-w-[min(1100px,calc((100dvh-10rem)*16/9))]"}`}
+        className={`relative w-full ${audio ? "max-w-[560px]" : tall ? "max-w-[min(420px,calc((100dvh-10rem)*9/16))]" : "max-w-[min(1100px,calc((100dvh-10rem)*16/9))]"}`}
         onClick={(e) => e.stopPropagation()}
       >
         <button
@@ -43,15 +44,36 @@ export function VideoModal({ item, onClose }: { item: MediaItem; onClose: () => 
         >
           <CloseIcon className="size-5" />
         </button>
-        <div className={`overflow-hidden rounded-xl bg-black ${tall ? "aspect-[9/16]" : "aspect-video"}`}>
-          <iframe
-            src={`https://www.youtube-nocookie.com/embed/${item.videoId}?autoplay=1&rel=0&modestbranding=1&playsinline=1`}
-            title={item.title}
-            allow="autoplay; encrypted-media; picture-in-picture; web-share"
-            allowFullScreen
-            className="size-full border-0"
-          />
-        </div>
+        {audio ? (
+          <div className="overflow-hidden rounded-xl bg-[#111]">
+            {item.image && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={item.image} alt={item.imageAlt || ""} className="aspect-video w-full object-cover" />
+            )}
+            <div className="p-4">
+              {item.sourceName && <p className="mb-2 text-[13px] text-white/75">{item.sourceName}</p>}
+              <audio src={item.mediaUrl} controls autoPlay preload="metadata" className="w-full">
+                Your browser cannot play this recording.
+              </audio>
+            </div>
+          </div>
+        ) : (
+          <div className={`overflow-hidden rounded-xl bg-black ${tall ? "aspect-[9/16]" : "aspect-video"}`}>
+            {item.mediaUrl ? (
+              <video src={item.mediaUrl} poster={item.image} controls autoPlay playsInline preload="metadata" className="size-full bg-black object-contain">
+                Your browser cannot play this video.
+              </video>
+            ) : (
+              <iframe
+                src={`https://www.youtube-nocookie.com/embed/${item.videoId}?autoplay=1&rel=0&modestbranding=1&playsinline=1`}
+                title={item.title}
+                allow="autoplay; encrypted-media; picture-in-picture; web-share"
+                allowFullScreen
+                className="size-full border-0"
+              />
+            )}
+          </div>
+        )}
         <p className="mt-3 line-clamp-2 text-[15px] leading-snug font-normal text-white">{item.title}</p>
       </div>
     </div>,

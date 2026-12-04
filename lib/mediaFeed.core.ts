@@ -17,6 +17,9 @@ export interface MediaItem {
   tabs: string[];
   url: string;
   videoId?: string;
+  /** a recording or a video uploaded in Admin → Media Feed (plays on this page) */
+  mediaUrl?: string;
+  mediaType?: "audio" | "video";
   title: string;
   summary?: string;
   sourceName?: string;
@@ -65,6 +68,8 @@ export function parseFeed(data: unknown): MediaFeed | null {
   const fix = (item: MediaItem): MediaItem => ({
     ...item,
     tabs: Array.isArray(item.tabs) ? item.tabs : [],
+    mediaUrl: typeof item.mediaUrl === "string" && /^https:\/\//i.test(item.mediaUrl) ? item.mediaUrl : undefined,
+    mediaType: item.mediaType === "audio" ? "audio" : "video",
     section: (MEDIA_SECTIONS as readonly string[]).includes(item.section) ? item.section : item.kind === "news" ? "digital" : "social",
   });
   const list = (v: unknown) => (Array.isArray(v) ? v.filter(isItem).map(fix) : []);
@@ -112,5 +117,8 @@ export function formatCount(n: number): string {
   return n.toLocaleString("en-IN");
 }
 
-/** Plays on this page (YouTube): the others open on their own site */
-export const playsHere = (item: MediaItem) => item.platform === "youtube" && !!item.videoId;
+/** Plays on this page (YouTube, or a file uploaded in the admin): the others open on their own site */
+export const playsHere = (item: MediaItem) => !!item.mediaUrl || (item.platform === "youtube" && !!item.videoId);
+
+/** An uploaded recording (radio / podcast): plays with an audio player */
+export const isAudio = (item: MediaItem) => !!item.mediaUrl && item.mediaType === "audio";

@@ -300,8 +300,8 @@ export default function AudioPodcasts({ initialFeed }: { initialFeed: MediaFeed 
                       featured,
                       "inline-flex items-center gap-2 rounded-lg bg-[#0d2d58] px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-[#081f3f] active:scale-[0.99] sm:text-[13.5px]",
                       <>
-                        <span>Listen on {outletOf(featured)}</span>
-                        <ExternalBoxIcon className="h-3.5 w-3.5" />
+                        <span>{playsHere(featured) ? "Play Episode" : `Listen on ${outletOf(featured)}`}</span>
+                        {!playsHere(featured) && <ExternalBoxIcon className="h-3.5 w-3.5" />}
                       </>,
                     )}
 

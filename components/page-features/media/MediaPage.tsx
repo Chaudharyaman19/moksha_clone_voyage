@@ -233,7 +233,6 @@ export default function MediaPage({ initialFeed }: { initialFeed: MediaFeed }) {
   const [socialKind, setSocialKind] = useState<"all" | "video" | "post">("all");
   const [socialPlatform, setSocialPlatform] = useState<string>("all");
   const [openFaqId, setOpenFaqId] = useState<string>(MEDIA_FAQS[0]?.id ?? "");
-  const [showAllVideos, setShowAllVideos] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const [archiveModal, setArchiveModal] = useState<ArchiveModalData | null>(null);
@@ -300,7 +299,7 @@ export default function MediaPage({ initialFeed }: { initialFeed: MediaFeed }) {
   ];
 
   const [mainFeatured, ...sideFeatured] = feed.featured;
-  const visibleVideos = showAllVideos ? sections.tv : sections.tv.slice(0, PREVIEW_COUNT);
+  const visibleVideos = sections.tv.slice(0, PREVIEW_COUNT);
   const radio = sections.radio[0];
   const podcast = sections.podcast[0];
 
