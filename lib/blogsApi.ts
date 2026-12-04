@@ -13,6 +13,13 @@ export interface ISeoOptions {
   ogDescription?: string;
   ogImage?: string;
   ogImageAlt?: string;
+  ogImageWidth?: number;
+  ogImageHeight?: number;
+  twitterCard?: "summary_large_image" | "summary";
+  twitterTitle?: string;
+  twitterDescription?: string;
+  twitterImage?: string;
+  twitterImageAlt?: string;
   schemaMarkup?: string;
   h1Tag?: string;
   breadcrumbName?: string;
