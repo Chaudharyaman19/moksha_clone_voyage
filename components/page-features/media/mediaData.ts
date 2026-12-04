@@ -43,7 +43,7 @@ export const MEDIA_IMAGES = {
   social8: "/media/social-8.webp",
   mediaDeskWoman: "/media/media-desk-woman.webp",
   faqTablet: "/media/faq-tablet-newspapers.webp",
-  enquiriesHero: "/media/enquiries-hero.webp",
+  enquiriesHero: "/media/enquiries-hero-4k.jpg",
   podcastBriefHero: "/media/podcast-brief-hero.webp",
   podcastEpRbi: "/media/podcast-ep-rbi.webp",
   podcastEpBharatgen: "/media/podcast-ep-bharatgen.webp",

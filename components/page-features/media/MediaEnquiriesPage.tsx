@@ -317,22 +317,22 @@ export default function MediaEnquiriesPage() {
           </div>
 
           <div className="relative mx-auto flex w-full max-w-7xl px-5 pb-8 pt-6 sm:px-8 lg:min-h-[480px] lg:items-center lg:py-12 xl:min-h-[520px]">
-            <div className="w-full max-w-[540px]">
-              <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#E6BE6C] sm:text-[13px]">
+            <div className="w-full max-w-[580px]">
+              <p className="text-[13px] font-bold uppercase tracking-[0.12em] text-[#E6BE6C] sm:text-[14.5px]">
                 MEDIA CENTRE
               </p>
-              <h1 className="mt-1.5 text-[32px] font-extrabold leading-[1.1] tracking-tight text-white sm:text-[40px]">
+              <h1 className="mt-2 text-[36px] font-extrabold leading-[1.08] tracking-tight text-white sm:text-[46px] lg:text-[50px]">
                 Press &amp; Media Enquiries
               </h1>
-              <p className="mt-2.5 max-w-[490px] text-[15px] leading-[1.45] text-white/90 sm:text-[16px]">
+              <p className="mt-3 max-w-[520px] text-[16px] leading-[1.45] text-white/90 sm:text-[18px]">
                 Interview requests, background information and media assets for Moksha Sewa.
               </p>
 
-              <div className="mt-5">
+              <div className="mt-6">
                 <button
                   type="button"
                   onClick={scrollToForm}
-                  className="inline-flex h-[42px] items-center justify-center gap-2 rounded-[6px] bg-[#F4C446] px-5 text-[14.5px] font-bold text-[#08244D] shadow-sm transition hover:brightness-105"
+                  className="inline-flex h-[46px] items-center justify-center gap-2 rounded-[6px] bg-[#F4C446] px-6 text-[16px] font-bold text-[#08244D] shadow-sm transition hover:brightness-105"
                 >
                   Make an Enquiry <ArrowRight className="h-4 w-4" />
                 </button>
