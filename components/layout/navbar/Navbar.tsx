@@ -279,14 +279,28 @@ export default function Navbar() {
   };
   // A link saved twice in the admin menu (e.g. two "Donate" entries) is drawn once, so the bar stays one row.
   const seenLinks = new Set<string>();
-  const navItems: NavItem[] = headerMenu
+  const menuNavItems: NavItem[] | null = headerMenu
     ? headerMenu.map(fromMenu).filter((item) => {
         const k = item.dropdown ? `menu:${item.name}` : `link:${item.path}`;
         if (seenLinks.has(k)) return false;
         seenLinks.add(k);
         return true;
       })
-    : defaultNavItems;
+    : null;
+
+  // Fallback: Media and Careers always belong in the header. If the admin Header menu is missing
+  // either one (anywhere, top level or dropdown), add the built-in link just before "Contact Us"
+  // (or at the end). Everything else still comes from the admin menu exactly as saved.
+  const withAlwaysOnLinks = (items: NavItem[]): NavItem[] => {
+    const hasPath = (path: string) => items.some((item) => item.path === path || item.dropdown?.some((child) => child.path === path));
+    const missing = defaultNavItems.filter((item) => (item.path === "/media" || item.path === "/careers") && !hasPath(item.path));
+    if (missing.length === 0) return items;
+    const contactIndex = items.findIndex((item) => item.path === "/contact");
+    const at = contactIndex === -1 ? items.length : contactIndex;
+    return [...items.slice(0, at), ...missing, ...items.slice(at)];
+  };
+
+  const navItems: NavItem[] = menuNavItems ? withAlwaysOnLinks(menuNavItems) : defaultNavItems;
 
   const allNavItems = navItems
     .map(item => {
