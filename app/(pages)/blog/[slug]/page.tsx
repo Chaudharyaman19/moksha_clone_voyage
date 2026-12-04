@@ -24,6 +24,17 @@ import {
 } from "react-icons/fi";
 
 export const dynamic = "force-dynamic";
+
+function absoluteUrl(path: string): string {
+  return path.startsWith("http") ? path : `https://mokshasewa.org${path.startsWith("/") ? "" : "/"}${path}`;
+}
+
+/** Cloudinary images are cropped to 1200×630 by toOgImage; other images use the size saved in the admin. */
+function ogImageSize(url: string, seo: BlogPost["seo"]): { width?: number; height?: number } {
+  if (url.includes("res.cloudinary.com") && url.includes("w_1200,h_630")) return { width: 1200, height: 630 };
+  if (seo?.ogImageWidth && seo?.ogImageHeight) return { width: seo.ogImageWidth, height: seo.ogImageHeight };
+  return {};
+}
 export const revalidate = 0;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
@@ -40,8 +51,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const canonicalUrl = blog.seo?.canonicalUrl || `https://mokshasewa.org/blog/${blog.slug}`;
   const ogImg = blog.seo?.ogImage || blog.bannerImage || blog.coverImage || "/assets/og/logo-moksha-seva-og.png";
   const desc = blog.seo?.metaDescription || blog.excerpt || (blog.content ? blog.content.replace(/<[^>]*>/g, "").substring(0, 160).trim() : "");
-  const fullOgImage = toOgImage(ogImg.startsWith("http") ? ogImg : `https://mokshasewa.org${ogImg.startsWith("/") ? "" : "/"}${ogImg}`);
+  const fullOgImage = toOgImage(absoluteUrl(ogImg));
   const ogImageAlt = blog.seo?.ogImageAlt || blog.bannerImageAlt || blog.coverImageAlt || finalTitle;
+  const ogSize = ogImageSize(fullOgImage, blog.seo);
+  const ogTitle = blog.seo?.ogTitle || finalTitle;
+  const ogDescription = blog.seo?.ogDescription || desc;
+  // Twitter / X: its own fields from the admin, each falling back to the Open Graph value.
+  const twitterImage = blog.seo?.twitterImage ? toOgImage(absoluteUrl(blog.seo.twitterImage)) : fullOgImage;
 
   return {
     title: { absolute: `${finalTitle} | Moksha Sewa` },
@@ -54,15 +70,14 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     openGraph: {
       type: "article",
       locale: "en_IN",
-      title: blog.seo?.ogTitle || finalTitle,
-      description: blog.seo?.ogDescription || desc,
+      title: ogTitle,
+      description: ogDescription,
       url: canonicalUrl,
       siteName: "Moksha Sewa",
       images: [
         {
           url: fullOgImage,
-          width: 1200,
-          height: 630,
+          ...ogSize,
           alt: ogImageAlt,
         },
       ],
@@ -73,10 +88,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       tags: blog.tags || [],
     },
     twitter: {
-      card: "summary_large_image",
-      title: blog.seo?.ogTitle || finalTitle,
-      description: blog.seo?.ogDescription || desc,
-      images: [fullOgImage],
+      card: blog.seo?.twitterCard === "summary" ? "summary" : "summary_large_image",
+      title: blog.seo?.twitterTitle || ogTitle,
+      description: blog.seo?.twitterDescription || ogDescription,
+      images: [{ url: twitterImage, alt: blog.seo?.twitterImageAlt || ogImageAlt }],
     },
     robots: {
       index: blog.seo?.robotsIndex !== false,
@@ -121,8 +136,8 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   const readTimeMinutes = Math.max(1, Math.ceil(wordCount / 180));
 
   const currentUrl = blog.seo?.canonicalUrl || `https://mokshasewa.org/blog/${blog.slug}`;
-  const ogImg = blog.seo?.ogImage || blog.coverImage || "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788165264/moksha-sewa/assets/og/logo-moksha-seva-og.png";
-  const fullOgImage = toOgImage(ogImg.startsWith("http") ? ogImg : `https://mokshasewa.org${ogImg.startsWith("/") ? "" : "/"}${ogImg}`);
+  const ogImg = blog.seo?.ogImage || blog.bannerImage || blog.coverImage || "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788165264/moksha-sewa/assets/og/logo-moksha-seva-og.png";
+  const fullOgImage = toOgImage(absoluteUrl(ogImg));
 
   // Complete Google-recommended BlogPosting schema
   const blogPostingJsonLd = {
@@ -263,7 +278,9 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           </div>
 
           {/* Title */}
-          <h1 className="font-bold text-2xl sm:text-3xl lg:text-[34px] leading-snug tracking-tight text-[#2C1810] max-w-4xl">
+          {/* The post title is the page's only real H1 and always the biggest heading:
+              28/34/40px vs at most 24/28px for an H1 written inside the post body. */}
+          <h1 className="font-bold text-[28px] sm:text-[34px] lg:text-[40px] leading-tight tracking-tight text-[#2C1810] max-w-4xl">
             {blog.title.replace(/\s*[\|–-]\s*Moksha Sewa\s*$/i, "").trim() || blog.title}
           </h1>
 
