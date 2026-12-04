@@ -94,7 +94,7 @@ export default function TvVideoCoveragePage({ initialFeed }: { initialFeed: Medi
                 </Link>
                 <p className="text-[12.5px] font-semibold uppercase tracking-[0.06em] text-[#eab33d] sm:text-[13.5px]">TV &amp; VIDEO COVERAGE</p>
                 <h1 className="mt-2 text-[30px] font-semibold leading-[1.15] tracking-tight text-white sm:text-[36px] lg:text-[41px]">Moksha Sewa in the Media</h1>
-                <p className="mt-2.5 text-[14.5px] leading-[1.45] text-white/90 sm:text-[15.5px]">
+                <p className="mt-2.5 text-[15.5px] font-medium leading-[1.5] !text-white sm:text-[17px]">
                   Television bulletins, online video reports and our own videos on free, dignified last rites for the needy and unclaimed.
                 </p>
                 {videos.length > 0 && (

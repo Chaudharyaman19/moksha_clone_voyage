@@ -315,21 +315,24 @@ const CHAT_BG = "/images/chatbot/sewa-mandir.svg";
 const LOUDER = /(?:tez|tej|zor|jor|ऊँच|ऊंच|तेज़?|ज़ोर|जोर)\s*(?:se|से|awaaz|आवाज़?)?\s*(?:bol|बोल)|(?:aawaz|awaaz|awaz|aavaz|आवाज़?|volume|वॉल्यूम)\s*(?:thod[ai]\s*|थोड़[ाी]\s*)?(?:badha|badhao|badhaiye|tez|tej|unchi|बढ़ा|बढ़ाओ|बढ़ाइए|बढ़ाइये|तेज़?|ऊँची|ऊंची|up)|(?:sunai|सुनाई)\s*(?:nahi|nahin|नहीं)\s*(?:de|दे)|(?:kam|कम|dheemi|धीमी)\s*(?:sunai|सुनाई)|\b(?:louder|speak\s+(?:up|loud(?:ly|er)?)|can'?t\s+hear|cannot\s+hear|volume\s+up|turn\s+(?:it\s+)?up)\b/i;
 const SOFTER = /(?:aawaz|awaaz|awaz|आवाज़?|volume|वॉल्यूम)\s*(?:thod[ai]\s*|थोड़[ाी]\s*)?(?:kam|कम|dheemi|धीमी|down)|\b(?:too\s+loud|speak\s+(?:softly|softer|quietly)|lower\s+(?:your\s+)?voice|volume\s+down|turn\s+(?:it\s+)?down)\b/i;
 
-// Her video call when the chat opens (public/callbot.mp4, with its own voice): she thanks them and asks their name
-const INTRO_VIDEO = "/Garima.mp4";
+/* Her video call when the chat opens, for a first-time visitor (public/name.mp4, with its own voice, 10 s): she greets
+   them, thanks them and asks their name */
+const INTRO_VIDEO = "/name.mp4";
 let introPlayed = false;
 // What she says in it, each word with the second she starts saying it: captions on the video, then in the chat
+// (her three sentences are heard at 2.5–3.7 s, 4.3–6.5 s and 7.0–8.6 s of the video)
 const INTRO_WORDS: [string, number][] = [
-  ["मुझसे", 1.2], ["बात", 1.68], ["करने", 2.0], ["के", 2.24], ["लिए", 2.48], ["धन्यवाद।", 2.72],
-  ["आपको", 4.08], ["किस", 4.48], ["नाम", 4.8], ["से", 5.04], ["संबोधित", 5.2], ["करूँ?", 5.76],
+  ["नमो", 2.4], ["गंगे", 2.67], ["नमस्कार।", 3.05],
+  ["मुझसे", 4.24], ["बात", 4.68], ["करने", 4.95], ["के", 5.3], ["लिए", 5.48], ["धन्यवाद।", 5.75],
+  ["आपको", 6.93], ["किस", 7.2], ["नाम", 7.4], ["से", 7.61], ["संबोधित", 7.74], ["करूँ?", 8.21],
 ];
 const INTRO_TEXT = INTRO_WORDS.map(([word]) => word).join(" ");
 // How long the video is (the call's clock stops there)
-const INTRO_SECONDS = 7;
-/* After asking their name she stays on the video call, held on this moment (smiling, eyes open, hands folded: the
-   video's last frames are a blink), and listens; she goes back into her avatar only once she has heard their name
-   (or they tap "आगे बढ़ें", or the call ends) */
-const INTRO_LISTEN_AT = 6.6;
+const INTRO_SECONDS = 10;
+/* After asking their name she stays on the video call, held on this moment (smiling, eyes open, hands folded), and
+   listens; she goes back into her avatar only once she has heard their name (or they tap "आगे बढ़ें", or the call
+   ends) */
+const INTRO_LISTEN_AT = 9.2;
 /** "0:07", "1:05" */
 const callClock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
 // Her words by sentence, for the captions on the video (each sentence while she says it)
@@ -343,7 +346,7 @@ const INTRO_LINES = INTRO_WORDS.reduce<{ word: string; at: number; i: number }[]
    finished, goes back into it: a circle around her face that closes onto the avatar, her face landing in it. */
 const INTRO_SIZE = { w: 1080, h: 1920 };
 const INTRO_FOCUS_Y = 0.2; // object-position: her face stays in view when the window is shorter than the video
-const INTRO_FACE = { x: 0.54, y: 0.235, w: 0.33 }; // her face in the video, as parts of its width / height
+const INTRO_FACE = { x: 0.52, y: 0.21, w: 0.33 }; // her face in the video (name.mp4), as parts of its width / height
 
 /** Where her avatar is in the chat window, and where (and how big) her face is in the video filling it */
 const introGeometry = (box: HTMLElement, avatar: HTMLElement) => {
@@ -427,6 +430,8 @@ const NAME_KEY = "mv_chat_name";
 const SALUTATION_KEY = "mv_chat_salutation"; // how the visitor confirmed they like to be addressed ("Vijay" → "Vijay ji")
 const MUTED_KEY = "mv_chat_muted";
 const BLOCK_KEY = "mv_chat_block";
+// This browser, for admin → Chat Visitors: people on one Wi-Fi share an IP, so each browser is its own visitor there
+const BROWSER_KEY = "mv_chat_browser";
 const STRIKES_TO_BLOCK = 4; // abusive messages before the chat blocks itself (three warnings first: Garima's manual)
 const BLOCK_MS = 24 * 60 * 60 * 1000;
 const MAX_NAME_ASKS = 3; // after this many tries the chat carries on without a name
@@ -487,6 +492,17 @@ const store = (key: string, value: string) => {
 
 const newSessionId = () =>
   typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `mv-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+
+// The id kept in this browser (made once), sent with every chat request (X-Chat-Browser)
+const browserId = () => {
+  let id = stored(BROWSER_KEY);
+  if (!id) {
+    id = newSessionId();
+    store(BROWSER_KEY, id);
+  }
+  return id;
+};
+const chatFetch = (url: string, init: RequestInit = {}) => fetch(url, { ...init, headers: { ...((init.headers as Record<string, string>) || {}), "X-Chat-Browser": browserId() } });
 
 const readBlock = (): { strikes: number; until: number } => {
   try {
@@ -975,7 +991,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
   useEffect(() => {
     if (!API) return;
     const controller = new AbortController();
-    fetch(`${API}/chat/config`, { signal: controller.signal })
+    chatFetch(`${API}/chat/config`, { signal: controller.signal })
       .then((res) => (res.ok ? res.json() : null))
       .then((body) => {
         const data = body?.data as ChatConfig | undefined;
@@ -1134,7 +1150,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
       const abort = new AbortController();
       s.abort = abort;
       try {
-        const res = await fetch(`${API}/chat/speak`, {
+        const res = await chatFetch(`${API}/chat/speak`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ text: text.slice(0, 1500) }),
@@ -1214,7 +1230,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
       try {
         const form = new FormData();
         form.append("audio", blob, `speech.${/mp4/.test(blob.type) ? "m4a" : /ogg/.test(blob.type) ? "ogg" : "webm"}`);
-        const res = await fetch(`${API}/chat/transcribe`, { method: "POST", body: form });
+        const res = await chatFetch(`${API}/chat/transcribe`, { method: "POST", body: form });
         const body = await res.json().catch(() => null);
         const said = String(body?.data?.text || "").trim();
         setMic("idle");
@@ -1264,7 +1280,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
       // Shown at once; the server's version (misheard words put right) replaces it
       show(text);
     }
-    void fetch(`${API}/chat/call/turn`, {
+    void chatFetch(`${API}/chat/call/turn`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ sessionId: sessionIdRef.current, role, text }),
@@ -1346,7 +1362,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
         } catch {
           // no arguments
         }
-        const res = await fetch(`${API}/chat/call/tool`, {
+        const res = await chatFetch(`${API}/chat/call/tool`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ sessionId: sessionIdRef.current, name: tool.name, args }),
@@ -1591,7 +1607,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
       void (async () => {
         let placed: { ok?: boolean; callId?: string; last4?: string } | null = null;
         try {
-          const res = await fetch(`${API}/chat/call-me`, {
+          const res = await chatFetch(`${API}/chat/call-me`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ sessionId: sessionIdRef.current, ready: true }),
@@ -1650,7 +1666,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
     // Bubbles still waiting for words go; the rest stay as they are
     setMessages((prev) => prev.filter((m) => !(m.key && m.live && !m.text && !m.pending)).map((m) => (m.key && m.live && !m.pending ? { ...m, live: false } : m)));
     if (API) {
-      void fetch(`${API}/chat/call/end`, {
+      void chatFetch(`${API}/chat/call/end`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ sessionId: sessionIdRef.current }),
@@ -1731,7 +1747,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
     type Opened = { engine?: string; token?: string; sdp?: string; sessionId: string; maxSeconds: number; name: string; greeting?: string };
     // Asks the backend to open (or ready) the call; what it says about the visitor is kept for the greeting
     const ask = async (request: object): Promise<Opened> => {
-      const res = await fetch(`${API}/chat/call`, {
+      const res = await chatFetch(`${API}/chat/call`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...request, sessionId: sessionIdRef.current, pageUrl: window.location.pathname, noise: noiseOn }),
@@ -1784,7 +1800,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
       // Closed (or ended) while it was connecting: hang up straight away, nothing is heard or said
       if (gen !== callGenRef.current || !aliveRef.current || !activeRef.current) {
         call.stop();
-        void fetch(`${API}/chat/call/end`, {
+        void chatFetch(`${API}/chat/call/end`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ sessionId: sessionIdRef.current }),
@@ -1899,7 +1915,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
     if (teamChecking.current || document.hidden || !sessionIdRef.current || !API) return;
     teamChecking.current = true;
     try {
-      const res = await fetch(`${API}/chat/updates?session=${encodeURIComponent(sessionIdRef.current)}&since=${teamSinceRef.current}`, { cache: "no-store" });
+      const res = await chatFetch(`${API}/chat/updates?session=${encodeURIComponent(sessionIdRef.current)}&since=${teamSinceRef.current}`, { cache: "no-store" });
       const data = res.ok ? ((await res.json())?.data as TeamUpdates | undefined) : undefined;
       if (!data || !aliveRef.current) return;
       /* The team deleted or emptied this chat (admin → Chat Visitors): what is gone isn't shown any more. A new
@@ -2062,7 +2078,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
   // Scripted parts of the chat (quick buttons) are saved with it too, so the team sees the whole conversation
   const track = (lines: Array<{ role: "user" | "assistant"; content: string }>) => {
     if (!API || !sessionIdRef.current) return;
-    void fetch(`${API}/chat/track`, {
+    void chatFetch(`${API}/chat/track`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ sessionId: sessionIdRef.current, pageUrl: window.location.pathname, messages: lines.map((l) => ({ ...l, content: l.content.slice(0, 2000) })) }),
@@ -2107,7 +2123,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
   // POST /chat/start: saves the name (and how to address them) on the chat. The same name from the same place
   // carries on an earlier chat for the team; its messages come back only in the same browser.
   const startByName = async (name: string, salutation = "") => {
-    const res = await fetch(`${API}/chat/start`, {
+    const res = await chatFetch(`${API}/chat/start`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ sessionId: sessionIdRef.current, name, salutation, pageUrl: window.location.pathname }),
@@ -2144,7 +2160,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
 
   /** POST /chat/resume: this browser's conversation as it was left, and the name given in it (read only) */
   const resumeSession = async () => {
-    const res = await fetch(`${API}/chat/resume`, {
+    const res = await chatFetch(`${API}/chat/resume`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ sessionId: sessionIdRef.current }),
@@ -2268,7 +2284,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
     };
     try {
       if (!API) throw new Error("No API");
-      const res = await fetch(`${API}/chat`, {
+      const res = await chatFetch(`${API}/chat`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ sessionId: sessionIdRef.current, message: question, pageUrl: window.location.pathname }),
@@ -2758,7 +2774,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
     let forMs: number | null = BLOCK_MS;
     if (API) {
       try {
-        const res = await fetch(`${API}/chat/abuse`, {
+        const res = await chatFetch(`${API}/chat/abuse`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ sessionId: sessionIdRef.current, message: text }),
@@ -2775,7 +2791,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
   const strike = async () => {
     if (API) {
       try {
-        const res = await fetch(`${API}/chat/abuse`, {
+        const res = await chatFetch(`${API}/chat/abuse`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ sessionId: sessionIdRef.current }),
