@@ -58,6 +58,7 @@ import {
 } from "../candidateView";
 import PhoneVerifyModal from "../../PhoneVerifyModal";
 import { EditProfileModal } from "../EditProfileModal";
+import { careersFetch } from "@/lib/careersKey";
 
 const heroBg = "/newcarrierimage/apply-hero-exact.png";
 const personImage = "/newcarrierimage/candidate-eligible-man.png";
@@ -232,7 +233,7 @@ export default function ResultPageContent() {
 
     const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/v1";
     if (candidate.candidateId) {
-      void fetch(`${apiBase}/careers/candidates/${candidate.candidateId}`, {
+      void careersFetch(`${apiBase}/careers/candidates/${candidate.candidateId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ verifiedPhone: primary, phone: primary, phones }),
