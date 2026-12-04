@@ -140,7 +140,12 @@ const BUSINESS_MEDIA_REPORTS: BusinessMediaReport[] = [
   },
 ];
 
-export default function BusinessMediaPage() {
+export default function BusinessMediaPage({
+  initialFeed: _initialFeed,
+}: {
+  initialFeed?: unknown;
+} = {}) {
+  void _initialFeed;
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedLanguage, setSelectedLanguage] = useState<string>("All languages");
   const [copiedId, setCopiedId] = useState<string | null>(null);
