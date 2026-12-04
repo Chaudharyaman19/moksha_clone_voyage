@@ -98,6 +98,13 @@
 .vb-stage:focus-visible{outline:3px solid rgba(224,181,79,.85);outline-offset:2px;border-radius:18px}
 .vb-video{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 100%;
         -webkit-mask-image:linear-gradient(#000 84%,transparent 100%);mask-image:linear-gradient(#000 84%,transparent 100%)}
+/* Garima's videos are framed from further away than Moksha Voyage's (her whole figure, so in the same box she looked
+   smaller, 4 Dec 2026): she is drawn 1.3× larger — her head kept where Voyage's is, at the top — and what falls outside
+   the box is cut, as Voyage's arms are. The see-through video's fade at the bottom moves to the box, so it stays there */
+.vb-stage{overflow:hidden}
+.vb-video{scale:1.3;transform-origin:50% 1.15%}
+.vb-bot:not(.vb-card) .vb-stage{-webkit-mask-image:linear-gradient(#000 84%,transparent 100%);mask-image:linear-gradient(#000 84%,transparent 100%)}
+.vb-bot:not(.vb-card) .vb-video{-webkit-mask-image:none;mask-image:none}
 /* Safari: in a small card (no see-through video there) */
 .vb-card{--vb-w:126px}
 .vb-card .vb-stage{border-radius:18px;overflow:hidden;background:#fbf5ea;box-shadow:0 10px 24px -8px rgba(44,24,16,.35),0 0 0 2px #F4C46A}
