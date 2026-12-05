@@ -39,6 +39,13 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   // Without this, dev mode loads whole icon packs (react-icons/pi alone is ~1.3 MB) and bloats TBT.
   experimental: {
+    // In-browser page cache: a page opened (or prefetched by components/common/IntentPrefetch) in the last 30 s opens
+    // instantly on Back or a second click; prefetched pages are kept for 60 s instead of the default 5 minutes, so an
+    // admin change still shows within a minute while browsing. A reload always fetches fresh.
+    staleTimes: {
+      dynamic: 30,
+      static: 60,
+    },
     optimizePackageImports: [
       "react-icons/bi",
       "react-icons/bs",
@@ -59,6 +66,13 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
+      // Every other image / media file in public/ (footer, homelogo, media, …) was sent with max-age=0, so the browser
+      // re-checked each one on every page. A day in the browser cache, then refreshed in the background. (The folders
+      // below keep their year-long cache: the later rule wins.)
+      {
+        source: "/:path*.:ext(png|jpe?g|webp|avif|gif|svg|ico|mp4|webm|mp3)",
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
+      },
       {
         source: "/(assets|hero-images|images|gallary|newcarrierimage|separated-assets|woodrituals)/:path*",
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],

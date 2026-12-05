@@ -5,6 +5,7 @@ import { isOptimizableSrc } from "@/lib/imageSrc";
 import { CSRIcon, type CSRIconName } from "./CSRIcons";
 import { imageOrFallback, itemOrFallback, textOrFallback, useWebsiteSection } from "@/components/website/WebsiteContentContext";
 
+import { cldBg } from "@/lib/cloudinary";
 const defaultPillars = [
   { icon: "Institution", title: "Governance", text: "Upholding transparent systems,\nethical practices and strong\ninstitutional governance." },
   { icon: "People", title: "Social Service", text: "Working for community welfare\nand creating inclusive, compassionate\nand meaningful social impact." },
@@ -28,7 +29,7 @@ export default function InstitutionalResponsibility() {
       <div className="relative mx-auto max-w-7xl overflow-hidden">
         <div
           className="pointer-events-none absolute inset-0 h-[340px] bg-cover bg-center"
-          style={{ backgroundImage: `url('${bgImage}')` }}
+          style={{ backgroundImage: `url('${cldBg(bgImage)}')` }}
         />
         <div
           className="pointer-events-none absolute left-[28%] top-0 z-[1] hidden h-[340px] w-[47%] lg:block"

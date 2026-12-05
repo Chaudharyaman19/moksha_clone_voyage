@@ -455,7 +455,7 @@ export default function FooterNew() {
 
             <div className="flex w-full shrink-0 flex-wrap items-center justify-center gap-3 sm:w-auto sm:flex-nowrap sm:justify-end">
               {pathname !== "/request-help" && (
-                <Link
+                <Link prefetch={false}
                   href={f.get("band.btn1.href") || websiteSection?.secondaryButtonHref || "/request-help"}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -476,7 +476,7 @@ export default function FooterNew() {
               )}
 
               {pathname !== "/donation" && (
-                <Link
+                <Link prefetch={false}
                   href={f.get("band.btn2.href") || websiteSection?.buttonHref || "/donation"}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -504,7 +504,7 @@ export default function FooterNew() {
               )}
 
               {!pathname?.startsWith("/volunteer") && (
-                <Link
+                <Link prefetch={false}
                   href={f.get("band.btn3.href") || websiteSection?.tertiaryButtonHref || "/volunteer/register"}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -610,7 +610,7 @@ export default function FooterNew() {
                 <ul className="space-y-[2px]">
                   {managedQuickLinks.map((item) => (
                     <li key={item.label}>
-                      <Link
+                      <Link prefetch={false}
                         href={item.href}
                         target="_blank"
                         rel="noopener noreferrer"
@@ -631,7 +631,7 @@ export default function FooterNew() {
                     const iconImg = (item as any).iconImg || services[idx]?.iconImg;
                     return (
                       <li key={item.label} className="py-0">
-                        <Link
+                        <Link prefetch={false}
                           href={item.href}
                           target="_blank"
                           rel="noopener noreferrer"
@@ -663,7 +663,7 @@ export default function FooterNew() {
                     const iconImg = (item as any).iconImg || initiatives[idx]?.iconImg;
                     return (
                       <li key={item.label} className="py-0">
-                        <Link
+                        <Link prefetch={false}
                           href={item.href}
                           target="_blank"
                           rel="noopener noreferrer"
@@ -866,7 +866,7 @@ export default function FooterNew() {
 
               {/* Right: Policy Links + Designed & Developed by */}
               <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-[11.5px] text-white/90">
-                <Link
+                <Link prefetch={false}
                   href={legalFromFields[0].href}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -876,7 +876,7 @@ export default function FooterNew() {
                 </Link>
                 <span className="h-3.5 w-px bg-white/20" />
 
-                <Link
+                <Link prefetch={false}
                   href={legalFromFields[1].href}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -886,7 +886,7 @@ export default function FooterNew() {
                 </Link>
                 <span className="h-3.5 w-px bg-white/20" />
 
-                <Link
+                <Link prefetch={false}
                   href={legalFromFields[2].href}
                   target="_blank"
                   rel="noopener noreferrer"

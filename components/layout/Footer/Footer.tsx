@@ -148,7 +148,7 @@ export default function Footer() {
       <div
         className="pointer-events-none absolute inset-0 bg-cover bg-left-bottom bg-no-repeat opacity-95"
         style={{
-          backgroundImage: "url('https://res.cloudinary.com/dr8mld4i0/image/upload/v1788165243/moksha-sewa/assets/moksha-footer-ghat-bg.webp')",
+          backgroundImage: "url('https://res.cloudinary.com/dr8mld4i0/image/upload/f_auto,q_auto,w_1920/v1788165243/moksha-sewa/assets/moksha-footer-ghat-bg.webp')",
         }}
       />
 
@@ -189,7 +189,7 @@ export default function Footer() {
               {description}
             </p>
 
-            <Link
+            <Link prefetch={false}
               href="/donation"
               className="donate-nav-sparkle relative mt-3 inline-flex h-[42px] min-w-[154px] items-center justify-center gap-2 overflow-hidden rounded-full border border-[#F4C46A] bg-gradient-to-r from-[#B76B16] via-[#E5A93E] to-[#B76B16] px-5 text-[14px] font-semibold text-white shadow-[0_0_18px_rgba(229,169,62,0.45)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_0_26px_rgba(229,169,62,0.72)]"
             >
@@ -207,7 +207,7 @@ export default function Footer() {
             <ul className="mt-1 space-y-0.5">
               {(dynamicQuickLinks || quickLinks).map((item) => (
                 <li key={item.label}>
-                  <Link
+                  <Link prefetch={false}
                     href={item.href}
                     className="footer-link-glow group inline-flex items-center gap-2 rounded-md px-1 py-0 text-[13px] font-medium text-white/90 transition hover:text-[#E8A32E]"
                   >
@@ -224,7 +224,7 @@ export default function Footer() {
             <ul className="mt-1 space-y-0.5">
               {services.map((item) => (
                 <li key={item.label}>
-                  <Link
+                  <Link prefetch={false}
                     href={item.href}
                     className="footer-link-glow group inline-flex items-center gap-2 rounded-md px-1 py-0 text-[13px] font-medium text-white/90 transition hover:text-[#E8A32E]"
                   >
@@ -353,15 +353,15 @@ export default function Footer() {
             <div className="flex flex-col items-center gap-3 text-center text-[12px] font-medium text-white/88 sm:flex-row sm:gap-6">
               <p className="whitespace-pre-line">© {new Date().getFullYear()} Moksha Sewa – Dignified Last Rites & Support | A Initiative of Namo Gange Trust | All Rights Reserved.</p>
               <span className="hidden h-4 w-px bg-white/55 sm:block" />
-              <Link href="/sitemap.xml" className="footer-link-glow rounded-md px-1.5 py-0.5 transition hover:text-[#E8A32E]">
+              <Link prefetch={false} href="/sitemap.xml" className="footer-link-glow rounded-md px-1.5 py-0.5 transition hover:text-[#E8A32E]">
                 Sitemap
               </Link>
               <span className="hidden h-4 w-px bg-white/55 sm:block" />
-              <Link href="/privacy-policy" className="footer-link-glow rounded-md px-1.5 py-0.5 transition hover:text-[#E8A32E]">
+              <Link prefetch={false} href="/privacy-policy" className="footer-link-glow rounded-md px-1.5 py-0.5 transition hover:text-[#E8A32E]">
                 Privacy Policy
               </Link>
               <span className="hidden h-4 w-px bg-white/55 sm:block" />
-              <Link href="/terms" className="footer-link-glow rounded-md px-1.5 py-0.5 transition hover:text-[#E8A32E]">
+              <Link prefetch={false} href="/terms" className="footer-link-glow rounded-md px-1.5 py-0.5 transition hover:text-[#E8A32E]">
                 Terms & Conditions
               </Link>
             </div>

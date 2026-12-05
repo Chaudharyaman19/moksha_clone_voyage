@@ -83,6 +83,7 @@ import { getHeaderMenu, getMergedWebsiteSections, getWebsiteSettings } from "@/l
 import { GlobalWebsiteProvider } from "@/components/website/WebsiteContentContext";
 import { GLOBAL_SECTION_KEYS } from "@/lib/globalSections";
 import SmoothScrolling from "@/components/common/SmoothScrolling";
+import IntentPrefetch from "@/components/common/IntentPrefetch";
 import Script from "next/script";
 import { GlobalAudioProvider } from "@/contexts/GlobalAudioContext";
 
@@ -203,6 +204,7 @@ gtag('config', '${ga4MeasurementId}', { send_page_view: true });`,
         />
         <StoreProvider>
           <SiteAnalyticsTracker />
+          <IntentPrefetch />
           <GlobalAudioProvider audioUrl={configuredAudioUrl}>
             <GlobalWebsiteProvider value={{ sections: globalSections, headerMenu }}>
               <DynamicCanonical />

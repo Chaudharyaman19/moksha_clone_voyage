@@ -1,5 +1,6 @@
 import React from "react";
 import { FaArrowRight, FaHandshake, FaLeaf } from "@/lib/icons/fa";
+import LazyVideo from "@/components/media/LazyVideo";
 
 export default function AboutNamoGange() {
   return (
@@ -23,7 +24,7 @@ export default function AboutNamoGange() {
             <div className="absolute -inset-2 rounded-2xl border border-[#8B6A3E]/20 translate-x-4 translate-y-4" />
 
             <div className="relative w-full aspect-[4/3] rounded-2xl overflow-hidden shadow-[0_20px_50px_rgba(44,24,16,0.15)] border border-[#D9B681]/40 bg-[#1a0f09] z-10">
-              <video
+              <LazyVideo
                 src="/assets/videos/namoGange.mp4"
                 autoPlay
                 loop

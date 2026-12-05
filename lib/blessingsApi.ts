@@ -44,7 +44,28 @@ const isBlessing = (value: unknown): value is Blessing =>
   typeof (value as Blessing).leaderName === "string" &&
   typeof (value as Blessing).blessingMessage === "string";
 
+// Same short memory cache as the site settings (lib/websiteSettingsApi.ts): the home page no longer waits for this
+// API call on every visit, and admin changes still show within about 10 seconds.
+const BLESSINGS_TTL_MS = process.env.NODE_ENV === "production" ? 10_000 : 0;
+let blessingsCache: { data: PublishedBlessings | null; expires: number } | null = null;
+let blessingsInFlight: Promise<PublishedBlessings | null> | null = null;
+
 export async function getPublishedBlessings(): Promise<PublishedBlessings | null> {
+  if (blessingsCache && blessingsCache.expires > Date.now()) return blessingsCache.data;
+  if (blessingsInFlight) return blessingsInFlight;
+  blessingsInFlight = fetchPublishedBlessings()
+    .then((data) => {
+      // A failed call keeps the last good list instead of emptying the section
+      if (data || !blessingsCache) blessingsCache = { data, expires: Date.now() + BLESSINGS_TTL_MS };
+      return data ?? blessingsCache.data;
+    })
+    .finally(() => {
+      blessingsInFlight = null;
+    });
+  return blessingsInFlight;
+}
+
+async function fetchPublishedBlessings(): Promise<PublishedBlessings | null> {
   try {
     const response = await fetch(`${API_BASE_URL}/blessings`, {
       cache: "no-store",

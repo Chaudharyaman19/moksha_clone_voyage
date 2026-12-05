@@ -26,7 +26,7 @@ export default function OrganisationBehindMission() {
       <div
         className="pointer-events-none absolute right-0 top-0 hidden h-[62%] w-[48%] bg-no-repeat opacity-65 sm:block"
         style={{
-          backgroundImage: "url('https://res.cloudinary.com/dr8mld4i0/image/upload/v1788165471/moksha-sewa/assets/unclaimed-body/institution-background.png')",
+          backgroundImage: "url('https://res.cloudinary.com/dr8mld4i0/image/upload/f_auto,q_auto,w_1920/v1788165471/moksha-sewa/assets/unclaimed-body/institution-background.png')",
           backgroundSize: "100% 100%",
         }}
       />

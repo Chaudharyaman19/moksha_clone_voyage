@@ -3,6 +3,7 @@
 import { CSRIcon, type CSRIconName } from "./CSRIcons";
 import { imageOrFallback, itemOrFallback, textOrFallback, useWebsiteSection } from "@/components/website/WebsiteContentContext";
 
+import { cldBg } from "@/lib/cloudinary";
 const defaultProcesses = [
   { icon: "DocumentSearch", title: "Due Diligence", text: "Applicable organisational\nand project documentation\nis reviewed." },
   { icon: "Target", title: "Defined Scope", text: "Objectives, responsibilities,\nbudgets and deliverables\nare mutually defined." },
@@ -28,7 +29,7 @@ export default function ComplianceAccountability() {
         <div
           className="pointer-events-none absolute right-0 top-0 hidden h-[455px] w-[58%] bg-no-repeat lg:block"
           style={{
-            backgroundImage: `url('${bgImage}')`,
+            backgroundImage: `url('${cldBg(bgImage)}')`,
             backgroundSize: "cover",
             backgroundPosition: "center",
           }}

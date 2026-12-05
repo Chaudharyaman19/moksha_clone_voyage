@@ -6,6 +6,7 @@ import dynamic from "next/dynamic";
 import { chatFont } from "./chatFont";
 import type { OpenMode } from "./Chatbot";
 import { startAvatar, type RealAvatar } from "./saumyaRealAvatar";
+import { cldBg } from "@/lib/cloudinary";
 import "./SaumyaAvatar.css";
 
 // The chat window and everything behind it: only needed once the page is idle, or Garima is clicked
@@ -128,15 +129,22 @@ function VideoBot({
     intro(active);
   }, [hidden, failed, phase]);
 
-  // Her video: asked for once the page is idle
+  // Her video: asked for once the page has loaded and is idle, so it never takes the bandwidth of the page's own images
   useEffect(() => {
     const start = () => {
       setCard(!seeThroughVideo());
       setLoad(true);
     };
-    const idle = "requestIdleCallback" in window ? window.requestIdleCallback(start, { timeout: 2500 }) : 0;
-    const timer = idle ? undefined : setTimeout(start, 1200);
+    let idle = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const whenIdle = () => {
+      if ("requestIdleCallback" in window) idle = window.requestIdleCallback(start, { timeout: 2500 });
+      else timer = setTimeout(start, 1200);
+    };
+    if (document.readyState === "complete") whenIdle();
+    else window.addEventListener("load", whenIdle, { once: true });
     return () => {
+      window.removeEventListener("load", whenIdle);
       if (idle) window.cancelIdleCallback(idle);
       clearTimeout(timer);
     };
@@ -270,7 +278,7 @@ function VideoBot({
           <video
             ref={videoRef}
             className="vb-video"
-            poster={POSTER}
+            poster={cldBg(POSTER, 1280)}
             playsInline
             muted
             preload="auto"

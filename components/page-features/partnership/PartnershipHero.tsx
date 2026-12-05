@@ -3,6 +3,7 @@
 import { PartnershipIcon, type PartnershipIconName } from "./PartnershipIcons";
 import { imageOrFallback, itemOrFallback, textOrFallback, useWebsiteSection } from "@/components/website/WebsiteContentContext";
 
+import { cldBg } from "@/lib/cloudinary";
 const defaultBenefits = [
   { icon: "People", title: "Shared Purpose", text: "Working together for a common mission." },
   { icon: "ShieldCheck", title: "Defined Roles", text: "Clear understanding of responsibilities." },
@@ -27,7 +28,7 @@ export default function PartnershipHero() {
       <div
         className="pointer-events-none absolute inset-y-0 right-0 hidden w-[58%] bg-no-repeat lg:block"
         style={{
-          backgroundImage: `url('${bgImage}')`,
+          backgroundImage: `url('${cldBg(bgImage)}')`,
           backgroundSize: "auto 100%",
           backgroundPosition: "right center",
         }}

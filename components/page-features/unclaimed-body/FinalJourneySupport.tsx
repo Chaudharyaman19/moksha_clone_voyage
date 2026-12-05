@@ -3,6 +3,7 @@
 import { UBSIcon, UBSIconName } from "./UnclaimedBodyIcons";
 import { textOrFallback, useWebsiteSection } from "@/components/website/WebsiteContentContext";
 
+import { cldBg } from "@/lib/cloudinary";
 const defaultServices = [
   ["01", "Ambulance", "Final-Journey\nTransport", "Appropriate transport coordination where required and permitted."],
   ["02", "Fire", "Cremation &\nLast-Rites Coordination", "Support with eligible final-journey arrangements."],
@@ -21,7 +22,7 @@ export default function FinalJourneySupport() {
       <div
         className="pointer-events-none absolute right-0 top-0 h-full w-[44%] bg-no-repeat opacity-45"
         style={{
-          backgroundImage: `url('${section?.image || 'https://res.cloudinary.com/dr8mld4i0/image/upload/v1788165470/moksha-sewa/assets/unclaimed-body/ghat-background.png'}')`,
+          backgroundImage: `url('${cldBg(section?.image || 'https://res.cloudinary.com/dr8mld4i0/image/upload/v1788165470/moksha-sewa/assets/unclaimed-body/ghat-background.png')}')`,
           backgroundSize: "100% 100%",
           backgroundPosition: "right center",
         }}

@@ -7,6 +7,7 @@ import Navbar from "@/components/layout/navbar/Navbar";
 import Footer from "@/components/layout/Footer/FooterNew";
 import { textOrFallback, imageOrFallback, useWebsiteSection } from "@/components/website/WebsiteContentContext";
 
+import { cldBg } from "@/lib/cloudinary";
 type IconName =
   | "drop"
   | "phone"
@@ -211,7 +212,7 @@ function HeroSection() {
       <div
         aria-hidden="true"
         className="absolute inset-y-0 left-[40%] right-0 bg-[length:100%_100%] bg-right-center bg-no-repeat max-[820px]:inset-x-0 max-[820px]:top-0 max-[820px]:h-[310px]"
-        style={{ backgroundImage: `url('${image}')` }}
+        style={{ backgroundImage: `url('${cldBg(image)}')` }}
       />
 
       <div
@@ -501,7 +502,7 @@ function DonationSection() {
         <div
           aria-hidden="true"
           className="absolute inset-y-0 right-0 w-[58%] bg-[length:100%_100%] bg-center bg-no-repeat max-[820px]:inset-x-0 max-[820px]:bottom-0 max-[820px]:top-auto max-[820px]:h-[170px] max-[820px]:w-full"
-          style={{ backgroundImage: `url('${image}')` }}
+          style={{ backgroundImage: `url('${cldBg(image)}')` }}
         />
 
         {/* SMOOTH CENTER BLEND - NO VERTICAL LINE */}
