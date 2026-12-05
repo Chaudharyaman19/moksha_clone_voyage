@@ -6,6 +6,8 @@ import { useLenis } from "lenis/react";
 import { FeedThumb, languageOf, languagesOf, outletOf } from "@/components/page-features/media/feedItem";
 import { useMediaFeed } from "@/lib/mediaFeed";
 import { formatDate, type MediaFeed, type MediaItem } from "@/lib/mediaFeed.core";
+import { LikeButton } from "@/components/page-features/media-social/LikeButton";
+import { trackShare } from "@/lib/mediaEngage";
 
 // /moksha-in-the-newspapers: the Newspaper reports approved in Admin → Media Feed (an outlet on its Newspapers list,
 // or one an admin put in Newspapers). Each card opens the report on the paper's site.
@@ -45,6 +47,7 @@ export default function NewspaperCoverage({ initialFeed }: { initialFeed: MediaF
     const url = item.url;
     try {
       await navigator.clipboard.writeText(url);
+      trackShare(item.id, "copy");
       setCopiedId(item.id);
       setTimeout(() => setCopiedId((curr) => (curr === item.id ? null : curr)), 2000);
     } catch {
@@ -55,6 +58,7 @@ export default function NewspaperCoverage({ initialFeed }: { initialFeed: MediaF
   const handleWhatsAppShare = (item: MediaItem) => {
     const text = `${item.title} — ${outletOf(item)} (${formatDate(item.publishedAt)})\n${item.url}`;
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
+    trackShare(item.id, "whatsapp");
   };
 
   return (
@@ -193,6 +197,10 @@ export default function NewspaperCoverage({ initialFeed }: { initialFeed: MediaF
                     </a>
 
                     <div className="pt-2 border-t border-[#F0F2F5] flex items-center gap-2.5 text-[11px] text-[#374151]">
+                      <LikeButton item={item} className="text-[11px] text-[#374151]" />
+
+                      <span className="text-[#D1D5DB]">|</span>
+
                       <button
                         type="button"
                         onClick={() => handleWhatsAppShare(item)}

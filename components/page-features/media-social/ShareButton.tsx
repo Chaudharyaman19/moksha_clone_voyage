@@ -1,17 +1,19 @@
 "use client";
 
 import { useState } from "react";
+import { trackShare } from "@/lib/mediaEngage";
 import { ShareIcon } from "./icons";
 
 // The phone's share sheet where there is one; otherwise the link is copied and "Link copied" shows for a moment.
 
-export function ShareButton({ url, title, label, copiedText, className = "" }: { url: string; title: string; label: string; copiedText: string; className?: string }) {
+export function ShareButton({ url, title, label, copiedText, className = "", itemId }: { url: string; title: string; label: string; copiedText: string; className?: string; itemId?: string }) {
   const [copied, setCopied] = useState(false);
 
   async function share() {
     if (typeof navigator.share === "function") {
       try {
         await navigator.share({ title, url });
+        if (itemId) trackShare(itemId, "native");
         return;
       } catch (error) {
         // closed by the visitor: nothing else to do
@@ -20,6 +22,7 @@ export function ShareButton({ url, title, label, copiedText, className = "" }: {
     }
     try {
       await navigator.clipboard.writeText(url);
+      if (itemId) trackShare(itemId, "copy");
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
     } catch {

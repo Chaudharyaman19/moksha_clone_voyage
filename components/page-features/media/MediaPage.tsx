@@ -33,6 +33,7 @@ import { VideoModal } from "@/components/page-features/media-social/VideoModal";
 import { useMediaFeed } from "@/lib/mediaFeed";
 import { formatCount, formatDate, formatDuration, playsHere, type MediaFeed, type MediaItem } from "@/lib/mediaFeed.core";
 import { MEDIA_FAQS, MEDIA_IMAGES } from "./mediaData";
+import { trackShare } from "@/lib/mediaEngage";
 
 // /media. Every report, video, post and count below comes from Admin → Media Feed (only what an admin approved):
 // read when the page is served, then again in the browser. A section with nothing approved yet stays hidden.
@@ -308,9 +309,11 @@ export default function MediaPage({ initialFeed }: { initialFeed: MediaFeed }) {
     try {
       if (navigator.share) {
         await navigator.share({ title, url: shareUrl });
+        trackShare(id, "native");
         return;
       }
       await navigator.clipboard.writeText(shareUrl);
+      trackShare(id, "copy");
       setCopiedId(id);
       window.setTimeout(() => setCopiedId((prev) => (prev === id ? null : prev)), 1800);
     } catch {

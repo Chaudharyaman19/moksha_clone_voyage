@@ -10,6 +10,8 @@ import { VideoModal } from "@/components/page-features/media-social/VideoModal";
 import { AUDIO_PODCASTS_HERO } from "@/lib/audioPodcasts";
 import { useMediaFeed } from "@/lib/mediaFeed";
 import { byPosition, formatDate, formatDuration, playsHere, type MediaFeed, type MediaItem } from "@/lib/mediaFeed.core";
+import { LikeButton } from "@/components/page-features/media-social/LikeButton";
+import { trackShare } from "@/lib/mediaEngage";
 
 // /audio-podcasts: podcasts and radio features approved in Admin → Media Feed. The newest is Featured; the other
 // audio, then TV videos and news reports, are "Related Videos & Articles". Each opens on its publisher's site
@@ -130,6 +132,7 @@ export default function AudioPodcasts({ initialFeed }: { initialFeed: MediaFeed 
     if (!featured) return;
     try {
       await navigator.clipboard.writeText(featured.url);
+      trackShare(featured.id, "copy");
       setCopied(true);
       setTimeout(() => setCopied(false), 2200);
     } catch {
@@ -306,10 +309,13 @@ export default function AudioPodcasts({ initialFeed }: { initialFeed: MediaFeed 
                     )}
 
                     <div className="flex items-center gap-3.5 text-[13px] font-medium text-[#1e293b]">
+                      {featured && <LikeButton item={featured} className="text-[13px] font-medium text-[#1e293b]" />}
+                      {featured && <span aria-hidden="true" className="h-3.5 w-px bg-[#cbd5e1]" />}
                       <a
                         href={whatsappShareHref}
                         target="_blank"
                         rel="noopener noreferrer"
+                        onClick={() => featured && trackShare(featured.id, "whatsapp")}
                         className="inline-flex items-center gap-1.5 transition hover:text-[#082454]"
                       >
                         <WhatsAppOutlineIcon className="h-4.5 w-4.5" />

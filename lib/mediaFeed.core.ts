@@ -15,7 +15,11 @@ export interface MediaItem {
   format: "short" | "video" | "post" | "thread" | "article";
   /** the filter tabs it belongs to: short | youtube | x | community | official */
   tabs: string[];
+  /** what "Read / Watch" opens: our counter (/media-feed/go/:id), which sends the visitor to the original, or to our
+   *  saved copy when the original was removed */
   url: string;
+  /** the original page (for showing / sharing; opening goes through `url`) */
+  originalUrl: string;
   videoId?: string;
   /** a recording or a video uploaded in Admin → Media Feed (plays on this page) */
   mediaUrl?: string;
@@ -40,6 +44,8 @@ export interface MediaItem {
   pinned?: boolean;
   /** the admin's position in its section (1 = first) */
   rank?: number;
+  /** likes and shares on this website (each visitor's ❤ and share buttons) */
+  ours: { likes: number; shares: number };
 }
 
 /** Admin → Media Feed's order: positions (1, 2, 3…) first, then pinned, then newest */
@@ -75,8 +81,12 @@ const isItem = (v: unknown): v is MediaItem => {
 export function parseFeed(data: unknown): MediaFeed | null {
   const d = data as { social?: unknown; news?: unknown; sections?: Record<string, unknown>; featured?: unknown; stats?: Partial<MediaFeed["stats"]> } | null;
   if (!d || !Array.isArray(d.social) || !Array.isArray(d.news)) return null;
+  const count = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v > 0 ? Math.round(v) : 0);
   const fix = (item: MediaItem): MediaItem => ({
     ...item,
+    originalUrl: item.url,
+    url: `${mediaFeedApiBase()}/media-feed/go/${encodeURIComponent(item.id)}`,
+    ours: { likes: count(item.ours?.likes), shares: count(item.ours?.shares) },
     tabs: Array.isArray(item.tabs) ? item.tabs : [],
     mediaUrl: typeof item.mediaUrl === "string" && /^https:\/\//i.test(item.mediaUrl) ? item.mediaUrl : undefined,
     mediaType: item.mediaType === "audio" ? "audio" : "video",
@@ -129,7 +139,9 @@ export function formatCount(n: number): string {
 }
 
 /** Plays on this page (YouTube, or a file uploaded in the admin): the others open on their own site */
-export const playsHere = (item: MediaItem) => !!item.mediaUrl || (item.platform === "youtube" && !!item.videoId) || !!socialEmbed(item);
+// Only a recording / video uploaded in Admin → Media Feed (it has no page anywhere else) plays on this site. YouTube,
+// Instagram, Facebook… open on their own site in a new tab, so their views and likes count there.
+export const playsHere = (item: MediaItem) => !!item.mediaUrl;
 
 /**
  * An Instagram / Facebook post shown on this page through Instagram's / Facebook's own embed (their official embed page,
@@ -138,7 +150,7 @@ export const playsHere = (item: MediaItem) => !!item.mediaUrl || (item.platform 
 export function socialEmbed(item: MediaItem): string | null {
   let u: URL;
   try {
-    u = new URL(item.url);
+    u = new URL(item.originalUrl);
   } catch {
     return null;
   }

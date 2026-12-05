@@ -8,6 +8,8 @@ import { FaWhatsapp } from "react-icons/fa";
 import { useMediaFeed } from "@/lib/mediaFeed";
 import { byPosition, formatDate, type MediaFeed, type MediaItem, type MediaSection } from "@/lib/mediaFeed.core";
 import { FeedThumb, languageOf, languagesOf, openLabel, outletOf } from "./feedItem";
+import { LikeButton } from "@/components/page-features/media-social/LikeButton";
+import { trackShare } from "@/lib/mediaEngage";
 
 // A Media View All page of news reports (/online-news: Digital News, /business-media: Business Media). Its reports
 // are what Admin → Media Feed approved for that section, read on every visit; the language filter lists only the
@@ -48,6 +50,10 @@ export default function NewsReportsPage({ initialFeed, copy }: { initialFeed: Me
   const [shown, setShown] = useState(PAGE_SIZE);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [activeReport, setActiveReport] = useState<MediaItem | null>(null);
+  // "Read Report": straight to the publisher's page in a new tab (counted; a removed page opens our saved copy)
+  const openReport = (report: MediaItem) => {
+    window.open(report.url, "_blank", "noopener,noreferrer");
+  };
 
   const filteredReports = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -82,6 +88,7 @@ export default function NewsReportsPage({ initialFeed, copy }: { initialFeed: Me
   const handleCopyLink = async (id: string) => {
     try {
       await navigator.clipboard.writeText(shareUrl(id));
+      trackShare(id, "copy");
       setCopiedId(id);
       window.setTimeout(() => setCopiedId((prev) => (prev === id ? null : prev)), 2000);
     } catch {
@@ -239,7 +246,7 @@ export default function NewsReportsPage({ initialFeed, copy }: { initialFeed: Me
                   >
                     <button
                       type="button"
-                      onClick={() => setActiveReport(report)}
+                      onClick={() => openReport(report)}
                       aria-label={`Read: ${report.title}`}
                       className={`relative ${copy.aspect} w-full cursor-pointer overflow-hidden rounded-[12px] bg-[#F1F5F9]`}
                     >
@@ -253,7 +260,7 @@ export default function NewsReportsPage({ initialFeed, copy }: { initialFeed: Me
                       <div className="mt-auto">
                         <button
                           type="button"
-                          onClick={() => setActiveReport(report)}
+                          onClick={() => openReport(report)}
                           className="mb-2 inline-flex cursor-pointer items-center gap-2 text-[13.5px] font-bold text-[#111] transition-colors hover:text-[#1E3A8A]"
                         >
                           <span>Read Report</span>
@@ -261,10 +268,15 @@ export default function NewsReportsPage({ initialFeed, copy }: { initialFeed: Me
                         </button>
 
                         <div className="flex w-full items-center justify-between pt-0.5 text-[12.5px] font-semibold text-[#111]">
+                          <LikeButton item={report} />
+
+                          <span aria-hidden="true" className="h-3.5 w-[1.5px] bg-[#111]" />
+
                           <a
                             href={whatsAppHref(report)}
                             target="_blank"
                             rel="noopener noreferrer"
+                            onClick={() => trackShare(report.id, "whatsapp")}
                             className="inline-flex items-center gap-2 py-0.5 transition-colors hover:text-[#1E3A8A]"
                           >
                             <FaWhatsapp className="h-5 w-5 text-[#25D366]" aria-hidden="true" />

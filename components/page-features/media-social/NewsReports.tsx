@@ -8,6 +8,7 @@ import { texts, usePageSection } from "./cms";
 import { MEDIA_SOCIAL_PAGE, NEWS, POSTS } from "./content";
 import { ArrowRightIcon, ArrowUpRightIcon, PlatformMark } from "./icons";
 import { ShareButton } from "./ShareButton";
+import { LikeButton } from "./LikeButton";
 
 // "Related News Reports": the news items of Admin → Media Feed, two to a row, the latest seven first.
 // "View All Digital News" opens Pages & CMS → Related News Reports → its link; with no link it shows the rest here.
@@ -71,7 +72,10 @@ export function NewsReports({ items }: { items: MediaItem[] }) {
                       {c.readLabel}
                       <ArrowUpRightIcon className="size-4 xl:size-[calc(var(--d)*14)]" />
                     </a>
-                    <ShareButton url={item.url} title={item.title} label={share.shareLabel} copiedText={share.copiedText} className="size-9 xl:size-[calc(var(--d)*26)]" />
+                    <span className="flex items-center gap-2">
+                      <LikeButton item={item} />
+                      <ShareButton itemId={item.id} url={item.url} title={item.title} label={share.shareLabel} copiedText={share.copiedText} className="size-9 xl:size-[calc(var(--d)*26)]" />
+                    </span>
                   </div>
                 </div>
               </article>

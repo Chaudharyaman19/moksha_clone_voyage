@@ -8,6 +8,7 @@ import { MEDIA_SOCIAL_PAGE, POSTS } from "./content";
 import { ArrowRightIcon, PlatformMark, PlayBadge, SearchIcon } from "./icons";
 import { ShareButton } from "./ShareButton";
 import { VideoModal } from "./VideoModal";
+import { LikeButton } from "./LikeButton";
 
 // "Social Posts, Videos & Discussions": the social items of Admin → Media Feed, with the filter tabs and search.
 // Words: Pages & CMS → Social Media & Reels → Social Posts. Laptop and up: the design's sizes in "d" (1/1024 width).
@@ -216,7 +217,10 @@ function PostCard({ item, c, onPlay }: { item: MediaItem; c: Words; onPlay: (ite
             {label}
             <ArrowRightIcon className="size-3.5 xl:size-[calc(var(--d)*13)]" />
           </a>
-          <ShareButton url={item.url} title={item.title} label={c.shareLabel} copiedText={c.copiedText} className="size-9 xl:size-[calc(var(--d)*26)]" />
+          <span className="flex items-center gap-2">
+            <LikeButton item={item} />
+            <ShareButton itemId={item.id} url={item.url} title={item.title} label={c.shareLabel} copiedText={c.copiedText} className="size-9 xl:size-[calc(var(--d)*26)]" />
+          </span>
         </div>
       </div>
     </article>
