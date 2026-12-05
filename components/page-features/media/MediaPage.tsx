@@ -31,6 +31,7 @@ import Footer from "@/components/layout/Footer/FooterNew";
 import { PlatformMark, PlayBadge } from "@/components/page-features/media-social/icons";
 import { VideoModal } from "@/components/page-features/media-social/VideoModal";
 import { LikeButton } from "@/components/page-features/media-social/LikeButton";
+import { ShareButton } from "@/components/page-features/media-social/ShareButton";
 import { useMediaFeed } from "@/lib/mediaFeed";
 import { formatCount, formatDate, formatDuration, playsHere, type MediaFeed, type MediaItem } from "@/lib/mediaFeed.core";
 import { MEDIA_FAQS, MEDIA_IMAGES } from "./mediaData";
@@ -224,7 +225,10 @@ function CoverageCard({
             {cta}
             {variant !== "print" && <ArrowRight className={`h-3.5 w-3.5 ${variant === "digital" ? "text-[#C7851B]" : ""}`} />}
           </OpenItem>
-          <LikeButton item={item} className="text-[#08244D]" />
+          <span className="flex items-center gap-2">
+            <LikeButton item={item} className="text-[#08244D]" />
+            <ShareButton itemId={item.id} url={item.url} title={item.title} label="Share" copiedText="Link copied" className="size-8" />
+          </span>
         </div>
       </div>
     </article>

@@ -8,6 +8,7 @@ import Navbar from "@/components/layout/navbar/Navbar";
 import Footer from "@/components/layout/Footer/FooterNew";
 import { VideoModal } from "@/components/page-features/media-social/VideoModal";
 import { LikeButton } from "@/components/page-features/media-social/LikeButton";
+import { ShareButton } from "@/components/page-features/media-social/ShareButton";
 import { useMediaFeed } from "@/lib/mediaFeed";
 import { byPosition, formatDate, formatDuration, playsHere, type MediaFeed, type MediaItem } from "@/lib/mediaFeed.core";
 import { FeedThumb, languageOf, languagesOf, openLabel, outletOf } from "./feedItem";
@@ -257,7 +258,7 @@ function VideoCard({ item, onPlay }: { item: MediaItem; onPlay: (item: MediaItem
         <span className="inline-flex w-fit rounded-md bg-[#F7ECD4] px-2 py-0.5 text-[10.5px] font-bold text-[#5c420f]">{badge}</span>
         <h3 className="mt-2 line-clamp-1 text-[14px] font-extrabold text-[#111]">{outletOf(item)}</h3>
         <p className="mt-0.5 line-clamp-3 flex-1 text-[12.5px] leading-snug text-[#333]">{item.title}</p>
-        <span className="mt-2 inline-flex items-center gap-1 pr-16 text-[12.5px] font-bold text-[#111]">
+        <span className="mt-2 inline-flex items-center gap-1 pr-24 text-[12.5px] font-bold text-[#111]">
           {here ? (
             <>
               Watch Video <ArrowRight className="h-3 w-3" />
@@ -284,7 +285,10 @@ function VideoCard({ item, onPlay }: { item: MediaItem; onPlay: (item: MediaItem
           {card}
         </a>
       )}
-      <LikeButton item={item} className="absolute right-3 bottom-3" />
+      <span className="absolute right-2 bottom-2 flex items-center gap-1.5">
+        <LikeButton item={item} />
+        <ShareButton itemId={item.id} url={item.url} title={item.title} label="Share" copiedText="Link copied" className="size-8" />
+      </span>
     </div>
   );
 }

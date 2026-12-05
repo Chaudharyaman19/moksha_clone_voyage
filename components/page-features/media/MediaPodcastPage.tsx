@@ -10,6 +10,7 @@ import Navbar from "@/components/layout/navbar/Navbar";
 import Footer from "@/components/layout/Footer/FooterNew";
 import { VideoModal } from "@/components/page-features/media-social/VideoModal";
 import { LikeButton } from "@/components/page-features/media-social/LikeButton";
+import { ShareButton } from "@/components/page-features/media-social/ShareButton";
 import { useMediaFeed } from "@/lib/mediaFeed";
 import { byPosition, formatDate, formatDuration, playsHere, type MediaFeed, type MediaItem } from "@/lib/mediaFeed.core";
 import { FeedThumb, openLabel, outletOf } from "./feedItem";
@@ -129,7 +130,10 @@ export default function MediaPodcastPage({ initialFeed }: { initialFeed: MediaFe
                         {!playsHere(main) && <ExternalLink className="ml-auto h-3.5 w-3.5" />}
                       </>,
                     )}
-                    <LikeButton item={main} className="mt-2 !text-white hover:!text-[#F2C974]" />
+                    <div className="mt-2 flex items-center gap-3">
+                      <LikeButton item={main} className="!text-white hover:!text-[#F2C974]" />
+                      <ShareButton itemId={main.id} url={main.url} title={main.title} label="Share" copiedText="Link copied" className="size-8 bg-white hover:!bg-[#F2C974]" />
+                    </div>
                   </div>
                 </div>
               </div>
@@ -162,6 +166,7 @@ export default function MediaPodcastPage({ initialFeed }: { initialFeed: MediaFe
 
                           <div className="mt-auto flex items-center gap-3 pt-3.5">
                             <LikeButton item={episode} className="shrink-0 text-[#08244D]" />
+                            <ShareButton itemId={episode.id} url={episode.url} title={episode.title} label="Share" copiedText="Link copied" className="size-8 shrink-0" />
                             {open(
                               episode,
                               "inline-flex h-[36px] w-full items-center justify-center gap-1.5 rounded-[7px] border border-[#08244D]/70 bg-white text-[13px] font-bold text-[#08244D] transition hover:bg-[#F3F7FB]",
