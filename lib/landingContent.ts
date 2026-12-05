@@ -43,7 +43,9 @@ export interface ScheduledBannerItem {
 
 export interface LandingHeroSlide {
   title: string;
+  headingHighlight?: string;
   description: string;
+  descriptionHighlight?: string;
   image: string;
   alt: string;
   buttonLabel?: string;
@@ -80,6 +82,7 @@ export interface LandingSectionContent {
   subtitle?: string;
   description?: string;
   image?: string;
+  imageAlt?: string;
   logoImage?: string;
   partnerLogoImage?: string;
   secondaryLogoImage?: string;
@@ -312,11 +315,11 @@ export const defaultLandingSections: LandingSectionContent[] = [
     name: "Hero Slider",
     enabled: true,
     eyebrow: "Moksha Sewa",
-    title: "Dignity in Every Final Journey",
+    title: "When a Family Needs Help,\nWe Arrange the Essentials",
     subtitle:
-      "Free last-rites assistance in Delhi NCR for eligible families facing financial hardship, people without family support, and authorised unclaimed cases.",
-    description: "Moksha Sewa team helping a helpless family with a dignified final journey",
-    image: "/hero-images/hero-ghat-v2.jpg",
+      "We help eligible families in Delhi NCR with final journey transport, cremation arrangements and essential ritual materials.",
+    description: "Elderly pandit and family praying at the river ghat with ritual thali for Moksha Sewa",
+    image: "/hero-images/hero-essentials-sewa.jpg",
     logoImage: "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788164952/moksha-sewa/hero-images/image6.png",
     initiativeLabel: "An Initiative of Namo Gange Trust",
     buttonLabel: "Request Free Sewa",
@@ -325,8 +328,107 @@ export const defaultLandingSections: LandingSectionContent[] = [
     supportDescription: "You are not alone. We are with you.",
     regionTitle: "Delhi • Ghaziabad • Noida",
     regionDescription: "Currently serving with care in",
-    secondaryButtonLabel: "Call Helpline",
+    secondaryButtonLabel: "Call Helpline · 92201 47229",
     secondaryButtonHref: "tel:+919220147229",
+    slides: [
+      {
+        title: "When a Family Needs Help,\nWe Arrange the Essentials",
+        headingHighlight: "We Arrange the Essentials",
+        description:
+          "We help eligible families in Delhi NCR with final journey transport, cremation arrangements and essential ritual materials.",
+        image: "/hero-images/hero-essentials-sewa.jpg",
+        alt: "Elderly pandit and family praying at the river ghat with ritual thali for Moksha Sewa",
+        buttonLabel: "Request Free Sewa",
+        buttonHref: "/request-help",
+        secondaryButtonLabel: "Call Helpline · 92201 47229",
+        secondaryButtonHref: "tel:+919220147229",
+        variant: "default",
+        showContent: true,
+      },
+      {
+        title: "Dignity in Every\nFinal Journey",
+        description:
+          "Free last-rites assistance in Delhi NCR for eligible families facing financial hardship, people without family support, and authorised unclaimed cases.",
+        image: "/hero-images/hero-ghat-v2.jpg",
+        alt: "Moksha Sewa team helping a helpless family with a dignified final journey",
+        buttonLabel: "Request Free Sewa",
+        buttonHref: "/request-help",
+        secondaryButtonLabel: "Call Helpline",
+        secondaryButtonHref: "tel:+919220147229",
+        variant: "default",
+        showContent: true,
+      },
+      {
+        title: "No One Leaves\nWithout Final Dignity.",
+        headingHighlight: "Without Final Dignity.",
+        description: "Respectful last rites for authorised unclaimed cases.",
+        descriptionHighlight: "Respectful last rites",
+        image: "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788164948/moksha-sewa/hero-images/image2.png",
+        alt: "Moksha Sewa volunteers providing dignified last rites support for an authorised unclaimed case",
+        buttonLabel: "Know Our Mission",
+        buttonHref: "/about",
+        secondaryButtonLabel: "Support This Mission",
+        secondaryButtonHref: "/donation",
+        variant: "default",
+        showContent: true,
+      },
+      {
+        title: "Be the Reason\nDignity Reaches Someone.",
+        headingHighlight: "Dignity Reaches Someone.",
+        description: "Your support brings dignity through every farewell.",
+        descriptionHighlight: "dignity",
+        image: "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788164950/moksha-sewa/hero-images/image3.png",
+        alt: "Moksha Sewa volunteers supporting an elderly couple with dignity and compassion",
+        buttonLabel: "Support This Mission",
+        buttonHref: "/donation",
+        secondaryButtonLabel: "Become a Volunteer",
+        secondaryButtonHref: "/volunteer/register",
+        variant: "default",
+        showContent: true,
+      },
+      {
+        title: "When a Family Cannot\nAfford a Final Farewell.",
+        headingHighlight: "Afford a Final Farewell.",
+        description: "Humanity stands beside families through every farewell.",
+        descriptionHighlight: "families",
+        image: "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788164954/moksha-sewa/hero-images/image7.png",
+        alt: "Moksha Sewa volunteers standing beside a grieving family with dignity and compassion",
+        buttonLabel: "Request Support",
+        buttonHref: "/request-help",
+        secondaryButtonLabel: "Support a Family",
+        secondaryButtonHref: "/donation",
+        variant: "family-support",
+        showContent: true,
+      },
+      {
+        title: "Final Journey to Prayer\nWe Stand Beside Them.",
+        headingHighlight: "We Stand Beside Them.",
+        description: "Transport and rituals support families with compassion.",
+        descriptionHighlight: "with compassion.",
+        image: "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788164955/moksha-sewa/hero-images/image8.png",
+        alt: "Moksha Sewa transport, rituals and family support during a dignified final journey",
+        buttonLabel: "Explore Our Sewa",
+        buttonHref: "/prayerhallservices",
+        secondaryButtonLabel: "Support This Mission",
+        secondaryButtonHref: "/donation",
+        variant: "journey-prayer",
+        showContent: true,
+      },
+      {
+        title: "Be the Reason\nDignity Reaches Someone.",
+        headingHighlight: "Dignity Reaches Someone.",
+        description: "Your time brings comfort, care and compassion.",
+        descriptionHighlight: "care and compassion.",
+        image: "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788164966/moksha-sewa/hero-images/volunteer-impact-v2.png",
+        alt: "Moksha Sewa volunteers serving with compassion and dignity",
+        buttonLabel: "Become a Volunteer",
+        buttonHref: "/volunteer/register",
+        secondaryButtonLabel: "Support This Mission",
+        secondaryButtonHref: "/donation",
+        variant: "volunteer-impact",
+        showContent: true,
+      },
+    ],
     items: [
       { value: "Delhi NCR", label: "", icon: "map-pin" },
       { value: "Free for eligible cases", label: "", icon: "layers" },
@@ -727,12 +829,7 @@ function mergeLandingSectionsBase(sections?: LandingSectionContent[]): LandingSe
         ...(saved.items?.slice(fallback.items.length) ?? []),
       ]
       : saved.items;
-    const slides = fallback.slides?.length
-      ? [
-        ...fallback.slides.map((slide, index) => ({ ...slide, ...(saved.slides?.[index] ?? {}) })),
-        ...(saved.slides?.slice(fallback.slides.length) ?? []),
-      ]
-      : saved.slides;
+    const slides = saved.slides?.length ? saved.slides : fallback.slides;
     return normalizeLandingSection({
       ...fallback,
       ...saved,
