@@ -240,13 +240,13 @@ export default function MediaEnquiriesPage() {
       .filter((line, i, all) => line !== "" || (i > 0 && all[i - 1] !== ""))
       .join("\n");
     try {
-      const saved = await websiteSubmissionsApi.partnership({
+      const saved = await websiteSubmissionsApi.media({
         name: form.fullName.trim(),
         phone,
         email: form.workEmail.trim(),
         organization: form.organisation.trim(),
         designation: form.role.trim(),
-        interest: `Press / media enquiry: ${form.enquiryType}`,
+        interest: form.enquiryType,
         message: details.slice(0, 3000),
         consent: true,
       });
