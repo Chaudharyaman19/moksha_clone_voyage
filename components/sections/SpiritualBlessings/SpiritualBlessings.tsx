@@ -36,6 +36,9 @@ const LEADER = {
 const SERVICES = ["Final Journey Transport", "Cremation Coordination", "Ritual & Priest Support", "On-Ground Family Support"];
 
 type Orientation = "landscape" | "portrait";
+
+/** With 2+ blessings the next one comes by itself after this long (paused while a video plays or the visitor is on it) */
+const AUTO_NEXT_MS = 7000;
 type Section = ReturnType<typeof useWebsiteSection>;
 
 function formatDuration(seconds: number) {
@@ -144,7 +147,21 @@ export default function SpiritualBlessings({ blessings = null }: { blessings?: P
   // Blessings saved but all hidden by the admin: an empty list, so the section is hidden.
   const list = !blessings || blessings.savedCount === 0 ? [builtInBlessing(section)] : blessings.items;
   const [activeIndex, setActiveIndex] = useState(0);
+  // auto-next stops while the visitor points at / tabs into the section, or a blessing's video plays
+  const [hovered, setHovered] = useState(false);
+  const [playing, setPlaying] = useState(false);
   const baseId = useId();
+  const count = list.length;
+
+  useEffect(() => {
+    if (count < 2 || hovered || playing) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t = window.setInterval(() => {
+      // a hidden tab waits: the visitor finds the slide where they left it
+      if (!document.hidden) setActiveIndex((i) => (Math.min(i, count - 1) + 1) % count);
+    }, AUTO_NEXT_MS);
+    return () => window.clearInterval(t);
+  }, [count, hovered, playing, activeIndex]);
 
   if (list.length === 0) return null;
 
@@ -152,12 +169,22 @@ export default function SpiritualBlessings({ blessings = null }: { blessings?: P
   const active = list[index];
   const tabId = (i: number) => `${baseId}-tab-${i}`;
   const panelId = `${baseId}-panel`;
+  const select = (next: number) => {
+    setPlaying(false);
+    setActiveIndex(next);
+  };
 
   return (
     <section
       id="spiritual-blessings-section"
       aria-labelledby="spiritual-blessings-title"
       className="relative w-full overflow-hidden bg-white"
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onFocus={() => setHovered(true)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setHovered(false);
+      }}
     >
       {/* Soft cream top wash behind heading */}
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[118px] bg-gradient-to-b from-[#FCF8EE] via-[#FEFDF9] to-white sm:h-[130px]" />
@@ -199,25 +226,27 @@ export default function SpiritualBlessings({ blessings = null }: { blessings?: P
           </header>
         </div>
 
+        {/* with 2+ blessings: arrows, a dot per blessing and "2 / 4" above the cards */}
+        {list.length > 1 && <BlessingPicker list={list} index={index} onSelect={select} tabId={tabId} panelId={panelId} />}
+
         <div
           id={panelId}
           role={list.length > 1 ? "tabpanel" : undefined}
           aria-labelledby={list.length > 1 ? tabId(index) : undefined}
+          className="overflow-hidden"
         >
-          {/* keyed by blessing: switching starts the new one fresh (its own video, shape and duration) */}
-          <BlessingCards key={active._id} blessing={active} section={section} />
+          {/* keyed by blessing: switching starts the new one fresh (its own video, shape and duration), sliding in */}
+          <div key={active._id} className={list.length > 1 ? "blessing-slide-in" : undefined}>
+            <BlessingCards blessing={active} section={section} onPlayingChange={setPlaying} />
+          </div>
         </div>
-
-        {list.length > 1 && (
-          <BlessingPicker list={list} index={index} onSelect={setActiveIndex} tabId={tabId} panelId={panelId} />
-        )}
       </div>
     </section>
   );
 }
 
 /** The video card + the details card for one blessing (the original two-card design). */
-function BlessingCards({ blessing, section }: { blessing: Blessing; section: Section }) {
+function BlessingCards({ blessing, section, onPlayingChange }: { blessing: Blessing; section: Section; onPlayingChange?: (playing: boolean) => void }) {
   const rawVideo = blessing.videoUrl?.trim() ?? "";
   const yt = rawVideo ? youTube(rawVideo) : null;
   const videoUrl = yt ? "" : rawVideo;
@@ -258,6 +287,7 @@ function BlessingCards({ blessing, section }: { blessing: Blessing; section: Sec
 
   const startPlayback = () => {
     setPlaying(true);
+    onPlayingChange?.(true);
     if (yt) return;
     if (videoRef.current && videoRef.current.currentTime < 0.25) {
       videoRef.current.currentTime = 0;
@@ -307,7 +337,10 @@ function BlessingCards({ blessing, section }: { blessing: Blessing; section: Sec
           playsInline
           controls={playing}
           onLoadedMetadata={(event) => readVideo(event.currentTarget)}
-          onEnded={() => setPlaying(false)}
+          onEnded={() => {
+            setPlaying(false);
+            onPlayingChange?.(false);
+          }}
           className={`absolute inset-0 h-full w-full bg-transparent ${isPortrait ? "object-contain" : "object-cover"} ${showPoster ? "opacity-0" : "opacity-100"}`}
         />
       )}
@@ -422,7 +455,7 @@ function BlessingCards({ blessing, section }: { blessing: Blessing; section: Sec
   );
 }
 
-/** Row of leaders under the cards (only with 2+ blessings): photo + name + title, arrows, and "2 / 4". */
+/** Above the cards (only with 2+ blessings): arrows, a dot per blessing (named for screen readers) and "2 / 4". */
 function BlessingPicker({
   list,
   index,
@@ -463,7 +496,7 @@ function BlessingPicker({
     "grid size-9 shrink-0 cursor-pointer place-items-center rounded-full border border-[#E5D3B8] bg-white text-[#5A4030] shadow-[0_4px_12px_rgba(90,64,48,0.08)] transition hover:border-[#C99A4B] hover:bg-[#FBF5EA] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#C99A4B]/35";
 
   return (
-    <div className="mt-4 flex items-center gap-2.5 sm:mt-5 sm:gap-3">
+    <div className="mb-2.5 flex items-center justify-end gap-2 sm:mb-3">
       <button type="button" aria-label="Previous blessing" onClick={() => go(index - 1)} className={arrow}>
         <ChevronLeft className="size-[18px]" />
       </button>
@@ -472,11 +505,10 @@ function BlessingPicker({
         role="tablist"
         aria-label="Choose a blessing"
         onKeyDown={onKeyDown}
-        className="flex min-w-0 flex-1 snap-x gap-2.5 overflow-x-auto px-0.5 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="flex items-center gap-1.5 px-0.5 py-1"
       >
         {list.map((b, i) => {
           const selected = i === index;
-          const photo = b.photo?.trim() ? imageOrFallback(b.photo, "") : "";
           return (
             <button
               key={b._id}
@@ -489,31 +521,18 @@ function BlessingPicker({
               aria-selected={selected}
               aria-controls={panelId}
               tabIndex={selected ? 0 : -1}
+              aria-label={b.leaderName}
+              title={b.leaderName}
               onClick={() => go(i)}
-              className={`flex w-[230px] shrink-0 cursor-pointer snap-start items-center gap-2.5 rounded-full border py-1 pr-4 pl-1 text-left transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#C99A4B]/35 sm:w-[260px] ${selected
-                  ? "border-[#D58A1E] bg-[#FBF5EA] ring-1 ring-[#D58A1E]/40"
-                  : "border-[#EFE2CF] bg-white hover:border-[#D9B98A] hover:bg-[#FFFCF6]"
-                }`}
-            >
-              <span className={`relative size-10 shrink-0 overflow-hidden rounded-full ${selected ? "ring-2 ring-[#D58A1E]" : "ring-1 ring-[#EBDCC7]"}`}>
-                {photo ? (
-                  <Image src={photo} alt="" fill sizes="40px" className="object-cover object-top" />
-                ) : (
-                  <span aria-hidden className="grid h-full w-full place-items-center bg-[#F3E6D2] text-[14px] font-bold text-[#7A5A31]">
-                    {b.leaderName.trim().charAt(0)}
-                  </span>
-                )}
-              </span>
-              <span className="min-w-0">
-                <span className="block truncate text-[13px] font-semibold text-[#21130D]">{b.leaderName}</span>
-                {b.leaderTitle?.trim() && <span className="block truncate text-[11px] text-[#6B5442]">{b.leaderTitle.trim()}</span>}
-              </span>
-            </button>
+              className={`h-2.5 shrink-0 cursor-pointer rounded-full transition-all focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#C99A4B]/35 ${
+                selected ? "w-7 bg-[#D58A1E]" : "w-2.5 bg-[#E5D3B8] hover:bg-[#C99A4B]"
+              }`}
+            />
           );
         })}
       </div>
 
-      <span className="hidden shrink-0 text-[12.5px] font-semibold tabular-nums text-[#6B5442] sm:block" aria-live="polite">
+      <span className="shrink-0 text-[12.5px] font-semibold tabular-nums text-[#6B5442]" aria-live="polite">
         {index + 1} / {list.length}
       </span>
 
