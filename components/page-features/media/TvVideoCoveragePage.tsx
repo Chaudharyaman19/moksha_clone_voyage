@@ -7,6 +7,7 @@ import Topbar from "@/components/layout/topbar/Topbar";
 import Navbar from "@/components/layout/navbar/Navbar";
 import Footer from "@/components/layout/Footer/FooterNew";
 import { VideoModal } from "@/components/page-features/media-social/VideoModal";
+import { LikeButton } from "@/components/page-features/media-social/LikeButton";
 import { useMediaFeed } from "@/lib/mediaFeed";
 import { byPosition, formatDate, formatDuration, playsHere, type MediaFeed, type MediaItem } from "@/lib/mediaFeed.core";
 import { FeedThumb, languageOf, languagesOf, openLabel, outletOf } from "./feedItem";
@@ -256,7 +257,7 @@ function VideoCard({ item, onPlay }: { item: MediaItem; onPlay: (item: MediaItem
         <span className="inline-flex w-fit rounded-md bg-[#F7ECD4] px-2 py-0.5 text-[10.5px] font-bold text-[#5c420f]">{badge}</span>
         <h3 className="mt-2 line-clamp-1 text-[14px] font-extrabold text-[#111]">{outletOf(item)}</h3>
         <p className="mt-0.5 line-clamp-3 flex-1 text-[12.5px] leading-snug text-[#333]">{item.title}</p>
-        <span className="mt-2 inline-flex items-center gap-1 text-[12.5px] font-bold text-[#111]">
+        <span className="mt-2 inline-flex items-center gap-1 pr-16 text-[12.5px] font-bold text-[#111]">
           {here ? (
             <>
               Watch Video <ArrowRight className="h-3 w-3" />
@@ -271,13 +272,19 @@ function VideoCard({ item, onPlay }: { item: MediaItem; onPlay: (item: MediaItem
     </article>
   );
 
-  return here ? (
-    <button type="button" onClick={() => onPlay(item)} aria-label={`Play: ${item.title}`} className="group block h-full w-full cursor-pointer">
-      {card}
-    </button>
-  ) : (
-    <a href={item.url} target="_blank" rel="noopener noreferrer" className="group block h-full">
-      {card}
-    </a>
+  // the like sits on the card, outside its link (a button cannot be inside a link)
+  return (
+    <div className="relative h-full">
+      {here ? (
+        <button type="button" onClick={() => onPlay(item)} aria-label={`Play: ${item.title}`} className="group block h-full w-full cursor-pointer">
+          {card}
+        </button>
+      ) : (
+        <a href={item.url} target="_blank" rel="noopener noreferrer" className="group block h-full">
+          {card}
+        </a>
+      )}
+      <LikeButton item={item} className="absolute right-3 bottom-3" />
+    </div>
   );
 }

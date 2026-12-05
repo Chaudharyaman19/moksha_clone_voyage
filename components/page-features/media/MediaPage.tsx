@@ -30,6 +30,7 @@ import Navbar from "@/components/layout/navbar/Navbar";
 import Footer from "@/components/layout/Footer/FooterNew";
 import { PlatformMark, PlayBadge } from "@/components/page-features/media-social/icons";
 import { VideoModal } from "@/components/page-features/media-social/VideoModal";
+import { LikeButton } from "@/components/page-features/media-social/LikeButton";
 import { useMediaFeed } from "@/lib/mediaFeed";
 import { formatCount, formatDate, formatDuration, playsHere, type MediaFeed, type MediaItem } from "@/lib/mediaFeed.core";
 import { MEDIA_FAQS, MEDIA_IMAGES } from "./mediaData";
@@ -212,16 +213,19 @@ function CoverageCard({
           {item.title}
         </p>
         {meta && <p className="mt-1 text-[11.5px] text-[#5D708A]">{meta}</p>}
-        <OpenItem
-          item={item}
-          onPlay={onPlay}
-          className={`mt-auto inline-flex w-fit items-center gap-1.5 pt-2.5 text-[14px] font-bold text-[#08244D] hover:text-[#C7851B] ${
-            variant === "print" ? "underline decoration-[1.5px] underline-offset-4" : ""
-          }`}
-        >
-          {cta}
-          {variant !== "print" && <ArrowRight className={`h-3.5 w-3.5 ${variant === "digital" ? "text-[#C7851B]" : ""}`} />}
-        </OpenItem>
+        <div className="mt-auto flex items-center justify-between gap-2 pt-2.5">
+          <OpenItem
+            item={item}
+            onPlay={onPlay}
+            className={`inline-flex w-fit items-center gap-1.5 text-[14px] font-bold text-[#08244D] hover:text-[#C7851B] ${
+              variant === "print" ? "underline decoration-[1.5px] underline-offset-4" : ""
+            }`}
+          >
+            {cta}
+            {variant !== "print" && <ArrowRight className={`h-3.5 w-3.5 ${variant === "digital" ? "text-[#C7851B]" : ""}`} />}
+          </OpenItem>
+          <LikeButton item={item} className="text-[#08244D]" />
+        </div>
       </div>
     </article>
   );
@@ -958,6 +962,7 @@ export default function MediaPage({ initialFeed }: { initialFeed: MediaFeed }) {
                         )}
 
                         <div className="mt-auto flex items-center justify-between gap-1.5 pt-2.5">
+                          <LikeButton item={post} className="shrink-0 text-[#08244D]" />
                           <button
                             type="button"
                             onClick={() => handleShare(post.id, post.title, post.url)}

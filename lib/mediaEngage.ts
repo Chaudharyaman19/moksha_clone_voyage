@@ -31,9 +31,9 @@ function likedSet(): Set<string> {
 
 export const isLiked = (id: string) => likedSet().has(id);
 
-async function post(path: string, body: Record<string, unknown>): Promise<Record<string, unknown> | null> {
+async function post(id: string, action: "like" | "share", body: Record<string, unknown>): Promise<Record<string, unknown> | null> {
   try {
-    const res = await fetch(`${mediaFeedApiBase()}/media-feed/posts/${encodeURIComponent(path)}`, {
+    const res = await fetch(`${mediaFeedApiBase()}/media-feed/posts/${encodeURIComponent(id)}/${action}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ ...body, v: visitorId() }),
@@ -56,11 +56,21 @@ export async function toggleLike(id: string, on: boolean): Promise<number | null
   } catch {
     /* private mode: the like still counts */
   }
-  const out = await post(`${id}/like`, { on });
-  return out && typeof out.likes === "number" ? out.likes : null;
+  const out = await post(id, "like", { on });
+  if (out && typeof out.likes === "number") return out.likes;
+  // not counted: this browser forgets it too, so the heart and the server agree
+  const back = likedSet();
+  if (on) back.delete(id);
+  else back.add(id);
+  try {
+    localStorage.setItem(LIKES_KEY, JSON.stringify([...back].slice(-500)));
+  } catch {
+    /* private mode */
+  }
+  return null;
 }
 
 /** Counts a share ("whatsapp", "copy", "native"); never waits or fails the button */
 export function trackShare(id: string, via: "whatsapp" | "copy" | "native" | "other"): void {
-  void post(`${id}/share`, { via });
+  void post(id, "share", { via });
 }

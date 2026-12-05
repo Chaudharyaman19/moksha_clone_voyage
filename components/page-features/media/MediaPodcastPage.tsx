@@ -9,6 +9,7 @@ import Topbar from "@/components/layout/topbar/Topbar";
 import Navbar from "@/components/layout/navbar/Navbar";
 import Footer from "@/components/layout/Footer/FooterNew";
 import { VideoModal } from "@/components/page-features/media-social/VideoModal";
+import { LikeButton } from "@/components/page-features/media-social/LikeButton";
 import { useMediaFeed } from "@/lib/mediaFeed";
 import { byPosition, formatDate, formatDuration, playsHere, type MediaFeed, type MediaItem } from "@/lib/mediaFeed.core";
 import { FeedThumb, openLabel, outletOf } from "./feedItem";
@@ -128,6 +129,7 @@ export default function MediaPodcastPage({ initialFeed }: { initialFeed: MediaFe
                         {!playsHere(main) && <ExternalLink className="ml-auto h-3.5 w-3.5" />}
                       </>,
                     )}
+                    <LikeButton item={main} className="mt-2 !text-white hover:!text-[#F2C974]" />
                   </div>
                 </div>
               </div>
@@ -158,7 +160,8 @@ export default function MediaPodcastPage({ initialFeed }: { initialFeed: MediaFe
 
                           <h3 className="mt-1.5 line-clamp-3 text-[17px] font-extrabold leading-snug text-[#08244D]">{episode.title}</h3>
 
-                          <div className="mt-auto pt-3.5">
+                          <div className="mt-auto flex items-center gap-3 pt-3.5">
+                            <LikeButton item={episode} className="shrink-0 text-[#08244D]" />
                             {open(
                               episode,
                               "inline-flex h-[36px] w-full items-center justify-center gap-1.5 rounded-[7px] border border-[#08244D]/70 bg-white text-[13px] font-bold text-[#08244D] transition hover:bg-[#F3F7FB]",
