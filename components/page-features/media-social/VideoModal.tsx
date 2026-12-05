@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { isAudio, socialEmbed, type MediaItem } from "@/lib/mediaFeed.core";
 import { CloseIcon } from "./icons";
 
+import { cldBg } from "@/lib/cloudinary";
 // A YouTube video or Short, played on this page (youtube-nocookie: no YouTube cookies until it plays).
 // Shorts / Reels in their own tall 9:16 frame, other videos 16:9. Esc, the ✕ or a click outside closes it.
 // Rendered into <body>: the page's <main> is `isolate`, so inside it the site header and the floating buttons would
@@ -55,7 +56,7 @@ export function VideoModal({ item, onClose }: { item: MediaItem; onClose: () => 
           <div className="overflow-hidden rounded-xl bg-[#111]">
             {item.image && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={item.image} alt={item.imageAlt || ""} className="aspect-video w-full object-cover" />
+              <img src={cldBg(item.image, 1280)} alt={item.imageAlt || ""} className="aspect-video w-full object-cover" />
             )}
             <div className="p-4">
               {item.sourceName && <p className="mb-2 text-[13px] text-white/75">{item.sourceName}</p>}
@@ -67,7 +68,7 @@ export function VideoModal({ item, onClose }: { item: MediaItem; onClose: () => 
         ) : (
           <div className={`overflow-hidden rounded-xl bg-black ${tall ? "aspect-[9/16]" : "aspect-video"}`}>
             {item.mediaUrl ? (
-              <video src={item.mediaUrl} poster={item.image} controls autoPlay playsInline preload="metadata" className="size-full bg-black object-contain">
+              <video src={item.mediaUrl} poster={cldBg(item.image, 1280)} controls autoPlay playsInline preload="metadata" className="size-full bg-black object-contain">
                 Your browser cannot play this video.
               </video>
             ) : (

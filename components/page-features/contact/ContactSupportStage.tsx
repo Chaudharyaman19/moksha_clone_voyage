@@ -4,6 +4,7 @@ import Image from "next/image";
 import type { ChangeEvent, CSSProperties, FormEvent, ReactNode } from "react";
 import { useContactFields } from "@/lib/contactFields";
 import { IBM_Plex_Sans, Source_Sans_3, Source_Serif_4 } from "next/font/google";
+import { cldBg } from "@/lib/cloudinary";
 
 const plex = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500", "600"], display: "swap" });
 const sans = Source_Sans_3({ subsets: ["latin"], weight: ["600", "700"], display: "swap" });
@@ -106,7 +107,7 @@ export default function ContactSupportStage(p: ContactSupportStageProps): ReactN
   return (
     <div id="contact-form-desktop" className="hidden w-full scroll-mt-24 bg-[#FDF6EE] lg:block lg:px-14">
       <div data-stage className="relative w-full overflow-hidden" style={{ containerType: "inline-size", aspectRatio: "1584 / 792" }}>
-        <Image src={s.image("support.sceneImage")} alt={s.get("support.sceneAlt")} fill unoptimized sizes="100vw" className="object-cover" />
+        <Image src={cldBg(s.image("support.sceneImage"))} alt={s.get("support.sceneAlt")} fill unoptimized sizes="100vw" className="object-cover" />
 
         {/* ---------- helpline strip (CSS shape) ---------- */}
         <div

@@ -4,6 +4,7 @@ import type { ReactElement } from "react";
 import * as LucideIcons from "lucide-react";
 import { imageOrFallback, textOrFallback, useWebsiteSection } from "@/components/website/WebsiteContentContext";
 
+import { cldBg } from "@/lib/cloudinary";
 interface IconProps {
   name: string;
   className?: string;
@@ -313,7 +314,7 @@ export default function ResponsibleSewa() {
             "
             style={{
               backgroundImage:
-                "url('https://res.cloudinary.com/dr8mld4i0/image/upload/v1788164979/moksha-sewa/assets/about/our-story/response.jpg')",
+                "url('https://res.cloudinary.com/dr8mld4i0/image/upload/f_auto,q_auto,w_1920/v1788164979/moksha-sewa/assets/about/our-story/response.jpg')",
 
               /*
                 Full available image area fill karegi.
@@ -614,7 +615,7 @@ export default function ResponsibleSewa() {
           "
           style={{
             backgroundImage:
-              `url("${imageOrFallback(section?.image, "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788164979/moksha-sewa/assets/about/our-story/response.jpg")}")`,
+              `url("${cldBg(imageOrFallback(section?.image, "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788164979/moksha-sewa/assets/about/our-story/response.jpg"))}")`,
             backgroundSize: "100% 100%",
             backgroundPosition: "center center",
             backgroundRepeat: "no-repeat",

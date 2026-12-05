@@ -18,6 +18,8 @@ import { itemOrFallback, textOrFallback, useWebsiteSection } from "@/components/
 
 import * as LucideIcons from "lucide-react";
 
+import { cldBg } from "@/lib/cloudinary";
+import LazyVideo from "@/components/media/LazyVideo";
 const missionLinks = [
   { eyebrow: "WHAT", label: "We Do", defaultIcon: "give-icon", fallback: PiHandHeart },
   { eyebrow: "WHY", label: "We Exist", defaultIcon: "lotus", fallback: PiFlowerLotus },
@@ -213,10 +215,10 @@ export default function BehindMission() {
               }}
             />
             <div className="relative aspect-[1.98/1] overflow-hidden border border-[#B9893E] bg-[#10281F] shadow-[0_10px_22px_rgba(45,35,21,0.26),0_0_28px_rgba(202,145,46,0.16)]">
-              <video
+              <LazyVideo
                 ref={videoRef}
                 className="h-full w-full object-cover"
-                poster={textOrFallback(section?.secondaryImage, "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788164962/moksha-sewa/hero-images/support-mission-ghat.png", 150)}
+                poster={cldBg(textOrFallback(section?.secondaryImage, "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788164962/moksha-sewa/hero-images/support-mission-ghat.png", 150), 1280)}
                 autoPlay
                 muted={muted}
                 loop
@@ -227,7 +229,7 @@ export default function BehindMission() {
                 onEnded={() => updatePlaying(false)}
               >
                 <source src={textOrFallback(section?.image, "/vedio/taniya.mp4", 60)} type="video/mp4" />
-              </video>
+              </LazyVideo>
 
               {/* time badge */}
               <span className="absolute right-4 top-4 border border-[#D2AA4F] bg-[#113C31]/90 px-3 py-1 text-[16px] font-medium text-white">

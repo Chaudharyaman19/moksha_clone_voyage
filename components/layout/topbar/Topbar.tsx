@@ -52,7 +52,7 @@ export default function TopInfoBar() {
             </summary>
 
             <div className="absolute right-0 top-full z-[70] mt-2 w-[180px] overflow-hidden rounded-lg border border-[#F4C46A]/60 bg-[#965510] p-1.5 shadow-[0_12px_30px_rgba(0,0,0,0.35)]">
-              <Link
+              <Link prefetch={false}
                 href={userLoginItem.href || "/login"}
                 target="_blank"
                 rel="noopener noreferrer"

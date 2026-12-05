@@ -2,7 +2,7 @@
 
 import { UBSIcon } from "./UnclaimedBodyIcons";
 import { imageOrFallback, textOrFallback, useWebsiteSection } from "@/components/website/WebsiteContentContext";
-import { optimizeCloudinary } from "@/lib/cloudinary";
+import { optimizeCloudinary, cldBg } from "@/lib/cloudinary";
 const proof = [
   ["ShieldCheck", "Verification"],
   ["FileCheck", "Authorisation"],
@@ -31,7 +31,7 @@ export default function UnclaimedBodyHero() {
         <div
           className="pointer-events-none absolute inset-y-0 right-0 hidden w-[55%] bg-no-repeat lg:block"
           style={{
-            backgroundImage: `url('${heroImage}')`,
+            backgroundImage: `url('${cldBg(heroImage)}')`,
             backgroundSize: "cover",
             backgroundPosition: "right center",
           }}
@@ -49,7 +49,7 @@ export default function UnclaimedBodyHero() {
         <div
           className="pointer-events-none absolute inset-0 z-0 bg-no-repeat lg:hidden"
           style={{
-            backgroundImage: `url('${heroImage}')`,
+            backgroundImage: `url('${cldBg(heroImage)}')`,
             backgroundSize: "cover",
             backgroundPosition: "right bottom",
           }}

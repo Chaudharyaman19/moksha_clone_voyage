@@ -335,7 +335,7 @@ export default function Navbar() {
         <div className="max-w-7xl mx-auto px-0">
           <div className="flex items-center h-[68px] relative">
             <div className="flex-shrink-0 pl-2 min-[1296px]:pl-6 pr-4 lg:pr-2 xl:pr-4 py-1">
-              <Link
+              <Link prefetch={false}
                 href="/"
                 onClick={() => {
                   setOpen(false);
@@ -382,7 +382,7 @@ export default function Navbar() {
                       />
                     </button>
                   ) : buttonVariant(item) === "donate" ? (
-                    <Link
+                    <Link prefetch={false}
                       href={item.path}
                       target={item.newTab ? "_blank" : undefined}
                       rel={item.newTab ? "noopener noreferrer" : undefined}
@@ -398,7 +398,7 @@ export default function Navbar() {
                       <FaStar className="donate-star donate-star-two" aria-hidden />
                     </Link>
                   ) : buttonVariant(item) === "request" ? (
-                    <Link
+                    <Link prefetch={false}
                       href={item.path}
                       target={item.newTab ? "_blank" : undefined}
                       rel={item.newTab ? "noopener noreferrer" : undefined}
@@ -427,7 +427,7 @@ export default function Navbar() {
                       />
                     </button>
                   ) : (
-                    <Link
+                    <Link prefetch={false}
                       href={item.path}
                       target={item.newTab ? "_blank" : undefined}
                       rel={item.newTab ? "noopener noreferrer" : undefined}
@@ -476,7 +476,7 @@ export default function Navbar() {
                               </span>
                             </button>
                           ) : (
-                            <Link
+                            <Link prefetch={false}
                               key={navKey(subItem, subIndex)}
                               href={subItem.path}
                               target={subItem.newTab ? "_blank" : undefined}
@@ -618,7 +618,7 @@ export default function Navbar() {
                     />
                   </button>
                 ) : buttonVariant(item) === "donate" ? (
-                  <Link
+                  <Link prefetch={false}
                     href={item.path}
                     target={item.newTab ? "_blank" : undefined}
                     rel={item.newTab ? "noopener noreferrer" : undefined}
@@ -645,7 +645,7 @@ export default function Navbar() {
                     <span className="text-[16px] font-medium">{item.name}</span>
                   </button>
                 ) : (
-                  <Link
+                  <Link prefetch={false}
                     href={item.path}
                     target={item.newTab ? "_blank" : undefined}
                     rel={item.newTab ? "noopener noreferrer" : undefined}
@@ -687,7 +687,7 @@ export default function Navbar() {
                           </span>
                         </button>
                       ) : (
-                        <Link
+                        <Link prefetch={false}
                           key={navKey(subItem, subIndex)}
                           href={subItem.path}
                           target={subItem.newTab ? "_blank" : undefined}

@@ -4,6 +4,7 @@ import Image from "next/image";
 import type { CSSProperties, ReactNode } from "react";
 import { useContactFields } from "@/lib/contactFields";
 import { Inter, Source_Sans_3, Source_Serif_4 } from "next/font/google";
+import { cldBg } from "@/lib/cloudinary";
 
 const inter = Inter({ subsets: ["latin"], weight: ["400", "500", "600", "700"], display: "swap" });
 const sans = Source_Sans_3({ subsets: ["latin"], weight: ["600", "700"], display: "swap" });
@@ -257,7 +258,7 @@ export default function ContactOfficesStage(): ReactNode {
             boxShadow: "0 7px 10px -5px rgba(160,100,60,.22), 0 0 0 1px rgba(240,228,216,.5)",
           })}
         />
-        <Image src={o.image("offices.mapImage")} alt={o.get("offices.mapAlt")} width={763 * 2} height={148 * 2} unoptimized style={box(505, 590, 763, 148)} />
+        <Image src={cldBg(o.image("offices.mapImage"))} alt={o.get("offices.mapAlt")} width={763 * 2} height={148 * 2} unoptimized style={box(505, 590, 763, 148)} />
         <Image src="/assets/contact/offices/globe.png" alt="" width={304} height={296} unoptimized style={box(97, 624, 76, 74)} />
         <span aria-hidden="true" style={box(197, 625, 2.2, 70, { background: "#cc8046" })} />
         <h3 className={`${serif.className} font-bold text-[#340704]`} style={at(225, 640, 37.2, 41, { letterSpacing: "-.003em" })}>

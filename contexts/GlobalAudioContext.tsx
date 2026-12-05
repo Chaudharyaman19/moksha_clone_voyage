@@ -85,7 +85,9 @@ export function GlobalAudioProvider({
     if (!audio) {
       audio = new Audio();
       audio.id = "moksha-global-bg-audio";
-      audio.preload = "auto";
+      // Nothing is downloaded until the music actually plays (it used to fetch the whole file on every page open,
+      // taking the bandwidth the page's own images needed on mobile data)
+      audio.preload = "none";
       audio.src = activeSrc;
       audio.loop = true;
       audio.volume = 0.35;
@@ -259,14 +261,18 @@ export function GlobalAudioProvider({
       });
     };
 
-    // 1. Attempt unmuted autoplay when website opens — unless Garima's intro (or the chat) is on: then the music waits,
-    //    and starts once they are over (handleVoiceHold), or on the first tap after
-    audio.muted = false;
-    if (isVoiceActive() || explicitlyPausedRef.current) {
-      if (!audio.paused) audio.pause();
-      setIsMusicOn(false);
-      listenForInteraction();
-    } else {
+    // 1. Attempt unmuted autoplay once the page has finished loading (so the music never competes with the page's
+    //    own images) — unless Garima's intro (or the chat) is on: then the music waits, and starts once they are over
+    //    (handleVoiceHold), or on the first tap after
+    const attemptAutoplay = () => {
+      if (!audio) return;
+      audio.muted = false;
+      if (isVoiceActive() || explicitlyPausedRef.current) {
+        if (!audio.paused) audio.pause();
+        setIsMusicOn(false);
+        listenForInteraction();
+        return;
+      }
       const playPromise = audio.play();
       if (playPromise !== undefined) {
         playPromise
@@ -274,19 +280,18 @@ export function GlobalAudioProvider({
             setIsMusicOn(true);
           })
           .catch(() => {
-            // If browser restricts unmuted autoplay before user interaction:
-            // Start playing muted immediately so audio pre-buffers in background without delay!
-            if (!explicitlyPausedRef.current && audio && !isVoiceActive()) {
-              audio.muted = true;
-              audio.play().catch(() => {});
-            }
-            // Unmute on the very first user interaction instantly
+            // The browser wants a tap before sound: the music starts on the first tap (unmuteOnInteraction). It is not
+            // played muted in the meantime — that streamed the whole file for visitors who never hear it.
             listenForInteraction();
           });
       }
-    }
+    };
+    const onPageLoaded = () => attemptAutoplay();
+    if (document.readyState === "complete") attemptAutoplay();
+    else window.addEventListener("load", onPageLoaded, { once: true });
 
     return () => {
+      window.removeEventListener("load", onPageLoaded);
       cleanup();
       window.removeEventListener("moksha:chat", onChat);
       window.removeEventListener("moksha:voice", onVoice);

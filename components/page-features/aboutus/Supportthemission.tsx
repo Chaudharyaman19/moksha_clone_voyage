@@ -4,6 +4,7 @@ import type { ReactElement } from "react";
 import * as LucideIcons from "lucide-react";
 import { imageOrFallback, textOrFallback, useWebsiteSection } from "@/components/website/WebsiteContentContext";
 
+import { cldBg } from "@/lib/cloudinary";
 interface IconProps {
   name: string;
   className?: string;
@@ -495,7 +496,7 @@ export default function SupportTheMission() {
             "
             style={{
               backgroundImage:
-                `url("${imageOrFallback(section?.image, "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788164974/moksha-sewa/assets/about/our-story/arthi.jpg")}")`,
+                `url("${cldBg(imageOrFallback(section?.image, "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788164974/moksha-sewa/assets/about/our-story/arthi.jpg"))}")`,
               backgroundSize: "cover",
               backgroundPosition: "right center",
             }}

@@ -8,6 +8,7 @@ import {
 } from "@/lib/icons/fa";
 import { PiFlowerLotus } from "@/lib/icons/pi";
 import { trackEvent } from "@/lib/analytics";
+import LazyVideo from "@/components/media/LazyVideo";
 
 export default function DonateVolunteerHighlight() {
   return (
@@ -48,7 +49,7 @@ export default function DonateVolunteerHighlight() {
 
           <div className="group relative min-h-[270px] overflow-hidden border border-[#D5AF78]/65 bg-[#2C1810] shadow-[0_20px_48px_rgba(73,47,25,0.16)] sm:min-h-[315px] lg:min-h-[355px]">
 
-            <video
+            <LazyVideo
               src="/vedio/taniya.mp4"
               autoPlay
               muted

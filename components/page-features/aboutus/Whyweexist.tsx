@@ -3,6 +3,7 @@
 import type { ReactElement } from "react";
 import { imageOrFallback, textOrFallback, useWebsiteSection } from "@/components/website/WebsiteContentContext";
 
+import { cldBg } from "@/lib/cloudinary";
 interface IconProps {
   name: string;
   className?: string;
@@ -137,7 +138,7 @@ export default function WhyWeExist() {
           "
           style={{
             backgroundImage:
-              `url('${imageOrFallback(section?.image, "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788165000/moksha-sewa/assets/about-optimized/existimage.png")}')`,
+              `url('${cldBg(imageOrFallback(section?.image, "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788165000/moksha-sewa/assets/about-optimized/existimage.png"))}')`,
             backgroundSize: "cover",
             backgroundPosition: "right bottom",
           }}
@@ -542,7 +543,7 @@ export default function WhyWeExist() {
           "
           style={{
             backgroundImage:
-              `url('${imageOrFallback(section?.image, "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788165000/moksha-sewa/assets/about-optimized/existimage.png")}')`,
+              `url('${cldBg(imageOrFallback(section?.image, "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788165000/moksha-sewa/assets/about-optimized/existimage.png"))}')`,
             backgroundPosition: "74% center",
           }}
         />

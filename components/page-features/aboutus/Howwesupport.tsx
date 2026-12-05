@@ -30,6 +30,7 @@ interface SupportCard {
 
 import * as LucideIcons from "lucide-react";
 
+import { cldBg } from "@/lib/cloudinary";
 const CustomIcon = ({
   name,
   className = "h-6 w-6",
@@ -363,7 +364,7 @@ export default function Howwesupport() {
                   bg-no-repeat
                 "
                 style={{
-                  backgroundImage: `url('${card.image}')`,
+                  backgroundImage: `url('${cldBg(card.image)}')`,
                   backgroundPosition: card.imagePosition,
                 }}
               />

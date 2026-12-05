@@ -4,6 +4,7 @@ import Image from "next/image";
 import { CSRIcon, type CSRIconName } from "./CSRIcons";
 import { imageOrFallback, itemOrFallback, textOrFallback, useWebsiteSection } from "@/components/website/WebsiteContentContext";
 
+import { cldBg } from "@/lib/cloudinary";
 const defaultSteps: {
   no: string;
   icon: CSRIconName;
@@ -33,7 +34,7 @@ export default function CSRSupportJourney() {
     <section className="relative overflow-hidden bg-[#fbf8f1] px-5 py-5">
       <div
         className="pointer-events-none absolute inset-0 bg-cover bg-center"
-        style={{ backgroundImage: `url('${backgroundImage}')` }}
+        style={{ backgroundImage: `url('${cldBg(backgroundImage)}')` }}
       />
       <div className="relative mx-auto max-w-7xl">
         <div className="text-center">

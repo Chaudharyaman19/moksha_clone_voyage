@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import { ComponentType, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   FaChevronLeft,
@@ -503,15 +503,28 @@ export default function Hero() {
   }
   const outgoingImage = imgTrack.out;
 
-  // Preload all slide images in background so cross-fades never jerk on decode
+  // Preload the next slide's image in the background so the cross-fade never jerks on decode. It asks for the
+  // exact file the slide will show (same srcset / sizes as its <Image>), once the page has loaded — preloading
+  // every slide's original file at once downloaded ~2 MB per slide that was never used, ahead of the first slide.
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    images.forEach((src) => {
-      if (!src) return;
+    if (typeof window === "undefined" || images.length < 2) return;
+    const next = (currentIndex + 1) % images.length;
+    const src = images[next];
+    if (!src) return;
+    const slide = slideContent[next] ?? slideContent[0];
+    const sizes =
+      slide?.familySupportLayout || slide?.journeyPrayerLayout || slide?.volunteerImpactLayout ? "(min-width: 768px) 64vw, 100vw" : "100vw";
+    const preload = () => {
+      const { props } = getImageProps({ src, alt: "", fill: true, sizes, quality: 75 });
       const pre = new window.Image();
-      pre.src = src;
-    });
-  }, [images]);
+      if (props.sizes) pre.sizes = props.sizes;
+      if (props.srcSet) pre.srcset = props.srcSet;
+      pre.src = props.src;
+    };
+    if (document.readyState === "complete") preload();
+    else window.addEventListener("load", preload, { once: true });
+    return () => window.removeEventListener("load", preload);
+  }, [currentIndex, images, slideContent]);
   useEffect(() => {
     if (!outgoingImage) return;
     const t = window.setTimeout(() => setImgTrack((p) => (p.cur === activeImage ? { cur: p.cur, out: null } : p)), 1500);

@@ -17,6 +17,7 @@ import {
 import { PiFlowerLotus } from "@/lib/icons/pi";
 import { publicGalleryApi } from "@/lib/galleryApi";
 
+import { cldBg } from "@/lib/cloudinary";
 /* ------------------------------------------------------------------ *
  * Types
  * ------------------------------------------------------------------ */
@@ -234,7 +235,7 @@ function VideoCard({ video, aspect, eager, onOpen }: VideoCardProps) {
       <video
         ref={videoRef}
         src={video.src}
-        poster={video.poster}
+        poster={cldBg(video.poster, 1280)}
         preload={eager ? "metadata" : "none"}
         muted
         loop
@@ -790,7 +791,7 @@ function MokshaGallery() {
               <video
                 key={String(selectedVideo.id)}
                 src={selectedVideo.src}
-                poster={selectedVideo.poster}
+                poster={cldBg(selectedVideo.poster, 1280)}
                 className="h-[38dvh] w-full object-contain sm:h-[45dvh] lg:h-full"
                 controls
                 autoPlay
