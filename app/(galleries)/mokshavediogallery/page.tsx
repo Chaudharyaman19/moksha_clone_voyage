@@ -1,16 +1,23 @@
 import Mokshavediogallery from "@/components/page-features/mokshavediogallery/Mokshavediogallery";
 import JsonLd from "@/components/seo/JsonLd";
-import { breadcrumbJsonLd, createPageMetadata } from "@/lib/seo";
+import { breadcrumbJsonLd, createDynamicMetadata, getPageSchemaMarkup, webPageJsonLd } from "@/lib/seo";
+import type { Metadata } from "next";
 
-export const metadata = createPageMetadata("/mokshavediogallery");
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
-function page() {
+export async function generateMetadata(): Promise<Metadata> {
+  return createDynamicMetadata("/mokshavediogallery", "mokshaVideoGallery");
+}
+
+export default async function page() {
+  const customSchema = await getPageSchemaMarkup("/mokshavediogallery", "mokshaVideoGallery").catch(() => null);
+
   return (
     <div>
-      <JsonLd data={breadcrumbJsonLd("/mokshavediogallery")} />
+      <JsonLd data={breadcrumbJsonLd("/mokshavediogallery", "Video Gallery")} id="schema-breadcrumb" />
+      {customSchema && <JsonLd data={customSchema} id="schema-custom" />}
       <Mokshavediogallery />
     </div>
   );
 }
-
-export default page;

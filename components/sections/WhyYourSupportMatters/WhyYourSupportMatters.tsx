@@ -1,10 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { FaArrowRight, FaHandHoldingHeart } from "react-icons/fa";
-import { PiFlowerLotus } from "react-icons/pi";
+import { FaArrowRight, FaHandHoldingHeart } from "@/lib/icons/fa";
+import { PiFlowerLotus } from "@/lib/icons/pi";
 import { textOrFallback, useWebsiteSection } from "@/components/website/WebsiteContentContext";
 
+import AccentTitle from "../shared/AccentTitle";
 export default function WhyYourSupportMatters() {
   const websiteSection = useWebsiteSection("support-matters");
   return (
@@ -15,15 +16,20 @@ export default function WhyYourSupportMatters() {
           src={websiteSection?.image || "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788164962/moksha-sewa/hero-images/support-mission-ghat.png"}
           alt="A volunteer sitting beside an elderly woman, watching the sunset over a river ghat"
           fill
-          priority
           sizes="100vw"
           className="object-cover object-center"
+        />
+
+        {/* Mobile wash */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-b from-[#FAF7F1]/96 via-[#FAF7F1]/90 to-[#FAF7F1]/70 md:hidden"
         />
 
         {/* Left-side soft cream wash so content matches the reference */}
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 z-[1]"
+          className="pointer-events-none absolute inset-0 z-[1] hidden md:block"
           style={{
             background:
               "linear-gradient(90deg, rgba(250,247,241,0.99) 0%, rgba(250,247,241,0.98) 34%, rgba(250,247,241,0.90) 46%, rgba(250,247,241,0.32) 58%, rgba(250,247,241,0.00) 70%)",
@@ -40,18 +46,16 @@ export default function WhyYourSupportMatters() {
           }}
         />
 
-        <div className="relative z-10 mx-auto flex min-h-[540px] w-full max-w-[1344px] items-center px-5 py-6 sm:min-h-[480px] sm:px-7 lg:min-h-[480px] lg:px-8 lg:py-5">
-          <div className="w-full max-w-[610px]">
+        <div className="relative z-10 mx-auto flex min-h-[540px] w-full wwh-outer max-w-[min(1280px,calc(100vw-56px))] items-center px-[36px] py-6 sm:min-h-[480px] sm:px-[44px] lg:min-h-[480px] lg:px-[16px] lg:py-5">
+          <div className="w-full max-w-[570px]">
             {/* eyebrow */}
             <div className="flex flex-col items-center text-center">
-              <PiFlowerLotus className="h-6 w-6 text-[#B98A3C]" />
-
-              <div className="mt-2 flex w-full items-center justify-center gap-3">
+              <div className="flex w-full items-center justify-center gap-3">
                 <span className="h-px w-9 bg-[#C99A4B]" />
 
                 <div className="flex items-center gap-2">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#C99A4B]" />
-                  <span className="font-sans text-[16px] font-semibold uppercase text-[#A27B38]">
+                  <span className="lt-eyebrow font-sans text-[16px] font-semibold uppercase text-[#A27B38]">
                     {textOrFallback(websiteSection?.eyebrow, "Why Your Support Matters", 60)}
                   </span>
                   <span className="h-1.5 w-1.5 rounded-full bg-[#C99A4B]" />
@@ -62,12 +66,8 @@ export default function WhyYourSupportMatters() {
             </div>
 
             {/* main heading */}
-            <h2 className="mx-auto mt-5 max-w-[475px] text-center font-sans text-[24px] font-semibold leading-[1.05] text-[#0E4A3F] sm:text-[30px]">
-              {textOrFallback(websiteSection?.title, "A Dignified Farewell\nShould Never Depend on\na Family's Ability to Pay.", 95)
-                .split("\n")
-                .map((line) => (
-                  <span key={line} className="block">{line}</span>
-                ))}
+            <h2 className="mx-auto mt-5 max-w-[580px] text-center font-sans text-[24px] font-semibold leading-[1.05] text-[#0E4A3F] sm:text-[30px]">
+              <AccentTitle text={textOrFallback(websiteSection?.title, "A Dignified Farewell\nShould Never Depend on\na Family's Ability to Pay.", 95)} />
             </h2>
 
             {/* divider */}

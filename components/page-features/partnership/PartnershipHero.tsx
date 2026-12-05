@@ -41,21 +41,21 @@ export default function PartnershipHero() {
       />
 
       <div className="relative mx-auto w-full max-w-[1344px]">
-        <div className="relative z-10 px-5 pb-5 pt-8 sm:px-7 lg:min-h-[440px] lg:w-[58%] lg:px-10 lg:pt-14">
+        <div className="relative z-10 px-5 pb-5 pt-8 sm:px-7 lg:min-h-[440px] lg:w-[58%] lg:px-0 lg:pt-14">
           <div className="flex items-center gap-3 text-[16px] font-bold uppercase tracking-[0.08em] text-[#b37a22] pt-8">
             <PartnershipIcon name="Handshake" className="h-7 w-7" />
             {eyebrow}
             <span className="h-px w-12 bg-[#c6923c]" />
           </div>
 
-          <h2 className="mt-3 text-[42px] font-medium leading-[1.03] text-[#064335] sm:text-[50px]" style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}>
+          <h1 className="mt-3 text-[42px] font-medium leading-[1.03] text-[#064335] sm:text-[50px]" style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}>
             {title.split("\n").map((line, i) => (
               <span key={i}>
                 {line}
                 <br />
               </span>
             ))}
-          </h2>
+          </h1>
 
           <p className="mt-3 text-[20px] font-semibold leading-[1.35] text-[#b77a1d]">
             {subtitle.split("\n").map((line, i) => (

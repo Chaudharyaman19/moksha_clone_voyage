@@ -77,7 +77,7 @@ function TermsHeading({
   title: string;
 }) {
   return (
-    <h2 className="font-serif text-[26px] font-semibold leading-tight text-[#221512]">
+    <h2 className="font-sans text-[26px] font-semibold leading-tight text-[#221512]">
       {number}. {title}
     </h2>
   );
@@ -305,7 +305,7 @@ export default function CodeOfConduct() {
     highlightNavItem(index);
     scrollToTarget(element);
 
-    window.history.replaceState(null, "", `#${element.id}`);
+    window.history.replaceState(window.history.state, "", `#${element.id}`);
   };
 
   return (
@@ -362,7 +362,7 @@ export default function CodeOfConduct() {
         }
       `}</style>
 
-      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-5 px-4 pb-4 pt-6 sm:px-5 lg:grid-cols-[240px_minmax(0,1fr)] lg:px-0">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-5 px-4 pb-4 pt-6 sm:px-5 lg:grid-cols-[240px_minmax(0,1fr)] lg:px-4">
         {/* =================================================
             LEFT SIDEBAR
         ================================================== */}
@@ -419,7 +419,7 @@ export default function CodeOfConduct() {
                 />
               </div>
 
-              <h3 className="font-serif text-[16px] font-semibold text-[#2C1810] drop-shadow-[0_1px_2px_rgba(92,58,27,0.08)]">
+              <h3 className="font-sans text-[16px] font-semibold text-[#2C1810] drop-shadow-[0_1px_2px_rgba(92,58,27,0.08)]">
                 {commitment.title}
               </h3>
             </div>
@@ -510,7 +510,7 @@ export default function CodeOfConduct() {
             </div>
 
             <div>
-              <h2 className="font-serif text-[16px] font-semibold text-[#2C1810] drop-shadow-[0_1px_2px_rgba(92,58,27,0.08)]">
+              <h2 className="font-sans text-[16px] font-semibold text-[#2C1810] drop-shadow-[0_1px_2px_rgba(92,58,27,0.08)]">
                 {conductContact?.title || "Questions About These Terms?"}
               </h2>
 
@@ -521,7 +521,7 @@ export default function CodeOfConduct() {
 
             <Image
               src="https://res.cloudinary.com/dr8mld4i0/image/upload/v1788165340/moksha-sewa/assets/privacy-policy/subtitle_decoration.webp"
-              alt=""
+              alt="cremation services in ghaziabad"
               width={120}
               height={40}
               className="hidden h-6 w-auto object-contain sm:block"

@@ -13,6 +13,32 @@ export interface LandingSectionItem {
   secondaryImage?: string;
   tertiaryImage?: string;
   quaternaryImage?: string;
+  orgName?: string;
+  company?: string;
+  pincode?: string;
+  hours?: string;
+  country?: string;
+}
+
+export interface ScheduledBannerItem {
+  id?: string;
+  enabled: boolean;
+  title: string;
+  subtitle?: string;
+  description?: string;
+  image: string;
+  imageAlt?: string;
+  startDate?: string;
+  endDate?: string;
+  startTime?: string;
+  endTime?: string;
+  activeDays?: string[];
+  buttonLabel?: string;
+  buttonHref?: string;
+  secondaryButtonLabel?: string;
+  secondaryButtonHref?: string;
+  /** true = also show the title, subtitle and buttons on the left. Default false = image only. */
+  showContent?: boolean;
 }
 
 export interface LandingHeroSlide {
@@ -25,12 +51,24 @@ export interface LandingHeroSlide {
   secondaryButtonLabel?: string;
   secondaryButtonHref?: string;
   variant?: "default" | "family-support" | "journey-prayer" | "volunteer-impact";
+  /** false = image only (no left-side text / buttons). Default true. */
+  showContent?: boolean;
   scheduledEnabled?: boolean;
   startDate?: string;
   endDate?: string;
   startTime?: string;
   endTime?: string;
   activeDays?: string[];
+}
+
+export interface ContentField {
+  key: string;
+  label: string;
+  value: string;
+  /** Where on the page this field appears (admin groups fields by this). */
+  group: string;
+  kind?: "text" | "textarea" | "image" | "link";
+  hint?: string;
 }
 
 export interface LandingSectionContent {
@@ -51,6 +89,23 @@ export interface LandingSectionContent {
   videoUrl?: string;
   audioUrl?: string;
   secondaryVideoUrl?: string;
+  // Hero Banner Scheduling fields
+  scheduledBannerEnabled?: boolean;
+  scheduledBannerTitle?: string;
+  scheduledBannerSubtitle?: string;
+  scheduledBannerDescription?: string;
+  scheduledBannerImage?: string;
+  scheduledBannerImageAlt?: string;
+  scheduledBannerStartDate?: string;
+  scheduledBannerEndDate?: string;
+  scheduledBannerStartTime?: string;
+  scheduledBannerEndTime?: string;
+  scheduledBannerButtonLabel?: string;
+  scheduledBannerButtonHref?: string;
+  scheduledBannerSecondaryButtonLabel?: string;
+  scheduledBannerSecondaryButtonHref?: string;
+  scheduledBannerShowContent?: boolean;
+  scheduledBanners?: ScheduledBannerItem[];
   quote?: string;
   legalNotice?: string;
   lowerTitle?: string;
@@ -94,6 +149,161 @@ export interface LandingSectionContent {
   tertiaryButtonHref?: string;
   slides?: LandingHeroSlide[];
   items?: LandingSectionItem[];
+  /** Labelled field list (used by the new Contact page sections). */
+  fields?: ContentField[];
+  /** true = admin shows only `fields` for this section. */
+  fieldsOnly?: boolean;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Labelled-field helpers (shared by the Contact page + Main Footer editors in the admin).
+//   group = where on the page it appears, label = what it is, hint = extra help.
+// The website reads these by `key`, so never rename a key. Only `value` is saved from the admin.
+// ---------------------------------------------------------------------------------------------
+export const LINES = "Each new line = a new line on the website.";
+export const cf = (group: string, key: string, label: string, value: string, extra: Partial<ContentField> = {}): ContentField => ({
+  key,
+  label,
+  value,
+  group,
+  ...extra,
+});
+
+const FOOTER_QUICK: [string, string][] = [
+  ["Home", "/"],
+  ["About Us", "/about"],
+  ["Our Services", "/services"],
+  ["Our Initiatives", "/initiatives"],
+  ["Volunteer With Us", "/volunteer/register"],
+  ["Gallery", "/mokshagallery"],
+  ["Contact Us", "/contact"],
+];
+const FOOTER_SERVICES: [string, string][] = [
+  ["Dignified Cremation\nServices", "/services"],
+  ["Antim Sanskar Assistance", "/services"],
+  ["Dead Body Transportation", "/ambulanceservices"],
+  ["Pandit & Ritual Support", "/panditservices"],
+  ["Funeral Materials\n& Arrangements", "/furalservices"],
+  ["Family Guidance & Support", "/specialservices"],
+];
+const FOOTER_INITIATIVES: [string, string][] = [
+  ["Dignified Last Rites", "/initiatives"],
+  ["Unclaimed Bodies Support", "/unclaimed-body-sewa"],
+  ["Underprivileged Family\nAssistance", "/initiatives"],
+  ["Volunteer & Seva Network", "/volunteer/register"],
+  ["Community Welfare & Outreach", "/initiatives"],
+  ["Awareness & Social\nResponsibility", "/blog"],
+];
+const FOOTER_VALUES: [string, string][] = [
+  ["Compassion", "We serve with\nempathy and humanity."],
+  ["Dignity", "Every life is treated\nwith respect."],
+  ["Service", "We support every step\nof the final journey."],
+  ["Trust", "Transparent, accountable\nand responsible."],
+  ["Together", "United for a more\ncompassionate world."],
+];
+const footerLinks = (group: string, prefix: string, rows: [string, string][]): ContentField[] =>
+  rows.flatMap(([label, href], i) => [
+    cf(group, `${prefix}.${i + 1}.label`, `Link ${i + 1} – text`, label, label.includes("\n") ? { kind: "textarea", hint: LINES } : {}),
+    cf(group, `${prefix}.${i + 1}.href`, `Link ${i + 1} – link`, href, { kind: "link" }),
+  ]);
+
+export const mainFooterFields: ContentField[] = [
+  cf("Top gold band", "band.tagline", "Sentence on the left", "Stand with dignity. Serve with compassion."),
+  cf("Top gold band – button 1", "band.btn1.label", "Button text", "Request Help"),
+  cf("Top gold band – button 1", "band.btn1.href", "Button link", "/request-help", { kind: "link" }),
+  cf("Top gold band – button 2", "band.btn2.label", "Button text", "Donate Now"),
+  cf("Top gold band – button 2", "band.btn2.href", "Button link", "/donation", { kind: "link" }),
+  cf("Top gold band – button 3", "band.btn3.label", "Button text", "Become a Volunteer"),
+  cf("Top gold band – button 3", "band.btn3.href", "Button link", "/volunteer/register", { kind: "link" }),
+  cf("Brand column (left)", "brand.name", "Brand name", "Moksha Sewa", { hint: "Also used as the logo's alt text." }),
+  cf("Brand column (left)", "brand.tagline", "Yellow line under logo", "A Namo Gange Trust Initiative"),
+  cf("Brand column (left)", "brand.description", "Paragraph", "We stand with the forgotten, the unclaimed and the helpless to ensure every life's final journey is dignified, peaceful and respectful.", { kind: "textarea" }),
+  cf("Brand column (left)", "brand.logo", "Moksha Sewa logo (white)", "/homelogo/mok-footer-white.png", { kind: "image" }),
+  cf("Brand column (left)", "brand.partnerLogo", "Namo Gange logo", "/footer/am.png", { kind: "image" }),
+  cf("Brand column (left)", "brand.partnerLogoAlt", "Namo Gange logo – alt text", "Namo Gange - A Journey to Healthy World"),
+  cf("Footer background", "bg.image", "Ghat background photo", "/footer/goldback.png", { kind: "image" }),
+  cf("Footer background", "bg.imageAlt", "Ghat background photo – alt text", "Moksha Sewa Sacred Varanasi Ghat Scenic Sunset Footer"),
+  cf("Column – Quick Links", "quick.title", "Column heading", "Quick Links"),
+  ...footerLinks("Column – Quick Links", "quick", FOOTER_QUICK),
+  cf("Column – Our Services", "services.title", "Column heading", "Our Services"),
+  ...footerLinks("Column – Our Services", "services", FOOTER_SERVICES),
+  cf("Column – Our Seva Initiatives", "initiatives.title", "Column heading", "Our Seva Initiatives"),
+  ...footerLinks("Column – Our Seva Initiatives", "initiatives", FOOTER_INITIATIVES),
+  cf("Our Global Presence box", "presence.title", "Heading", "Our Global Presence", { hint: "The 3 office cards inside this box (address / phone) are edited in Contact Page → section 6." }),
+  cf("Our Global Presence box", "presence.bgImage", "Box background picture", "/footer/image.webp", { kind: "image" }),
+  ...FOOTER_VALUES.flatMap(([title, desc], i) => [
+    cf(`Values band – item ${i + 1}`, `value${i + 1}.title`, "Title", title),
+    cf(`Values band – item ${i + 1}`, `value${i + 1}.desc`, "Text", desc, { kind: "textarea", hint: LINES }),
+  ]),
+  cf("Bottom bar – left text", "bottom.copyright", "Copyright line (after the year)", "Moksha Sewa – Dignified Last Rites & Support", { hint: "The “©” and the current year are added automatically before this text." }),
+  cf("Bottom bar – left text", "bottom.initiative", "Middle text", "A Initiative of Namo Gange Trust"),
+  cf("Bottom bar – left text", "bottom.rights", "Last text", "All Rights Reserved."),
+  cf("Bottom bar – right links", "legal1.label", "Link 1 text", "Sitemap"),
+  cf("Bottom bar – right links", "legal1.href", "Link 1 address", "/sitemap.xml", { kind: "link" }),
+  cf("Bottom bar – right links", "legal2.label", "Link 2 text", "Privacy Policy"),
+  cf("Bottom bar – right links", "legal2.href", "Link 2 address", "/privacy-policy", { kind: "link" }),
+  cf("Bottom bar – right links", "legal3.label", "Link 3 text", "Terms & Conditions"),
+  cf("Bottom bar – right links", "legal3.href", "Link 3 address", "/terms", { kind: "link" }),
+  cf("Bottom bar – right links", "bottom.designedBy", "“Designed by” text", "Designed & Developed by"),
+  cf("Bottom bar – right links", "bottom.designerLogo", "Developer logo (red box)", "/assets/encodency-logo.png", { kind: "image" }),
+  cf("Bottom bar – right links", "bottom.designerLogoAlt", "Developer logo – alt text", "enCodency Pvt. Ltd."),
+  cf("Pop-up message", "popup.successMessage", "Message shown after the footer request is sent", "Thank you for reaching out. Our support team will contact you shortly."),
+];
+
+// Older websites saved footer text in top-level props / `items[]`. Keep those in step with the fields so
+// the other footer variants (Moksha / Partnership footer) and any data saved before this editor still work.
+const FOOTER_TOP_PROPS: [string, keyof LandingSectionContent][] = [
+  ["band.tagline", "actionTitle"],
+  ["band.btn1.label", "secondaryButtonLabel"],
+  ["band.btn1.href", "secondaryButtonHref"],
+  ["band.btn2.label", "buttonLabel"],
+  ["band.btn2.href", "buttonHref"],
+  ["band.btn3.label", "tertiaryButtonLabel"],
+  ["band.btn3.href", "tertiaryButtonHref"],
+  ["brand.name", "title"],
+  ["brand.tagline", "eyebrow"],
+  ["brand.description", "description"],
+  ["quick.title", "quickLinksTitle"],
+  ["services.title", "servicesTitle"],
+  ["popup.successMessage", "successMessage"],
+];
+const FOOTER_VALUE_ITEM_START = 14;
+const FOOTER_LEGAL_ITEM_START = 19;
+
+function mergeFooterFields(base: LandingSectionContent, saved?: LandingSectionContent): LandingSectionContent {
+  const savedByKey = new Map((saved?.fields ?? []).map((f) => [f.key, f.value]));
+  const baseItems = base.items ?? [];
+  const legacy = (key: string): string | undefined => {
+    const top = FOOTER_TOP_PROPS.find(([k]) => k === key);
+    if (top) return base[top[1]] as string | undefined;
+    const v = /^value(\d)\.(title|desc)$/.exec(key);
+    if (v) return baseItems[FOOTER_VALUE_ITEM_START + Number(v[1]) - 1]?.[v[2] === "title" ? "title" : "description"];
+    const l = /^legal(\d)\.(label|href)$/.exec(key);
+    if (l) return baseItems[FOOTER_LEGAL_ITEM_START + Number(l[1]) - 1]?.[l[2] === "label" ? "label" : "href"];
+    return undefined;
+  };
+  const fields = mainFooterFields.map((f) => {
+    const sv = savedByKey.get(f.key);
+    if (typeof sv === "string") return { ...f, value: sv };
+    const lg = legacy(f.key);
+    return lg && lg.trim() ? { ...f, value: lg } : f;
+  });
+  const get = (k: string) => fields.find((f) => f.key === k)?.value ?? "";
+  const out: LandingSectionContent = { ...base, name: "Main Footer (all pages except Contact)", fields, fieldsOnly: true };
+  FOOTER_TOP_PROPS.forEach(([k, prop]) => {
+    (out as unknown as Record<string, unknown>)[prop] = get(k);
+  });
+  const items = [...baseItems];
+  for (let i = 1; i <= 5; i++) {
+    const idx = FOOTER_VALUE_ITEM_START + i - 1;
+    items[idx] = { ...(items[idx] ?? {}), title: get(`value${i}.title`), description: get(`value${i}.desc`) };
+  }
+  for (let i = 1; i <= 3; i++) {
+    const idx = FOOTER_LEGAL_ITEM_START + i - 1;
+    items[idx] = { ...(items[idx] ?? {}), label: get(`legal${i}.label`), href: get(`legal${i}.href`) };
+  }
+  out.items = items;
+  return out;
 }
 
 export const defaultLandingSections: LandingSectionContent[] = [
@@ -103,24 +313,24 @@ export const defaultLandingSections: LandingSectionContent[] = [
     enabled: true,
     eyebrow: "Moksha Sewa",
     title: "Dignity in Every Final Journey",
-    subtitle: "Supporting weaker families with compassionate last-rites assistance.",
+    subtitle:
+      "Free last-rites assistance in Delhi NCR for eligible families facing financial hardship, people without family support, and authorised unclaimed cases.",
     description: "Moksha Sewa team helping a helpless family with a dignified final journey",
-    image: "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788164944/moksha-sewa/hero-images/dignity-in-every-final-journey-bg.png",
+    image: "/hero-images/hero-ghat-v2.jpg",
     logoImage: "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788164952/moksha-sewa/hero-images/image6.png",
     initiativeLabel: "An Initiative of Namo Gange Trust",
-    buttonLabel: "Request Sewa Help",
+    buttonLabel: "Request Free Sewa",
     buttonHref: "/request-help",
-      supportTitle: "We are here to support with care, respect and compassion.",
-      supportDescription: "You are not alone. We are with you.",
-      regionTitle: "Delhi • Ghaziabad • Noida",
-      regionDescription: "Currently serving with care in",
-    secondaryButtonLabel: "Support This Mission",
-    secondaryButtonHref: "/donation",
+    supportTitle: "We are here to support with care, respect and compassion.",
+    supportDescription: "You are not alone. We are with you.",
+    regionTitle: "Delhi • Ghaziabad • Noida",
+    regionDescription: "Currently serving with care in",
+    secondaryButtonLabel: "Call Helpline",
+    secondaryButtonHref: "tel:+919220147229",
     items: [
-      { value: "24/7", label: "Helpline Guidance" },
-      { value: "Delhi • Ghaziabad • Noida", label: "Launch Region" },
-      { value: "Verified", label: "Case-Based Support" },
-      { value: "Subject", label: "To Eligibility" },
+      { value: "Delhi NCR", label: "", icon: "map-pin" },
+      { value: "Free for eligible cases", label: "", icon: "layers" },
+      { value: "24×7 Helpline", label: "", icon: "phone" },
     ],
   },
   {
@@ -128,21 +338,26 @@ export const defaultLandingSections: LandingSectionContent[] = [
     name: "Who We Help",
     enabled: true,
     title: "Who We Help",
+    description:
+      "Moksha Sewa offers free last-rites support in Delhi NCR with dignity, respect and sensitivity.",
     items: [
       {
-        title: "Unclaimed & Legally\nAuthorised Cases",
-        description: "We assist with respectful last-rites after completion of all required police, hospital and authority formalities.",
-        image: "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788164996/moksha-sewa/assets/about-optimized/cremation-ritual.webp",
+        title: "Authorised\nUnclaimed Cases",
+        description:
+          "We help arrange last rites for unclaimed persons after receiving the required authorisation.",
+        image: "/assets/who-we-help/authorised-unclaimed.jpg",
       },
       {
-        title: "People Without Family\nor Support",
-        description: "For those who have no one to stand beside them, we ensure a dignified and respectful final journey.",
-        image: "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788165001/moksha-sewa/assets/about-optimized/family-support.webp",
+        title: "People Without\nFamily Support",
+        description:
+          "When no family member is available to arrange the last rites, we help with the essential arrangements.",
+        image: "/assets/who-we-help/without-family.jpg",
       },
       {
-        title: "Economically Weaker\nFamilies",
-        description: "Verified support for eligible families who are unable to manage essential last-rites arrangements.",
-        image: "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788165012/moksha-sewa/assets/about-optimized/prayer-hall.webp",
+        title: "Families Facing\nFinancial Hardship",
+        description:
+          "We help eligible families who cannot afford essential last-rites arrangements.",
+        image: "/assets/who-we-help/financial-hardship.jpg",
       },
     ],
   },
@@ -162,10 +377,10 @@ export const defaultLandingSections: LandingSectionContent[] = [
     description:
       "Moksha Sewa ensures that every individual—regardless of their circumstances—receives a respectful and dignified farewell with complete care and compassion.",
     items: [
-      { title: "Ambulance &\nFinal Journey Van", description: "Respectful transport for the\ndeceased from hospital/home\nto cremation ground.", image: "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788165188/moksha-sewa/assets/how-we-help/one.png", features: ["24x7 Availability", "Safe & Timely Transport", "Trained & Verified Partners"] },
-      { title: "Cremation\nCoordination", description: "Support in arranging cremation\nground coordination and\nrequired formalities.", image: "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788165198/moksha-sewa/assets/how-we-help/two.png", features: ["Cremation Ground Support", "Essential Arrangements", "Clean & Respectful Process"] },
-      { title: "Ritual &\nPriest Support", description: "Priest, wood, cloth, flowers\nand all ritual essentials\narranged.", image: "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788165189/moksha-sewa/assets/how-we-help/pandit.png", features: ["Experienced Priests", "Ritual Essentials", "As Per Tradition & Customs"] },
-      { title: "Family &\nOn-Ground Support", description: "Guidance, volunteers and\ndocumentation assistance\nat every step.", image: "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788165195/moksha-sewa/assets/how-we-help/three.png", features: ["Volunteer Support", "Documentation Help", "Emotional Support"] },
+      { title: "Ambulance & Final Journey Van", description: "Respectful transport for the deceased from hospital/home to cremation ground.", image: "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788165188/moksha-sewa/assets/how-we-help/one.png", features: ["24x7 Availability", "Safe & Timely Transport", "Trained & Verified Partners"] },
+      { title: "Cremation Coordination", description: "Support in arranging cremation ground coordination and required formalities.", image: "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788165198/moksha-sewa/assets/how-we-help/two.png", features: ["Cremation Ground Support", "Essential Arrangements", "Clean & Respectful Process"] },
+      { title: "Ritual & Priest Support", description: "Priest, wood, cloth, flowers and all ritual essentials arranged.", image: "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788165189/moksha-sewa/assets/how-we-help/pandit.png", features: ["Experienced Priests", "Ritual Essentials", "As Per Tradition & Customs"] },
+      { title: "Family & On-Ground Support", description: "Guidance, volunteers and documentation assistance at every step.", image: "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788165195/moksha-sewa/assets/how-we-help/three.png", features: ["Volunteer Support", "Documentation Help", "Emotional Support"] },
     ],
   },
   {
@@ -204,10 +419,10 @@ export const defaultLandingSections: LandingSectionContent[] = [
     eyebrow: "CREMATION & LAST RITES SUPPORT",
     title: "When a Family Needs Help\nWe Arrange the Essentials",
     image: "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788165085/moksha-sewa/assets/chatgpt.png",
-      phoneLabel: "Call for Help",
-      phoneNumber: "9220147229",
-      secondaryTitle: "Priest Support",
-      secondaryDescription: "Experienced & Verified",
+    phoneLabel: "Call for Help",
+    phoneNumber: "9220147229",
+    secondaryTitle: "Priest Support",
+    secondaryDescription: "Experienced & Verified",
     description:
       "At Moksha Sewa, we support economically weaker families and legally authorised unclaimed cases with practical final-rites coordination. Our team helps coordinate transport, ritual guidance, essential materials, relief support and on-ground volunteers after verification and required formalities.",
     buttonLabel: "Request Sewa Support",
@@ -291,7 +506,7 @@ export const defaultLandingSections: LandingSectionContent[] = [
     secondaryLogoImage: "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788164957/moksha-sewa/hero-images/namo-gange-logo.png",
     secondaryImage: "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788165060/moksha-sewa/assets/about-reference/story-ghat-temple.png",
     quote: "We believe in being open, accountable and answerable\nto all those who walk with us in this mission.",
-    legalNotice: "Applicable registration / tax\ninformation will be displayed\nafter legal verification.",
+    legalNotice: "Namo Gange Trust is registered under the Indian Trusts Act.\nAll donations are utilized for humanitarian last-rites sewa.",
     lowerTitle: "Transparency in every step.",
     lowerDescription: "Moksha Sewa follows responsible practices, transparency and applicable legal norms to ensure trust.",
     bottomStatement: "A mission of compassion. | A commitment to transparency. | A promise of accountability.",
@@ -306,6 +521,35 @@ export const defaultLandingSections: LandingSectionContent[] = [
       { title: "INTEGRITY", description: "Ethical actions,\nhonest intent" },
       { title: "TRANSPARENCY", description: "Open processes,\nclear communication" },
       { title: "ACCOUNTABILITY", description: "Answerable to all,\nalways improving" },
+    ],
+  },
+  {
+    key: "spiritual-blessings",
+    name: "Blessings From Spiritual Leaders",
+    enabled: true,
+    eyebrow: "Blessings & Good Wishes",
+    title: "Blessings from Spiritual Leaders",
+    subtitle: "पूज्य गुरुजनों का आशीर्वाद",
+    // upload the blessing video here; portrait or landscape is detected automatically
+    videoUrl: "",
+    image: "/blessings/guruji-portrait.jpg",
+    availabilityText: "1:48",
+    secondaryButtonLabel: "Watch the Blessing",
+    secondaryTitle: "Services featured in the video",
+    buttonLabel: "Watch More Moksha Sewa Videos",
+    buttonHref: "/mokshavediogallery",
+    items: [
+      {
+        title: "HH Shri Rajrajeshwar Guruji",
+        subtitle: "Founder, International Siddhashram Shakti Centre, Harrow, London",
+        description: "Guruji founded the Centre in 2000. His work in the UK spans community service, interfaith dialogue and Hindu cultural programmes.",
+        label: "Blessings for Moksha Sewa",
+        value: "Guruji offers his blessings to Moksha Sewa, a Namo Gange Trust initiative helping families arrange dignified final rites and receive practical support.",
+      },
+      { title: "Final Journey Transport" },
+      { title: "Cremation Coordination" },
+      { title: "Ritual & Priest Support" },
+      { title: "On-Ground Family Support" },
     ],
   },
   {
@@ -391,8 +635,10 @@ export const defaultLandingSections: LandingSectionContent[] = [
   },
   {
     key: "footer",
-    name: "Footer",
+    name: "Main Footer (all pages except Contact)",
     enabled: true,
+    fieldsOnly: true,
+    fields: mainFooterFields,
     eyebrow: "A Namo Gange Trust Initiative",
     title: "Moksha Sewa",
     subtitle: "Seva • Samman • Samarpan",
@@ -409,7 +655,7 @@ export const defaultLandingSections: LandingSectionContent[] = [
     availabilityText: "We are available\n24/7 for you",
     quickLinksTitle: "Quick Links",
     servicesTitle: "Our Services",
-    initiativesTitle: "Our Initiatives",
+    initiativesTitle: "Our Seva Initiatives",
     contactTitle: "Contact Us",
     requestTitle: "Request Support",
     requestDescription: "Share your email and our support team will contact you.",
@@ -454,12 +700,13 @@ export const defaultLandingSections: LandingSectionContent[] = [
       { label: "Our Work", href: "/mortal-records" }, { label: "Photo Gallery", href: "/mokshagallery" }, { label: "Videos", href: "/mokshavediogallery" },
       { label: "Join Us", href: "/volunteer/register" }, { label: "Become a Volunteer", href: "/volunteer/register" }, { label: "CSR Partnership", href: "/csr" }, { label: "Partner With Us", href: "/partnership" },
       { label: "Help & Information", href: "/request-help" }, { label: "How to Request Help", href: "/request-help" }, { label: "Blog & Awareness", href: "/blog" },
+      { label: "Media", href: "/media" }, { label: "Careers", href: "/careers" },
       { label: "Contact Us", href: "/contact" }, { label: "Request Help", href: "/request-help" }, { label: "Donate", href: "/donation" },
     ],
   },
 ];
 
-export function mergeLandingSections(sections?: LandingSectionContent[]): LandingSectionContent[] {
+function mergeLandingSectionsBase(sections?: LandingSectionContent[]): LandingSectionContent[] {
   if (!sections?.length) return defaultLandingSections;
   const byKey = new Map(sections.map((section) => [section.key, section]));
   return defaultLandingSections.map((fallback) => {
@@ -476,17 +723,24 @@ export function mergeLandingSections(sections?: LandingSectionContent[]): Landin
     if (!saved) return fallback;
     const items = fallback.items?.length
       ? [
-          ...fallback.items.map((item, index) => ({ ...item, ...(saved.items?.[index] ?? {}) })),
-          ...(saved.items?.slice(fallback.items.length) ?? []),
-        ]
+        ...fallback.items.map((item, index) => ({ ...item, ...(saved.items?.[index] ?? {}) })),
+        ...(saved.items?.slice(fallback.items.length) ?? []),
+      ]
       : saved.items;
     const slides = fallback.slides?.length
       ? [
-          ...fallback.slides.map((slide, index) => ({ ...slide, ...(saved.slides?.[index] ?? {}) })),
-          ...(saved.slides?.slice(fallback.slides.length) ?? []),
-        ]
+        ...fallback.slides.map((slide, index) => ({ ...slide, ...(saved.slides?.[index] ?? {}) })),
+        ...(saved.slides?.slice(fallback.slides.length) ?? []),
+      ]
       : saved.slides;
-    return normalizeLandingSection({ ...fallback, ...saved, items, slides, enabled: saved.enabled !== false }, fallback);
+    return normalizeLandingSection({
+      ...fallback,
+      ...saved,
+      items,
+      slides,
+      scheduledBanners: saved.scheduledBanners ?? fallback.scheduledBanners,
+      enabled: saved.enabled !== false,
+    }, fallback);
   });
 }
 
@@ -623,4 +877,242 @@ export function normalizeLandingSection(section: LandingSectionContent, fallback
   });
 
   return normalized;
+}
+
+export function parseDateTimeInIST(dateStr?: string, timeStr?: string, isEnd = false): Date | null {
+  const trimmedDate = dateStr?.trim();
+  if (!trimmedDate) return null;
+
+  let yyyy = "";
+  let mm = "";
+  let dd = "";
+
+  const isoMatch = trimmedDate.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+  const dmyMatch = trimmedDate.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+
+  if (isoMatch) {
+    yyyy = isoMatch[1];
+    mm = isoMatch[2].padStart(2, "0");
+    dd = isoMatch[3].padStart(2, "0");
+  } else if (dmyMatch) {
+    dd = dmyMatch[1].padStart(2, "0");
+    mm = dmyMatch[2].padStart(2, "0");
+    yyyy = dmyMatch[3];
+  } else {
+    const parsed = new Date(trimmedDate);
+    return isNaN(parsed.getTime()) ? null : parsed;
+  }
+
+  const standardDate = `${yyyy}-${mm}-${dd}`;
+
+  let hours = isEnd ? 23 : 0;
+  let minutes = isEnd ? 59 : 0;
+  let seconds = isEnd ? 59 : 0;
+
+  if (timeStr && timeStr.trim()) {
+    const time = timeStr.trim();
+    const isPM = /pm/i.test(time);
+    const isAM = /am/i.test(time);
+    const cleanTime = time.replace(/[^\d:]/g, "");
+    const parts = cleanTime.split(":");
+    let h = parseInt(parts[0] || "0", 10);
+    const m = parseInt(parts[1] || "0", 10);
+    const s = parseInt(parts[2] || "0", 10);
+
+    if (isPM && h < 12) h += 12;
+    if (isAM && h === 12) h = 0;
+
+    hours = isNaN(h) ? (isEnd ? 23 : 0) : h;
+    minutes = isNaN(m) ? (isEnd ? 59 : 0) : m;
+    seconds = isNaN(s) ? 0 : s;
+  }
+
+  const hhStr = String(hours).padStart(2, "0");
+  const mmStr = String(minutes).padStart(2, "0");
+  const ssStr = String(seconds).padStart(2, "0");
+
+  const isoWithIST = `${standardDate}T${hhStr}:${mmStr}:${ssStr}+05:30`;
+  const d = new Date(isoWithIST);
+  return isNaN(d.getTime()) ? null : d;
+}
+
+export function getNowInIST(): {
+  now: Date;
+  hours: number;
+  minutes: number;
+  seconds: number;
+  currentMinutes: number;
+  weekday: string;
+} {
+  const now = new Date();
+  try {
+    const formatter = new Intl.DateTimeFormat("en-US", {
+      timeZone: "Asia/Kolkata",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      weekday: "short",
+      hour12: false,
+    });
+    const parts = formatter.formatToParts(now);
+    let hours = 0;
+    let minutes = 0;
+    let seconds = 0;
+    let weekday = "Mon";
+
+    for (const p of parts) {
+      if (p.type === "hour") hours = parseInt(p.value, 10) % 24;
+      if (p.type === "minute") minutes = parseInt(p.value, 10);
+      if (p.type === "second") seconds = parseInt(p.value, 10);
+      if (p.type === "weekday") weekday = p.value;
+    }
+
+    return {
+      now,
+      hours,
+      minutes,
+      seconds,
+      currentMinutes: hours * 60 + minutes,
+      weekday,
+    };
+  } catch {
+    const istOffsetMs = 5.5 * 60 * 60 * 1000;
+    const istDate = new Date(now.getTime() + istOffsetMs);
+    const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    const hours = istDate.getUTCHours();
+    const minutes = istDate.getUTCMinutes();
+    const seconds = istDate.getUTCSeconds();
+    return {
+      now,
+      hours,
+      minutes,
+      seconds,
+      currentMinutes: hours * 60 + minutes,
+      weekday: dayNames[istDate.getUTCDay()],
+    };
+  }
+}
+
+export function isBannerScheduleActive(schedule?: {
+  enabled?: boolean;
+  startDate?: string;
+  endDate?: string;
+  startTime?: string;
+  endTime?: string;
+  activeDays?: string[];
+}): boolean {
+  if (!schedule || !schedule.enabled) return false;
+
+  const ist = getNowInIST();
+  const now = ist.now;
+
+  // Start date / time check in IST
+  if (schedule.startDate && schedule.startDate.trim()) {
+    const start = parseDateTimeInIST(schedule.startDate, schedule.startTime, false);
+    if (start && now < start) return false;
+  } else if (schedule.startTime && schedule.startTime.trim()) {
+    const [sh, sm] = schedule.startTime.split(":").map(Number);
+    if (!isNaN(sh) && !isNaN(sm)) {
+      if (ist.currentMinutes < (sh * 60 + sm)) return false;
+    }
+  }
+
+  // End date / time check in IST
+  if (schedule.endDate && schedule.endDate.trim()) {
+    const end = parseDateTimeInIST(schedule.endDate, schedule.endTime, true);
+    if (end && now >= end) return false;
+  } else if (schedule.endTime && schedule.endTime.trim()) {
+    const cleanTime = schedule.endTime.replace(/[^\d:]/g, "");
+    const parts = cleanTime.split(":");
+    let eh = parseInt(parts[0] || "0", 10);
+    const em = parseInt(parts[1] || "0", 10);
+    if (/pm/i.test(schedule.endTime) && eh < 12) eh += 12;
+    if (/am/i.test(schedule.endTime) && eh === 12) eh = 0;
+    if (!isNaN(eh) && !isNaN(em)) {
+      if (ist.currentMinutes >= (eh * 60 + em)) return false;
+    }
+  }
+
+  // Day of week check in IST
+  if (Array.isArray(schedule.activeDays) && schedule.activeDays.length > 0) {
+    if (!schedule.activeDays.includes(ist.weekday)) return false;
+  }
+
+  return true;
+}
+
+export type ScheduleStatus = "active" | "upcoming" | "expired" | "disabled";
+
+export function getScheduleStatus(schedule?: {
+  enabled?: boolean;
+  startDate?: string;
+  endDate?: string;
+  startTime?: string;
+  endTime?: string;
+  activeDays?: string[];
+}): { status: ScheduleStatus; label: string; details: string; color: string; badgeBg: string } {
+  if (!schedule || !schedule.enabled) {
+    return {
+      status: "disabled",
+      label: "Disabled (Off)",
+      details: "Scheduling is turned OFF. Old / default banner is active on the website.",
+      color: "text-slate-600 bg-slate-100 border-slate-300",
+      badgeBg: "bg-slate-400",
+    };
+  }
+
+  const ist = getNowInIST();
+  const now = ist.now;
+
+  if (schedule.startDate && schedule.startDate.trim()) {
+    const start = parseDateTimeInIST(schedule.startDate, schedule.startTime, false);
+    if (start && now < start) {
+      return {
+        status: "upcoming",
+        label: "Scheduled (Upcoming)",
+        details: `Starts on ${schedule.startDate}${schedule.startTime ? " at " + schedule.startTime : ""} (IST). Until then, default banner will display.`,
+        color: "text-amber-800 bg-amber-50 border-amber-300",
+        badgeBg: "bg-amber-500",
+      };
+    }
+  }
+
+  if (schedule.endDate && schedule.endDate.trim()) {
+    const end = parseDateTimeInIST(schedule.endDate, schedule.endTime, true);
+    if (end && now >= end) {
+      return {
+        status: "expired",
+        label: "Schedule Expired",
+        details: `Ended on ${schedule.endDate}${schedule.endTime ? " at " + schedule.endTime : ""} (IST). Default banner is automatically displayed on the website.`,
+        color: "text-rose-800 bg-rose-50 border-rose-300",
+        badgeBg: "bg-rose-500",
+      };
+    }
+  }
+
+  if (Array.isArray(schedule.activeDays) && schedule.activeDays.length > 0) {
+    if (!schedule.activeDays.includes(ist.weekday)) {
+      return {
+        status: "upcoming",
+        label: `Inactive Today (${ist.weekday})`,
+        details: `Only active on: ${schedule.activeDays.join(", ")}. Default banner is displayed today.`,
+        color: "text-amber-800 bg-amber-50 border-amber-300",
+        badgeBg: "bg-amber-500",
+      };
+    }
+  }
+
+  return {
+    status: "active",
+    label: "LIVE NOW ON WEBSITE",
+    details: `This scheduled banner is currently LIVE on the frontend website${schedule.endDate ? ` until ${schedule.endDate}${schedule.endTime ? " " + schedule.endTime : ""}` : ""}.`,
+    color: "text-emerald-800 bg-emerald-50 border-emerald-300",
+    badgeBg: "bg-emerald-500 animate-pulse",
+  };
+}
+
+export function mergeLandingSections(sections?: LandingSectionContent[]): LandingSectionContent[] {
+  const merged = mergeLandingSectionsBase(sections);
+  const savedFooter = sections?.find((s) => s.key === "footer");
+  return merged.map((s) => (s.key === "footer" ? mergeFooterFields(s, savedFooter) : s));
 }

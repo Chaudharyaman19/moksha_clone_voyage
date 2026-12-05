@@ -281,10 +281,10 @@ const PolicyHero = ({
             >
               {/* Heading */}
 
-              <h2
+              <h1
                 className={`
                 m-0
-                font-serif
+                font-sans
                 text-[42px]
                 font-semibold
                 leading-[0.95]
@@ -302,7 +302,7 @@ const PolicyHero = ({
                 style={{ transitionDelay: "0.5s" }}
               >
                 {title}
-              </h2>
+              </h1>
 
               {/* =================================================
                 DECORATIVE LINE
@@ -322,7 +322,7 @@ const PolicyHero = ({
               >
                 <Image
                   src="https://res.cloudinary.com/dr8mld4i0/image/upload/v1788165341/moksha-sewa/assets/privacy-policy/title_decoration.webp"
-                  alt=""
+                  alt="cremation services in ghaziabad"
                   width={200}
                   height={40}
                   className="h-8 w-auto object-contain sm:h-10"

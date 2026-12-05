@@ -1,4 +1,8 @@
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000/api/v1";
+const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_URL ||
+  (process.env.NODE_ENV === "production"
+    ? "https://api.mokshasewa.org/api/v1"
+    : "http://localhost:5000/api/v1");
 
 export class ApiRequestError extends Error {
   status: number;
@@ -63,7 +67,7 @@ async function request<T>(path: string, options?: RequestInit, isRetry = false):
   };
   if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
 
-  const res = await fetch(`${API_BASE_URL}${path}`, { ...options, headers });
+  const res = await fetch(`${API_BASE_URL}${path}`, { cache: "no-store", ...options, headers });
 
   if (res.status === 401 && !isRetry && path !== "/auth/refresh-token") {
     const refreshed = await refreshAccessToken();

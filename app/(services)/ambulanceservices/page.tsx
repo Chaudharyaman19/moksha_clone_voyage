@@ -1,22 +1,34 @@
 import Ambulance from "@/components/page-features/services/Ambulance";
 import LocationCityPills from "@/components/seo/LocationCityPills";
 import JsonLd from "@/components/seo/JsonLd";
-import { breadcrumbJsonLd, createPageMetadata } from "@/lib/seo";
+import { breadcrumbJsonLd, createDynamicMetadata, getPageSchemaMarkup, serviceJsonLd } from "@/lib/seo";
 import { getPageSections } from "@/lib/websiteSettingsApi";
 import { WebsiteContentProvider, WebsiteSection } from "@/components/website/WebsiteContentContext";
 import FAQ from "@/components/sections/FAQ/FAQ";
 
-import { createDynamicMetadata } from "@/lib/seo";
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export async function generateMetadata() {
   return createDynamicMetadata("/ambulanceservices", "ambulance");
 }
 
 async function page() {
-  const sections = await getPageSections("ambulance");
+  const [sections, customSchema] = await Promise.all([
+    getPageSections("ambulance"),
+    getPageSchemaMarkup("/ambulanceservices", "ambulance").catch(() => null),
+  ]);
+
+  const defaultSchema = serviceJsonLd(
+    "Ambulance for Dead Body Transport: 24x7 in Delhi, Ghaziabad & Noida",
+    "24x7 dead body ambulance and hearse transport service with freezer box support across Delhi, Ghaziabad, Noida, and NCR.",
+    "/ambulanceservices"
+  );
+
   return (
     <div>
-      <JsonLd data={breadcrumbJsonLd("/ambulanceservices")} />
+      <JsonLd data={breadcrumbJsonLd("/ambulanceservices")} id="schema-breadcrumb" />
+      {customSchema && <JsonLd data={customSchema} id="schema-custom" />}
       <WebsiteContentProvider page="ambulance" sections={sections}>
         <Ambulance pills={<LocationCityPills category="Ambulance Service" />} />
         <WebsiteSection name="faq"><FAQ /></WebsiteSection>

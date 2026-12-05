@@ -1,16 +1,23 @@
 import Mokshagallrey from "@/components/page-features/mokshagallery/Mokshagallrey";
 import JsonLd from "@/components/seo/JsonLd";
-import { breadcrumbJsonLd, createPageMetadata } from "@/lib/seo";
+import { breadcrumbJsonLd, createDynamicMetadata, getPageSchemaMarkup, webPageJsonLd } from "@/lib/seo";
+import type { Metadata } from "next";
 
-export const metadata = createPageMetadata("/mokshagallery");
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
-function page() {
+export async function generateMetadata(): Promise<Metadata> {
+  return createDynamicMetadata("/mokshagallery", "mokshaGallery");
+}
+
+export default async function page() {
+  const customSchema = await getPageSchemaMarkup("/mokshagallery", "mokshaGallery").catch(() => null);
+
   return (
     <div>
-      <JsonLd data={breadcrumbJsonLd("/mokshagallery")} />
+      <JsonLd data={breadcrumbJsonLd("/mokshagallery", "Photo Gallery")} id="schema-breadcrumb" />
+      {customSchema && <JsonLd data={customSchema} id="schema-custom" />}
       <Mokshagallrey />
     </div>
   );
 }
-
-export default page;

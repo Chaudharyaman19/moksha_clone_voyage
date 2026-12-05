@@ -1,16 +1,17 @@
 "use client";
 
+import { isOptimizableSrc } from "@/lib/imageSrc";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { FaArrowRight, FaFileAlt, FaHeart, FaLock, FaPhoneAlt, FaShieldAlt, FaUsers } from "react-icons/fa";
+import { FaArrowRight, FaFileAlt, FaHeart, FaLock, FaPhoneAlt, FaShieldAlt, FaUsers } from "@/lib/icons/fa";
 import { imageOrFallback, itemOrFallback, textOrFallback, useWebsiteSection } from "@/components/website/WebsiteContentContext";
 
 const faqs = [
   ["Who can request Moksha Sewa support?", "Moksha Sewa provides support for legally authorised unclaimed bodies, people without family support and verified families facing financial hardship. All requests are subject to verification and eligibility."],
   ["Does Moksha Sewa assist with legally authorised unclaimed bodies?", "Yes. We coordinate support only after the required authority clearance, documentation and legal formalities have been completed."],
   ["What kind of assistance does Moksha Sewa provide?", "Depending on verified need and availability, support may include final-journey transport, ritual materials, priest coordination, cremation-ground support and family guidance."],
-  ["Is Moksha Sewa available in my area?", "Moksha Sewa currently focuses on Delhi • Ghaziabad • Noida and is expanding progressively. Contact our team with the case location to confirm availability."],
+  ["Is Moksha Sewa available in my area?", "Moksha Sewa currently focuses on Delhi NCR and is expanding progressively. Contact our team with the case location to confirm availability."],
   ["How can I become a volunteer with Moksha Sewa?", "Submit the volunteer form through our website. Our team will review your details and contact you when a suitable verified opportunity is available."],
   ["How can I support Moksha Sewa through donations?", "You can support verified cases through the official donation page. Contributions are used responsibly for eligible mission activities and case-based assistance."],
 ];
@@ -34,7 +35,7 @@ export default function AboutFaq() {
   });
 
   return (
-    <section className="bg-[#fbfaf7] px-6 py-8 lg:px-8 lg:py-10 2xl:px-0">
+    <section className="bg-[#fbfaf7] px-6 py-6 lg:px-8 lg:py-6 2xl:px-0">
       <div className="mx-auto w-full max-w-7xl">
         <header className="text-center">
           <div className="flex items-center justify-center gap-3 font-sans text-[16px] font-semibold uppercase text-[#315448]"><span className="h-px w-12 bg-[#c69a4c]" /><span>{textOrFallback(section?.eyebrow, "Help & Information", 60)}</span><span className="h-px w-12 bg-[#c69a4c]" /></div>
@@ -42,9 +43,9 @@ export default function AboutFaq() {
           <p className="mt-2 whitespace-pre-line text-[16px] leading-[1.45] text-[#4b5c55]">{textOrFallback(section?.description, "Here are answers to some common questions about Moksha Sewa.\nIf you need more help, we are here for you.", 600)}</p>
         </header>
 
-        <div className="mt-5 grid gap-3 lg:grid-cols-[.88fr_1.12fr]">
+        <div className="mt-4 grid gap-3 lg:grid-cols-[.88fr_1.12fr]">
           <div className="flex h-full flex-col">
-            <div className="relative min-h-[290px] flex-1 overflow-hidden rounded-tl-[72px]"><Image src={imageOrFallback(section?.image, "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788165029/moksha-sewa/assets/about-reference/faq-support-final.png")} alt="Moksha Sewa volunteer supporting an elderly person" fill unoptimized priority sizes="(max-width:1024px) 100vw,44vw" className="object-cover object-center" /></div>
+            <div className="relative min-h-[290px] flex-1 overflow-hidden rounded-tl-[72px]"><Image src={imageOrFallback(section?.image, "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788165029/moksha-sewa/assets/about-reference/faq-support-final.png")} alt="Moksha Sewa volunteer supporting an elderly person" fill unoptimized={!isOptimizableSrc(imageOrFallback(section?.image, "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788165029/moksha-sewa/assets/about-reference/faq-support-final.png"))} priority sizes="(max-width:1024px) 100vw,44vw" className="object-cover object-center" /></div>
             <div className="grid min-h-[88px] grid-cols-[48px_1fr] items-center gap-x-3 border border-[#e7ded0] bg-white px-4 py-2 shadow-[0_5px_14px_rgba(65,49,30,.09)] sm:grid-cols-[48px_1fr_auto]">
               <span className="grid h-12 w-12 place-items-center rounded-full border border-[#d4c3a5] bg-[#faf7f0] text-[#17493a]"><FaUsers className="h-6 w-6" /></span>
               <div className="flex h-full min-w-0 flex-col justify-center"><p className="text-[16px] font-semibold leading-[1.2] text-[#24483d]">{textOrFallback(section?.requestTitle, "Need more help?", 60)}</p><p className="mt-1 max-w-[310px] text-[16px] leading-[1.25] text-[#56645e]">{textOrFallback(section?.requestDescription, "Our team is here to assist you with any questions or support you may need.", 600)}</p></div>

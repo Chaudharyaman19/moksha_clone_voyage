@@ -242,6 +242,7 @@ const AboutMokshaSewa: React.FC = () => {
             lg:min-h-[540px]
             lg:pb-10
             lg:pt-40
+            about-hero-h
           "
         >
           {/* LEFT CONTENT */}
@@ -277,11 +278,11 @@ const AboutMokshaSewa: React.FC = () => {
             </div>
 
             {/* Heading */}
-            <h2
+            <h1
               id="about-moksha-title"
               className="
                 max-w-[620px]
-                font-serif
+                font-sans
                 text-[34px]
                 font-semibold
                 leading-[1.05]
@@ -293,7 +294,7 @@ const AboutMokshaSewa: React.FC = () => {
               "
             >
               <span className="whitespace-pre-line">{textOrFallback(section?.title, "Every Final Journey\nDeserves Dignity", 150)}</span>
-            </h2>
+            </h1>
 
             {/* Subtitle */}
             <p className="mt-2 text-base font-semibold text-[#df5b0b] sm:text-lg">
@@ -560,7 +561,7 @@ const AboutMokshaSewa: React.FC = () => {
         >
           {/* Left decoration */}
           <div className="hidden shrink-0 md:block">
-            <Image src="https://res.cloudinary.com/dr8mld4i0/image/upload/v1788164989/moksha-sewa/assets/about-optimized/about_banner_deco_left.png" alt="" width={100} height={81} className="h-auto w-[100px]" />
+            <Image src="https://res.cloudinary.com/dr8mld4i0/image/upload/v1788164989/moksha-sewa/assets/about-optimized/about_banner_deco_left.png" alt="cremation services in ghaziabad" width={100} height={81} className="h-auto w-[100px]" />
           </div>
 
           <div className="min-w-0 text-center">
@@ -576,7 +577,7 @@ const AboutMokshaSewa: React.FC = () => {
               <span
                 aria-hidden="true"
                 className="
-                  font-serif
+                  font-sans
                   text-4xl
                   leading-none
                   text-[#df5b0b]
@@ -589,7 +590,7 @@ const AboutMokshaSewa: React.FC = () => {
               <blockquote
                 className="
                   max-w-[700px]
-                  font-serif
+                  font-sans
                   text-xl
                   font-semibold
                   leading-[1.3]
@@ -605,7 +606,7 @@ const AboutMokshaSewa: React.FC = () => {
                 aria-hidden="true"
                 className="
                   self-end
-                  font-serif
+                  font-sans
                   text-4xl
                   leading-none
                   text-[#df5b0b]
@@ -641,7 +642,7 @@ const AboutMokshaSewa: React.FC = () => {
 
           {/* Right decoration */}
           <div className="hidden shrink-0 md:block">
-            <Image src="https://res.cloudinary.com/dr8mld4i0/image/upload/v1788164992/moksha-sewa/assets/about-optimized/about_banner_deco_right.png" alt="" width={100} height={77} className="h-auto w-[100px]" />
+            <Image src="https://res.cloudinary.com/dr8mld4i0/image/upload/v1788164992/moksha-sewa/assets/about-optimized/about_banner_deco_right.png" alt="cremation services in ghaziabad" width={100} height={77} className="h-auto w-[100px]" />
           </div>
         </div>
       </div>
@@ -725,7 +726,7 @@ const AboutMokshaSewa: React.FC = () => {
 
                 {/* Content */}
                 <div className="min-w-0">
-                  <h2
+                  <h3
                     className="
                       text-[18px]
                       font-semibold
@@ -735,7 +736,7 @@ const AboutMokshaSewa: React.FC = () => {
                     "
                   >
                     {item.title}
-                  </h2>
+                  </h3>
 
                   <p
                     className="

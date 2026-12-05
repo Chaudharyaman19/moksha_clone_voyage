@@ -11,7 +11,7 @@ import {
   FaLandmark,
   FaMapMarkerAlt,
   FaBoxOpen,
-} from "react-icons/fa";
+} from "@/lib/icons/fa";
 import type { IconType } from "react-icons";
 
 interface ServingProps { }
@@ -210,7 +210,7 @@ function ActivityCard({
         <CornerLotus />
 
         <div className="relative z-10">
-          <h3 className="font-serif text-[16px] font-normal leading-tight text-[#32231C] lg:text-[16px] xl:text-[16px]">
+          <h3 className="font-sans text-[16px] font-normal leading-tight text-[#32231C] lg:text-[16px] xl:text-[16px]">
             {activity.title}
           </h3>
 
@@ -256,7 +256,7 @@ export default function Serving({ }: ServingProps) {
         <div className="absolute bottom-[-65px] left-1/2 h-[110px] w-[75%] -translate-x-1/2 rounded-[50%] border border-[#D7AA68]/[0.07]" />
       </div>
 
-      <div className="relative z-10 mx-auto w-full max-w-[1344px] px-0">
+      <div className="relative z-10 mx-auto w-full max-w-[1344px] px-0 2xl:px-8">
         <header className="mx-auto mb-4 max-w-3xl text-center">
           <LotusMark className="mx-auto h-5 w-8 text-[#C88B35]" />
 
@@ -270,7 +270,7 @@ export default function Serving({ }: ServingProps) {
             <div className="h-px w-12 bg-gradient-to-l from-transparent via-[#8B6A3E] to-transparent" />
           </div>
 
-          <h2 className="font-serif text-[24px] font-normal leading-tight text-[#2F1D14] sm:text-[28px] lg:text-[30px]">
+          <h2 className="font-sans text-[24px] font-normal leading-tight text-[#2F1D14] sm:text-[28px] lg:text-[30px]">
             Practical Help, Step by Step
           </h2>
 

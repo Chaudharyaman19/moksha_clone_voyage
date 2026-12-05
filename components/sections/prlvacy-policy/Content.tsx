@@ -61,7 +61,7 @@ function SectionTitle({
       id={id}
       className="section-title mb-3 flex scroll-mt-6 items-center gap-2"
     >
-      <h2 className="font-serif text-[26px] font-semibold leading-tight text-[#2C1810] drop-shadow-[0_1px_3px_rgba(92,58,27,0.1)]">
+      <h2 className="font-sans text-[26px] font-semibold leading-tight text-[#2C1810] drop-shadow-[0_1px_3px_rgba(92,58,27,0.1)]">
         {number}. {title}
       </h2>
 
@@ -326,7 +326,7 @@ export default function PrivacyPolicy() {
     highlightNavItem(index);
     scrollToTarget(element);
 
-    window.history.replaceState(null, "", `#${element.id}`);
+    window.history.replaceState(window.history.state, "", `#${element.id}`);
   };
 
   return (
@@ -372,7 +372,7 @@ export default function PrivacyPolicy() {
         }
       `}</style>
 
-      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-5 px-4 pb-4 pt-6 sm:px-5 lg:grid-cols-[240px_minmax(0,1fr)] lg:px-0">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-5 px-4 pb-4 pt-6 sm:px-5 lg:grid-cols-[240px_minmax(0,1fr)] lg:px-4">
         {/* =========================
             LEFT SIDEBAR
         ========================== */}
@@ -644,7 +644,7 @@ export default function PrivacyPolicy() {
       </div>
 
       {/* Bottom contact */}
-      <section className="privacy-contact mt-0 w-full border-t border-[#e7e2d5] bg-white/65 px-4 py-5 sm:px-5 lg:px-0">
+      <section className="privacy-contact mt-0 w-full border-t border-[#e7e2d5] bg-white/65 px-4 py-5 sm:px-5 lg:px-4">
         <div className="mx-auto flex max-w-7xl flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-center gap-3.5">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#8B6A3E]">
@@ -667,7 +667,7 @@ export default function PrivacyPolicy() {
 
             <Image
               src="https://res.cloudinary.com/dr8mld4i0/image/upload/v1788165340/moksha-sewa/assets/privacy-policy/subtitle_decoration.webp"
-              alt=""
+              alt="cremation services in ghaziabad"
               width={120}
               height={40}
               className="hidden h-6 w-auto object-contain sm:block"

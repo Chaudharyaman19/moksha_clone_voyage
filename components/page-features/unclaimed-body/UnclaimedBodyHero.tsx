@@ -2,6 +2,7 @@
 
 import { UBSIcon } from "./UnclaimedBodyIcons";
 import { imageOrFallback, textOrFallback, useWebsiteSection } from "@/components/website/WebsiteContentContext";
+import { optimizeCloudinary } from "@/lib/cloudinary";
 const proof = [
   ["ShieldCheck", "Verification"],
   ["FileCheck", "Authorisation"],
@@ -12,7 +13,10 @@ const proof = [
 export default function UnclaimedBodyHero() {
   const section = useWebsiteSection("unclaimed-hero");
   const eyebrow = textOrFallback(section?.eyebrow, "Unclaimed Body Sewa", 60);
-  const heroImage = imageOrFallback(section?.image, "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788165469/moksha-sewa/assets/unclaimed-body/first.png");
+  const heroImage = optimizeCloudinary(
+    imageOrFallback(section?.image, "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788165469/moksha-sewa/assets/unclaimed-body/first.png"),
+    1400
+  );
   const title = textOrFallback(section?.title, "Unclaimed Body Sewa\nWith Dignity &\nResponsible Support", 150);
   const description = textOrFallback(section?.description, "Because every human being deserves a respectful final journey.\n\nMoksha Sewa, an initiative of Namo Gange Trust, supports eligible and legally authorised unclaimed-body cases through responsible coordination, cremation and last-rites assistance, subject to verification and applicable formalities.", 600);
   const buttonLabel = textOrFallback(section?.buttonLabel, "Report Unclaimed Case", 36);
@@ -61,7 +65,7 @@ export default function UnclaimedBodyHero() {
         />
 
 
-        <div className="relative z-10 mx-auto w-full max-w-7xl px-5 pb-6 pt-16 lg:px-0 lg:pt-28">
+        <div className="relative z-10 mx-auto w-full max-w-7xl px-5 pb-6 pt-16 lg:px-4 lg:pt-28">
           <div className="flex items-center gap-3 text-[16px] font-bold uppercase tracking-[0.1em] text-[#0b4b3b]">
             <UBSIcon
               name="Lotus"
@@ -71,7 +75,7 @@ export default function UnclaimedBodyHero() {
             {eyebrow}
           </div>
 
-          <h2
+          <h1
             className="mt-2 text-[40px] font-medium leading-[1.02] text-[#064335] sm:text-[48px] lg:text-[54px]"
             style={{
               fontFamily: "Georgia, 'Times New Roman', serif",
@@ -85,7 +89,7 @@ export default function UnclaimedBodyHero() {
             <span className="text-[#b87a16]">
               {titleParts[2] || ""}
             </span>
-          </h2>
+          </h1>
 
           <div className="mt-2 flex max-w-[520px] items-center gap-3 text-[#bd8934]">
             <span className="h-px flex-1 bg-[#c59b56]" />

@@ -6,7 +6,7 @@ import Navbar from "@/components/layout/navbar/Navbar";
 import Footer from "@/components/layout/Footer/FooterNew";
 import Image from "next/image";
 import { imageOrFallback, textOrFallback, useWebsiteSection } from "@/components/website/WebsiteContentContext";
-import { FaHandHoldingHeart, FaOm, FaStar } from "react-icons/fa";
+import { FaHandHoldingHeart, FaOm, FaStar } from "@/lib/icons/fa";
 import { GiLotusFlower, GiCandleHolder } from "react-icons/gi";
 import { BsTelephone } from "react-icons/bs";
 import { MdOutlinePeopleAlt, MdHandshake } from "react-icons/md";
@@ -44,7 +44,7 @@ export default function PriestSupport({ pills }: { pills?: ReactNode }) {
   const heroImage = imageOrFallback(section?.image, "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788165283/moksha-sewa/assets/panditservices/hero-real.png");
   const title = textOrFallback(section?.title, "Priest Support", 60);
   const subtitle = textOrFallback(section?.subtitle, "For a Dignified Final Journey.", 150);
-  const description = textOrFallback(section?.description, "Experienced Pandit Ji's guide your family with compassion, clarity and reverence in every sacred ritual of your loved one's journey.", 600);
+  const description = textOrFallback(section?.description, "Experienced Pandit Ji guide your family with compassion, clarity and reverence in every sacred ritual of your loved one's journey.", 600);
   const primaryLabel = textOrFallback(section?.buttonLabel, "Request Priest Support", 60);
   const primaryHref = section?.buttonHref || "/request-help";
   const secondaryLabel = textOrFallback(section?.secondaryButtonLabel, "Donate for Ritual Support", 60);
@@ -112,9 +112,9 @@ export default function PriestSupport({ pills }: { pills?: ReactNode }) {
               </div>
 
               {/* Heading */}
-              <h2 className="pb-[20px] pt-[8px] font-serif text-[30px] font-normal leading-[1.1] text-[#321A10]">
+              <h1 className="pb-[20px] pt-[8px] font-sans text-[30px] font-normal leading-[1.1] text-[#321A10]">
                 {title}
-              </h2>
+              </h1>
 
               {/* Description */}
               <p className="mb-7 max-w-[590px] text-[18px] leading-relaxed text-[#321A10]/90">
@@ -188,7 +188,7 @@ export default function PriestSupport({ pills }: { pills?: ReactNode }) {
         <section className="relative bg-[#FAF8F4] pb-4 pt-2">
           <div className="mx-auto max-w-7xl px-4 lg:px-0">
             <div className="relative mb-6 text-center">
-              <h2 className="inline-flex items-center gap-3 py-[20px] font-serif text-[30px] text-[#321A10]">
+              <h2 className="inline-flex items-center gap-3 py-[20px] font-sans text-[30px] text-[#321A10]">
                 <span className="text-[20px] text-[#C99A4A]/80">✹</span>
 
                 {textOrFallback(useWebsiteSection("pandit-how-it-works")?.title, "How It Works", 60)}
@@ -318,7 +318,7 @@ export default function PriestSupport({ pills }: { pills?: ReactNode }) {
 
             {/* Center Content */}
             <div className="z-10 flex flex-1 flex-col items-center justify-center bg-gradient-to-r from-[#FAF8F4] via-transparent to-transparent p-6 text-center lg:items-start lg:p-8 lg:text-left">
-              <h2 className="max-w-xl py-[20px] font-serif text-[30px] leading-tight text-[#321A10]">
+              <h2 className="max-w-xl py-[20px] font-sans text-[30px] leading-tight text-[#321A10]">
                 {textOrFallback(useWebsiteSection("pandit-donation")?.title, "Your Support Helps Families Receive Dignified & Sacred Final Rites", 600)}
               </h2>
 
@@ -376,7 +376,7 @@ function SectionHeader({ title }: { title: string }) {
     <div className="mb-4 flex items-center justify-center gap-4 text-center">
       <GiLotusFlower className="h-5 w-5 rotate-90 text-[#C99A4A] opacity-60" />
 
-      <h2 className="py-[20px] font-serif text-[30px] text-[#321A10]">
+      <h2 className="py-[20px] font-sans text-[30px] text-[#321A10]">
         {title}
       </h2>
 

@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { isOptimizableSrc } from "@/lib/imageSrc";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -31,6 +32,7 @@ import {
 } from "lucide-react";
 import PhoneVerifyModal from "../PhoneVerifyModal";
 import { lockScroll, unlockScroll } from "@/lib/scrollLock";
+import { careersFetch } from "@/lib/careersKey";
 
 /* =========================================================
    CHANGE ONLY SCORE
@@ -686,7 +688,7 @@ function ResultHero() {
       >
         <Image
           src={current.personImage}
-          alt=""
+          alt="Moksha Sewa careers eligibility hero illustration"
           fill
           priority
           sizes="30vw"
@@ -1233,7 +1235,7 @@ async function saveCandidatePhoto(candidateId: string | undefined, file: File): 
     const body = new FormData();
     body.append("photo", file);
 
-    const res = await fetch(`${API_BASE}/careers/candidates/${candidateId}/photo`, {
+    const res = await careersFetch(`${API_BASE}/careers/candidates/${candidateId}/photo`, {
       method: "POST",
       body,
     });
@@ -1431,7 +1433,7 @@ function ProfileCard() {
 
     // Mirror the correction onto the stored candidate record; the popup must not wait on it.
     if (candidate.candidateId) {
-      void fetch(`${API_BASE}/careers/candidates/${candidate.candidateId}`, {
+      void careersFetch(`${API_BASE}/careers/candidates/${candidate.candidateId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -1511,9 +1513,15 @@ function ProfileCard() {
               className="group relative grid h-[132px] w-[132px] place-items-center overflow-hidden rounded-[10px] border border-dashed border-[#eadcc8] bg-[#f2f9f4] disabled:cursor-wait"
             >
               {draft.image ? (
-                // Object-URL previews are not routable through next/image.
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={draft.image} alt="" className="h-full w-full object-cover object-center" />
+                // Object-URL previews skip the optimizer (unoptimized) but still render.
+                <Image
+                  src={draft.image}
+                  alt="Candidate photo"
+                  fill
+                  sizes="132px"
+                  unoptimized={!isOptimizableSrc(draft.image)}
+                  className="h-full w-full object-cover object-center"
+                />
               ) : (
                 <span className="text-[30px] font-bold text-[#8b6a3e]">{initials || "CV"}</span>
               )}
@@ -1630,11 +1638,13 @@ function ProfileCard() {
       ) : (
         <div className="mt-[8px] flex min-h-0 flex-1 items-center gap-[12px]">
           {candidate.image ? (
-            // May be a blob: preview from the editor above, which next/image cannot take.
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
+            // May be a blob: preview from the editor above, which skips the optimizer (unoptimized).
+            <Image
               src={candidate.image}
               alt={candidate.candidateName}
+              width={116}
+              height={116}
+              unoptimized={!isOptimizableSrc(candidate.image)}
               className="h-[116px] w-[116px] shrink-0 rounded-[8px] object-cover object-center"
             />
           ) : canEdit ? (
@@ -2190,7 +2200,7 @@ export function EligibilityModal({
 
     if (candidate.candidateId) {
       // Best effort: the result must not wait on this write.
-      void fetch(`${API_BASE}/careers/candidates/${candidate.candidateId}`, {
+      void careersFetch(`${API_BASE}/careers/candidates/${candidate.candidateId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ verifiedPhone: primary, phone: primary, phones }),

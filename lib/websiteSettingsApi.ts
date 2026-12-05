@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { mergeLandingSections, type LandingSectionContent } from "./landingContent";
 import { mergeAboutSections, type AboutSectionContent } from "./aboutContent";
 import { notFound } from "next/navigation";
@@ -26,7 +27,17 @@ import {
   type ExtraSectionContent,
 } from "./extraPagesContent";
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000/api/v1";
+function getServerApiUrl(): string {
+  const envUrl = process.env.NEXT_PUBLIC_API_URL;
+  if (envUrl) {
+    return envUrl;
+  }
+  return process.env.NODE_ENV === "production"
+    ? "https://api.mokshasewa.org/api/v1"
+    : "http://localhost:5003/api/v1";
+}
+
+const API_BASE_URL = getServerApiUrl();
 
 interface ApiEnvelope<T> {
   success: boolean;
@@ -72,6 +83,11 @@ interface SettingsResponse {
   careersApplicationFormPage?: { enabled?: boolean; seo?: any; sections?: ExtraSectionContent[] };
   careersReviewSubmitPage?: { enabled?: boolean; seo?: any; sections?: ExtraSectionContent[] };
   careersUploadCvPage?: { enabled?: boolean; seo?: any; sections?: ExtraSectionContent[] };
+  disclaimerPage?: { enabled?: boolean; seo?: any; sections?: ExtraSectionContent[] };
+  mokshaGalleryPage?: { enabled?: boolean; seo?: any; sections?: ExtraSectionContent[] };
+  mokshaVideoGalleryPage?: { enabled?: boolean; seo?: any; sections?: ExtraSectionContent[] };
+  blogPage?: { enabled?: boolean; seo?: any; sections?: ExtraSectionContent[] };
+  mediaSocialPage?: { enabled?: boolean; seo?: any; sections?: ExtraSectionContent[] };
 }
 
 export type WebsitePageKey =
@@ -98,7 +114,12 @@ export type WebsitePageKey =
   | "terms"
   | "refund-policy"
   | "code-of-conduct"
-  | "careers";
+  | "careers"
+  | "disclaimer"
+  | "mokshaGallery"
+  | "mokshaVideoGallery"
+  | "blog"
+  | "mediaSocial";
 
 export function getMergedWebsiteSections(page: WebsitePageKey, settings?: SettingsResponse) {
   let pageSections;
@@ -170,28 +191,123 @@ export function getMergedWebsiteSections(page: WebsitePageKey, settings?: Settin
     case "code-of-conduct":
       pageSections = mergeConductSections(settings?.conductPage?.sections);
       break;
+    case "mokshaGallery":
+      pageSections = (settings?.mokshaGalleryPage?.sections as ExtraSectionContent[] | undefined) ?? [];
+      break;
+    case "mokshaVideoGallery":
+      pageSections = (settings?.mokshaVideoGalleryPage?.sections as ExtraSectionContent[] | undefined) ?? [];
+      break;
+    case "blog":
+      pageSections = (settings?.blogPage?.sections as ExtraSectionContent[] | undefined) ?? [];
+      break;
+    case "mediaSocial":
+      pageSections = (settings?.mediaSocialPage?.sections as ExtraSectionContent[] | undefined) ?? [];
+      break;
     case "landing":
-    default:
-      return mergeLandingSections(settings?.landingPage?.sections);
+    default: {
+      const landingSections = mergeLandingSections(settings?.landingPage?.sections);
+      const contactLocations = mergeContactSections(settings?.contactPage?.sections).find((s) => s.key === "contact-locations");
+      return contactLocations ? [...landingSections, contactLocations] : landingSections;
+    }
   }
 
-  // Inject global sections (like footer and topbar) from the landing page so they are available on all pages
+  // Inject global sections (like footer, topbar and main footer office locations) so they are available on all pages
   const landingSections = mergeLandingSections(settings?.landingPage?.sections);
-  const globalSections = landingSections.filter((s) => s.key === "footer" || s.key === "topbar" || s.key === "navbar");
+  const contactLocations = mergeContactSections(settings?.contactPage?.sections).find((s) => s.key === "contact-locations");
+  const globalSections = [
+    ...landingSections.filter((s) => s.key === "footer" || s.key === "topbar" || s.key === "navbar"),
+    ...(contactLocations ? [contactLocations] : []),
+  ];
   
   return [...pageSections, ...globalSections];
 }
 
-export async function getWebsiteSettings(): Promise<SettingsResponse | undefined> {
-  try {
-    const response = await fetch(`${API_BASE_URL}/settings`, { cache: "no-store" });
-    if (!response.ok) return undefined;
-    const body = (await response.json()) as ApiEnvelope<SettingsResponse>;
-    return body.data;
-  } catch {
-    return undefined;
+let settingsMemoryCache: { data: SettingsResponse | undefined; expires: number } | null = null;
+let inFlightSettingsPromise: Promise<SettingsResponse | undefined> | null = null;
+const SETTINGS_CACHE_TTL_MS = process.env.NODE_ENV === "production" ? 10_000 : 0;
+
+export const getWebsiteSettings = cache(async (): Promise<SettingsResponse | undefined> => {
+  const now = Date.now();
+  if (settingsMemoryCache && settingsMemoryCache.expires > now) {
+    return settingsMemoryCache.data;
   }
+  if (inFlightSettingsPromise) {
+    return inFlightSettingsPromise;
+  }
+
+  inFlightSettingsPromise = (async () => {
+    try {
+      let response: Response | null = null;
+      try {
+        const fetchPromise = fetch(`${API_BASE_URL}/settings`, { cache: "no-store" });
+        const timeoutPromise = new Promise<null>((resolve) => setTimeout(() => resolve(null), 4000));
+        response = (await Promise.race([fetchPromise, timeoutPromise])) as Response | null;
+      } catch {
+        response = null;
+      }
+
+      if (response && response.ok) {
+        const body = (await response.json()) as ApiEnvelope<SettingsResponse>;
+        settingsMemoryCache = { data: body.data, expires: Date.now() + SETTINGS_CACHE_TTL_MS };
+        return body.data;
+      }
+
+      if (settingsMemoryCache) return settingsMemoryCache.data;
+      return undefined;
+    } catch {
+      return settingsMemoryCache ? settingsMemoryCache.data : undefined;
+    } finally {
+      inFlightSettingsPromise = null;
+    }
+  })();
+
+  return inFlightSettingsPromise;
+});
+
+type MenuItemJson = { label?: string; path?: string; type?: string; openInNewTab?: boolean; order?: number; children?: MenuItemJson[] };
+export type SiteMenuItem = { label: string; path: string; type?: string; openInNewTab?: boolean; children?: SiteMenuItem[] };
+
+let headerMenuCache: { data: SiteMenuItem[] | null; expires: number } | null = null;
+
+function toMenuItems(items: MenuItemJson[] | undefined): SiteMenuItem[] {
+  return (items ?? [])
+    .filter((it) => it && it.label?.trim() && it.path?.trim())
+    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+    .map((it) => ({
+      label: it.label!.trim(),
+      path: it.path!.trim(),
+      type: it.type,
+      openInNewTab: Boolean(it.openInNewTab),
+      children: toMenuItems(it.children),
+    }));
 }
+
+/**
+ * The active "Header" menu from admin → Navigation Menus, for the site Navbar.
+ * null when the API is down or has no such menu: the Navbar then keeps its built-in links.
+ */
+export const getHeaderMenu = cache(async (): Promise<SiteMenuItem[] | null> => {
+  const now = Date.now();
+  if (headerMenuCache && headerMenuCache.expires > now) return headerMenuCache.data;
+  try {
+    const res = (await Promise.race([
+      fetch(`${API_BASE_URL}/navigation-menus/location/Header`, { cache: "no-store" }),
+      new Promise<null>((resolve) => setTimeout(() => resolve(null), 4000)),
+    ])) as Response | null;
+    if (!res) return headerMenuCache?.data ?? null;
+    if (!res.ok) {
+      headerMenuCache = { data: null, expires: Date.now() + SETTINGS_CACHE_TTL_MS };
+      return null;
+    }
+    const body = (await res.json()) as ApiEnvelope<{ items?: MenuItemJson[] }>;
+    const items = toMenuItems(body.data?.items);
+    const data = items.length ? items : null;
+    headerMenuCache = { data, expires: Date.now() + SETTINGS_CACHE_TTL_MS };
+    return data;
+  } catch {
+    return headerMenuCache?.data ?? null;
+  }
+});
 
 export function isSettingsPageDisabled(
   settings: SettingsResponse | undefined,
@@ -229,6 +345,11 @@ export function isPageDisabled(page: WebsitePageKey, settings?: SettingsResponse
     "refund-policy": "refundPage",
     "code-of-conduct": "conductPage",
     "careers": "careersPage",
+    "disclaimer": "disclaimerPage",
+    "mokshaGallery": "mokshaGalleryPage",
+    "mokshaVideoGallery": "mokshaVideoGalleryPage",
+    "blog": "blogPage",
+    "mediaSocial": "mediaSocialPage",
   };
 
   const key = pageKeyMap[page];

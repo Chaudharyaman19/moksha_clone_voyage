@@ -13,6 +13,7 @@ import {
   Users,
 } from "lucide-react";
 import { imageOrFallback, textOrFallback, useWebsiteSection } from "@/components/website/WebsiteContentContext";
+import { optimizeCloudinary } from "@/lib/cloudinary";
 
 type JoinCard = {
   title: React.ReactNode;
@@ -189,15 +190,7 @@ const cards: JoinCard[] = [
         With Us
       </>
     ),
-    description: (
-      <>
-        Join hands to create
-        <br />
-        a greater and
-        <br />
-        lasting impact.
-      </>
-    ),
+    description: "Join hands to create a greater and lasting impact.",
     button: "EXPLORE PARTNERSHIP",
     href: "/partnership",
     icon: <Handshake />,
@@ -300,7 +293,7 @@ const JoinCard = ({ card }: { card: JoinCard }) => {
           group-hover:scale-[1.03]
         "
         style={{
-          backgroundImage: `url("${card.image}")`,
+          backgroundImage: `url("${optimizeCloudinary(card.image, 800)}")`,
         }}
       />
 
@@ -331,7 +324,7 @@ const JoinCard = ({ card }: { card: JoinCard }) => {
           <div className="pt-1">
             <h3
               className="
-                font-serif
+                font-sans
                 text-[20px]
                 font-bold
                 leading-[1.03]
@@ -348,12 +341,13 @@ const JoinCard = ({ card }: { card: JoinCard }) => {
         </div>
 
         <p
-          className="
+          className={`
             my-3
             text-base
             leading-[1.5]
             text-[#343735]
-          "
+            ${card.variant === "gold" ? "whitespace-nowrap text-[15px] [text-shadow:0_0_6px_rgba(255,250,240,0.95),0_0_12px_rgba(255,250,240,0.8)]" : ""}
+          `}
         >
           {card.description}
         </p>
@@ -371,6 +365,7 @@ const JoinCard = ({ card }: { card: JoinCard }) => {
             items-center
             justify-center
             gap-3
+            whitespace-nowrap
 
             rounded-[7px]
 
@@ -445,7 +440,7 @@ const JoinSewa: React.FC = () => {
           mx-auto
           w-full
           aspect-[1728/623]
-          min-h-[620px]
+          min-h-[540px]
         "
       >
         {/* HERO BACKGROUND — kept at the image's native aspect
@@ -454,7 +449,7 @@ const JoinSewa: React.FC = () => {
         <div className="absolute inset-0 -z-20">
           <Image
             src={imageOrFallback(section?.image, "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788164993/moksha-sewa/assets/about-optimized/be_part.png")}
-            alt=""
+            alt="cremation services in ghaziabad"
             fill
             sizes="100vw"
             className="
@@ -470,6 +465,7 @@ const JoinSewa: React.FC = () => {
 
         <div
           className="
+            about-flush
             relative
             mx-auto
             flex
@@ -536,7 +532,7 @@ const JoinSewa: React.FC = () => {
               className="
                 mt-2
 
-                font-serif
+                font-sans
 
                 text-[32px]
                 font-semibold
@@ -603,6 +599,7 @@ const JoinSewa: React.FC = () => {
 
       <div
         className="
+          about-flush
           relative
           z-20
 
@@ -644,6 +641,7 @@ const JoinSewa: React.FC = () => {
 
       <div
         className="
+          about-flush
           relative
           z-20
 

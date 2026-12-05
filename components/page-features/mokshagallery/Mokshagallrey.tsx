@@ -20,7 +20,7 @@ import {
   FiChevronLeft,
   FiChevronRight,
 } from "react-icons/fi";
-import { PiFlowerLotus } from "react-icons/pi";
+import { PiFlowerLotus } from "@/lib/icons/pi";
 import { publicGalleryApi } from "@/lib/galleryApi";
 
 /* ------------------------------------------------------------------ *
@@ -130,13 +130,22 @@ const CATEGORY_BLURBS: Record<string, string> = {
 const clamp = (n: number, min: number, max: number) =>
   Math.min(max, Math.max(min, n));
 
-const toOptimizedGallerySrc = (src: string) =>
-  `/assets/route-optimized/gallery-${src
+const toOptimizedGallerySrc = (src: string) => {
+  if (!src) return "";
+  if (src.startsWith("http://") || src.startsWith("https://")) {
+    const match = src.match(/\/moksha-sewa\/(assets\/[^\.]+)/);
+    if (match) {
+      return `/assets/route-optimized/gallery-${match[1].replace(/[^a-zA-Z0-9]+/g, "-").toLowerCase()}.webp`;
+    }
+    return src;
+  }
+  return `/assets/route-optimized/gallery-${src
     .replace(/^\//, "")
     .replace(/\.[^.]+$/, "")
     .replace(/[^a-zA-Z0-9]+/g, "-")
     .replace(/^-|-$/g, "")
     .toLowerCase()}.webp`;
+};
 
 const titleCase = (value: string) =>
   value
@@ -153,9 +162,16 @@ const getImageTitle = (src: string) => {
 
 /** Raw folder key — this stays the stable filter id. */
 const getCategoryKey = (src: string) => {
+  if (src.includes("/how-we-help/")) return "how-we-help";
+  if (src.includes("/serving/")) return "serving";
+  if (src.includes("/about-reference/")) return "about-reference";
+  if (src.includes("/gallary/") || src.includes("/gallery/")) return "gallary";
+  if (src.includes("/hero-images/")) return "hero-images";
+
   const parts = src.split("/").filter(Boolean);
-  if (parts[0] === "assets" && parts.length > 2) return parts[1];
-  return parts[0] ?? "gallery";
+  const assetsIdx = parts.indexOf("assets");
+  if (assetsIdx !== -1 && parts[assetsIdx + 1]) return parts[assetsIdx + 1];
+  return "gallary";
 };
 
 const labelFor = (key: string) => CATEGORY_LABELS[key] ?? titleCase(key);
@@ -168,6 +184,15 @@ const slugify = (value: string) =>
     .replace(/[^a-z0-9]+/gi, "-")
     .replace(/^-|-$/g, "")
     .toLowerCase();
+
+/** Reject URL-like / junk category values so a bad folder name can't create an "Https …" filter chip. */
+const sanitizeCategory = (raw: string | undefined | null, fallback = "gallary") => {
+  const value = (raw || "").trim();
+  if (!value) return fallback;
+  if (/^(https?|ftp):\/\//i.test(value) || value.startsWith("//") || value.includes("://")) return fallback;
+  if (value.length > 60) return fallback;
+  return value;
+};
 
 /** Placeholder ratio used only until the real image reports its size. */
 const hintAspect = (height: number, columns: number) =>
@@ -245,20 +270,21 @@ function ImageCard({
       className="ms-card group relative block w-full overflow-hidden rounded-[18px] bg-[#EFE8DD] text-left ring-1 ring-black/5 outline-none transition-[transform,box-shadow] duration-500 ease-out hover:-translate-y-[3px] hover:shadow-[0_22px_45px_-24px_rgba(44,24,16,0.65)] focus-visible:ring-2 focus-visible:ring-[#C9873A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF7F2] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
       style={{ aspectRatio: aspect }}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
+      <Image
         ref={imgRef}
         src={src}
         alt={image.alt}
-        loading={eager ? "eager" : "lazy"}
-        decoding="async"
-        onLoad={(event) => measure(event.currentTarget)}
+        fill
+        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+        priority={eager}
+        loading={eager ? undefined : "lazy"}
+        onLoad={(event) => measure(event.currentTarget as HTMLImageElement)}
         onError={() => {
           if (image.fallbackSrc && src !== image.fallbackSrc) {
             setSrc(image.fallbackSrc);
           }
         }}
-        className={`absolute inset-0 h-full w-full object-cover transition-[transform,opacity] duration-[900ms] ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100 ${ready ? "opacity-100" : "opacity-0"
+        className={`object-cover transition-[transform,opacity] duration-[900ms] ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100 ${ready ? "opacity-100" : "opacity-0"
           }`}
       />
 
@@ -280,7 +306,7 @@ function ImageCard({
 
       {/* Caption */}
       <span className="absolute inset-x-0 bottom-0 block p-3 sm:p-4">
-        <span className="block font-serif text-[15px] leading-snug text-white sm:text-base">
+        <span className="block font-sans text-[15px] leading-snug text-white sm:text-base">
           <span className="ms-clamp-2 block">{image.title}</span>
         </span>
 
@@ -359,7 +385,7 @@ function MokshaGallery() {
         if (!alive) return;
         setManagedImages(
           items.map((item, index) => {
-            const rawCategory = item.category || item.folder || "gallary";
+            const rawCategory = sanitizeCategory(item.category || item.folder, "gallary");
             const key = slugify(rawCategory) || "gallary";
             return {
               id: item._id,
@@ -633,12 +659,12 @@ function MokshaGallery() {
             </span>
           </div>
 
-          <h2 className="mt-4 font-serif text-[clamp(2.4rem,9vw,4.6rem)] font-normal leading-[0.95] tracking-[-0.02em] text-[#2C1810]">
+          <h1 className="mt-4 font-sans text-[clamp(2.4rem,9vw,4.6rem)] font-normal leading-[0.95] tracking-[-0.02em] text-[#2C1810]">
             Moksha{" "}
             <span className="text-[#8B6A3E]">
               Gallery
             </span>
-          </h2>
+          </h1>
 
           <p className="mt-4 mx-auto max-w-xl text-[15px] leading-relaxed text-[#5A3E2B]/80 sm:text-base">
             The ghats, the rituals, the people. A record of how we accompany
@@ -650,7 +676,7 @@ function MokshaGallery() {
               <dt className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#8B6A3E]/70">
                 Photographs
               </dt>
-              <dd className="mt-1 font-serif text-2xl tabular-nums text-[#2C1810]">
+              <dd className="mt-1 font-sans text-2xl tabular-nums text-[#2C1810]">
                 {images.length}
               </dd>
             </div>
@@ -659,7 +685,7 @@ function MokshaGallery() {
               <dt className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#8B6A3E]/70">
                 Collections
               </dt>
-              <dd className="mt-1 font-serif text-2xl tabular-nums text-[#2C1810]">
+              <dd className="mt-1 font-sans text-2xl tabular-nums text-[#2C1810]">
                 {categories.length - 1}
               </dd>
             </div>
@@ -668,7 +694,7 @@ function MokshaGallery() {
               <dt className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#8B6A3E]/70">
                 Availability
               </dt>
-              <dd className="mt-1 font-serif text-2xl text-[#2C1810]">24×7</dd>
+              <dd className="mt-1 font-sans text-2xl text-[#2C1810]">24×7</dd>
             </div>
           </dl>
         </div>
@@ -739,7 +765,7 @@ function MokshaGallery() {
               className="mx-auto h-8 w-8 text-[#C9873A]/60"
               aria-hidden="true"
             />
-            <p className="mt-4 font-serif text-xl text-[#2C1810]">
+            <p className="mt-4 font-sans text-xl text-[#2C1810]">
               Nothing in {labelFor(selectedCategory)} yet
             </p>
             <p className="mx-auto mt-2 max-w-sm text-sm text-[#5A3E2B]/70">
@@ -862,7 +888,7 @@ function MokshaGallery() {
               </div>
 
               <div className="flex-1 px-5 py-6 sm:px-7">
-                <h2 className="font-serif text-[clamp(1.35rem,4vw,2rem)] leading-tight text-[#2C1810]">
+                <h2 className="font-sans text-[clamp(1.35rem,4vw,2rem)] leading-tight text-[#2C1810]">
                   {selectedImage.title}
                 </h2>
                 <p className="mt-3 text-[14px] leading-relaxed text-[#5A3E2B]/80">

@@ -148,7 +148,7 @@ const trustItems: InfoItem[] = [
   {
     icon: "pin",
     title: "Wide Service Network",
-    copy: "Help across Delhi • Ghaziabad • Noida and nearby regions.",
+    copy: "Help across Delhi NCR and nearby regions.",
   },
   {
     icon: "support",
@@ -197,7 +197,7 @@ function HeroSection() {
   const section = useWebsiteSection("ambulance-hero");
   const eyebrow = textOrFallback(section?.eyebrow, "24×7 Last Journey Support", 60);
   const title = textOrFallback(section?.title, "Ambulance & Hearse\nSupport with Dignity", 150);
-  const description = textOrFallback(section?.description, "Namo Gange coordinates ambulance and hearse support for eligible last-journey cases with dignified transfer, calm guidance and timely assistance, subject to verification and availability.", 600);
+  const description = textOrFallback(section?.description, "Moksha Sewa coordinates ambulance and hearse support for eligible last-journey cases with dignified transfer, calm guidance and timely assistance, subject to verification and availability.", 600);
   const buttonLabel = textOrFallback(section?.buttonLabel, "Call for Ambulance", 60);
   const buttonHref = section?.buttonHref || "tel:+919654900525";
   const secondaryLabel = textOrFallback(section?.secondaryButtonLabel, "Request Support", 60);
@@ -228,11 +228,11 @@ function HeroSection() {
             <span>{eyebrow}</span>
           </div>
 
-          <h2 className="pb-[20px] pt-[8px] font-serif text-[30px] font-normal leading-[1.1] text-[#2B251F]">
+          <h1 className="pb-[20px] pt-[8px] font-sans text-[30px] font-normal leading-[1.1] text-[#2B251F]">
             {titleParts[0]}
             {titleParts.length > 1 && <br />}
             {titleParts.slice(1).join('\n')}
-          </h2>
+          </h1>
 
           <Divider className="my-3 w-[127px]" />
 
@@ -317,7 +317,7 @@ function HowItWorks() {
         {items.map((step, index) => (
           <div className="relative" key={step.title}>
             <article className="relative h-full min-h-[102px] rounded-[7px] border border-[#E5DAC8] bg-[#FFFDFA] px-[12px] pb-[8px] pt-[18px] text-center shadow-[0_5px_13px_rgba(76,53,23,0.04)]">
-              <span className="absolute -top-[19px] left-1/2 grid size-[34px] -translate-x-1/2 place-items-center rounded-full border-2 border-[#FFF7EB] bg-[#9C6D2A] font-serif text-[20px] text-white shadow-[0_3px_7px_rgba(81,51,15,0.15)]">
+              <span className="absolute -top-[19px] left-1/2 grid size-[34px] -translate-x-1/2 place-items-center rounded-full border-2 border-[#FFF7EB] bg-[#9C6D2A] font-sans text-[20px] text-white shadow-[0_3px_7px_rgba(81,51,15,0.15)]">
                 {index + 1}
               </span>
 
@@ -361,7 +361,7 @@ function SupportSection() {
   return (
     <section className="mx-auto grid w-full max-w-7xl grid-cols-[37%_63%] items-stretch gap-[14px] px-5 pt-[7px] lg:px-0 max-[820px]:grid-cols-1">
       <div className="flex h-full flex-col justify-center px-[3px] py-[12px] max-[820px]:py-[8px]">
-        <h2 className="py-[20px] font-serif text-[30px] font-normal leading-[1.1] text-[#28231E]">
+        <h2 className="py-[20px] font-sans text-[30px] font-normal leading-[1.1] text-[#28231E]">
           {titleParts[0]}
           {titleParts.length > 1 && <br />}
           {titleParts.slice(1).join('\n')}
@@ -468,7 +468,7 @@ function ReceiveSection() {
 
 function TrustSection() {
   const section = useWebsiteSection("ambulance-trust");
-  const title = textOrFallback(section?.title, "Why Families Trust Namo Gange", 60);
+  const title = textOrFallback(section?.title, "Why Families Trust Moksha Sewa", 60);
   const items = section?.items?.length ? section.items.map(it => ({ title: it.title || "", copy: it.description || "", icon: (it.label || "shield") as IconName })) : trustItems;
   return (
     <section className="mx-auto w-full max-w-7xl px-5 pt-[4px] lg:px-0">
@@ -519,7 +519,7 @@ function DonationSection() {
 
         {/* CONTENT */}
         <div className="relative z-10 w-[43%] pb-[14px] pl-[38px] pt-4 max-[820px]:w-full max-[820px]:px-6 max-[820px]:pt-[18px]">
-          <h2 className="mb-[7px] py-[20px] font-serif text-[30px] font-normal text-[#FFF4DE]">
+          <h2 className="mb-[7px] py-[20px] font-sans text-[30px] font-normal text-[#FFF4DE]">
             {title}
           </h2>
 
@@ -559,7 +559,7 @@ function DonationSection() {
         </div>
 
         {/* CENTER BADGE */}
-        <div className="absolute left-[53%] top-[18px] z-20 flex h-[132px] w-[132px] -translate-x-1/2 flex-col items-center justify-center bg-[#4E2E12]/30 text-center font-serif text-[14px] leading-[1.2] text-[#F3DDB7] shadow-[inset_0_0_0_2px_rgba(213,174,107,0.6)] [clip-path:polygon(50%_0%,61%_7%,74%_5%,82%_16%,94%_22%,94%_36%,100%_49%,93%_62%,94%_76%,81%_83%,74%_95%,60%_93%,50%_100%,39%_93%,25%_95%,18%_83%,6%_76%,7%_62%,0_49%,7%_36%,6%_22%,18%_16%,26%_5%,39%_7%)] max-[820px]:hidden">
+        <div className="absolute left-[53%] top-[18px] z-20 flex h-[132px] w-[132px] -translate-x-1/2 flex-col items-center justify-center bg-[#4E2E12]/30 text-center font-sans text-[14px] leading-[1.2] text-[#F3DDB7] shadow-[inset_0_0_0_2px_rgba(213,174,107,0.6)] [clip-path:polygon(50%_0%,61%_7%,74%_5%,82%_16%,94%_22%,94%_36%,100%_49%,93%_62%,94%_76%,81%_83%,74%_95%,60%_93%,50%_100%,39%_93%,25%_95%,18%_83%,6%_76%,7%_62%,0_49%,7%_36%,6%_22%,18%_16%,26%_5%,39%_7%)] max-[820px]:hidden">
           <span className="mb-[7px] text-[#DCB56F]">
             <Icon name="heart" size={16} />
           </span>
@@ -627,7 +627,7 @@ function SectionTitle({
         compact ? "mb-[7px]" : "mb-[11px]"
       }`}
     >
-      <h2 className="py-[20px] text-center font-serif text-[30px] font-normal leading-[1.08]">
+      <h2 className="py-[20px] text-center font-sans text-[30px] font-normal leading-[1.08]">
         {children}
       </h2>
 

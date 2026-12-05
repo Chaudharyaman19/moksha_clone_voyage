@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import Sideicon from "@/components/layout/Sideicon/Sideicon";
+import SiteAnalyticsTracker from "@/components/analytics/SiteAnalyticsTracker";
+import HeadingAccent from "@/components/layout/HeadingAccent";
+import { ChatbotLauncher } from "@/components/chatbot/ChatbotLauncher";
 import StoreProvider from "@/store/StoreProvider";
-import JsonLd from "@/components/seo/JsonLd";
+import { optimizeCloudinary } from "@/lib/cloudinary";
+import JsonLd, { ServerJsonLd } from "@/components/seo/JsonLd";
 import DynamicCanonical from "@/components/seo/DynamicCanonical";
+import HeadCode from "@/components/seo/HeadCode";
 import {
   DEFAULT_OG_CARD_IMAGE,
   DEFAULT_OG_IMAGE,
@@ -21,14 +26,14 @@ export const metadata: Metadata = {
     template: `%s | ${SITE_NAME}`,
   },
   description:
-    "Moksha Sewa by Namo Gange Trust provides dignified last rites, ambulance, priest, cremation support and essential assistance for verified needy cases in Delhi • Ghaziabad • Noida.",
+    "Moksha Sewa by Namo Gange Trust provides dignified last rites, ambulance, priest, cremation support and essential assistance for verified needy cases in Delhi NCR.",
   keywords: [
     "Moksha Sewa",
     "Namo Gange Trust",
     "end-of-life support mission",
     "last rites assistance",
     "unclaimed case support",
-    "Delhi • Ghaziabad • Noida sewa",
+    "Delhi NCR sewa",
   ],
   robots: {
     index: true,
@@ -44,7 +49,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Moksha Sewa - Humanitarian End-of-Life Support Mission",
     description:
-      "Moksha Sewa by Namo Gange Trust provides dignified last rites, ambulance, priest, cremation support and essential assistance for verified needy cases in Delhi • Ghaziabad • Noida.",
+      "Moksha Sewa by Namo Gange Trust provides dignified last rites, ambulance, priest, cremation support and essential assistance for verified needy cases in Delhi NCR.",
     url: SITE_URL,
     siteName: SITE_NAME,
     images: [
@@ -62,14 +67,21 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Moksha Sewa - Humanitarian End-of-Life Support Mission",
     description:
-      "Moksha Sewa by Namo Gange Trust provides dignified last rites, ambulance, priest, cremation support and essential assistance for verified needy cases in Delhi • Ghaziabad • Noida.",
+      "Moksha Sewa by Namo Gange Trust provides dignified last rites, ambulance, priest, cremation support and essential assistance for verified needy cases in Delhi NCR.",
     images: [DEFAULT_OG_CARD_IMAGE],
   },
+  other: {
+    "geo.region": "IN",
+    "geo.placename": "Delhi NCR, India",
+    "content-language": "en-IN",
+  },
   icons: {
-    icon: DEFAULT_OG_IMAGE,
+    icon: optimizeCloudinary(DEFAULT_OG_IMAGE, 96),
   },
 };
-import { getWebsiteSettings } from "@/lib/websiteSettingsApi";
+import { getHeaderMenu, getMergedWebsiteSections, getWebsiteSettings } from "@/lib/websiteSettingsApi";
+import { GlobalWebsiteProvider } from "@/components/website/WebsiteContentContext";
+import { GLOBAL_SECTION_KEYS } from "@/lib/globalSections";
 import SmoothScrolling from "@/components/common/SmoothScrolling";
 import Script from "next/script";
 import { GlobalAudioProvider } from "@/contexts/GlobalAudioContext";
@@ -79,34 +91,91 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const settings = await getWebsiteSettings();
+  const [settings, headerMenu] = await Promise.all([getWebsiteSettings(), getHeaderMenu()]);
+  // Footer / topbar / navbar content from the admin, shared with every page (also pages that
+  // render the site chrome without their own WebsiteContentProvider, e.g. blog posts, careers, 404).
+  const globalSections = getMergedWebsiteSections("landing", settings).filter((s) =>
+    (GLOBAL_SECTION_KEYS as readonly string[]).includes(s.key)
+  );
   const advancedSeo = settings?.advancedSeo;
   // The CMS field wins, but an env var lets Analytics run before advancedSeo is populated.
-  const configuredGa4Id = advancedSeo?.ga4MeasurementId || process.env.NEXT_PUBLIC_GA4_MEASUREMENT_ID;
-  const configuredGtmId = advancedSeo?.gtmContainerId || process.env.NEXT_PUBLIC_GTM_CONTAINER_ID;
-  const ga4MeasurementId = /^G-[A-Z0-9]+$/i.test(configuredGa4Id ?? "") ? configuredGa4Id : undefined;
-  const gtmContainerId = /^GTM-[A-Z0-9]+$/i.test(configuredGtmId ?? "") ? configuredGtmId : undefined;
+  const configuredGa4Id = (advancedSeo?.ga4MeasurementId || process.env.NEXT_PUBLIC_GA4_MEASUREMENT_ID || "").trim();
+  const configuredGtmId = (advancedSeo?.gtmContainerId || process.env.NEXT_PUBLIC_GTM_CONTAINER_ID || "").trim();
+  const ga4MeasurementId = /^G-[A-Z0-9]+$/i.test(configuredGa4Id) ? configuredGa4Id : undefined;
+  const gtmContainerId = /^GTM-[A-Z0-9]+$/i.test(configuredGtmId) ? configuredGtmId : undefined;
 
-  const topbarSection = settings?.landingPage?.sections?.find((s: any) => s.key === "topbar");
+  const topbarSection = settings?.landingPage?.sections?.find((s: { key?: string; audioUrl?: string }) => s.key === "topbar");
   const configuredAudioUrl = topbarSection?.audioUrl;
 
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en-IN" suppressHydrationWarning>
       <head>
+        {/* Google Tag Manager - in <head> */}
+        {gtmContainerId && (
+          <Script
+            id="google-tag-manager"
+            strategy="afterInteractive"
+            dangerouslySetInnerHTML={{
+              __html: `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','${gtmContainerId}');`,
+            }}
+          />
+        )}
+        {/* Google Analytics (gtag.js) - in <head> */}
+        {ga4MeasurementId && (
+          <>
+            <Script
+              id="google-analytics-src"
+              strategy="afterInteractive"
+              src={`https://www.googletagmanager.com/gtag/js?id=${ga4MeasurementId}`}
+            />
+            <Script
+              id="google-analytics"
+              strategy="afterInteractive"
+              dangerouslySetInnerHTML={{
+                __html: `window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', '${ga4MeasurementId}', { send_page_view: true });`,
+              }}
+            />
+          </>
+        )}
+        {/* Google Search Console Verification */}
+        {advancedSeo?.googleSearchConsoleVerification && (
+          <meta
+            name="google-site-verification"
+            content={advancedSeo.googleSearchConsoleVerification}
+          />
+        )}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap"
           rel="stylesheet"
         />
-        {advancedSeo?.googleSearchConsoleVerification && (
-          <meta name="google-site-verification" content={advancedSeo.googleSearchConsoleVerification} />
-        )}
-        {advancedSeo?.globalHeadCode && (
-          <div dangerouslySetInnerHTML={{ __html: advancedSeo.globalHeadCode }} />
+        <ServerJsonLd data={organizationJsonLd(settings)} id="schema-organization" />
+        <ServerJsonLd data={websiteJsonLd(settings)} id="schema-website" />
+      </head>
+      <body suppressHydrationWarning>
+        {advancedSeo?.globalHeadCode && <HeadCode code={advancedSeo.globalHeadCode} />}
+        {/* Google Tag Manager (noscript) - immediately after opening <body> */}
+        {gtmContainerId && (
+          <noscript>
+            <iframe
+              src={`https://www.googletagmanager.com/ns.html?id=${gtmContainerId}`}
+              height="0"
+              width="0"
+              style={{ display: "none", visibility: "hidden" }}
+            />
+          </noscript>
         )}
         <Script
           id="iframe-click-prevention"
+          strategy="afterInteractive"
           dangerouslySetInnerHTML={{
             __html: `
               try {
@@ -132,51 +201,22 @@ export default async function RootLayout({
             `,
           }}
         />
-      </head>
-      <body suppressHydrationWarning>
         <StoreProvider>
+          <SiteAnalyticsTracker />
           <GlobalAudioProvider audioUrl={configuredAudioUrl}>
-            <DynamicCanonical />
-            <JsonLd data={organizationJsonLd()} />
-            <JsonLd data={websiteJsonLd()} />
-            <Sideicon />
-            <SmoothScrolling>
-              {children}
-            </SmoothScrolling>
+            <GlobalWebsiteProvider value={{ sections: globalSections, headerMenu }}>
+              <DynamicCanonical />
+              <Sideicon />
+              <HeadingAccent />
+              <ChatbotLauncher />
+              <SmoothScrolling>
+                {children}
+              </SmoothScrolling>
+            </GlobalWebsiteProvider>
           </GlobalAudioProvider>
         </StoreProvider>
         {advancedSeo?.globalBodyCode && (
           <div dangerouslySetInnerHTML={{ __html: advancedSeo.globalBodyCode }} />
-        )}
-
-        {/* Analytics */}
-        {ga4MeasurementId && (
-          <>
-            <Script
-              src={`https://www.googletagmanager.com/gtag/js?id=${ga4MeasurementId}`}
-              strategy="afterInteractive"
-            />
-            <Script id="google-analytics" strategy="afterInteractive">
-              {`
-                window.dataLayer = window.dataLayer || [];
-                function gtag(){window.dataLayer.push(arguments);}
-                gtag('js', new Date());
-
-                gtag('config', '${ga4MeasurementId}', { send_page_view: true });
-              `}
-            </Script>
-          </>
-        )}
-        {gtmContainerId && (
-          <Script id="google-tag-manager" strategy="afterInteractive">
-            {`
-              (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-              new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-              j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-              'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-              })(window,document,'script','dataLayer','${gtmContainerId}');
-            `}
-          </Script>
         )}
       </body>
     </html>

@@ -3,7 +3,10 @@
 import Image from "next/image";
 import { ArrowRight, Image as ImageIcon } from "lucide-react";
 import { imageOrFallback, itemOrFallback, textOrFallback, useWebsiteSection } from "@/components/website/WebsiteContentContext";
+import { useInViewOnce } from "@/lib/useInViewOnce";
+import { optimizeCloudinary } from "@/lib/cloudinary";
 
+import AccentTitle from "../shared/AccentTitle";
 const SEWA_CARDS = [
   {
     id: 1,
@@ -41,6 +44,7 @@ const SEWA_CARDS = [
 
 export default function GlimpseOfJourney() {
   const websiteSection = useWebsiteSection("journey-glimpse");
+  const [cardsRef, cardsSeen] = useInViewOnce<HTMLDivElement>();
 
   const getValidImage = (url: any, fallback: string) => {
     if (typeof url === "string" && (url.startsWith("http") || url.startsWith("/"))) {
@@ -72,7 +76,7 @@ export default function GlimpseOfJourney() {
   return (
     <section className="relative w-full overflow-hidden bg-[#f8f1e3]">
       {/* Curved image clip-path definition (scales at every breakpoint) */}
-      <svg width="0" height="0" className="absolute" aria-hidden="true" focusable="false">
+      <svg width="1" height="1" className="absolute -left-[9999px] -top-[9999px]" aria-hidden="true" focusable="false">
         <defs>
           <clipPath id="sewa-card-curve" clipPathUnits="objectBoundingBox">
             <path d="M0,0 H1 V0.82 C0.82,0.91 0.68,0.94 0.5,0.95 C0.32,0.94 0.18,0.91 0,0.82 Z" />
@@ -84,10 +88,8 @@ export default function GlimpseOfJourney() {
       <div className="absolute inset-0 z-0">
         <Image
           src={imageOrFallback(websiteSection?.image, "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788165458/moksha-sewa/assets/sewa/sewa_in_action_bg.png")}
-          alt=""
-          aria-hidden="true"
+          alt="Glimpse of Sewa Journey Background"
           fill
-          priority
           sizes="100vw"
           className="h-full w-full object-cover md:object-fill"
         />
@@ -97,14 +99,14 @@ export default function GlimpseOfJourney() {
       <div className="pointer-events-none absolute inset-0 z-[1] bg-[#f8f1e3]/10" />
 
       {/* Main content */}
-      <div className="relative z-10 mx-auto w-full max-w-[1344px] px-4 py-6 sm:px-5 lg:px-0">
+      <div className="relative z-10 mx-auto w-full wwh-outer max-w-[min(1280px,calc(100vw-56px))] px-[32px] py-6 sm:px-[36px] lg:px-[16px]">
         {/* Section header */}
         <header className="mx-auto mb-3 max-w-[760px] text-center">
           {/* Eyebrow */}
           <div className="flex items-center justify-center gap-3 sm:gap-4">
             <span className="h-px w-10 bg-[#b68a2d] sm:w-16 md:w-20" />
 
-            <span className="whitespace-nowrap font-sans text-[16px] font-semibold uppercase text-[#a67820]">
+            <span className="lt-eyebrow whitespace-nowrap font-sans text-[16px] font-semibold uppercase text-[#a67820]">
               {textOrFallback(websiteSection?.eyebrow, "Sewa In Action", 60)}
             </span>
 
@@ -113,14 +115,14 @@ export default function GlimpseOfJourney() {
 
           {/* Main heading */}
           <h2 className="mt-1 font-sans text-[24px] font-semibold leading-[1.05] text-[#352218] sm:text-[30px]">
-            {textOrFallback(websiteSection?.title, "Moments of Compassion, Service & Dignity", 95)}
+            <AccentTitle text={textOrFallback(websiteSection?.title, "Moments of Compassion, Service & Dignity", 95)} accent="Service & Dignity" />
           </h2>
 
           {/* Decorative image */}
           <div className="mt-1 flex justify-center">
             <Image
               src="https://res.cloudinary.com/dr8mld4i0/image/upload/v1788165170/moksha-sewa/assets/faq/title_decoration.png"
-              alt=""
+              alt="Moksha Sewa Section Title Divider"
               aria-hidden="true"
               width={2928}
               height={269}
@@ -130,13 +132,14 @@ export default function GlimpseOfJourney() {
         </header>
 
         {/* Cards */}
-        <div className="mx-auto mt-5 grid w-full max-w-[1440px] grid-cols-1 gap-5 sm:mt-6 sm:grid-cols-2 lg:grid-cols-4 xl:gap-6">
+        <div ref={cardsRef} className="mx-auto mt-5 grid w-full max-w-[1440px] grid-cols-1 gap-5 sm:mt-6 sm:grid-cols-2 lg:grid-cols-4 xl:gap-6">
           {managedCards.map((card) => (
             <article
               key={card.id}
-              className="group relative overflow-visible rounded-[17px] border border-[#e4d8c0] shadow-[0_-3px_14px_rgba(67,51,25,0.08)] transition-all duration-500 hover:-translate-y-1.5 hover:shadow-[0_-4px_20px_rgba(67,51,25,0.12)]"
+              className="group relative overflow-visible rounded-[17px] border border-[#e4d8c0] bg-[#fffdf8] shadow-[0_-3px_14px_rgba(67,51,25,0.08)] transition-all duration-500 hover:-translate-y-1.5 hover:shadow-[0_-4px_20px_rgba(67,51,25,0.12)]"
               style={{
-                backgroundImage: "url('https://res.cloudinary.com/dr8mld4i0/image/upload/v1788165448/moksha-sewa/assets/sewa/card_image.png')",
+                backgroundColor: "#fffdf8",
+                backgroundImage: `url('${optimizeCloudinary("https://res.cloudinary.com/dr8mld4i0/image/upload/v1788165448/moksha-sewa/assets/sewa/card_image.png", 800)}')`,
                 backgroundSize: "100% 100%",
                 backgroundPosition: "center",
                 backgroundRepeat: "no-repeat",
@@ -146,7 +149,7 @@ export default function GlimpseOfJourney() {
               <div className="relative h-[230px] rounded-t-[17px] sm:h-[205px] md:h-[215px] lg:h-[230px] xl:h-[240px]">
                 <div
                   className="absolute inset-0 overflow-hidden rounded-t-[17px]"
-                  style={{ clipPath: "url(#sewa-card-curve)" }}
+                  style={{ clipPath: "url(#sewa-card-curve)", WebkitClipPath: "url(#sewa-card-curve)" }}
                 >
                   <Image
                     src={card.image}
@@ -180,8 +183,7 @@ export default function GlimpseOfJourney() {
               <div className="absolute left-1/2 top-[183px] z-20 flex h-[74px] w-[74px] -translate-x-1/2 items-center justify-center overflow-hidden rounded-full transition-transform duration-500 group-hover:scale-105 sm:top-[158px] md:top-[168px] lg:top-[183px] xl:top-[193px]">
                 <Image
                   src={card.icon}
-                  alt=""
-                  aria-hidden="true"
+                  alt={`${card.title} icon`}
                   width={74}
                   height={74}
                   className="h-[74px] w-[74px] shrink-0 object-cover"
@@ -190,7 +192,7 @@ export default function GlimpseOfJourney() {
 
               {/* Card content */}
               <div className="relative flex min-h-[150px] flex-col items-center px-5 pb-4 pt-[30px] text-center sm:min-h-[145px] md:min-h-[150px] lg:min-h-[155px] lg:px-4 xl:px-6">
-                <h3 className="font-serif text-[20px] font-semibold leading-tight text-[#104c3e] sm:text-[19px] md:text-[20px] lg:text-[20px] xl:text-[21px]">
+                <h3 className="font-sans text-[20px] font-semibold leading-tight text-[#104c3e] sm:text-[19px] md:text-[20px] lg:text-[20px] xl:text-[21px]">
                   {card.title}
                 </h3>
 

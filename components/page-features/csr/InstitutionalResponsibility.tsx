@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+import { isOptimizableSrc } from "@/lib/imageSrc";
 import { CSRIcon, type CSRIconName } from "./CSRIcons";
 import { imageOrFallback, itemOrFallback, textOrFallback, useWebsiteSection } from "@/components/website/WebsiteContentContext";
 
@@ -17,7 +19,7 @@ export default function InstitutionalResponsibility() {
   const description = textOrFallback(section?.description, "Moksha Sewa is an initiative of Namo Gange Trust.\nThrough this institutional framework, the initiative\nseeks to build responsible humanitarian collaborations\ncentred on dignity, service and accountability.", 500);
   const bgImage = imageOrFallback(section?.image, "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788165104/moksha-sewa/assets/csr/institutional-responsibility-bg.jpg");
   const buttonLabel = textOrFallback(section?.buttonLabel, "Know Namo Gange Trust", 50);
-  const buttonHref = section?.buttonHref || "#";
+  const buttonHref = section?.buttonHref && section.buttonHref !== "#" ? section.buttonHref : "https://www.namogange.org/";
   const supportTitle = textOrFallback(section?.supportTitle, "Our Institutional Pillars", 50);
   const partnerLogo = imageOrFallback(section?.partnerLogoImage, "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788164958/moksha-sewa/hero-images/namo-gange-logo.webp");
 
@@ -34,9 +36,13 @@ export default function InstitutionalResponsibility() {
         />
         <div className="relative z-10 grid min-h-[280px] grid-cols-1 gap-5 lg:grid-cols-[30%_70%]">
           <div className="flex items-center justify-center pt-[28px]">
-            <img
+            <Image
               src={partnerLogo}
               alt="Namo Gange Trust"
+              width={384}
+              height={157}
+              sizes="(min-width: 1024px) 320px, 90vw"
+              unoptimized={!isOptimizableSrc(partnerLogo)}
               className="mx-auto h-auto w-full max-w-[320px] object-contain"
             />
           </div>

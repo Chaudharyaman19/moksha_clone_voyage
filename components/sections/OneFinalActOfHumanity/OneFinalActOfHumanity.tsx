@@ -1,10 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { FaArrowRight, FaHandHoldingHeart } from "react-icons/fa";
-import { PiFlowerLotus } from "react-icons/pi";
+import { FaArrowRight, FaHandHoldingHeart } from "@/lib/icons/fa";
+import { PiFlowerLotus } from "@/lib/icons/pi";
 import { imageOrFallback, textOrFallback, useWebsiteSection } from "@/components/website/WebsiteContentContext";
 
+import AccentTitle from "../shared/AccentTitle";
 export default function OneFinalActOfHumanity() {
   const websiteSection = useWebsiteSection("final-act");
   return (
@@ -19,36 +20,39 @@ export default function OneFinalActOfHumanity() {
           className="object-cover object-center"
         />
 
+        {/* Mobile cream wash */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-b from-[#FAF6ED]/98 via-[#FAF6ED]/92 to-[#FAF6ED]/75 md:hidden"
+        />
+
         {/* Cream wash matching the reference */}
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0"
+          className="pointer-events-none absolute inset-0 hidden md:block"
           style={{
             background:
               "linear-gradient(90deg, rgba(250,246,237,0.995) 0%, rgba(250,246,237,0.99) 27%, rgba(250,246,237,0.92) 38%, rgba(250,246,237,0.68) 48%, rgba(250,246,237,0.22) 59%, rgba(250,246,237,0) 70%)",
           }}
         />
 
-        <div className="relative z-10 mx-auto flex h-full min-h-[520px] w-full max-w-[1344px] items-center px-4 py-8 sm:px-5 lg:px-6">
+        <div className="relative z-10 mx-auto flex h-full min-h-[520px] w-full wwh-outer max-w-[min(1280px,calc(100vw-56px))] items-center px-[32px] py-8 sm:px-[36px] lg:px-[16px]">
           <div className="w-full max-w-[680px]">
             {/* Logo row */}
-            <div className="mb-6 flex flex-wrap items-center justify-center gap-2 sm:grid sm:w-fit sm:grid-cols-[240px_1px_250px] sm:gap-0">
+            <div className="mb-6 flex flex-wrap items-center justify-center gap-2 sm:grid sm:w-fit sm:grid-cols-[290px_33px_250px] sm:gap-0">
               {/* Moksha Sewa logo block */}
-              <div className="flex min-w-[180px] flex-col items-center text-center sm:min-w-[240px]">
-                <div className="relative h-[72px] w-[72px] shrink-0 sm:ml-3 sm:h-[92px] sm:w-[92px]">
+              <div className="flex min-w-[180px] flex-col items-center text-center sm:min-w-[290px]">
+                <div className="relative h-[84px] w-[105px] shrink-0 sm:h-[104px] sm:w-[130px]">
                   <Image
-                    src={imageOrFallback(websiteSection?.logoImage, "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788165176/moksha-sewa/assets/footer-moksha-mark.png")}
+                    src="/homelogo/mok.png"
                     alt="Moksha Sewa"
                     fill
-                    sizes="92px"
+                    sizes="130px"
                     className="object-contain"
                   />
                 </div>
 
-                <p className="mt-1 font-serif text-[16px] font-semibold uppercase tracking-[0.02em] text-[#2D3D35]">
-                  {textOrFallback(websiteSection?.secondaryTitle, "Moksha Sewa", 50)}
-                </p>
-                <p className="mt-0.5 text-[16px] text-[#A27B38]">
+                <p className="mt-1 text-[16px] text-[#A27B38]">
                   {textOrFallback(websiteSection?.initiativeLabel, "A Namo Gange Trust Initiative", 80)}
                 </p>
               </div>
@@ -57,10 +61,10 @@ export default function OneFinalActOfHumanity() {
 
               {/* Namo Gange logo */}
               <div className="flex min-w-[180px] flex-col items-center text-center sm:min-w-[250px]">
-                <div className="relative h-[76px] w-[255px] shrink-0 sm:h-[100px] sm:w-[330px] sm:translate-x-3">
+                <div className="relative h-[76px] w-[240px] max-w-full shrink-0 sm:h-[100px] sm:w-[330px] sm:translate-x-3">
                   <Image
                     src={imageOrFallback(websiteSection?.partnerLogoImage, "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788164958/moksha-sewa/hero-images/namo-gange-logo.webp")}
-                    alt="Namo Gange Trust"
+                    alt={(websiteSection as any)?.partnerLogoImageAlt || "Namo Gange Trust"}
                     fill
                     sizes="330px"
                     className="object-contain"
@@ -73,7 +77,7 @@ export default function OneFinalActOfHumanity() {
             </div>
 
             {/* Eyebrow */}
-            <div className="flex items-center gap-3 font-sans text-[16px] font-semibold uppercase text-[#A87327]">
+            <div className="lt-eyebrow flex items-center gap-3 font-sans text-[16px] font-semibold uppercase text-[#A87327]">
               <span className="h-px w-10 bg-[#C99A4B]" />
               <span className="h-1 w-1 rounded-full bg-[#B98231]" />
               {textOrFallback(websiteSection?.eyebrow, "One Final Act of Humanity", 60)}
@@ -83,14 +87,7 @@ export default function OneFinalActOfHumanity() {
 
             {/* Heading */}
             <h2 className="mt-4 max-w-[600px] font-sans text-[24px] font-semibold leading-[1.05] text-[#163F31] sm:text-[30px]">
-              {textOrFallback(websiteSection?.title, "When No One Else Is There,\nHumanity Must Be.", 95)
-                .split("\n")
-                .map((line, index) => (
-                  <span key={line} className="block">
-                    {line}
-                    {index === 0 ? null : null}
-                  </span>
-                ))}
+              <AccentTitle text={textOrFallback(websiteSection?.title, "When No One Else Is There,\nHumanity Must Be.", 95)} />
             </h2>
 
             {/* Divider */}

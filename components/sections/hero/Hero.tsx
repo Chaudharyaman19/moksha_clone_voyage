@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { ComponentType, useCallback, useEffect, useMemo, useState } from "react";
+import { ComponentType, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   FaChevronLeft,
   FaChevronRight,
@@ -11,55 +11,60 @@ import {
   FaUsers,
   FaPrayingHands,
   FaHandHoldingHeart,
-  FaPhoneAlt,
   FaEnvelope,
-  FaMapMarkerAlt,
   FaHeart,
   FaStar,
   FaCheckCircle,
   FaInfoCircle,
-} from "react-icons/fa";
+} from "@/lib/icons/fa";
 import { FiActivity } from "react-icons/fi";
-import { PiFlowerLotus } from "react-icons/pi";
+import { PiFlowerLotus } from "@/lib/icons/pi";
+import { Layers, MapPin, Phone } from "lucide-react";
 import { imageOrFallback, itemOrFallback, textOrFallback, useWebsiteSection } from "@/components/website/WebsiteContentContext";
-import type { LandingSectionItem } from "@/lib/landingContent";
+import { isBannerScheduleActive, type LandingSectionItem, type ScheduledBannerItem } from "@/lib/landingContent";
 
 function AnimatedNumber({ endString }: { endString: string }) {
   const shouldAnimate = !/[^0-9,%+]/.test(endString);
   const end = parseInt(endString.replace(/,/g, "").replace(/\D/g, ""), 10);
   const suffix = endString.replace(/[0-9,]/g, "");
   const formatComma = endString.includes(",");
+  const textRef = useRef<HTMLSpanElement>(null);
 
-  const [count, setCount] = useState(0);
+  const format = useCallback(
+    (value: number) => `${formatComma && end > 999 ? value.toLocaleString("en-IN") : value}${suffix}`,
+    [end, formatComma, suffix],
+  );
 
+  // Writes the text straight to the DOM instead of setState per frame, so the 2s count-up doesn't re-render Hero ~120 times during page load.
   useEffect(() => {
     if (!shouldAnimate) return;
 
     let startTimestamp: number | null = null;
+    let frame = 0;
     const duration = 2000;
 
     const step = (timestamp: number) => {
       if (!startTimestamp) startTimestamp = timestamp;
       const progress = Math.min((timestamp - startTimestamp) / duration, 1);
       const easeProgress = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
-      setCount(Math.floor(easeProgress * end));
+      if (textRef.current) textRef.current.textContent = format(Math.floor(easeProgress * end));
 
       if (progress < 1) {
-        window.requestAnimationFrame(step);
+        frame = window.requestAnimationFrame(step);
       }
     };
 
-    window.requestAnimationFrame(step);
-  }, [end, shouldAnimate]);
+    frame = window.requestAnimationFrame(step);
+    return () => window.cancelAnimationFrame(frame);
+  }, [end, shouldAnimate, format]);
 
   if (!shouldAnimate) {
     return <span>{endString}</span>;
   }
 
   return (
-    <span>
-      {formatComma && end > 999 ? count.toLocaleString("en-IN") : count}
-      {suffix}
+    <span ref={textRef} suppressHydrationWarning>
+      {format(0)}
     </span>
   );
 }
@@ -69,6 +74,40 @@ type StatItem = {
   label: string;
   icon: ComponentType<{ className?: string; strokeWidth?: number }>;
 };
+
+function MissionStatsBand({ stats }: { stats: StatItem[] }) {
+  return (
+    <div className="w-full border-b border-[#73532F] bg-gradient-to-r from-[#8B6A3E] via-[#9C794C] to-[#8B6A3E] py-1 shadow-md">
+      <div className="mx-auto grid max-w-[1600px] grid-cols-1 md:grid-cols-3">
+        {stats.map((stat, index) => {
+          const Icon = stat.icon;
+          return (
+            <div
+              key={`hero-stat-${index}`}
+              className={`group/stat flex items-center justify-center gap-3 px-4 py-1.5 ${
+                index > 0 ? "border-t border-white/20 md:border-t-0 md:border-l md:border-white/20" : ""
+              }`}
+            >
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/15 text-white transition-transform duration-300 group-hover/stat:scale-110 shadow-[inset_0_1px_2px_rgba(255,255,255,0.2)]">
+                <Icon className="h-4 w-4 drop-shadow-[0_1px_2px_rgba(0,0,0,0.3)]" />
+              </div>
+              <div className="min-w-0 text-left">
+                <div className="text-[17px] font-medium leading-none text-white drop-shadow-[0_1px_1px_rgba(0,0,0,0.4)] lg:text-[19px]">
+                  <AnimatedNumber endString={stat.value} />
+                </div>
+                {stat.label && (
+                  <div className="mt-1 max-w-[120px] text-[16px] font-medium leading-tight tracking-[0.02em] text-white/90 lg:max-w-none lg:text-[16px]">
+                    {stat.label}
+                  </div>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 type SlideContent = {
   heading: string[];
@@ -80,6 +119,8 @@ type SlideContent = {
   familySupportLayout?: boolean;
   journeyPrayerLayout?: boolean;
   volunteerImpactLayout?: boolean;
+  /** Slide's "Show left-side text & buttons" is OFF: show only the banner image. */
+  imageOnly?: boolean;
   primaryButton?: {
     label: string;
     href: string;
@@ -90,244 +131,321 @@ type SlideContent = {
   };
 };
 
+function formatBannerHref(href?: string): string | undefined {
+  if (!href) return undefined;
+  const trimmed = href.trim();
+  if (!trimmed) return undefined;
+  if (
+    trimmed.startsWith("http://") ||
+    trimmed.startsWith("https://") ||
+    trimmed.startsWith("/") ||
+    trimmed.startsWith("#") ||
+    trimmed.startsWith("tel:") ||
+    trimmed.startsWith("mailto:")
+  ) {
+    return trimmed;
+  }
+  if (trimmed.startsWith("www.")) {
+    return `https://${trimmed}`;
+  }
+  return `/${trimmed}`;
+}
+
+function splitHeading(title: string): string[] {
+  if (!title) return ["Dignity in Every", "Final Journey"];
+  if (title.includes("\n")) {
+    return title.split("\n").map((s) => s.trim()).filter(Boolean);
+  }
+  if (title.includes("Every ")) {
+    return title.split(/(?<=Every) /).map((s) => s.trim()).filter(Boolean);
+  }
+  const words = title.trim().split(/\s+/);
+  if (words.length >= 4) {
+    const mid = Math.ceil(words.length / 2);
+    return [words.slice(0, mid).join(" "), words.slice(mid).join(" ")];
+  }
+  return [title];
+}
+
 export default function Hero() {
   const websiteSection = useWebsiteSection("hero");
-  const itemSlides = useMemo(
-    () =>
-      (websiteSection?.items ?? [])
-        .filter((item) => item.image)
-        .map((item) => ({
-          title: item.title || "New Hero Slide",
-          description: item.description || "",
-          image: imageOrFallback(item.image, "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788164944/moksha-sewa/hero-images/dignity-in-every-final-journey-bg.png"),
-          alt: item.title || "Hero slide image",
-          buttonLabel: item.label || websiteSection?.buttonLabel || "Learn More",
-          buttonHref: item.href || websiteSection?.buttonHref || "/",
-          secondaryButtonLabel: websiteSection?.secondaryButtonLabel || "Support This Mission",
-          secondaryButtonHref: websiteSection?.secondaryButtonHref || "/donation",
-          variant: "default" as const,
-        })),
-    [websiteSection],
-  );
-  const isSlideActiveNow = useCallback((slide: any): boolean => {
-    if (!slide.scheduledEnabled) return true;
 
-    const now = new Date();
-    // 1. Date Range Check (YYYY-MM-DD)
-    if (slide.startDate) {
-      const start = new Date(`${slide.startDate}T00:00:00`);
-      if (now < start) return false;
-    }
-    if (slide.endDate) {
-      const end = new Date(`${slide.endDate}T23:59:59`);
-      if (now > end) return false;
-    }
-
-    // 2. Day of Week Check
-    if (Array.isArray(slide.activeDays) && slide.activeDays.length > 0) {
-      const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-      const currentDay = dayNames[now.getDay()];
-      if (!slide.activeDays.includes(currentDay)) return false;
-    }
-
-    // 3. Time Range Check (HH:mm)
-    if (slide.startTime || slide.endTime) {
-      const currentMinutes = now.getHours() * 60 + now.getMinutes();
-      if (slide.startTime) {
-        const [sh, sm] = slide.startTime.split(":").map(Number);
-        const startMin = (sh ?? 0) * 60 + (sm ?? 0);
-        if (currentMinutes < startMin) return false;
-      }
-      if (slide.endTime) {
-        const [eh, em] = slide.endTime.split(":").map(Number);
-        const endMin = (eh ?? 23) * 60 + (em ?? 59);
-        if (currentMinutes > endMin) return false;
-      }
-    }
-
-    return true;
+  // Schedules depend on the current time, and the server HTML can be minutes old (cached), so the
+  // server and the first browser render must agree: both show only always-on content. Scheduled
+  // banners / slides are switched in right after hydration (prevents a hydration mismatch).
+  const [scheduleReady, setScheduleReady] = useState(false);
+  useEffect(() => {
+    setScheduleReady(true);
   }, []);
 
-  const managedSlides = useMemo(
-    () =>
-      [...(websiteSection?.slides ?? []), ...itemSlides].filter(isSlideActiveNow),
-    [itemSlides, websiteSection?.slides, isSlideActiveNow],
-  );
-  const images = useMemo(
-    () => managedSlides.length ? managedSlides.map((slide) => imageOrFallback(slide.image, "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788164944/moksha-sewa/hero-images/dignity-in-every-final-journey-bg.png")) : [
-      imageOrFallback(websiteSection?.image, "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788164944/moksha-sewa/hero-images/dignity-in-every-final-journey-bg.png"),
+  // Re-check schedule status every 2 seconds so date/time switches live on user screens without refresh
+  const [scheduleTick, setScheduleTick] = useState(0);
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setScheduleTick((prev) => prev + 1);
+    }, 2000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const isSlideActiveNow = useCallback((slide: any): boolean => {
+    if (!slide?.scheduledEnabled) return true;
+    if (!scheduleReady) return false;
+    return isBannerScheduleActive({
+      enabled: slide.scheduledEnabled,
+      startDate: slide.startDate,
+      endDate: slide.endDate,
+      startTime: slide.startTime,
+      endTime: slide.endTime,
+      activeDays: slide.activeDays,
+    });
+  }, [scheduleTick, scheduleReady]);
+
+  const isSectionBannerActive = useMemo(() => {
+    if (!scheduleReady) return false;
+    return isBannerScheduleActive({
+      enabled: websiteSection?.scheduledBannerEnabled,
+      startDate: websiteSection?.scheduledBannerStartDate,
+      endDate: websiteSection?.scheduledBannerEndDate,
+      startTime: websiteSection?.scheduledBannerStartTime,
+      endTime: websiteSection?.scheduledBannerEndTime,
+    });
+  }, [websiteSection, scheduleTick, scheduleReady]);
+
+  const fallbackImages = useMemo(
+    () => [
+      "/hero-images/hero-essentials-sewa.jpg",
+      "/hero-images/hero-ghat-v2.jpg",
       "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788164948/moksha-sewa/hero-images/image2.png",
       "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788164950/moksha-sewa/hero-images/image3.png",
       "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788164954/moksha-sewa/hero-images/image7.png",
       "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788164955/moksha-sewa/hero-images/image8.png",
       "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788164966/moksha-sewa/hero-images/volunteer-impact-v2.png",
-      // "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788164929/moksha-sewa/hero-images/1.png",
-      // "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788164931/moksha-sewa/hero-images/2.png",
-      // "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788164932/moksha-sewa/hero-images/3.png",
-      // "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788164933/moksha-sewa/hero-images/4.png",
-      // "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788164943/moksha-sewa/hero-images/9.png",
     ],
-    [managedSlides, websiteSection?.image],
+    [],
   );
 
-  const slideContent = useMemo<SlideContent[]>(
-    () => {
-      const fallbackSlides: SlideContent[] = [
-        {
-          heading: ["Dignity in Every", "Final Journey"],
-          description:
-            "Supporting weaker families with compassionate last-rites assistance.",
-          descriptionHighlight: "compassionate last-rites assistance.",
-          alt: "Moksha Sewa team helping a helpless family with a dignified final journey",
-          primaryButton: {
-            label: "Request Sewa Help",
-            href: "/request-help",
-          },
-          secondaryButton: {
-            label: "Support This Mission",
-            href: "/donation",
-          },
-        },
-        {
+  const fallbackSlides = useMemo<SlideContent[]>(
+    () => [
+      {
+        heading: ["When a Family Needs Help,", "We Arrange the Essentials"],
+        headingHighlight: "We Arrange the Essentials",
+        description:
+          "We help eligible families in Delhi NCR with final journey transport, cremation arrangements and essential ritual materials.",
+        alt: "Elderly pandit and family praying at the river ghat with ritual thali for Moksha Sewa",
+        primaryButton: { label: "Request Free Sewa", href: "/request-help" },
+        secondaryButton: { label: "Call Helpline · 92201 47229", href: "tel:+919220147229" },
+      },
+      {
+        heading: ["Dignity in Every", "Final Journey"],
+        description:
+          "Free last-rites assistance in Delhi NCR for eligible families facing financial hardship, people without family support, and authorised unclaimed cases.",
+        alt: "Moksha Sewa team helping a helpless family with a dignified final journey",
+        primaryButton: { label: "Request Free Sewa", href: "/request-help" },
+        secondaryButton: { label: "Call Helpline", href: "tel:+919220147229" },
+      },
+      {
         heading: ["No One Leaves", "Without Final Dignity."],
         headingHighlight: "Without Final Dignity.",
-        description:
-          "Respectful last rites for authorised unclaimed cases.",
+        description: "Respectful last rites for authorised unclaimed cases.",
         descriptionHighlight: "Respectful last rites",
         alt: "Moksha Sewa volunteers providing dignified last rites support for an authorised unclaimed case",
-        primaryButton: {
-          label: "Know Our Mission",
-          href: "/about",
-        },
-        secondaryButton: {
-          label: "Support This Mission",
-          href: "/donation",
-        },
-        },
-        {
+        primaryButton: { label: "Know Our Mission", href: "/about" },
+        secondaryButton: { label: "Support This Mission", href: "/donation" },
+      },
+      {
         heading: ["Be the Reason", "Dignity Reaches Someone."],
         headingHighlight: "Dignity Reaches Someone.",
-        description:
-          "Your support brings dignity through every farewell.",
+        description: "Your support brings dignity through every farewell.",
         descriptionHighlight: "dignity",
         alt: "Moksha Sewa volunteers supporting an elderly couple with dignity and compassion",
-        primaryButton: {
-          label: "Support This Mission",
-          href: "/donation",
-        },
-        secondaryButton: {
-          label: "Become a Volunteer",
-          href: "/volunteer/register",
-        },
-        },
-        {
+        primaryButton: { label: "Support This Mission", href: "/donation" },
+        secondaryButton: { label: "Become a Volunteer", href: "/volunteer/register" },
+      },
+      {
         heading: ["When a Family Cannot", "Afford a Final Farewell."],
         headingHighlight: "Afford a Final Farewell.",
-        description:
-          "Humanity stands beside families through every farewell.",
+        description: "Humanity stands beside families through every farewell.",
         descriptionHighlight: "families",
         alt: "Moksha Sewa volunteers standing beside a grieving family with dignity and compassion",
         familySupportLayout: true,
-        primaryButton: {
-          label: "Request Support",
-          href: "/request-help",
-        },
-        secondaryButton: {
-          label: "Support a Family",
-          href: "/donation",
-        },
-        },
-        {
+        primaryButton: { label: "Request Support", href: "/request-help" },
+        secondaryButton: { label: "Support a Family", href: "/donation" },
+      },
+      {
         heading: ["Final Journey to Prayer", "We Stand Beside Them."],
         headingHighlight: "We Stand Beside Them.",
-        description:
-          "Transport and rituals support families with compassion.",
+        description: "Transport and rituals support families with compassion.",
         descriptionHighlight: "with compassion.",
         alt: "Moksha Sewa transport, rituals and family support during a dignified final journey",
         journeyPrayerLayout: true,
-        primaryButton: {
-          label: "Explore Our Sewa",
-          href: "/prayerhallservices",
-        },
-        secondaryButton: {
-          label: "Support This Mission",
-          href: "/donation",
-        },
-        },
-        {
+        primaryButton: { label: "Explore Our Sewa", href: "/prayerhallservices" },
+        secondaryButton: { label: "Support This Mission", href: "/donation" },
+      },
+      {
         heading: ["Be the Reason", "Dignity Reaches Someone."],
         headingHighlight: "Dignity Reaches Someone.",
-        description:
-          "Your time brings comfort, care and compassion.",
+        description: "Your time brings comfort, care and compassion.",
         descriptionHighlight: "care and compassion.",
         alt: "Moksha Sewa volunteers serving with compassion and dignity",
         volunteerImpactLayout: true,
-        primaryButton: {
-          label: "Become a Volunteer",
-          href: "/volunteer/register",
-        },
-        secondaryButton: {
-          label: "Support This Mission",
-          href: "/donation",
-        },
+        primaryButton: { label: "Become a Volunteer", href: "/volunteer/register" },
+        secondaryButton: { label: "Support This Mission", href: "/donation" },
       },
-      ];
-
-      const hasAdminHeroContent = Boolean(
-        managedSlides.length ||
-        websiteSection?.title ||
-        websiteSection?.subtitle ||
-        websiteSection?.buttonLabel ||
-        websiteSection?.secondaryButtonLabel
-      );
-      if (managedSlides.length) {
-        return managedSlides.map((slide, index) => {
-          const fallback = fallbackSlides[index] ?? fallbackSlides[0];
-          return {
-            ...fallback,
-            heading: slide.title.split(/\n|(?<=Every) /).filter(Boolean),
-            headingHighlight: undefined,
-            description: slide.description,
-            descriptionHighlight: undefined,
-            alt: slide.alt,
-            familySupportLayout: slide.variant === "family-support",
-            journeyPrayerLayout: slide.variant === "journey-prayer",
-            volunteerImpactLayout: slide.variant === "volunteer-impact",
-            primaryButton: slide.buttonLabel ? { label: slide.buttonLabel, href: slide.buttonHref || "/request-help" } : fallback.primaryButton,
-            secondaryButton: slide.secondaryButtonLabel ? { label: slide.secondaryButtonLabel, href: slide.secondaryButtonHref || "/donation" } : fallback.secondaryButton,
-          };
-        });
-      }
-      if (!hasAdminHeroContent) return fallbackSlides;
-
-      return fallbackSlides.map((slide) => ({
-        ...slide,
-        heading: textOrFallback(websiteSection?.title, slide.heading.join("\n"), 95).split(/\n|(?<=Every) /).filter(Boolean),
-        headingHighlight: undefined,
-        description: textOrFallback(websiteSection?.subtitle, slide.description, 150),
-        descriptionHighlight: undefined,
-        alt: textOrFallback(websiteSection?.description, slide.alt, 150),
-        primaryButton: {
-          label: textOrFallback(websiteSection?.buttonLabel, slide.primaryButton?.label ?? "Request Sewa Help", 36),
-          href: websiteSection?.buttonHref || slide.primaryButton?.href || "/request-help",
-        },
-        secondaryButton: {
-          label: textOrFallback(websiteSection?.secondaryButtonLabel, slide.secondaryButton?.label ?? "Support This Mission", 36),
-          href: websiteSection?.secondaryButtonHref || slide.secondaryButton?.href || "/donation",
-        },
-      }));
-    },
-    [managedSlides, websiteSection],
+    ],
+    [],
   );
 
+  // Active scheduled full banners (evaluated strictly in IST)
+  const activeScheduledBanners = useMemo<ScheduledBannerItem[]>(() => {
+    const list: ScheduledBannerItem[] = [];
+    if (!scheduleReady) return list;
+
+    // 1. From multi-schedule array
+    const scheduledList = Array.isArray(websiteSection?.scheduledBanners) ? websiteSection.scheduledBanners : [];
+    scheduledList.forEach((b) => {
+      if (b.enabled !== false && isBannerScheduleActive(b) && b.image && b.image.trim()) {
+        list.push(b);
+      }
+    });
+
+    // 2. From legacy single scheduled banner
+    if (
+      isSectionBannerActive &&
+      websiteSection?.scheduledBannerImage &&
+      websiteSection.scheduledBannerImage.trim()
+    ) {
+      const alreadyInList = list.some((item) => item.image === websiteSection?.scheduledBannerImage);
+      if (!alreadyInList) {
+        list.unshift({
+          id: "legacy-banner",
+          enabled: true,
+          title: websiteSection.scheduledBannerTitle || "Scheduled Banner",
+          image: websiteSection.scheduledBannerImage,
+          imageAlt: websiteSection.scheduledBannerImageAlt,
+          subtitle: websiteSection.scheduledBannerSubtitle,
+          buttonLabel: websiteSection.scheduledBannerButtonLabel,
+          buttonHref: websiteSection.scheduledBannerButtonHref,
+          secondaryButtonLabel: websiteSection.scheduledBannerSecondaryButtonLabel,
+          secondaryButtonHref: websiteSection.scheduledBannerSecondaryButtonHref,
+          showContent: websiteSection.scheduledBannerShowContent,
+        });
+      }
+    }
+
+    return list;
+  }, [websiteSection, isSectionBannerActive, scheduleTick, scheduleReady]);
+
+  // Slider index when multiple scheduled full banners are active simultaneously
+  const [scheduledIndex, setScheduledIndex] = useState(0);
+
+  useEffect(() => {
+    if (activeScheduledBanners.length <= 1) return;
+    const interval = setInterval(() => {
+      setScheduledIndex((prev) => (prev + 1) % activeScheduledBanners.length);
+    }, 5500);
+    return () => clearInterval(interval);
+  }, [activeScheduledBanners.length]);
+
+  useEffect(() => {
+    if (scheduledIndex >= activeScheduledBanners.length) {
+      setScheduledIndex(0);
+    }
+  }, [scheduledIndex, activeScheduledBanners.length]);
+
+  // Default primary hero banner (displayed when no schedule is active, or when original is restored)
+  const defaultPrimarySlide = useMemo<SlideContent>(() => {
+    const defaultTitle = websiteSection?.title || fallbackSlides[0].heading.join("\n");
+    const rawSubtitle = websiteSection?.subtitle?.replace(/\s+/g, " ").trim();
+    const isLegacySubtitle =
+      !rawSubtitle ||
+      rawSubtitle === "Supporting weaker families with compassionate last-rites assistance.";
+    const rawPrimaryLabel = websiteSection?.buttonLabel?.trim();
+    const isLegacyPrimaryLabel = !rawPrimaryLabel || rawPrimaryLabel === "Request Sewa Help";
+    const rawSecondaryLabel = websiteSection?.secondaryButtonLabel?.trim();
+    const isLegacySecondaryLabel = !rawSecondaryLabel || rawSecondaryLabel === "Support This Mission";
+    return {
+      heading: fallbackSlides[0].heading,
+      headingHighlight: fallbackSlides[0].headingHighlight,
+      description: fallbackSlides[0].description,
+      alt: fallbackSlides[0].alt,
+      primaryButton: fallbackSlides[0].primaryButton,
+      secondaryButton: fallbackSlides[0].secondaryButton,
+    };
+  }, [websiteSection, fallbackSlides]);
+
+  const defaultPrimaryImage = useMemo(() => {
+    const img = websiteSection?.image?.trim();
+    if (!img || img.includes("dignity-in-every-final-journey-bg.png") || img.includes("hero-ghat-v2.jpg")) {
+      return fallbackImages[0];
+    }
+    return imageOrFallback(img, fallbackImages[0]);
+  }, [websiteSection?.image, fallbackImages]);
+
+  // Active custom slides if admin configured any in websiteSection.slides
+  const activeCustomSlides = useMemo(() => {
+    const custom = (websiteSection?.slides ?? []).filter(isSlideActiveNow);
+    if (!custom.length) return [];
+    return custom.map((s, idx) => ({
+      heading: splitHeading(s.title),
+      description: s.description || "",
+      alt: s.alt || s.title || "Hero Slide",
+      familySupportLayout: s.variant === "family-support",
+      journeyPrayerLayout: s.variant === "journey-prayer",
+      volunteerImpactLayout: s.variant === "volunteer-impact",
+      primaryButton: s.buttonLabel
+        ? { label: s.buttonLabel, href: s.buttonHref || "/request-help" }
+        : fallbackSlides[idx % fallbackSlides.length].primaryButton,
+      secondaryButton: s.secondaryButtonLabel
+        ? { label: s.secondaryButtonLabel, href: s.secondaryButtonHref || "/donation" }
+        : fallbackSlides[idx % fallbackSlides.length].secondaryButton,
+      image: imageOrFallback(s.image, fallbackImages[(idx + 1) % fallbackImages.length]),
+      isScheduled: Boolean(s.scheduledEnabled),
+      imageOnly: s.showContent === false,
+    }));
+  }, [websiteSection?.slides, isSlideActiveNow, fallbackSlides, fallbackImages]);
+
+  // Live scheduled slides (festival / event slides) lead the carousel, ahead of the default hero
+  // banner; normal custom slides follow it. Each group keeps its saved order.
+  const scheduledCustomSlides = useMemo(() => activeCustomSlides.filter((s) => s.isScheduled), [activeCustomSlides]);
+  const normalCustomSlides = useMemo(() => activeCustomSlides.filter((s) => !s.isScheduled), [activeCustomSlides]);
+
+  // Original carousel slides: Slide 0 is the default hero banner, followed by custom slides or default slides 1-5
+  const slideContent = useMemo<SlideContent[]>(() => {
+    if (activeCustomSlides.length > 0) {
+      // If every custom slide is a scheduled one, the built-in slides keep running after it.
+      return [
+        ...scheduledCustomSlides,
+        defaultPrimarySlide,
+        ...(normalCustomSlides.length > 0 ? normalCustomSlides : fallbackSlides.slice(1)),
+      ];
+    }
+    return [defaultPrimarySlide, ...fallbackSlides.slice(1)];
+  }, [defaultPrimarySlide, activeCustomSlides, scheduledCustomSlides, normalCustomSlides, fallbackSlides]);
+
+  const images = useMemo<string[]>(() => {
+    if (activeCustomSlides.length > 0) {
+      return [
+        ...scheduledCustomSlides.map((s) => s.image),
+        defaultPrimaryImage,
+        ...(normalCustomSlides.length > 0 ? normalCustomSlides.map((s) => s.image) : fallbackImages.slice(1)),
+      ];
+    }
+    return [defaultPrimaryImage, ...fallbackImages.slice(1)];
+  }, [defaultPrimaryImage, activeCustomSlides, scheduledCustomSlides, normalCustomSlides, fallbackImages]);
+
   const statFallbacks: StatItem[] = [
-    { value: "24/7", label: "Helpline Guidance", icon: FaUsers },
-    { value: "Delhi • Ghaziabad • Noida", label: "Launch Region", icon: FaLandmark },
-    { value: "Verified", label: "Case-Based Support", icon: FaSmile },
-    { value: "Subject", label: "To Eligibility", icon: FaShieldAlt },
+    { value: "Delhi NCR", label: "", icon: MapPin },
+    { value: "Free for eligible cases", label: "", icon: Layers },
+    { value: "24×7 Helpline", label: "", icon: Phone },
   ];
+  const legacyHeroStatValues = new Set(["24/7", "Delhi NCR", "Verified", "Subject"]);
+  const hasCustomStatItems = Boolean(
+    websiteSection?.items?.length &&
+      websiteSection.items.some((item) => item?.value && !legacyHeroStatValues.has(item.value.trim())),
+  );
+  const sourceStatItems = hasCustomStatItems ? websiteSection?.items : undefined;
   const stats: StatItem[] = statFallbacks.map((fallback, index) => {
-    const item: LandingSectionItem = itemOrFallback(websiteSection?.items, index, {
+    const item: LandingSectionItem = itemOrFallback(sourceStatItems, index, {
       value: fallback.value,
       label: fallback.label,
     });
@@ -339,9 +457,10 @@ export default function Hero() {
         case "building": resolvedIcon = FaLandmark; break;
         case "smile": resolvedIcon = FaSmile; break;
         case "shield": resolvedIcon = FaShieldAlt; break;
-        case "phone": resolvedIcon = FaPhoneAlt; break;
+        case "phone": resolvedIcon = Phone; break;
         case "mail": resolvedIcon = FaEnvelope; break;
-        case "map-pin": resolvedIcon = FaMapMarkerAlt; break;
+        case "map-pin": resolvedIcon = MapPin; break;
+        case "layers": resolvedIcon = Layers; break;
         case "heart": resolvedIcon = FaHeart; break;
         case "star": resolvedIcon = FaStar; break;
         case "check-circle": resolvedIcon = FaCheckCircle; break;
@@ -360,11 +479,50 @@ export default function Hero() {
   const heroLogo = imageOrFallback(websiteSection?.logoImage, "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788164952/moksha-sewa/hero-images/image6.png");
 
   const [currentIndex, setCurrentIndex] = useState(0);
+
+  // When a scheduled slide goes live (or the live set changes), jump straight to it at the front.
+  const liveScheduledKey = scheduledCustomSlides.map((s) => `${s.heading.join(" ")}|${s.image}`).join("||");
+  useEffect(() => {
+    if (liveScheduledKey) setCurrentIndex(0);
+  }, [liveScheduledKey]);
+
+  // Safely clamp currentIndex if slides count changed
+  useEffect(() => {
+    if (currentIndex >= images.length) {
+      setCurrentIndex(0);
+    }
+  }, [currentIndex, images.length]);
+
   const activeSlide = slideContent[currentIndex] ?? slideContent[0];
   const activeImage = images[currentIndex] ?? images[0];
+
+  // Smooth slide change: keep the previous image underneath while the new one fades in.
+  const [imgTrack, setImgTrack] = useState<{ cur: string; out: string | null }>({ cur: activeImage, out: null });
+  if (imgTrack.cur !== activeImage) {
+    setImgTrack({ cur: activeImage, out: imgTrack.cur });
+  }
+  const outgoingImage = imgTrack.out;
+
+  // Preload all slide images in background so cross-fades never jerk on decode
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    images.forEach((src) => {
+      if (!src) return;
+      const pre = new window.Image();
+      pre.src = src;
+    });
+  }, [images]);
+  useEffect(() => {
+    if (!outgoingImage) return;
+    const t = window.setTimeout(() => setImgTrack((p) => (p.cur === activeImage ? { cur: p.cur, out: null } : p)), 1500);
+    return () => window.clearTimeout(t);
+  }, [outgoingImage, activeImage]);
   const isFamilySupportSlide = activeSlide.familySupportLayout === true;
   const isJourneyPrayerSlide = activeSlide.journeyPrayerLayout === true;
   const isVolunteerImpactSlide = activeSlide.volunteerImpactLayout === true;
+  const isImageOnlySlide = activeSlide.imageOnly === true;
+  // the photo fills the full width only on mobile (and image-only slides); on laptop it sits in the right part
+  const heroImageSizes = isFamilySupportSlide || isJourneyPrayerSlide || isVolunteerImpactSlide ? "(min-width: 768px) 64vw, 100vw" : "100vw";
 
   const nextSlide = useCallback(() => {
     setCurrentIndex((previous) => (previous + 1) % images.length);
@@ -376,48 +534,266 @@ export default function Hero() {
     );
   }, [images.length]);
 
+  // Rotate only after the page has loaded, so later slide images don't replace the first one as the LCP element on slow loads.
   useEffect(() => {
-    const timer = window.setInterval(nextSlide, 5500);
-    return () => window.clearInterval(timer);
-  }, [nextSlide]);
+    let interval: number | undefined;
+    let fallback: number | undefined;
+    const begin = () => {
+      cleanupGate();
+      if (interval === undefined) interval = window.setInterval(nextSlide, 5500);
+    };
+    const gateEvents = ["touchstart", "scroll", "pointerdown", "keydown"];
+    const cleanupGate = () => {
+      window.clearTimeout(fallback);
+      gateEvents.forEach((ev) => window.removeEventListener(ev, begin));
+    };
+    const onLoad = () => {
+      if (window.matchMedia("(max-width: 767px)").matches) {
+        gateEvents.forEach((ev) => window.addEventListener(ev, begin, { once: true, passive: true }));
+        fallback = window.setTimeout(begin, 6000);
+      } else {
+        begin();
+      }
+    };
+    if (document.readyState === "complete") {
+      onLoad();
+    } else {
+      window.addEventListener("load", onLoad, { once: true });
+    }
+    return () => {
+      window.removeEventListener("load", onLoad);
+      cleanupGate();
+      window.clearInterval(interval);
+    };
+    // liveScheduledKey: a scheduled slide that just went live gets a full turn at the front.
+  }, [nextSlide, liveScheduledKey]);
+
+  // Pure Full Scheduled Banner Mode:
+  // When a scheduled banner is active -> ONLY that image shows in the hero.
+  // All other content (headings, buttons, logos, floating cards, Devanagari watermark) is removed!
+  // When schedule is off / expired / restored -> standard original hero is displayed.
+  if (activeScheduledBanners.length > 0) {
+    const currentBanner = activeScheduledBanners[scheduledIndex] || activeScheduledBanners[0];
+    const bannerImage = currentBanner.image;
+    const bannerLink = formatBannerHref(currentBanner.buttonHref);
+    // "Show left-side text & buttons" (admin). Default OFF = image only, exactly as before.
+    const showBannerText = currentBanner.showContent === true;
+    const bannerTitle = currentBanner.title || "Moksha Sewa";
+
+    const bannerElement = (
+      <div
+        className={
+          showBannerText
+            ? "relative w-full h-full min-h-[715px] sm:min-h-[685px] md:aspect-[16/10] md:min-h-[615px] lg:aspect-[20/8.7] lg:min-h-[595px] 2xl:aspect-auto 2xl:min-h-[640px] 2xl:max-h-[700px] overflow-hidden bg-[#fbf5ea]"
+            : "relative w-full overflow-hidden bg-[#fbf5ea]"
+        }
+      >
+        {/* Image-only banner: shown full width at its own shape, so nothing is cut and there are no
+            empty bands on any screen; the hero takes the banner's height while it is live. */}
+        {showBannerText ? (
+          <Image
+            key={bannerImage}
+            src={bannerImage}
+            alt={currentBanner.imageAlt || currentBanner.title || "Scheduled Hero Banner"}
+            fill
+            priority
+            quality={95}
+            sizes="100vw"
+            className="object-cover object-center transition-opacity duration-700 ease-in-out"
+          />
+        ) : (
+          <Image
+            key={bannerImage}
+            src={bannerImage}
+            alt={currentBanner.imageAlt || currentBanner.title || "Scheduled Hero Banner"}
+            width={1983}
+            height={793}
+            priority
+            quality={95}
+            sizes="100vw"
+            className="block h-auto w-full transition-opacity duration-700 ease-in-out"
+          />
+        )}
+
+        {showBannerText ? (
+          <>
+            <div
+              className="pointer-events-none absolute inset-0 z-10"
+              style={{ background: "linear-gradient(90deg, rgba(251,245,234,0.96) 0%, rgba(251,245,234,0.86) 30%, rgba(251,245,234,0.35) 52%, rgba(251,245,234,0) 64%)" }}
+            />
+            <div className="absolute inset-0 z-20 mx-auto flex max-w-[1336px] items-center px-4 sm:px-5 lg:px-4 2xl:px-4">
+              <div className="max-w-[580px]">
+                <h1 className="text-[33px] leading-[1.02] text-[#2C1810] sm:text-[40px] lg:text-[50px]" style={{ fontWeight: 500 }}>
+                  {bannerTitle}
+                </h1>
+                {(currentBanner.subtitle || currentBanner.description) && (
+                  <p className="mt-4 max-w-[520px] text-[16px] leading-relaxed text-[#5B4635] lg:text-[18px]">
+                    {currentBanner.subtitle || currentBanner.description}
+                  </p>
+                )}
+                <div className="mt-6 flex flex-wrap gap-3">
+                  {currentBanner.buttonLabel && (
+                    <a
+                      href={formatBannerHref(currentBanner.buttonHref) ?? "/request-help"}
+                      className="inline-flex items-center rounded-full bg-[#D95A06] px-6 py-3 text-[15px] font-semibold text-white shadow-md transition hover:bg-[#b94c05]"
+                    >
+                      {currentBanner.buttonLabel}
+                    </a>
+                  )}
+                  {currentBanner.secondaryButtonLabel && (
+                    <a
+                      href={formatBannerHref(currentBanner.secondaryButtonHref) ?? "/donation"}
+                      className="inline-flex items-center rounded-full border border-[#D95A06] bg-white/80 px-6 py-3 text-[15px] font-semibold text-[#D95A06] transition hover:bg-white"
+                    >
+                      {currentBanner.secondaryButtonLabel}
+                    </a>
+                  )}
+                </div>
+              </div>
+            </div>
+          </>
+        ) : (
+          <h1 className="sr-only">{bannerTitle}</h1>
+        )}
+
+        {activeScheduledBanners.length > 1 && (
+          <>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setScheduledIndex((prev) => (prev - 1 + activeScheduledBanners.length) % activeScheduledBanners.length);
+              }}
+              aria-label="Previous banner"
+              className="absolute left-4 top-1/2 -translate-y-1/2 z-30 rounded-full border border-white/60 bg-black/40 p-2.5 text-white transition hover:bg-black/70 backdrop-blur-xs"
+            >
+              <FaChevronLeft className="h-5 w-5" />
+            </button>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setScheduledIndex((prev) => (prev + 1) % activeScheduledBanners.length);
+              }}
+              aria-label="Next banner"
+              className="absolute right-4 top-1/2 -translate-y-1/2 z-30 rounded-full border border-white/60 bg-black/40 p-2.5 text-white transition hover:bg-black/70 backdrop-blur-xs"
+            >
+              <FaChevronRight className="h-5 w-5" />
+            </button>
+            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2">
+              {activeScheduledBanners.map((_, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setScheduledIndex(idx);
+                  }}
+                  className={`h-2.5 rounded-full transition-all ${
+                    idx === scheduledIndex ? "w-8 bg-[#D95A06]" : "w-2.5 bg-white/70 hover:bg-white"
+                  }`}
+                  aria-label={`Go to slide ${idx + 1}`}
+                />
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+    );
+
+    return (
+      <>
+        <section
+          className={
+            showBannerText
+              ? "hero-section-1366 group relative w-full min-h-[715px] overflow-hidden bg-[#fbf5ea] sm:min-h-[685px] md:aspect-[16/10] md:min-h-[615px] lg:aspect-[20/8.7] lg:min-h-[595px] 2xl:aspect-auto 2xl:min-h-[640px] 2xl:max-h-[700px]"
+              : "hero-section-1366 group relative w-full overflow-hidden bg-[#fbf5ea]"
+          }
+        >
+          {bannerLink && !showBannerText ? (
+            <a href={bannerLink} className="block w-full h-full cursor-pointer">
+              {bannerElement}
+            </a>
+          ) : (
+            bannerElement
+          )}
+        </section>
+
+        {/* Mission Stats Band Below Hero */}
+        <MissionStatsBand stats={stats} />
+      </>
+    );
+  }
 
   return (
     <>
       <section
-        className="group relative w-full min-h-[735px] overflow-hidden bg-[#fbf5ea] sm:min-h-[705px] md:aspect-[16/10] md:min-h-[635px] lg:aspect-[20/9] lg:min-h-[615px]"
+        className="hero-section-1366 group relative w-full min-h-[715px] overflow-hidden bg-[#fbf5ea] sm:min-h-[685px] md:aspect-[16/10] md:min-h-[615px] lg:aspect-[20/8.7] lg:min-h-[595px] 2xl:aspect-auto 2xl:min-h-[640px] 2xl:max-h-[700px]"
       >
         {/* HD image slider: image is kept on the right, so it is not stretched across the full page. */}
         <div
-          className={`absolute inset-y-0 overflow-hidden ${isFamilySupportSlide
+          className={`absolute inset-y-0 overflow-hidden transition-[left,right] duration-1000 ease-in-out ${isImageOnlySlide
+            ? "left-0 right-0"
+            : isFamilySupportSlide
             ? "left-0 right-0 md:left-[42%]"
             : isJourneyPrayerSlide
               ? "left-0 right-0 md:left-[40%]"
               : isVolunteerImpactSlide
                 ? "left-0 right-0 md:left-[36%]"
-                : `left-0 ${currentIndex === 0 ? "right-0" : "right-0 md:right-[-80px]"}`
+                : `left-0 ${currentIndex === 0 ? "right-0" : "right-0 md:right-[-80px] 2xl:right-0"}`
             }`}
         >
           <div className="absolute inset-0 min-w-full transition-opacity duration-1000 ease-out">
+            {isImageOnlySlide && (
+              <Image
+                key={`${activeImage}-backdrop`}
+                src={activeImage}
+                alt=""
+                aria-hidden
+                fill
+                quality={40}
+                sizes="100vw"
+                className="scale-110 object-cover object-center opacity-70 blur-2xl"
+              />
+            )}
+            {outgoingImage && !isImageOnlySlide && (
+              <Image
+                key={`${outgoingImage}-out`}
+                src={outgoingImage}
+                alt=""
+                aria-hidden
+                fill
+                loading="eager"
+                quality={75}
+                sizes={heroImageSizes}
+                className="object-cover object-right"
+              />
+            )}
             <Image
               key={activeImage}
               src={activeImage}
               alt={activeSlide.alt}
               fill
-              priority={currentIndex === 0}
-              fetchPriority={currentIndex === 0 ? "high" : "auto"}
+              // the hero is always above the fold: the first slide is preloaded, later ones load straight away (never lazy)
+              {...(currentIndex === 0 ? { priority: true, fetchPriority: "high" as const } : { loading: "eager" as const })}
               quality={75}
-              sizes="100vw"
-              className={
-                isFamilySupportSlide || isJourneyPrayerSlide || isVolunteerImpactSlide
+              sizes={heroImageSizes}
+              className={`${outgoingImage ? "hero-img-fade " : ""}${
+                isImageOnlySlide
+                  ? "object-contain object-center"
+                  : isFamilySupportSlide || isJourneyPrayerSlide || isVolunteerImpactSlide
                   ? "object-cover object-right transition-transform duration-[6000ms] ease-out"
                   : "object-cover object-[68%_center] transition-transform duration-[6000ms] ease-out sm:object-[72%_center] md:object-[76%_center]"
-              }
+              }`}
             />
           </div>
         </div>
 
         {/* Smooth content-to-image blend */}
-        <div
+        {!isImageOnlySlide && <div
           className="pointer-events-none absolute inset-0 hidden md:block"
           style={{
             background: isFamilySupportSlide
@@ -428,20 +804,20 @@ export default function Hero() {
                   ? "linear-gradient(90deg, #fbf5ea 0%, #fbf5ea 30%, rgba(251,245,234,0.98) 35%, rgba(251,245,234,0.86) 41%, rgba(251,245,234,0.42) 48%, rgba(251,245,234,0.10) 54%, rgba(251,245,234,0) 59%)"
                   : "linear-gradient(90deg, #fbf5ea 0%, #fbf5ea 24%, rgba(251,245,234,0.96) 31%, rgba(251,245,234,0.78) 38%, rgba(251,245,234,0.42) 45%, rgba(251,245,234,0.12) 51%, rgba(251,245,234,0) 57%)",
           }}
-        />
+        />}
 
         {/* Mobile content readability */}
-        <div
+        {!isImageOnlySlide && <div
           className={`pointer-events-none absolute inset-0 md:hidden ${isFamilySupportSlide || isJourneyPrayerSlide || isVolunteerImpactSlide
             ? "bg-gradient-to-b from-[#fbf5ea]/95 via-[#fbf5ea]/88 to-[#fbf5ea]/54"
             : "bg-gradient-to-b from-[#fbf5ea]/92 via-[#fbf5ea]/68 to-[#fbf5ea]/16"
             }`}
-        />
+        />}
 
         {/* Devanagari watermark — same signature as the rest of the site */}
-        {!isFamilySupportSlide && !isJourneyPrayerSlide && !isVolunteerImpactSlide && (
+        {!isImageOnlySlide && !isFamilySupportSlide && !isJourneyPrayerSlide && !isVolunteerImpactSlide && (
           <>
-            <div className="pointer-events-none absolute left-16 top-1/2 z-10 hidden -translate-y-[55%] select-none font-serif text-[240px] leading-none text-[#8B6A3E]/[0.06] lg:block xl:left-24">
+            <div className="pointer-events-none absolute left-16 top-1/2 z-10 hidden -translate-y-[55%] select-none font-sans text-[240px] leading-none text-[#8B6A3E]/[0.06] lg:block xl:left-24">
               मोक्ष
             </div>
 
@@ -470,27 +846,31 @@ export default function Hero() {
           <FaChevronRight className="h-5 w-5" />
         </button>
 
-        {/* Main content */}
-        <div className="relative z-20 mx-auto h-full max-w-7xl px-4 sm:px-5 lg:px-0">
-          <div className="flex h-full items-start pt-[104px] sm:pt-[140px]">
-            <div className="w-full max-w-[720px] md:w-[68%] lg:w-[56%] xl:w-[54%]">
+        {/* Image-only slide: keep its title for screen readers / SEO without showing any text */}
+        {isImageOnlySlide && <h1 className="sr-only">{activeSlide.heading.join(" ")}</h1>}
 
-              <div className="mb-3 flex w-full max-w-[360px] flex-col items-start text-left sm:w-fit sm:min-w-[340px]">
-                <div className="w-[190px] self-center sm:w-[220px] lg:w-[250px]">
+        {/* Main content */}
+        {!isImageOnlySlide && (
+        <div className="hero-container-1366 relative z-20 mx-auto h-full max-w-[1336px] px-4 sm:px-5 lg:px-4 2xl:px-4">
+          <div className="hero-content-row-1366 flex h-full items-start pt-[52px] sm:pt-[66px]">
+            <div className="hero-content-col-1366 w-full max-w-[720px] md:w-[68%] md:pl-2 lg:w-[56%] lg:pl-[28px] xl:w-[54%]">
+
+              <div className="mb-2 flex w-full max-w-[400px] flex-col items-start text-left sm:w-fit sm:min-w-[360px]">
+                <div className="w-[230px] self-center sm:w-[265px] lg:w-[305px]">
                   <Image
                     src={heroLogo}
                     alt="Namo Gange"
                     width={420}
                     height={150}
                     priority
-                    sizes="250px"
+                    sizes="305px"
                     className="h-auto w-full object-contain"
                   />
                 </div>
 
-                <div className="mt-2 flex w-full items-center justify-start gap-3">
+                <div className="mt-1 flex w-full items-center justify-start gap-3">
 
-                  <div className="mt-3 shrink-0 text-left">
+                  <div className="mt-1.5 shrink-0 text-left">
                     <span className="block text-[22px] leading-none tracking-[0.01em] text-[#2C1810] sm:text-[24px] lg:text-[26px]">
                       {textOrFallback(websiteSection?.eyebrow, "Moksha Sewa", 40)}
                     </span>
@@ -503,13 +883,13 @@ export default function Hero() {
               </div>
 
               <h1
-                className="text-[36px] leading-[0.98] sm:text-[44px] md:text-[48px] lg:h-[112px] lg:text-[54px] xl:h-[120px] xl:text-[58px]"
+                className="hero-heading-1366 text-[33px] leading-[0.98] sm:text-[40px] md:text-[44px] lg:min-h-[88px] lg:text-[44px] xl:min-h-[88px] xl:text-[44px]"
                 style={{
                   fontWeight: 500,
                 }}
               >
-                {activeSlide.heading.map((line, index) => {
-                  const isLastLine = index === activeSlide.heading.length - 1;
+                {(activeSlide?.heading || ["Dignity in Every", "Final Journey"]).map((line, index, arr) => {
+                  const isLastLine = index === arr.length - 1;
                   const highlightedHeading =
                     isLastLine &&
                     activeSlide.headingHighlight &&
@@ -528,7 +908,7 @@ export default function Hero() {
                           </span>
                         </>
                       ) : (
-                        <span className={isLastLine ? "text-[#C85117]" : ""}>
+                        <span className={isLastLine && arr.length > 1 ? "text-[#C85117]" : ""}>
                           {line}
                         </span>
                       )}
@@ -538,13 +918,13 @@ export default function Hero() {
               </h1>
 
               {/* reference-style flourish */}
-              <div className="mt-3 flex max-w-[500px] items-center gap-3">
+              <div className="mt-2 flex max-w-[500px] items-center gap-3">
                 <span className="h-px flex-1 bg-[#C85117]/65" />
                 <PiFlowerLotus className="h-6 w-6 shrink-0 text-[#C85117]" />
                 <span className="h-px flex-1 bg-[#C85117]/65" />
               </div>
 
-              <p className="mt-3 max-w-[650px] text-[18px] font-semibold leading-[1.35] text-[#2C1810] sm:text-[19px] md:h-[27px] md:whitespace-nowrap lg:text-[20px]">
+              <p className="hero-desc-1366 mt-2 max-w-[650px] text-[18px] font-medium leading-[1.35] text-[#2C1810] sm:text-[19px] md:min-h-[27px] lg:text-[20px]">
                 {activeSlide.descriptionHighlight &&
                   activeSlide.description.includes(activeSlide.descriptionHighlight) ? (
                   <>
@@ -559,32 +939,32 @@ export default function Hero() {
                 )}
               </p>
 
-              <div className="mt-4 flex min-h-[54px] flex-col gap-3 sm:flex-row sm:items-center">
+              <div className="mt-3 flex min-h-[54px] flex-col gap-3 sm:flex-row sm:items-center">
                 <a
                   href={activeSlide.primaryButton?.href ?? "/request-help"}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  target={(activeSlide.primaryButton?.href ?? "/request-help").startsWith("tel:") ? undefined : "_blank"}
+                  rel={(activeSlide.primaryButton?.href ?? "/request-help").startsWith("tel:") ? undefined : "noopener noreferrer"}
                   className="group/cta inline-flex h-[54px] w-full items-center justify-center rounded-[9px] border border-[#F4C46A] bg-gradient-to-r from-[#B76B16] via-[#E5A93E] to-[#B76B16] px-5 text-[16px] font-semibold text-white shadow-[0_0_18px_rgba(229,169,62,0.45)] transition hover:-translate-y-0.5 hover:shadow-[0_0_26px_rgba(229,169,62,0.72)] sm:w-[190px]"
                 >
                   <span className="whitespace-nowrap">
-                    {activeSlide.primaryButton?.label ?? "Request Sewa Help"}
+                    {activeSlide.primaryButton?.label ?? "Request Free Sewa"}
                   </span>
                 </a>
 
                 <a
-                  href={activeSlide.secondaryButton?.href ?? "/donation"}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group/cta inline-flex h-[54px] w-full items-center justify-center rounded-[9px] border border-[#F4C46A] bg-gradient-to-r from-[#B76B16] via-[#E5A93E] to-[#B76B16] px-5 text-[16px] font-semibold text-white shadow-[0_0_18px_rgba(229,169,62,0.45)] backdrop-blur-[2px] transition hover:-translate-y-0.5 hover:shadow-[0_0_26px_rgba(229,169,62,0.72)] sm:w-[190px]"
+                  href={activeSlide.secondaryButton?.href ?? "tel:+919220147229"}
+                  target={(activeSlide.secondaryButton?.href ?? "tel:+919220147229").startsWith("tel:") ? undefined : "_blank"}
+                  rel={(activeSlide.secondaryButton?.href ?? "tel:+919220147229").startsWith("tel:") ? undefined : "noopener noreferrer"}
+                  className="group/cta inline-flex h-[54px] w-full items-center justify-center whitespace-nowrap rounded-[9px] border border-[#F4C46A] bg-gradient-to-r from-[#B76B16] via-[#E5A93E] to-[#B76B16] px-5 text-[16px] font-semibold text-white shadow-[0_0_18px_rgba(229,169,62,0.45)] backdrop-blur-[2px] transition hover:-translate-y-0.5 hover:shadow-[0_0_26px_rgba(229,169,62,0.72)] sm:w-auto sm:min-w-[190px]"
                 >
                   <span className="whitespace-nowrap">
-                    {activeSlide.secondaryButton?.label ?? "Support This Mission"}
+                    {activeSlide.secondaryButton?.label ?? "Call Helpline"}
                   </span>
                 </a>
               </div>
 
               {activeSlide.showMissionExtras && (
-                <div className="mt-1 hidden max-w-[690px] items-center gap-0 lg:flex">
+                <div className="hero-highlights-1366 mt-1 hidden max-w-[690px] items-center gap-0 lg:flex">
                   <div className="flex min-w-[215px] items-center gap-2.5 border-r border-[#D8B58B] pr-5">
                     <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#F7E4C6] text-[#D95A06]">
                       <FaHandHoldingHeart className="h-5 w-5" />
@@ -623,9 +1003,10 @@ export default function Hero() {
             </div>
           </div>
         </div>
+        )}
 
-        {activeSlide.showMissionExtras && !isFamilySupportSlide && !isJourneyPrayerSlide && !isVolunteerImpactSlide && (
-          <div className="absolute bottom-5 right-5 z-30 hidden w-[640px] border border-[#E2AE73] bg-[#FFF8EE]/95 px-5 py-4 shadow-[0_10px_30px_rgba(95,61,30,0.12)] backdrop-blur-sm xl:block">
+        {activeSlide.showMissionExtras && !isImageOnlySlide && !isFamilySupportSlide && !isJourneyPrayerSlide && !isVolunteerImpactSlide && (
+          <div className="hero-right-card-1366 absolute bottom-5 right-5 z-30 hidden w-[640px] border border-[#E2AE73] bg-[#FFF8EE]/95 px-5 py-4 shadow-[0_10px_30px_rgba(95,61,30,0.12)] backdrop-blur-sm xl:block 2xl:right-[max(1.25rem,calc((100vw-80rem)/2+1.25rem))]">
             <div className="grid grid-cols-3 divide-x divide-[#D8B58B]">
               <div className="flex items-center gap-3 px-3">
                 <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-[#E2AE73] text-[#D95A06]">
@@ -676,34 +1057,7 @@ export default function Hero() {
       </section>
 
       {/* Mission Stats Band Below Hero */}
-      <div className="w-full border-b border-[#73532F] bg-gradient-to-r from-[#8B6A3E] via-[#9C794C] to-[#8B6A3E] py-1 shadow-md">
-        <div className="mx-auto grid max-w-[1600px] grid-cols-2 md:grid-cols-4">
-          {stats.map((stat, index) => {
-            const Icon = stat.icon;
-            return (
-              <div
-                key={`hero-stat-${index}`}
-                className={`group/stat flex items-center justify-center gap-3 px-4 py-1.5 ${index > 0 ? "md:border-l md:border-white/20" : ""
-                  } ${index > 1 ? "border-t border-white/20 md:border-t-0" : ""}`}
-              >
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/15 text-white transition-transform duration-300 group-hover/stat:scale-110 shadow-[inset_0_1px_2px_rgba(255,255,255,0.2)]">
-                  <Icon className="h-4 w-4 drop-shadow-[0_1px_2px_rgba(0,0,0,0.3)]" />
-                </div>
-                <div className="min-w-0 text-left">
-                  <div
-                    className="text-[17px] font-medium leading-none text-white drop-shadow-[0_1px_1px_rgba(0,0,0,0.4)] lg:text-[19px]"
-                  >
-                    <AnimatedNumber endString={stat.value} />
-                  </div>
-                  <div className="mt-1 max-w-[120px] text-[16px] font-medium leading-tight tracking-[0.02em] text-white/90 lg:max-w-none lg:text-[16px]">
-                    {stat.label}
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
+      <MissionStatsBand stats={stats} />
     </>
   );
 }

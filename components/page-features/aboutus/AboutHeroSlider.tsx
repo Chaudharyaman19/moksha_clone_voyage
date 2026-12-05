@@ -2,13 +2,13 @@
 
 import { useState, useEffect } from "react";
 import Image from "next/image";
-import { PiFlowerLotus } from "react-icons/pi";
+import { PiFlowerLotus } from "@/lib/icons/pi";
 import {
   FaFire,
   FaCheckCircle,
   FaPhoneAlt,
   FaHandHoldingHeart,
-} from "react-icons/fa";
+} from "@/lib/icons/fa";
 import { imageOrFallback, itemOrFallback, textOrFallback, useWebsiteSection } from "@/components/website/WebsiteContentContext";
 
 export default function AboutHeroSlider() {
@@ -137,7 +137,7 @@ function NewBanner() {
 
             {/* Hero Text */}
             <div className="max-w-[540px]">
-              <h2
+              <h1
                 className="text-[38px] leading-[1.03] text-[#102b44] sm:text-[46px] lg:text-[52px]"
                 style={{
                   fontFamily: "Georgia, 'Times New Roman', serif",
@@ -153,7 +153,7 @@ function NewBanner() {
                     ♡
                   </span>
                 </span>
-              </h2>
+              </h1>
 
               {/* Decorative divider */}
               <div className="mt-3 flex items-center gap-4">
@@ -239,7 +239,7 @@ function PreviousBanner() {
       <div className="absolute inset-0 bg-gradient-to-t from-[#2C1810]/8 via-transparent to-transparent" />
 
       {/* giant Devanagari watermark — the signature of the page */}
-      <div className="pointer-events-none absolute -left-6 top-1/2 hidden -translate-y-[58%] select-none font-serif text-[300px] leading-none text-[#8B6A3E]/[0.07] lg:block">
+      <div className="pointer-events-none absolute -left-6 top-1/2 hidden -translate-y-[58%] select-none font-sans text-[300px] leading-none text-[#8B6A3E]/[0.07] lg:block">
         मोक्ष
       </div>
 
@@ -353,7 +353,7 @@ function PreviousBanner() {
             {phoneLabel}
           </span>
 
-          <span className="block font-serif text-[16px] text-[#2C1810]">
+          <span className="block font-sans text-[16px] text-[#2C1810]">
             {phoneNumber}
           </span>
         </span>

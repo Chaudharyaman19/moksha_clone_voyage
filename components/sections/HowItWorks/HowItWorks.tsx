@@ -4,7 +4,7 @@ import {
   FaHandHoldingHeart,
   FaPhoneAlt,
   FaUser,
-} from "react-icons/fa";
+} from "@/lib/icons/fa";
 import type { IconType } from "react-icons";
 
 interface MokshaShlokSectionProps {}
@@ -204,7 +204,7 @@ export default function HowItWorks({}: MokshaShlokSectionProps) {
 
       <div className="pointer-events-none absolute left-1/2 top-0 h-24 w-[62%] -translate-x-1/2 rounded-full bg-white/55 blur-3xl" />
 
-      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-5 lg:px-0">
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-5 lg:px-0 2xl:px-8">
         <header className="mb-5 text-center">
           <LotusMark className="mx-auto h-5 w-8 text-[#C98A34]" />
 
@@ -218,7 +218,7 @@ export default function HowItWorks({}: MokshaShlokSectionProps) {
             <span className="h-px w-12 bg-gradient-to-l from-transparent to-[#A77B43]" />
           </div>
 
-          <h2 className="mt-1 font-serif text-[24px] font-normal leading-tight text-[#2F1D14] sm:text-[28px] lg:whitespace-nowrap lg:text-[30px]">
+          <h2 className="mt-1 font-sans text-[24px] font-normal leading-tight text-[#2F1D14] sm:text-[28px] lg:whitespace-nowrap lg:text-[30px]">
             Simple Process, Clear Support
           </h2>
 

@@ -140,12 +140,13 @@ export default function CSRHero() {
 
             sm:px-8
 
+            inner-hero-pad
             lg:w-[57%]
-            lg:px-[74px]
+            lg:px-4
             lg:pb-[100px]
             lg:pt-[72px]
 
-            xl:px-[88px]
+            xl:px-4
           "
         >
           {/* TOP LABEL */}
@@ -200,13 +201,13 @@ export default function CSRHero() {
               MAIN HEADING
           ================================================= */}
 
-          <h2
+          <h1
             className="
               mt-[14px]
 
               max-w-[850px]
 
-              font-serif
+              font-sans
               text-[34px]
               font-medium
               leading-[1.04]
@@ -236,7 +237,7 @@ export default function CSRHero() {
             >
               {titleLines.slice(1).join(" ") || "Dignified Humanitarian Support"}
             </span>
-          </h2>
+          </h1>
 
           {/* TAGLINE */}
 

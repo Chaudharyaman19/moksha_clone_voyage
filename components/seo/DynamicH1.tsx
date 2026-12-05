@@ -1,47 +1,27 @@
 import { getWebsiteSettings, type WebsitePageKey } from "@/lib/websiteSettingsApi";
+import { seoApi } from "@/lib/seoApi";
 
 interface DynamicH1Props {
   pageKey: WebsitePageKey;
   fallback: string;
 }
 
-const pageFieldMap: Record<WebsitePageKey, string> = {
-  landing: "landingPage",
-  about: "aboutPage",
-  services: "servicesPage",
-  ambulance: "ambulancePage",
-  pandit: "panditPage",
-  funeral: "funeralPage",
-  funeralDecoration: "funeralDecorationPage",
-  prayerHall: "prayerHallPage",
-  specialService: "specialServicePage",
-  callingRelatives: "callingRelativesPage",
-  harsevan: "harsevanPage",
-  "unclaimed-body": "unclaimedBodyPage",
-  volunteer: "volunteerPage",
-  partnership: "partnershipPage",
-  csr: "csrPage",
-  "request-help": "requestHelpPage",
-  donation: "donationPage",
-  contact: "contactPage",
-  track: "trackPage",
-  "privacy-policy": "privacyPage",
-  terms: "termsPage",
-  "refund-policy": "refundPage",
-  "code-of-conduct": "conductPage",
-  careers: "careersPage",
-};
-
 export default async function DynamicH1({ pageKey, fallback }: DynamicH1Props) {
-  const settings = await getWebsiteSettings();
-  const pageSettings = settings?.[pageFieldMap[pageKey] as keyof typeof settings];
-  const customSeo = (pageSettings as any)?.seo;
+  let customH1: string | undefined;
+  try {
+    const isLocal = process.env.NODE_ENV !== "production";
+    const slug = pageKey === "landing" ? "home" : pageKey;
+    const seo = await seoApi.getByPage(slug, isLocal ? "local" : "live");
+    if (seo?.h1Tag && seo.h1Tag.trim()) {
+      customH1 = seo.h1Tag.trim();
+    }
+  } catch {
+    // fallback
+  }
 
-  const h1Text = customSeo?.h1Tag || fallback;
+  const headingText = customH1 || fallback;
 
-  return (
-    <h1 className="sr-only">
-      {h1Text}
-    </h1>
-  );
+  // Render sr-only <h1> so search crawlers and accessibility tools see a valid H1 on every page
+  // without disrupting the visible visual design and layout.
+  return <h1 className="sr-only">{headingText}</h1>;
 }

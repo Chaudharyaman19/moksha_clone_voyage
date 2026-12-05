@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import businessPersonClean from "@/app/assets/carrer/business-person-clean.png";
 import leafDecoration from "@/app/assets/carrer/leaf-decoration.jpg";
+import { careersFetch, rememberCandidateKey } from "@/lib/careersKey";
 
 type Job = {
     _id?: string;
@@ -513,7 +514,7 @@ export default function UploadCvModal({
             const formData = new FormData();
             formData.append("cv", file);
 
-            const uploadRes = await fetch(`${apiBase}/careers/cv/upload`, {
+            const uploadRes = await careersFetch(`${apiBase}/careers/cv/upload`, {
                 method: "POST",
                 body: formData,
             });
@@ -524,10 +525,11 @@ export default function UploadCvModal({
             }
 
             const candidateId = uploadJson.data.candidateId;
+            rememberCandidateKey(uploadJson.data.candidateKey);
             const targetJobId = await resolveJobTargetId(apiBase);
 
             // 2. Trigger AI CV Analysis & Deterministic Score Calculation
-            const analyzeRes = await fetch(`${apiBase}/careers/cv/analyze`, {
+            const analyzeRes = await careersFetch(`${apiBase}/careers/cv/analyze`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
@@ -683,9 +685,9 @@ export default function UploadCvModal({
                                     <span className="h-[3px] w-[55px] bg-[#8b6a3e]/70" />
                                 </div>
 
-                                <h1 className="mt-[10px] max-w-[600px] text-[22px] lg:text-[37px] font-semibold leading-[1.18] tracking-[-0.03em] text-[#2c1810]">
+                                <h2 className="mt-[10px] max-w-[600px] text-[22px] lg:text-[37px] font-semibold leading-[1.18] tracking-[-0.03em] text-[#2c1810]">
                                     {job.title || title}
-                                </h1>
+                                </h2>
 
                                 <div className="mt-[11px] flex flex-wrap items-center gap-x-[17px] gap-y-[5px] font-medium text-[20px] leading-none text-[#2C3341]">
                                     <span>{job.company || jobCopy.company}</span>

@@ -3,18 +3,21 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "postinstall": "node -e \"try{require('fs').copyFileSync('node_modules/@lottiefiles/dotlottie-web/dist/dotlottie-player.wasm','public/dotlottie-player.wasm')}catch(e){console.warn('dotlottie wasm copy skipped:',e.message)}\"",
     "dev": "next dev",
-    "build": "next build",
+    "build": "NODE_OPTIONS='--max-old-space-size=4096' next build",
     "build:seo": "npm run build && npm run seo:lighthouse",
     "start": "next start",
     "lint": "eslint",
+    "test": "../moksha-backend-v1/node_modules/.bin/jest --no-watchman",
     "seo:lighthouse": "node scripts/lighthouse-seo.mjs"
   },
   "dependencies": {
+    "@lottiefiles/dotlottie-react": "^0.19.16",
     "@reduxjs/toolkit": "^2.11.2",
     "lenis": "^1.3.26",
     "lucide-react": "^0.479.0",
-    "next": "^16.3.1",
+    "next": "^16.5.0",
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "react-fast-marquee": "^1.6.5",
@@ -23,7 +26,7 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.1.18",
-    "@types/node": "^20",
+    "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "autoprefixer": "^10.4.24",
@@ -32,5 +35,8 @@
     "postcss": "^8.5.6",
     "tailwindcss": "^4.1.18",
     "typescript": "^5"
+  },
+  "engines": {
+    "node": ">=22.0.0"
   }
 }

@@ -1,23 +1,27 @@
-import DynamicH1 from "@/components/seo/DynamicH1";
 import Donation from "@/components/page-features/donation/Donation";
 import JsonLd from "@/components/seo/JsonLd";
-import { breadcrumbJsonLd, createPageMetadata } from "@/lib/seo";
-import { getPageSections } from "@/lib/websiteSettingsApi";
+import { breadcrumbJsonLd, createDynamicMetadata, getPageSchemaMarkup, donationPageJsonLd } from "@/lib/seo";
+import { getPageSections, getWebsiteSettings } from "@/lib/websiteSettingsApi";
 import { WebsiteContentProvider } from "@/components/website/WebsiteContentContext";
 
-import { createDynamicMetadata } from "@/lib/seo";
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export async function generateMetadata() {
   return createDynamicMetadata("/donation", "donation");
 }
 
 async function page() {
-  const sections = await getPageSections("donation");
+  const [sections, settings, customSchema] = await Promise.all([
+    getPageSections("donation"),
+    getWebsiteSettings(),
+    getPageSchemaMarkup("/donation", "donation").catch(() => null),
+  ]);
 
   return (
     <div>
-      <DynamicH1 pageKey="donation" fallback="Donation" />
-      <JsonLd data={breadcrumbJsonLd("/donation")} />
+      <JsonLd data={breadcrumbJsonLd("/donation")} id="schema-breadcrumb" />
+      {customSchema && <JsonLd data={customSchema} id="schema-custom" />}
       <WebsiteContentProvider page="donation" sections={sections}>
         <Donation />
       </WebsiteContentProvider>

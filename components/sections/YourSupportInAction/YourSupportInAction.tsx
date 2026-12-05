@@ -5,6 +5,7 @@ import type { ReactElement } from "react";
 import { textOrFallback, useWebsiteSection } from "@/components/website/WebsiteContentContext";
 import * as LucideIcons from "lucide-react";
 
+import AccentTitle from "../shared/AccentTitle";
 interface IconProps {
   name: string;
   className?: string;
@@ -306,7 +307,7 @@ export default function SupportInAction() {
           WIDTH
       ====================================================== */}
 
-      <div className="relative z-10 mx-auto w-full max-w-[1344px]">
+      <div className="relative z-10 mx-auto w-full wwh-outer max-w-[min(1280px,calc(100vw-56px))] px-[16px]">
         {/* =====================================================
             HEADER
         ====================================================== */}
@@ -345,7 +346,7 @@ export default function SupportInAction() {
             </span>
 
             <span
-              className="
+              className="lt-eyebrow 
                 font-sans
                 text-[16px]
                 font-semibold
@@ -383,7 +384,7 @@ export default function SupportInAction() {
               sm:text-[30px]
             "
           >
-            {textOrFallback(websiteSection?.title, "Helping Complete a Final Journey With Dignity", 95)}
+            <AccentTitle text={textOrFallback(websiteSection?.title, "Helping Complete a Final Journey With Dignity", 95)} accent="Final Journey With Dignity" />
           </h2>
 
           {/* FLOWER DIVIDER */}
@@ -457,13 +458,15 @@ export default function SupportInAction() {
                 className="
                   relative
                   flex
-                  h-[365px]
+                  h-full
+                  min-h-[375px]
                   flex-col
                   overflow-hidden
                   rounded-[15px]
                   border
                   border-[#E2D8C9]
                   bg-[#FFFDF9]
+                  pb-3
                   shadow-[0_7px_18px_rgba(64,43,20,0.09)]
                 "
               >
@@ -559,7 +562,7 @@ export default function SupportInAction() {
                     className="
                       whitespace-pre-line
 
-                      font-serif
+                      font-sans
 
                       text-[20px]
                       font-semibold
@@ -664,7 +667,7 @@ export default function SupportInAction() {
             mt-[19px]
 
             flex
-            max-w-[1220px]
+            max-w-[1304px]
 
             items-center
             justify-center
@@ -692,6 +695,7 @@ export default function SupportInAction() {
               leading-[1.35]
               text-[#40505D]
               sm:text-[17px]
+              xl:whitespace-nowrap
             "
           >
             Every contribution strengthens Moksha Sewa&apos;s ability to support

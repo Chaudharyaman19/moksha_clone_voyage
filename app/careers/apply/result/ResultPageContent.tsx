@@ -58,6 +58,7 @@ import {
 } from "../candidateView";
 import PhoneVerifyModal from "../../PhoneVerifyModal";
 import { EditProfileModal } from "../EditProfileModal";
+import { careersFetch } from "@/lib/careersKey";
 
 const heroBg = "/newcarrierimage/apply-hero-exact.png";
 const personImage = "/newcarrierimage/candidate-eligible-man.png";
@@ -232,7 +233,7 @@ export default function ResultPageContent() {
 
     const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/v1";
     if (candidate.candidateId) {
-      void fetch(`${apiBase}/careers/candidates/${candidate.candidateId}`, {
+      void careersFetch(`${apiBase}/careers/candidates/${candidate.candidateId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ verifiedPhone: primary, phone: primary, phones }),
@@ -282,7 +283,6 @@ export default function ResultPageContent() {
               alt=""
               fill
               priority
-              unoptimized
               sizes="100vw"
               className="object-cover object-top"
             />
@@ -308,7 +308,7 @@ export default function ResultPageContent() {
               <ArrowLeft className="h-5 w-5" /> Back to Job Details
             </button>
 
-            <h1 className="font-serif text-[44px] font-bold leading-[1.06] text-[#0c3d30] sm:text-[54px] lg:text-[62px]">
+            <h1 className="font-sans text-[44px] font-bold leading-[1.06] text-[#0c3d30] sm:text-[54px] lg:text-[62px]">
               AI Screening <span className="text-[#c4881f]">Result</span>
             </h1>
             <p className="mt-2 text-[17px] font-medium text-[#2c3e50] sm:text-[18.5px] lg:text-[20px]">
@@ -318,14 +318,13 @@ export default function ResultPageContent() {
         </section>
 
         {/* ── Content ── */}
-        <section className="relative mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-12 pb-10">
+        <section className="relative mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-12 pb-2">
           {/* Left Side Vine Leaves - Layered behind content */}
           <div className="pointer-events-none absolute -left-2 sm:-left-3 lg:-left-4 xl:-left-6 top-6 z-0 h-[760px] w-[85px] sm:w-[110px] lg:w-[135px] xl:w-[155px]">
             <Image
               src={sideLeafLeft}
               alt=""
               fill
-              unoptimized
               priority
               className="object-contain object-left"
             />
@@ -337,7 +336,6 @@ export default function ResultPageContent() {
               src={sideLeafRight}
               alt=""
               fill
-              unoptimized
               priority
               className="object-contain object-right"
             />
@@ -359,49 +357,34 @@ export default function ResultPageContent() {
                         alt="Candidate"
                         fill
                         priority
-                        unoptimized
                         sizes="(max-width: 768px) 100vw, 280px"
                         className="object-cover object-center"
                       />
                     </div>
 
                     {/* Center Content */}
-                    <div className="flex flex-1 flex-col justify-between p-3.5 sm:p-4 lg:p-5 lg:pr-2">
+                    <div className="flex flex-1 flex-col justify-center p-3.5 sm:p-4 lg:p-6 lg:pr-4">
                       <div>
-                        <h2 className="font-serif text-[24px] font-bold leading-tight text-[#0c3d30] sm:text-[27px] lg:text-[30px]">
+                        <h2 className="font-sans text-[28px] font-bold leading-tight text-[#0c3d30] sm:text-[32px] lg:text-[36px]">
                           Great News, <span className="text-[#d97706] font-bold">{firstName}!</span>
                         </h2>
-                        <p className="mt-1.5 text-[15px] font-semibold text-[#0c3d30] lg:text-[16px]">
+                        <p className="mt-2 text-[17px] font-semibold text-[#0c3d30] lg:text-[19px]">
                           You are eligible to apply for this position.
                         </p>
-                        <p className="mt-1.5 text-[13px] leading-[1.5] text-[#3a4a5c] max-w-[480px] lg:text-[14px]">
+                        <p className="mt-2 text-[14.5px] leading-[1.55] text-[#3a4a5c] w-full max-w-[850px] lg:text-[15.5px]">
                           Your profile matches the key requirements at Moksha Sewa. We appreciate your interest in contributing to a more compassionate and dignified society.
                         </p>
-                      </div>
-
-                      {/* Buttons in a single non-wrapping ROW */}
-                      <div className="mt-3.5 flex flex-row items-center flex-nowrap gap-2 sm:gap-2.5 pt-0.5">
-                        <button
-                          onClick={handleContinueAndApply}
-                          className="shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 sm:gap-2 rounded-lg bg-[#0b4d3b] px-3.5 sm:px-4 py-2 text-[12.5px] sm:text-[13px] font-semibold text-white shadow-xs transition hover:bg-[#073629]"
-                        >
-                          Continue &amp; Apply for This Job <ArrowRight className="h-3.5 w-3.5" />
-                        </button>
-                        <button className="shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 sm:gap-2 rounded-lg border-2 border-[#0b4d3b] bg-[#fdfaf1] px-3.5 sm:px-4 py-2 text-[12.5px] sm:text-[13px] font-semibold text-[#0b4d3b] transition hover:bg-[#f3ede0]">
-                          <Download className="h-3.5 w-3.5" /> Download Result (PDF)
-                        </button>
                       </div>
                     </div>
 
                     {/* Right Diya Graphic with uploaded Together for a More Compassionate Tomorrow */}
-                    <div className="relative hidden w-[295px] shrink-0 lg:block xl:w-[335px] mr-8 lg:-translate-x-12 xl:-translate-x-16">
+                    <div className="relative hidden w-[270px] shrink-0 lg:block xl:w-[300px] self-stretch">
                       <Image
                         src={rightCardDecoration}
                         alt="Together for a More Compassionate Tomorrow"
                         fill
-                        unoptimized
                         priority
-                        className="object-contain object-center scale-[0.98]"
+                        className="object-contain object-right"
                       />
                     </div>
                   </div>
@@ -607,8 +590,11 @@ export default function ResultPageContent() {
 
                 {/* CTA Buttons & Security Note */}
                 <div className="space-y-1.5 pt-0.5">
-                  <button className="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-[#0b4d3b] bg-[#fdfaf1] py-2 text-[13.5px] font-bold text-[#0b4d3b] transition hover:bg-[#f2ebe0]">
-                    <Bookmark className="h-4 w-4" /> Save for Later
+                  <button
+                    onClick={handleContinueAndApply}
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0b4d3b] py-2 text-[13.5px] font-bold text-white transition hover:bg-[#073629]"
+                  >
+                    Continue &amp; Apply for This Job <ArrowRight className="h-4 w-4" />
                   </button>
                   <div className="flex items-center justify-center gap-2 text-[12px] font-medium text-gray-600">
                     <span className="grid h-4 w-4 shrink-0 place-items-center rounded-full bg-[#0d5c46] text-white">
@@ -619,13 +605,13 @@ export default function ResultPageContent() {
                 </div>
 
                 {/* Assistance Box */}
-                <div className="flex items-start gap-2.5 rounded-2xl border border-[#bde0d4] bg-[#f3f9f6] p-3.5">
-                  <span className="grid h-[38px] w-[38px] shrink-0 place-items-center rounded-full bg-[#0d5c46] text-white">
-                    <Headphones className="h-4.5 w-4.5" />
+                <div className="flex items-start gap-2.5 rounded-2xl border border-[#bde0d4] bg-[#f3f9f6] px-3 py-2">
+                  <span className="grid h-[32px] w-[32px] shrink-0 place-items-center rounded-full bg-[#0d5c46] text-white">
+                    <Headphones className="h-4 w-4" />
                   </span>
                   <div>
-                    <p className="text-[14px] font-bold text-[#0c3d30]">Need Any Assistance?</p>
-                    <p className="text-[12px] leading-[1.45] text-[#3a4a5c]">
+                    <p className="text-[13.5px] font-bold text-[#0c3d30]">Need Any Assistance?</p>
+                    <p className="text-[11.5px] leading-[1.4] text-[#3a4a5c]">
                       Feel free to reach out to our HR team at{" "}
                       {support.email && (
                         <a href={`mailto:${support.email}`} className="font-semibold text-[#0d5c46] underline">{support.email}</a>

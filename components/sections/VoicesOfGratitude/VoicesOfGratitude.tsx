@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { FaMapMarkerAlt } from "react-icons/fa";
+import { FaMapMarkerAlt } from "@/lib/icons/fa";
 
 interface Testimonial {
   id: number;
@@ -19,7 +19,7 @@ const testimonials: Testimonial[] = [
     quote:
       "Essential ritual materials and priest guidance were coordinated for an economically weaker family after case verification.",
     name: "Verified Case Record",
-    location: "Delhi • Ghaziabad • Noida",
+    location: "Delhi NCR",
     image: "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788165182/moksha-sewa/assets/girl.webp",
     position: "50% 38%",
   },
@@ -28,7 +28,7 @@ const testimonials: Testimonial[] = [
     quote:
       "Transport and cremation-ground guidance were supported for a family that needed urgent last-rites coordination.",
     name: "Verified Case Record",
-    location: "Delhi • Ghaziabad • Noida",
+    location: "Delhi NCR",
     image: "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788165241/moksha-sewa/assets/man1.jpg",
     position: "72% 35%",
   },
@@ -37,7 +37,7 @@ const testimonials: Testimonial[] = [
     quote:
       "Wood, shroud cloth, flowers and basic ritual items were coordinated for a verified eligible case.",
     name: "Verified Case Record",
-    location: "Delhi • Ghaziabad • Noida",
+    location: "Delhi NCR",
     image: "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788165199/moksha-sewa/assets/im1.jpg",
     position: "50% 50%",
   },
@@ -55,7 +55,7 @@ const testimonials: Testimonial[] = [
     quote:
       "Food and basic relief support were coordinated where verified need and availability permitted.",
     name: "Verified Case Record",
-    location: "Delhi • Ghaziabad • Noida",
+    location: "Delhi NCR",
     image: "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788165182/moksha-sewa/assets/girl.webp",
     position: "50% 38%",
   },
@@ -64,7 +64,7 @@ const testimonials: Testimonial[] = [
     quote:
       "Guidance was provided for an unclaimed case only after applicable authority formalities were completed.",
     name: "Verified Case Record",
-    location: "Delhi • Ghaziabad • Noida",
+    location: "Delhi NCR",
     image: "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788165241/moksha-sewa/assets/man1.jpg",
     position: "72% 35%",
   },
@@ -188,7 +188,7 @@ export default function VoicesOfGratitude() {
             <span className="h-px w-14 bg-gradient-to-l from-transparent to-[#B9843D]" />
           </div>
 
-          <h2 className="mt-1 font-serif text-[24px] font-normal leading-tight tracking-[-0.02em] text-[#352218] sm:text-[28px] lg:text-[31px]">
+          <h2 className="mt-1 font-sans text-[24px] font-normal leading-tight tracking-[-0.02em] text-[#352218] sm:text-[28px] lg:text-[31px]">
             Verified Support Stories
           </h2>
 
@@ -207,18 +207,18 @@ export default function VoicesOfGratitude() {
 
               <div className="grid h-full grid-cols-[minmax(0,1fr)_112px] gap-3 lg:grid-cols-[minmax(0,1fr)_108px]">
                 <div className="relative z-10 flex min-w-0 flex-col">
-                  <div className="font-serif text-[36px] font-semibold leading-[0.65] text-[#D79B32]">
+                  <div className="font-sans text-[36px] font-semibold leading-[0.65] text-[#D79B32]">
                     “
                   </div>
 
-                  <p className="mt-1.5 line-clamp-5 font-serif text-[16px] font-normal leading-[1.42] text-[#3D2A20]">
+                  <p className="mt-1.5 line-clamp-5 font-sans text-[16px] font-normal leading-[1.42] text-[#3D2A20]">
                     {testimonial.quote}
                   </p>
 
                   <div className="mt-auto">
                     <DecorativeDivider />
 
-                    <h3 className="mt-1.5 font-serif text-[16px] font-semibold leading-tight text-[#342219]">
+                    <h3 className="mt-1.5 font-sans text-[16px] font-semibold leading-tight text-[#342219]">
                       {testimonial.name}
                     </h3>
 

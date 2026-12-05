@@ -41,6 +41,7 @@ import {
   saveCandidateEdits,
   type ApplyCandidate,
 } from "../candidateView";
+import { careersFetch, rememberCandidateKey } from "@/lib/careersKey";
 
 const heroBg = "/newcarrierimage/apply-hero-exact.png";
 const sideLeafLeft = "/assets/careers/apply-leaf-left-clean-transparent.png";
@@ -265,7 +266,7 @@ export default function CompleteApplicationContent() {
       let targetAppId = candidate.applicationId;
 
       if (!targetAppId) {
-        const createRes = await fetch(`${API_BASE}/careers/applications`, {
+        const createRes = await careersFetch(`${API_BASE}/careers/applications`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -281,10 +282,11 @@ export default function CompleteApplicationContent() {
         if (!createRes.ok || !createJson?.success) {
           throw new Error(createJson?.message || "We could not start your application. Please try again.");
         }
+        rememberCandidateKey(createJson.data.candidateKey);
         targetAppId = createJson.data.applicationId || createJson.data._id;
       }
 
-      const submitRes = await fetch(`${API_BASE}/careers/applications/${targetAppId}/submit`, {
+      const submitRes = await careersFetch(`${API_BASE}/careers/applications/${targetAppId}/submit`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ candidateData, applicationDetails, whyInterested: whyText.trim() }),
@@ -344,7 +346,6 @@ export default function CompleteApplicationContent() {
               alt=""
               fill
               priority
-              unoptimized
               sizes="100vw"
               className="object-cover object-top"
             />
@@ -367,7 +368,7 @@ export default function CompleteApplicationContent() {
             <p className="mb-1 text-[12px] font-bold uppercase tracking-[0.12em] text-[#d97706] sm:text-[13px]">
               Careers at Moksha Sewa
             </p>
-            <h1 className="font-serif text-[38px] font-bold leading-[1.06] text-[#0c3d30] sm:text-[46px] lg:text-[52px]">
+            <h1 className="font-sans text-[38px] font-bold leading-[1.06] text-[#0c3d30] sm:text-[46px] lg:text-[52px]">
               Complete Your Application
             </h1>
             <p className="mt-1.5 text-[15px] font-medium text-[#2c3e50] sm:text-[16px] lg:text-[17.5px]">
@@ -379,10 +380,10 @@ export default function CompleteApplicationContent() {
         {/* ── Content ── */}
         <section className="relative mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-12 pb-10">
           <div className="pointer-events-none absolute -left-2 sm:-left-3 lg:-left-4 xl:-left-6 top-6 z-0 h-[760px] w-[85px] sm:w-[110px] lg:w-[135px] xl:w-[155px]">
-            <Image src={sideLeafLeft} alt="" fill unoptimized priority className="object-contain object-left" />
+            <Image src={sideLeafLeft} alt="" fill priority className="object-contain object-left" />
           </div>
           <div className="pointer-events-none absolute -right-2 sm:-right-3 lg:-right-4 xl:-right-6 top-6 z-0 h-[760px] w-[85px] sm:w-[110px] lg:w-[135px] xl:w-[155px]">
-            <Image src={sideLeafRight} alt="" fill unoptimized priority className="object-contain object-right" />
+            <Image src={sideLeafRight} alt="" fill priority className="object-contain object-right" />
           </div>
 
           <div className="relative z-10 pt-2 sm:pt-3.5 mb-2">

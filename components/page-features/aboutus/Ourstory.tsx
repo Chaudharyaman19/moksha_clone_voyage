@@ -114,7 +114,7 @@ export default function OurStory() {
           bg-[#FBF5EA]
           shadow-[0_8px_26px_rgba(72,45,20,0.06)]
 
-          lg:min-h-[650px]
+          lg:min-h-[560px]
         "
       >
         {/* =====================================================
@@ -173,7 +173,7 @@ export default function OurStory() {
         >
           <Image
             src={imageOrFallback(section?.secondaryImage, "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788164976/moksha-sewa/assets/about/our-story/ghat-background.png")}
-            alt=""
+            alt="cremation services in ghaziabad"
             fill
             priority
             sizes="58vw"
@@ -224,7 +224,7 @@ export default function OurStory() {
             grid
             grid-cols-1
 
-            lg:min-h-[650px]
+            lg:min-h-[560px]
             lg:grid-cols-[54%_46%]
           "
         >
@@ -242,8 +242,8 @@ export default function OurStory() {
               sm:px-[46px]
 
               lg:px-[72px]
-              lg:pb-[54px]
-              lg:pt-[38px]
+              lg:pb-[20px]
+              lg:pt-[18px]
             "
           >
             {/* TOP LOTUS */}
@@ -318,7 +318,7 @@ export default function OurStory() {
             <h2
               className="
                 mx-auto
-                mt-[15px]
+                mt-[10px]
                 max-w-[560px]
                 text-center
 
@@ -340,7 +340,7 @@ export default function OurStory() {
 
             <div
               className="
-                mt-[17px]
+                mt-[10px]
                 flex
                 items-center
                 justify-center
@@ -385,7 +385,7 @@ export default function OurStory() {
               className="
                 relative
                 mx-auto
-                mt-[17px]
+                mt-[10px]
                 max-w-[560px]
                 px-[34px]
                 text-center
@@ -397,7 +397,7 @@ export default function OurStory() {
                   left-[4px]
                   top-[-11px]
 
-                  font-serif
+                  font-sans
                   text-[48px]
                   leading-none
 
@@ -409,7 +409,7 @@ export default function OurStory() {
 
               <p
                 className="
-                  font-serif
+                  font-sans
                   text-[22px]
                   italic
                   whitespace-pre-line
@@ -432,7 +432,7 @@ export default function OurStory() {
                   bottom-[-15px]
                   right-[5px]
 
-                  font-serif
+                  font-sans
                   text-[48px]
                   leading-none
 
@@ -446,7 +446,7 @@ export default function OurStory() {
             <div
               className="
                 mx-auto
-                mt-[18px]
+                mt-[10px]
 
                 h-px
                 w-[145px]
@@ -465,10 +465,10 @@ export default function OurStory() {
             <div
               className="
                 mx-auto
-                mt-[19px]
+                mt-[10px]
                 max-w-[520px]
 
-                space-y-[15px]
+                space-y-[10px]
 
                 bg-white/80
                 backdrop-blur-sm
@@ -517,7 +517,7 @@ export default function OurStory() {
 
                 h-[350px]
                 sm:h-[420px]
-                lg:h-[540px]
+                lg:h-[390px]
                 w-full
 
                 overflow-hidden
@@ -537,7 +537,7 @@ export default function OurStory() {
                 sizes="(max-width:1024px) 100vw, 46vw"
                 className="
                   object-cover
-                  object-center
+                  object-[50%_20%]
                 "
               />
             </div>
@@ -554,7 +554,7 @@ export default function OurStory() {
 
                 -mt-[14px]
 
-                min-h-[320px]
+                min-h-[240px]
 
                 overflow-hidden
 
@@ -564,8 +564,8 @@ export default function OurStory() {
                 bg-[#004A39]
 
                 px-[32px]
-                pb-[16px]
-                pt-[16px]
+                pb-[12px]
+                pt-[12px]
 
                 text-white
 
@@ -669,8 +669,8 @@ export default function OurStory() {
 
                     text-[#D09A30]
 
-                    sm:h-[62px]
-                    sm:w-[62px]
+                    sm:h-[50px]
+                    sm:w-[50px]
                   "
                 >
                   <CustomIcon
@@ -679,8 +679,8 @@ export default function OurStory() {
                       h-[24px]
                       w-[24px]
 
-                      sm:h-[37px]
-                      sm:w-[37px]
+                      sm:h-[30px]
+                      sm:w-[30px]
                     "
                   />
                 </div>
@@ -713,7 +713,7 @@ export default function OurStory() {
                 className="
                   relative
                   mx-auto
-                  mt-[8px]
+                  mt-[4px]
 
                   w-fit
 
@@ -726,8 +726,8 @@ export default function OurStory() {
                     -left-[4px]
                     -top-[7px]
 
-                    font-serif
-                    text-[44px]
+                    font-sans
+                    text-[32px]
                     leading-none
 
                     text-[#C68511]
@@ -738,8 +738,8 @@ export default function OurStory() {
 
                 <p
                   className="
-                    font-serif
-                    text-[20px]
+                    font-sans
+                    text-[17px]
                     italic
                     whitespace-pre-line
                     leading-[1.45]
@@ -759,8 +759,8 @@ export default function OurStory() {
                     bottom-[-14px]
                     right-[5px]
 
-                    font-serif
-                    text-[44px]
+                    font-sans
+                    text-[32px]
                     leading-none
 
                     text-[#C68511]
@@ -776,7 +776,7 @@ export default function OurStory() {
 
               <div
                 className="
-                  mt-[10px]
+                  mt-[6px]
                   flex
                   justify-center
                 "
@@ -801,11 +801,11 @@ export default function OurStory() {
                   z-10
 
                   mx-auto
-                  mt-[6px]
+                  mt-[4px]
 
                   max-w-[455px]
 
-                  text-[15px]
+                  text-[13.5px]
                   leading-[1.46]
 
                   text-[#F0EDE5]
@@ -824,15 +824,15 @@ export default function OurStory() {
                   z-10
 
                   mx-auto
-                  mt-[8px]
+                  mt-[4px]
 
                   max-w-[455px]
                 "
               >
                 <div
                   className="
-                    font-serif
-                    text-[24px]
+                    font-sans
+                    text-[20px]
                     leading-none
 
                     text-[#C68B22]
@@ -847,7 +847,7 @@ export default function OurStory() {
                 <div
                   className="
                     mt-[2px]
-                    text-[14px]
+                    text-[13px]
                     text-[#F0E7D8]
                   "
                 >
@@ -873,7 +873,7 @@ export default function OurStory() {
         >
           <Image
             src="https://res.cloudinary.com/dr8mld4i0/image/upload/v1788164976/moksha-sewa/assets/about/our-story/ghat-background.png"
-            alt=""
+            alt="cremation services in ghaziabad"
             fill
             sizes="100vw"
             className="

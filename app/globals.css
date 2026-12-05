@@ -1,12 +1,16 @@
 @import "tailwindcss";
 
+.hero-heading-serif {
+  font-family: "Playfair Display", Georgia, Cambria, "Times New Roman", serif !important;
+}
+
 html {
   scroll-behavior: smooth;
 }
 
 html,
 body {
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: 'Plus Jakarta Sans', Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 /* Careers apply/result screens: decorative backgrounds and leaves bleed past the edges. Clip them so the page never scrolls sideways (clip, not hidden, keeps the sticky navbar working). */
@@ -558,3 +562,784 @@ body {
 .lp-content li { margin: 0.4rem 0; }
 .lp-content a { color: #8c6b1d; text-decoration: underline; }
 .lp-content img { border-radius: 1rem; margin: 1.25rem 0; max-width: 100%; }
+
+/* Adaptive Windows 13-inch / 14-inch (1080p 125%/150% scaled) display fix */
+/* MacBook Retina viewport >= 1440px par koi effect nahi hoga */
+@media screen and (min-width: 1024px) and (max-width: 1400px) and (-webkit-min-device-pixel-ratio: 1.1) {
+  body {
+    zoom: 0.90;
+  }
+  .side-icon-fixed-root {
+    width: 111.11vw !important;
+  }
+}
+
+/* Responsive adjustments STRICTLY for 1366x768 (1280px to 1390px laptop displays) across ALL PAGES */
+@media screen and (min-width: 1280px) and (max-width: 1390px) {
+  /* 1. All pages container & grid protection:
+     Constrains all wide containers to 76rem (1216px) leaving ~75px clean margin on left
+     (clearing the 33px ENQUIRY tab with 42px breathing space) and ~75px clean margin on right
+     (clearing the 54px Social/Call rail with 21px breathing space) */
+  .max-w-7xl,
+  .max-w-\[1344px\],
+  .max-w-\[1336px\],
+  .max-w-\[1400px\],
+  .max-w-\[1440px\],
+  .max-w-\[1500px\],
+  .max-w-\[1540px\],
+  .max-w-\[1600px\],
+  .max-w-\[1660px\],
+  .max-w-\[1720px\],
+  .max-w-\[1774px\],
+  .max-w-\[1380px\],
+  .w-\[1344px\],
+  .w-\[1400px\],
+  .w-\[1440px\],
+  .w-\[1500px\],
+  .w-\[1540px\],
+  .w-\[1600px\],
+  .w-\[1660px\],
+  .w-\[1720px\],
+  .w-\[1774px\],
+  .w-\[1380px\] {
+    max-width: 76rem !important;
+    width: 100% !important;
+  }
+
+  /* 2. Neutralize xl:px-0 and lg:px-0 on containers so content never hugs screen edges */
+  .max-w-7xl,
+  .max-w-\[1344px\],
+  .max-w-\[1336px\],
+  .max-w-\[1400px\],
+  .max-w-\[1600px\],
+  .max-w-\[1720px\],
+  .max-w-7xl.xl\:px-0,
+  .max-w-7xl.lg\:px-0,
+  .max-w-7xl.px-0,
+  .max-w-\[1344px\].xl\:px-0,
+  .max-w-\[1344px\].lg\:px-0,
+  .max-w-\[1344px\].px-0 {
+    padding-left: 1.5rem !important;
+    padding-right: 1.5rem !important;
+  }
+
+  /* 3. Topbar and Navbar sit above floating side widgets, so keep wider 82rem to prevent menu wrapping */
+  nav.fixed > .max-w-7xl,
+  nav.fixed > div,
+  #topbar > .max-w-7xl,
+  #topbar > div {
+    max-width: 82rem !important;
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
+  }
+
+  /* 4. Page hero headers: reduce excessive top padding on 768px height screen */
+  header .pt-44,
+  main .pt-44,
+  .pt-44,
+  header.pt-44 {
+    padding-top: 7rem !important;
+  }
+
+  header .pt-36,
+  main .pt-36 {
+    padding-top: 6.5rem !important;
+  }
+
+  /* 5. Service page banners: proportional height */
+  .service-banner,
+  section.service-banner {
+    min-height: 420px !important;
+  }
+  .service-banner > div,
+  section.service-banner > div {
+    min-height: 420px !important;
+  }
+
+  /* 6. Footer on all pages */
+  footer .max-w-\[1600px\],
+  footer .max-w-\[1540px\],
+  footer .max-w-\[1380px\] {
+    max-width: 76rem !important;
+    padding-left: 1.5rem !important;
+    padding-right: 1.5rem !important;
+  }
+
+  /* 7. Hero Section on Homepage */
+  .blog-container-1366 {
+    padding-left: 2rem !important;
+    padding-right: 2rem !important;
+  }
+  /* hero sits in the same 1180px box as every other home section (16px inner gutter) */
+  .hero-container-1366 {
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
+  }
+
+  .hero-section-1366 {
+    min-height: 0 !important;
+    max-height: none !important;
+    height: 100% !important;
+    flex: 1 1 0% !important;
+  }
+
+  .hero-content-row-1366 {
+    padding-top: 66px !important;
+  }
+
+  .hero-content-col-1366 {
+    max-width: 580px !important;
+    width: 52% !important;
+  }
+
+  .hero-heading-1366 {
+    font-size: 39px !important;
+    min-height: auto !important;
+    line-height: 1.05 !important;
+  }
+
+  .hero-desc-1366 {
+    font-size: 17px !important;
+    max-width: 540px !important;
+    line-height: 1.3 !important;
+  }
+
+  .hero-highlights-1366 {
+    max-width: 540px !important;
+  }
+  .hero-highlights-1366 > div {
+    min-width: 0 !important;
+    padding-left: 0.5rem !important;
+    padding-right: 0.5rem !important;
+    gap: 0.5rem !important;
+  }
+  .hero-highlights-1366 span.text-\[16px\] {
+    font-size: 13px !important;
+    line-height: 1.15 !important;
+  }
+
+  .hero-right-card-1366 {
+    width: 480px !important;
+    padding: 0.75rem 0.85rem !important;
+    bottom: 1.25rem !important;
+    right: 1.5rem !important;
+  }
+  .hero-right-card-1366 .grid > div {
+    padding-left: 0.5rem !important;
+    padding-right: 0.5rem !important;
+    gap: 0.5rem !important;
+  }
+  .hero-right-card-1366 span.w-16 {
+    width: 3rem !important;
+    height: 3rem !important;
+  }
+  .hero-right-card-1366 svg {
+    width: 1.25rem !important;
+    height: 1.25rem !important;
+  }
+  .hero-right-card-1366 span.text-\[16px\] {
+    font-size: 13px !important;
+    line-height: 1.2 !important;
+  }
+
+  /* 8. Blog page & cards */
+  .blog-header-1366 {
+    padding-top: 112px !important;
+  }
+
+  .blog-card-grid-1366 {
+    gap: 1.25rem !important;
+  }
+}
+
+/* 9. Hero Viewport Container — guarantees exact 100vh / 100dvh full-screen fit across all laptops/desktops */
+.hero-viewport-wrap {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  background-color: #fbf5ea;
+}
+
+@media screen and (min-width: 1024px) {
+  .hero-viewport-wrap {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 100vh;
+    min-height: 100dvh;
+    max-height: 100vh;
+    max-height: 100dvh;
+  }
+}
+
+/* On shorter laptop viewports (e.g. 13-inch / 14-inch 1366x768 screens or 1080p scaled), refine vertical rhythm */
+@media screen and (min-width: 1024px) and (max-height: 760px) {
+  .hero-container-1366 {
+    padding-top: 0 !important;
+  }
+  .hero-logo-1366 {
+    width: 220px !important;
+  }
+  .hero-heading-1366 {
+    font-size: 33px !important;
+    min-height: auto !important;
+    line-height: 1.04 !important;
+  }
+  .hero-desc-1366 {
+    font-size: 15px !important;
+    margin-top: 0.4rem !important;
+    line-height: 1.25 !important;
+  }
+  .hero-highlights-1366 {
+    margin-top: 0.25rem !important;
+  }
+}
+
+
+
+
+
+
+
+/* Inner pages: keep section content ~16px inside the left/right edge so the fixed side icons never sit on top of it.
+   Home, About and Contact set data-no-inset because they handle their own spacing.
+   A transparent border (not padding) is used so it adds to any px-* the container already has,
+   and a container's own background still runs edge to edge. */
+@media (min-width: 768px) {
+  body:not(:has([data-no-inset])) section:not(footer *) > div.mx-auto,
+  body:not(:has([data-no-inset])) section.mx-auto:not(footer *) {
+    border-inline: 16px solid transparent;
+  }
+}
+
+
+/* ---- Landing page typography: one family (Poppins), one weight per level ----
+   heading (h1/h2) = semibold 600, title (h3/h4) = semibold 600, subtitle = regular 400.
+   Scoped to the home <main class="landing-typo"> only. The Trust & Transparency desktop artwork
+   keeps its own text metrics, so only its heading is touched. */
+.landing-typo,
+.landing-typo *:not(svg):not(svg *):not(.trust-stage *) {
+  font-family: "Poppins", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif !important;
+}
+.landing-typo h1:not(.hero-heading-1366),
+.landing-typo h2 {
+  font-weight: 600 !important;
+  font-size: clamp(24px, 2.1vw, 30px) !important;
+  line-height: 1.16 !important;
+  letter-spacing: -0.01em !important;
+  white-space: normal !important;
+}
+.landing-typo .hero-heading-1366 { font-weight: 500 !important; }
+/* small label above each section heading ("WHO WE HELP", "OUR SEWA", ...) */
+.landing-typo .lt-eyebrow {
+  font-size: clamp(13px, 1.05vw, 15px) !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.04em !important;
+}
+.landing-typo h3,
+.landing-typo h4 { font-weight: 600 !important; }
+/* subtitle = the paragraph that sits straight under a section heading */
+.landing-typo h2 + p,
+.landing-typo header > p,
+.landing-typo h2 ~ p:first-of-type {
+  font-weight: 400 !important;
+  font-size: 15px !important;
+  line-height: 1.6 !important;
+}
+.landing-typo .trust-stage h2 {
+  font-family: "Poppins", ui-sans-serif, system-ui, sans-serif !important;
+  font-weight: 600 !important;
+  font-size: 3.1cqw !important;
+  line-height: 1.1 !important;
+}
+
+/* two-tone heading theme: dark base colour for every section heading, accent part is set by <AccentTitle> */
+.landing-typo h2 { color: #21130D !important; }
+.landing-typo h2 span[style*="D54200"], .landing-typo h2 span[style*="rgb(213, 66, 0)"] { color: #D54200 !important; }
+
+
+/* About: every section heading (h2) uses the same size as the home page section headings */
+body .about-page h2:not(#a) { font-size: clamp(24px, 2.1vw, 30px) !important; line-height: 1.12 !important; }
+
+/* About hero = same visible height as the home hero.
+   Home hero: width*8.45/20 (max 620px) below the fixed topbar+navbar (113px); About's banner starts under them. */
+@media (min-width: 1024px) {
+  .about-page .about-hero-h { min-height: calc(113px + min(42.25vw, 620px)) !important; }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .about-page .about-hero-h { min-height: calc(113px + 575px) !important; }
+}
+@media (min-width: 1024px) {
+  .about-page .about-hero-h { padding-top: 219px !important; }
+}
+
+/* About page: every section's content box = the same box as the home page (1440px -> 96..1344).
+   (1280-1390px laptops use the narrower 1160px box, same as home.) */
+@media (min-width: 1024px) {
+  .about-page :is(.max-w-7xl, .max-w-\[1344px\], .max-w-\[1180px\]) {
+    max-width: min(1248px, calc(100vw - 88px)) !important;
+  }
+}
+@media (min-width: 1024px) {
+  .about-page .about-flush { padding-left: 0 !important; padding-right: 0 !important; }
+}
+@media screen and (min-width: 1280px) and (max-width: 1390px) {
+  .about-page :is(.max-w-7xl, .max-w-\[1344px\], .max-w-\[1180px\]) {
+    max-width: 1128px !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+}
+
+/* FAQ: photo + list start at the same left edge as the hero (1280-1390px laptops use the narrower box) */
+@media screen and (min-width: 1280px) and (max-width: 1390px) {
+  .faq-root { --fx: calc((100vw - 1160px) / 2 + 16px) !important; }
+}
+
+/* Who We Help: cards / strip line up with the hero's left text. On 1280-1390px laptops the hero box is 76rem wide. */
+@media screen and (min-width: 1280px) and (max-width: 1390px) {
+  .wwh-inner { max-width: 1128px !important; }
+  .wwh-outer { max-width: 1160px !important; }
+}
+
+/* ---- Inner pages: same heading typography as the landing page ----
+   Headings (h1-h4) and the subtitle right under them use Poppins; h1/h2 semibold 600 and larger,
+   two-tone accent is added by <HeadingAccent />. Body text, nav, footer, form fields and
+   fixed-layout stages ([data-stage]) keep their own styling so dense cards never break.
+   Home uses .landing-typo above. */
+body:not(:has(.landing-typo)) :is(main, section) :is(h1, h2, h3, h4):not(footer *):not(nav *):not([data-stage] *),
+body:not(:has(.landing-typo)) :is(main, section) :is(h1, h2) + p:not([data-stage] *) {
+  font-family: "Poppins", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif !important;
+}
+body:not(:has(.landing-typo)) :is(main, section) :is(h1, h2):not(footer *):not(nav *):not(form *):not([role="dialog"] *):not([data-stage] *) {
+  font-weight: 600 !important;
+  font-size: clamp(30px, 3.1vw, 44px) !important;
+  line-height: 1.16 !important;
+  letter-spacing: -0.01em !important;
+}
+body:not(:has(.landing-typo)) :is(main, section) :is(h3, h4):not(footer *):not(nav *):not([data-stage] *) {
+  font-weight: 600 !important;
+}
+body:not(:has(.landing-typo)) :is(main, section) :is(h1, h2) + p:not([data-stage] *) {
+  font-weight: 400 !important;
+}
+.tt-dark { color: #21130D !important; }
+
+/* ---- one colour system for every section label + heading on every page ----
+   label   = orange-red #C6520D (the "WHO WE HELP" colour), semibold, same size
+   heading = dark #21130D with orange accent #D54200 */
+.landing-typo .lt-eyebrow,
+.tt-eyebrow {
+  color: #C6520D !important;
+  font-family: "Poppins", ui-sans-serif, system-ui, sans-serif !important;
+  font-size: clamp(16px, 1.45vw, 21px) !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.04em !important;
+}
+.landing-typo .lt-eyebrow * { color: inherit !important; }
+
+/* heading inside a narrow card/panel: smaller so it never overflows */
+body:not(:has(.landing-typo)) :is(main, section) :is(h1, h2).tt-compact:not(footer *):not(nav *):not(form *):not([role="dialog"] *):not([data-stage] *) {
+  font-size: clamp(22px, 2vw, 28px) !important;
+}
+
+/* ---- Inner pages (every page EXCEPT Home, About and Contact, which set data-no-inset) ----
+   Same section-heading size as the home page (24-30px) and the same content box as home:
+   1440px -> content spans 96..1344, 1280-1390px laptops use the narrower 1160px box. */
+body:not(:has([data-no-inset])):not(:has(.landing-typo)) :is(main, section) :is(h2, h2.tt-compact):not(footer *):not(nav *):not(form *):not([role="dialog"] *):not([data-stage] *):not(#a) {
+  font-size: clamp(24px, 2.1vw, 30px) !important;
+  line-height: 1.14 !important;
+}
+@media (min-width: 1024px) {
+  body:not(:has([data-no-inset])):not(:has(.landing-typo)) :is(.max-w-7xl, .max-w-\[1344px\], .max-w-\[1400px\], .max-w-\[1280px\], .max-w-\[1180px\]):not(#a):not(nav *):not(footer *):not(#topbar *):not(nav) {
+    max-width: min(1280px, calc(100vw - 56px)) !important;
+  }
+}
+@media screen and (min-width: 1280px) and (max-width: 1390px) {
+  body:not(:has([data-no-inset])):not(:has(.landing-typo)) :is(.max-w-7xl, .max-w-\[1344px\], .max-w-\[1400px\], .max-w-\[1280px\], .max-w-\[1180px\]):not(#a):not(nav *):not(footer *):not(#topbar *):not(nav) {
+    max-width: 1160px !important;
+  }
+}
+
+/* full-bleed inner hero whose text must start at the home content line (1440px -> 96) */
+@media (min-width: 1024px) {
+  .inner-hero-pad { padding-left: calc((100vw - min(1280px, 100vw - 56px)) / 2) !important; }
+}
+@media screen and (min-width: 1280px) and (max-width: 1390px) {
+  .inner-hero-pad { padding-left: calc((100vw - 1160px) / 2) !important; }
+}
+
+/* inner-page subtitle = landing-page subtitle (16px regular, soft dark grey) */
+.tt-subtitle {
+  font-family: "Poppins", ui-sans-serif, system-ui, sans-serif !important;
+  font-size: 16px !important;
+  font-weight: 400 !important;
+  line-height: 1.5 !important;
+  color: #50504B !important;
+}
+.tt-eyebrow { text-transform: uppercase !important; }
+
+
+/* Home footer: slightly duller (a little less bright, a little less saturated) so it does not glare against the page.
+   Scoped to pages that contain the landing wrapper (.landing-typo), i.e. the home page only. */
+body:has(.landing-typo) footer > :not(:first-child),
+body:has(.landing-typo) footer > :first-child > * {
+  filter: brightness(0.9) saturate(0.9);
+}
+/* The light action band on top of the footer ("Stand with dignity..."): its own background and border are NOT filtered,
+   so they keep the original cream (#FDF6EA / #F5E6CC). Only the content inside it (text + buttons) is dulled like the rest. */
+
+/* Home footer, "Our Global Presence" panel: duller photo + a light dark shadow.
+   ::before is a dark tint over the panel photo, below the text (the text rows are z-10). */
+body:has(.landing-typo) .footer-presence {
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), inset 0 0 44px rgba(0, 0, 0, 0.5);
+}
+body:has(.landing-typo) .footer-presence::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.34) 55%, rgba(0, 0, 0, 0.2) 100%);
+}
+
+/* FAQ "Help & Information" pill: the pill has a fixed width that scales with --u, so its label is sized from --u too
+   (smaller than the other section labels) and always stays on one line inside the pill. */
+.landing-typo .lt-eyebrow.faq-pill,
+.tt-eyebrow.faq-pill {
+  font-size: calc(var(--u) * 1.12) !important;
+  letter-spacing: 0.03em !important;
+  white-space: nowrap !important;
+}
+
+/* "No One Should Leave This World Without Dignity." card has a fixed height, so its heading and paragraph use tighter
+   line spacing than the other sections (otherwise the three columns at the bottom get cut off). */
+.landing-typo h2.hum-h2 { line-height: 1.06 !important; }
+.landing-typo p.hum-lead.hum-lead { line-height: 1.45 !important; }
+
+
+/* Hero slider: new slide image fades in over the previous one */
+@keyframes hero-img-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.hero-img-fade {
+  animation: hero-img-in 1.3s ease-in-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-img-fade { animation: none; }
+}
+
+/* How Sewa Works section keeps its custom 3-column showcase typography inside .landing-typo */
+.landing-typo .how-sewa-showcase h2 {
+  font-size: clamp(34px, 3.05vw, 44px) !important;
+  font-weight: 700 !important;
+  line-height: 1.08 !important;
+  letter-spacing: -0.02em !important;
+  color: #36160B !important;
+  white-space: pre-line !important;
+}
+.landing-typo .how-sewa-showcase h3 {
+  font-size: clamp(19px, 1.5vw, 22px) !important;
+  font-weight: 700 !important;
+  line-height: 1.18 !important;
+  color: #36160B !important;
+}
+.landing-typo .how-sewa-showcase .how-sewa-eyebrow {
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.23em !important;
+  color: #9A5B22 !important;
+}
+.landing-typo .how-sewa-showcase .how-sewa-step-desc {
+  font-size: 14.5px !important;
+  font-weight: 400 !important;
+  line-height: 1.38 !important;
+  color: #2B1B12 !important;
+}
+.landing-typo .how-sewa-showcase .how-sewa-cta {
+  font-size: 15.5px !important;
+  font-weight: 600 !important;
+  color: #FFFFFF !important;
+}
+.landing-typo .how-sewa-showcase .how-sewa-footnote {
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  line-height: 1.4 !important;
+  color: #2B1B12 !important;
+}
+
+/* Donation page: Moksha-Donate.docx reference; dn- classes stay local to this page. */
+#donation-page { --ink:#23120c; --brown:#896337; --border:#e4cfb3; color:var(--ink); background:#fcf8f2; font-family:"Poppins",sans-serif; overflow-x:clip; }
+#donation-page * { box-sizing:border-box; }
+
+#donation-page :is(.dn-main,.dn-contributionDialog) button,#donation-page :is(.dn-main,.dn-contributionDialog) a { -webkit-tap-highlight-color:transparent; }
+#donation-page :is(.dn-main,.dn-contributionDialog) button { cursor:pointer; }
+#donation-page :is(.dn-main,.dn-contributionDialog) button:disabled { cursor:wait; opacity:.65; }
+#donation-page :is(.dn-main,.dn-contributionDialog) a { color:inherit; text-decoration:none; }
+#donation-page :is(.dn-main,.dn-contributionDialog) :is(button,a,input:not(#contribution-custom):not(#contribution-remark)):focus-visible { outline:3px solid #bb8847; outline-offset:4px; }
+#donation-page .dn-contributionDialog :is(#contribution-custom,#contribution-remark):focus,
+#donation-page .dn-contributionDialog :is(#contribution-custom,#contribution-remark):focus-visible { outline:none; border-color:#bb8847; box-shadow:0 0 0 1px #bb8847; }
+.dn-container { width:min(1480px,89%); margin-inline:auto; }
+.dn-headerContainer { width:min(1480px,88%); margin-inline:auto; }
+.dn-textLink:hover { color:var(--brown); }
+.dn-hero { position:relative; height:clamp(400px,40.91vw,684px); isolation:isolate; overflow:hidden; background:#fcf2e5; }
+.dn-heroImage { object-fit:contain; object-position:100% 100%; z-index:-2; }
+@media(min-width:1024px) { .dn-heroImage { transform:scale(1.4); transform-origin:100% 54%; } }
+.dn-heroShade { position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg,rgba(255,247,236,.28),rgba(255,247,236,.08) 48%,transparent 68%); }
+.dn-hero .dn-headerContainer { height:100%; display:flex; align-items:center; }
+.dn-heroContent { width:47%; padding-block:28px; }
+.dn-heroEyebrow { margin-bottom:28px; color:#956126; font-size:clamp(14px,1.35vw,21px); font-weight:500; letter-spacing:.23em; text-transform:uppercase; }
+#donation-page .dn-heroContent h1 { margin:0 0 24px; color:#180d08!important; font-size:clamp(34px,3.75vw,62px)!important; font-weight:500!important; line-height:1.13!important; letter-spacing:-.035em!important; }
+.dn-heroContent h1 span, .dn-heroContent h1 em { display:block; }
+#donation-page :is(.dn-main,.dn-contributionDialog) em { color:#99662f; font-style:normal; }
+.dn-heroContent p { margin:0; max-width:610px; font-size:clamp(16px,1.48vw,24px); line-height:1.33; font-weight:400; }
+.dn-heroActions { display:flex; flex-wrap:wrap; align-items:center; gap:30px; margin-top:24px; }
+.dn-primaryButton { display:inline-flex; justify-content:center; align-items:center; padding:13px 27px; border:1px solid #79562f; border-radius:10px; background:linear-gradient(100deg,#997342,#866133); color:#fff!important; font-size:clamp(16px,1.5vw,24px)!important; font-weight:500; }
+.dn-primaryButton:hover { background:#73502b; }
+.dn-textLink { border-bottom:1px solid currentColor; font-size:clamp(16px,1.5vw,23px)!important; font-weight:500; }
+.dn-trustStrip { border-top:1px solid #9f7544; background:linear-gradient(to right,#8B6A3E,#9C794C,#8B6A3E); color:#fff; padding:12px 0; }
+.dn-trustStrip .dn-headerContainer { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:center; }
+.dn-trustStrip .dn-headerContainer>div { padding:0 20px; text-align:center; font-size:clamp(14px,1.45vw,23px); line-height:1.3; }
+.dn-trustStrip .dn-headerContainer>div+div { border-left:1px solid #ffffff40; }
+.dn-packages { padding:20px 0 16px; scroll-margin-top:130px; }
+.dn-packages+.dn-packages { padding-top:18px; }
+.dn-sectionHeading { text-align:center; margin-bottom:20px; }
+.dn-eyebrow { display:flex; align-items:center; justify-content:center; gap:12px; color:#845d30; font-size:clamp(17px,1.65vw,28px); font-weight:500; letter-spacing:.1em; text-transform:uppercase; }
+.dn-eyebrow::before,.dn-eyebrow::after { content:""; height:1px; width:45px; background:#c5a576; }
+#donation-page .dn-sectionHeading h2 { margin:0; color:#1d0e08!important; font-size:clamp(26px,2.35vw,40px)!important; line-height:1.15!important; font-weight:500!important; letter-spacing:-.025em!important; }
+.dn-sectionHeading p { margin:2px 0 0; font-size:clamp(15px,1.28vw,21px); line-height:1.5; color:#6f5946; }
+.dn-packageGrid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px; align-items:stretch; }
+.dn-packageCard { position:relative; display:flex; flex-direction:column; border:1px solid #e3cfb2; border-radius:16px; background:#fffbf6; box-shadow:0 5px 12px #49331c12; }
+.dn-selectedCard { border-color:#9c7544; }
+.dn-badge { position:absolute; z-index:2; top:-14px; left:50%; transform:translateX(-50%); padding:3px 15px; border-radius:30px; color:white; background:#8c6536; white-space:nowrap; font-size:clamp(12px,1vw,17px); font-weight:500; }
+.dn-packageImage { position:relative; aspect-ratio:1.47; overflow:hidden; border-radius:15px 15px 0 0; background:#ead9bf; }
+.dn-packageImage img { object-fit:cover; }
+.dn-packageBody { position:relative; display:flex; flex:1; flex-direction:column; align-items:center; padding:21px 13px 12px; text-align:center; }
+.dn-packageIcon { position:absolute; left:50%; top:0; transform:translate(-50%,-50%); display:grid; place-items:center; width:43px; height:43px; border:1px solid #b49463; border-radius:50%; background:#fffaf0; color:#896133; box-shadow:0 3px 5px #4c321522; }
+.dn-packageIcon svg { width:24px; height:24px; }
+#donation-page .dn-packageBody h3 { margin:0; color:#211109!important; font-size:clamp(16px,1.25vw,21px)!important; line-height:1.22!important; font-weight:500!important; letter-spacing:-.025em; }
+.dn-price { display:flex; align-items:center; justify-content:center; gap:6px; margin:3px 0; color:#7d572c; font-size:clamp(16px,1.1vw,20px); font-weight:500; }
+.dn-price::before,.dn-price::after { content:""; width:26px; height:1px; background:#aa8453; }
+.dn-packageDescription { margin:0 auto 12px; font-size:clamp(14px,1.05vw,18px); line-height:1.25; max-width:290px; }
+.dn-packageBody ul { width:100%; margin:0 0 13px; padding:0; display:grid; gap:5px; text-align:left; list-style:none; }
+.dn-packageBody li { display:flex; align-items:flex-start; gap:6px; font-size:clamp(12px,.98vw,16px); line-height:1.35; }
+.dn-packageBody li svg { width:13px; height:13px; padding:2px; margin-top:3px; flex:none; border-radius:50%; background:#8c6637; color:#fff9eb; stroke-width:4; }
+.dn-packageButton { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:35px; margin-top:auto; padding:5px 8px; border:1px solid #8c6739; border-radius:7px; color:#775327; background:transparent; font-size:clamp(13px,1vw,17px)!important; font-weight:500!important; line-height:1.2; }
+.dn-packageButton svg { height:19px; width:19px; flex:none; }
+.dn-packageButton:hover { background:#f4e5cf; }
+.dn-packageButton[aria-pressed=true] { background:#8b6537; color:white; }
+.dn-sponsorButton { background:#f0dfc1; color:#2c1d0f; }
+.dn-donationSection { padding:20px 0 28px; scroll-margin-top:130px; }
+.dn-formGrid { display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:stretch; }
+.dn-formCard { padding:23px 26px 19px; border:1px solid var(--border); border-radius:19px; background:#fffdf9; box-shadow:0 8px 18px #4b32100b; }
+.dn-formEyebrow { display:flex; align-items:center; gap:12px; margin-bottom:8px; color:var(--brown); font-size:16px; font-weight:500; letter-spacing:.18em; text-transform:uppercase; }
+.dn-formEyebrow::after { content:""; height:1px; width:38px; background:#ac8450; }
+#donation-page .dn-formCard h2 { font-size:clamp(23px,1.85vw,31px)!important; font-weight:500!important; color:var(--ink)!important; margin:0 0 16px; line-height:1.2!important; }
+.dn-selection { display:flex; align-items:center; justify-content:space-between; gap:14px; margin-bottom:12px; padding:11px 15px; border:1px solid #e4d2bb; border-radius:10px; background:#faf4eb; }
+.dn-selection small { display:block; text-transform:uppercase; color:#8c7055; font-size:13px; font-weight:500; }
+.dn-selection strong { display:block; font-size:clamp(17px,1.4vw,23px); line-height:1.3; }
+.dn-selection a { flex:none; color:#80572b; text-decoration:underline; text-underline-offset:3px; font-size:14px; font-weight:500; }
+.dn-frequency { min-width:0; border:0; padding:0; margin:0 0 14px; }
+.dn-frequency legend { margin-bottom:7px; font-size:17px; font-weight:500; }
+.dn-frequency>div { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+.dn-frequency button { min-height:42px; padding:7px 12px; border:1px solid #e4ceb0; border-radius:9px; background:#faf4ec; font-size:17px; }
+.dn-frequency button.dn-activeFrequency { border-color:#896336; background:linear-gradient(110deg,#977440,#866135); color:white; font-weight:500; box-shadow:0 2px 4px #48331216; }
+.dn-fieldGrid { display:grid; grid-template-columns:1fr 1fr; gap:12px 18px; }
+.dn-fieldGrid label,.dn-customContribution { min-width:0; display:flex; flex-direction:column; gap:4px; font-size:14px; font-weight:500; line-height:1.4; }
+.dn-fieldGrid input,.dn-customContribution input { display:block; width:100%; min-width:0; min-height:44px; padding:9px 15px; border:1px solid #e3ccb0; border-radius:9px; background:#faf5ed; color:#2c1910; font-size:16px; font-weight:400; line-height:1.4; }
+.dn-fieldGrid input::placeholder,.dn-customContribution input::placeholder { color:#a3886c; opacity:1; }
+.dn-fieldGrid input[readonly] { background:#faf5ed; }
+.dn-anonymous { display:flex; align-items:flex-start; gap:12px; margin:14px 0; font-size:14px; line-height:1.5; }
+.dn-anonymous input { flex:none; appearance:auto; width:19px; height:19px; margin-top:1px; accent-color:#896337; }
+.dn-paymentButton,.dn-continueButton { display:flex; align-items:center; justify-content:center; gap:13px; min-height:44px; width:100%; border:0; border-radius:9px; background:linear-gradient(105deg,#8b6335,#97723e); color:white; font-size:18px!important; font-weight:500!important; box-shadow:0 3px 5px #4d30100d; }
+.dn-paymentButton svg { height:23px; width:23px; }
+.dn-paymentButton:hover,.dn-continueButton:hover { background:#78532b; }
+#donation-page .dn-main .dn-paymentButton:disabled:not([aria-busy="true"]) { cursor:not-allowed; }
+
+.dn-impactColumn { display:flex; flex-direction:column; gap:14px; min-width:0; }
+.dn-impactCard { position:relative; display:flex; align-items:flex-start; gap:20px; padding:23px 21px; border:1px solid #8c6948; border-radius:17px; background:radial-gradient(ellipse at 40% 10%,#54361f,#31190f); color:white; overflow:hidden; }
+.dn-impactCard::after { content:""; position:absolute; right:-10px; top:-100px; width:220px; height:220px; border:1px solid #ba8c4e33; border-radius:50%; pointer-events:none; }
+.dn-impactIcon { display:grid; place-items:center; flex:none; width:57px; height:57px; border-radius:50%; background:#efc46c; color:#4c2b12; }
+.dn-impactIcon svg { width:35px; height:35px; }
+.dn-impactEyebrow { margin-bottom:3px; color:#efc46c; font-size:16px; font-weight:500; letter-spacing:.16em; text-transform:uppercase; }
+#donation-page .dn-impactCard h3 { margin:0 0 10px; color:white!important; font-size:clamp(22px,1.75vw,30px)!important; font-weight:500!important; line-height:1.2; }
+.dn-impactCard p { margin:0; color:#ffe1a1; font-size:16px; line-height:1.45; }
+.dn-impactCard ul { display:grid; gap:6px; list-style:none; padding:0; margin:10px 0 0; }
+.dn-impactCard li { display:flex; align-items:flex-start; gap:12px; font-size:16px; line-height:1.4; }
+.dn-impactCard li svg { flex:none; width:19px; height:19px; margin-top:2px; border-radius:50%; background:#f3c978; color:#553715; padding:3px; stroke-width:3; }
+.dn-reassurance { display:grid; grid-template-columns:1fr 1fr; padding:17px 20px; border:1px solid var(--border); border-radius:16px; background:#fffdf9; }
+.dn-reassurance>div { display:flex; align-items:center; gap:15px; min-width:0; }
+.dn-reassurance>div+div { border-left:1px solid #b99a71; padding-left:20px; }
+.dn-reassurance>div>span { display:grid; place-items:center; flex:none; width:47px; height:47px; border-radius:50%; background:#f8ecd8; color:#986f37; }
+.dn-reassurance svg { width:30px; height:30px; }
+#donation-page .dn-reassurance h3 { margin:0 0 3px; color:#2c170c!important; font-size:17px!important; font-weight:500!important; line-height:1.25; }
+.dn-reassurance p { margin:0; font-size:13px; line-height:1.4; }
+.dn-closingPhoto { display:flex; flex-direction:column; flex:1; margin:0; border:1px solid #d4b88f; border-radius:17px; overflow:hidden; background:#fffbf5; }
+.dn-closingPhoto>div { position:relative; min-height:280px; flex:1; }
+.dn-closingPhoto img { object-fit:cover; object-position:center; }
+.dn-closingPhoto figcaption { flex:none; padding:13px 10px; text-align:center; font-size:17px; line-height:1.4; }
+.dn-contributionDialog { position:fixed; inset:0; width:min(480px,calc(100% - 32px)); max-height:calc(100dvh - 36px); margin:auto; padding:0; border:1px solid #ded0c2; border-radius:14px; background:#fffaf4; color:var(--ink); box-shadow:0 15px 60px #24130733; overflow:auto; }
+.dn-contributionDialog::backdrop { background:#2b1d1780; }
+.dn-contributionForm { position:relative; padding:18px 22px 16px; text-align:center; }
+.dn-closeDialog { position:absolute; top:10px; right:12px; display:grid; place-items:center; width:28px; height:28px; padding:0; background:none; border:0; color:#63492f; }
+.dn-closeDialog svg { width:23px; height:23px; }
+#donation-page .dn-contributionForm h2 { margin:0 0 8px; font-size:clamp(19px,1.5vw,22px)!important; line-height:1.2!important; font-weight:500!important; letter-spacing:-.025em; color:#221008!important; }
+#donation-page .dn-contributionForm h3 { display:flex; align-items:center; justify-content:center; gap:10px; margin:0 0 12px; font-size:16px!important; line-height:1.3; font-weight:500!important; }
+.dn-contributionForm h3::before,.dn-contributionForm h3::after { content:""; width:28px; height:1px; background:#ad7c36; }
+.dn-amountOptions { display:flex; gap:10px; margin:0 0 12px; }
+.dn-amountOptions>label { display:flex; align-items:center; justify-content:flex-start; gap:9px; flex:1; min-height:54px; padding:8px 12px; border:1px solid #dfd2c2; border-radius:10px; background:#fffaf5; text-align:left; cursor:pointer; }
+.dn-amountOptions>label.dn-chosenAmount { border-color:#c89957; background:linear-gradient(100deg,#faebd2,#f7e4c7); }
+.dn-amountOptions input { appearance:auto; flex:none; width:18px; height:18px; accent-color:#896337; }
+.dn-amountOptions strong { display:block; font-size:17px; font-weight:500; line-height:1.25; }
+.dn-amountOptions small { display:block; font-size:12px; line-height:1.3; }
+.dn-contributionExplanation { margin:0 auto 6px; max-width:420px; font-size:14px; line-height:1.35; }
+.dn-partialNote { margin:0 0 12px; font-size:13px; line-height:1.3; }
+.dn-continueButton { min-height:42px; font-size:16px!important; }
+.dn-noPayment { margin:8px 0 0; font-size:12px; line-height:1.4; color:#5c493d; }
+/* Review Your Donation page */
+.dn-main.dn-review { padding:calc(113px + 40px) 0 64px; background:linear-gradient(180deg,#fcf6ee,#f9efe3); }
+.dn-review .dn-container { width:min(1120px,calc(100% - 48px)); }
+#donation-page .dn-main a.dn-reviewBack { display:inline-flex; align-items:center; gap:10px; color:#2a170c; font-size:16px; text-decoration:underline; text-decoration-color:#a8702f; text-underline-offset:4px; }
+.dn-reviewBack svg { width:18px; height:18px; }
+.dn-reviewEyebrow { margin-top:28px; color:#a8702f; font-size:15px; font-weight:600; letter-spacing:.02em; text-transform:uppercase; }
+#donation-page .dn-reviewTitle { margin:6px 0 4px; color:#1d0f08!important; font-size:clamp(26px,2.6vw,36px)!important; font-weight:600!important; line-height:1.2!important; letter-spacing:-.01em; }
+.dn-reviewLead { margin:0 0 28px; color:#4d3a2e; font-size:17px; line-height:1.4; }
+.dn-reviewGrid { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:20px; align-items:stretch; }
+.dn-reviewCard,.dn-reviewSummary { display:flex; flex-direction:column; padding:26px 30px; border:1px solid #ecdcc8; border-radius:14px; }
+.dn-reviewCard { background:#fffaf5; }
+.dn-reviewSummary { background:linear-gradient(160deg,#f9ecdc,#f3e2cc); }
+.dn-reviewCardHead { display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
+#donation-page .dn-review h2 { margin:0 0 18px; color:#1d0f08!important; font-size:22px!important; font-weight:600!important; line-height:1.25!important; }
+#donation-page .dn-main a.dn-reviewEdit { color:#7a5126; font-size:15px; font-weight:600; text-decoration:underline; text-underline-offset:4px; }
+.dn-review hr { width:100%; margin:20px 0; border:0; border-top:1px solid #e6d5c0; }
+.dn-reviewList { display:grid; gap:14px; margin:0; }
+.dn-reviewList>div { display:grid; grid-template-columns:200px minmax(0,1fr); gap:16px; font-size:16px; line-height:1.4; }
+.dn-reviewList dt { font-weight:600; color:#1d0f08; }
+.dn-reviewList dd { margin:0; color:#2a170c; overflow-wrap:anywhere; }
+.dn-reviewLabel { font-size:16px; font-weight:600; color:#1d0f08; }
+.dn-reviewRecipient { margin-top:4px; font-size:26px; font-weight:600; line-height:1.25; color:#1d0f08; }
+.dn-reviewAmount { margin:4px 0 18px; font-size:40px; font-weight:600; line-height:1.1; color:#1d0f08; }
+.dn-reviewSummary .dn-error,.dn-reviewSummary .dn-success { margin:0 0 12px; font-size:14px; }
+.dn-reviewPay { min-height:50px; font-size:19px!important; font-weight:600!important; margin-top:auto; }
+.dn-reviewNote { margin:12px 0 0; font-size:14px; color:#4d3a2e; text-align:center; }
+@media(max-width:900px) {
+  .dn-reviewGrid { grid-template-columns:1fr; } .dn-reviewList>div { grid-template-columns:170px minmax(0,1fr); }
+}
+@media(max-width:767px) {
+  .dn-main.dn-review { padding:calc(113px + 24px) 0 40px; } .dn-review .dn-container { width:calc(100% - 32px); } .dn-reviewEyebrow { margin-top:20px; font-size:13px; }
+  .dn-reviewLead { font-size:15px; margin-bottom:20px; } .dn-reviewGrid { gap:14px; } .dn-reviewCard,.dn-reviewSummary { padding:18px; }
+  #donation-page .dn-review h2 { font-size:19px!important; margin-bottom:14px; } .dn-reviewList { gap:11px; } .dn-reviewList>div { grid-template-columns:118px minmax(0,1fr); gap:10px; font-size:14px; } .dn-reviewList dd { overflow-wrap:break-word; word-break:normal; }
+  .dn-review hr { margin:16px 0; } .dn-reviewLabel { font-size:14px; } .dn-reviewRecipient { font-size:21px; } .dn-reviewAmount { font-size:32px; } .dn-reviewPay { min-height:46px; font-size:17px!important; }
+}
+.dn-customContribution { margin:0 12px 18px; text-align:left; }
+.dn-error { padding:10px; border:1px solid #edb5a6; border-radius:7px; background:#fff0eb; color:#9c2710; font-size:14px; line-height:1.5; }
+.dn-success { padding:10px; border:1px solid #b6d6bb; border-radius:7px; background:#edf8ed; color:#245732; font-size:14px; }
+@media(min-width:1673px) { .dn-heroContent { width:46%; } }
+@media(max-width:1199px) {
+  .dn-headerContainer { width:92%; } .dn-container { width:92%; }
+  .dn-heroContent { width:49%; } .dn-heroEyebrow { margin-bottom:18px; } .dn-heroContent h1 { margin-bottom:18px!important; } .dn-heroActions { gap:20px; } .dn-primaryButton { padding:11px 18px; }
+  .dn-packageGrid { gap:12px; } .dn-packageBody { padding-inline:10px; } .dn-packageBody li { font-size:12px; } .dn-packageDescription { font-size:13px; } .dn-formCard { padding-inline:20px; } .dn-impactCard { gap:12px; padding:20px 15px; } .dn-impactIcon { width:45px; height:45px; } .dn-reassurance { padding:15px 12px; } .dn-reassurance>div { gap:9px; } .dn-reassurance>div+div { padding-left:12px; }
+}
+@media(max-width:1023px) {
+  .dn-hero { height:470px; } .dn-heroContent { width:53%; } .dn-heroContent p { font-size:16px; } .dn-heroActions { gap:16px; } .dn-textLink { font-size:14px!important; } .dn-heroEyebrow { letter-spacing:.14em; }
+  .dn-packageGrid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:25px 18px; } .dn-packageBody h3 { font-size:20px!important; } .dn-packageBody li,.dn-packageDescription { font-size:15px; } .dn-packageButton { font-size:16px!important; min-height:40px; } .dn-packageBody { padding:25px 15px 15px; } .dn-packageBody ul { margin-top:5px; }
+  .dn-formGrid { grid-template-columns:1fr; gap:18px; } .dn-formCard { padding:25px; } .dn-fieldGrid label { font-size:16px; } .dn-impactColumn { gap:15px; } .dn-closingPhoto>div { min-height:360px; }
+}
+@media(max-width:600px) {
+  .dn-headerContainer,.dn-container { width:calc(100% - 32px); }
+  .dn-hero { height:auto; min-height:600px; display:flex; flex-direction:column; padding-bottom:225px; } .dn-heroImage { height:245px!important; top:auto!important; bottom:0!important; object-position:right bottom; object-fit:contain; } .dn-heroShade { background:linear-gradient(180deg,#fcf4e8 0%,#fcf4e8 52%,#fcf4e800 77%); } .dn-hero .dn-headerContainer { height:auto; align-items:flex-start; } .dn-heroContent { width:100%; padding:27px 0 18px; } .dn-heroEyebrow { margin-bottom:15px; font-size:12px; letter-spacing:.2em; } #donation-page .dn-heroContent h1 { font-size:31px!important; line-height:1.14!important; margin-bottom:17px!important; } .dn-heroContent p { max-width:none; font-size:15px; line-height:1.45; } .dn-heroActions { gap:20px; margin-top:19px; } .dn-primaryButton { padding:11px 17px; font-size:14px!important; border-radius:7px; } .dn-textLink { font-size:13px!important; }
+  .dn-trustStrip { padding:14px 0; } .dn-trustStrip .dn-headerContainer { display:flex; flex-wrap:wrap; justify-content:center; gap:9px 0; } .dn-trustStrip .dn-headerContainer>div { font-size:11px; padding:0 8px; } .dn-trustStrip .dn-headerContainer>div+div { border-left:1px solid #ffffff40; }
+  .dn-packages { padding:20px 0 12px; } .dn-packages+.dn-packages { padding-top:18px; } .dn-sectionHeading { margin-bottom:20px; } .dn-eyebrow { font-size:14px; gap:9px; letter-spacing:.09em; } .dn-eyebrow::before,.dn-eyebrow::after { width:24px; } #donation-page .dn-sectionHeading h2 { font-size:25px!important; line-height:1.15!important; margin-top:4px; } .dn-sectionHeading p { font-size:13px; line-height:1.45; margin-top:6px; }
+  .dn-packageGrid { grid-template-columns:1fr; gap:24px; } .dn-packageImage { aspect-ratio:1.58; } #donation-page .dn-packageBody h3 { font-size:21px!important; } .dn-packageDescription { font-size:16px; max-width:290px; } .dn-packageBody li { font-size:14px; } .dn-packageBody ul { margin:4px 0 16px; gap:7px; } .dn-packageBody { padding:25px 16px 14px; } .dn-packageButton { min-height:40px; } .dn-badge { font-size:13px; } .dn-price { font-size:18px; }
+  .dn-donationSection { padding:22px 0 28px; scroll-margin-top:122px; } .dn-formCard { padding:20px 16px 18px; border-radius:15px; } .dn-formEyebrow { font-size:12px; } #donation-page .dn-formCard h2 { font-size:25px!important; margin-bottom:18px; } .dn-selection { padding:12px; gap:10px; } .dn-selection strong { font-size:17px; } .dn-selection small { font-size:11px; } .dn-selection a { font-size:11px; } .dn-frequency legend { font-size:15px; } .dn-frequency button { font-size:15px; }
+  .dn-fieldGrid { grid-template-columns:1fr; gap:13px; } .dn-fieldGrid label { font-size:14px; } .dn-fieldGrid input { min-height:45px; font-size:16px; } .dn-anonymous { font-size:12px; gap:10px; } .dn-paymentButton { font-size:16px!important; min-height:46px; }  .dn-impactCard { padding:20px 15px; gap:12px; } .dn-impactIcon { width:42px; height:42px; } .dn-impactIcon svg { width:26px; height:26px; } .dn-impactEyebrow { font-size:12px; } #donation-page .dn-impactCard h3 { font-size:22px!important; } .dn-impactCard p,.dn-impactCard li { font-size:14px; } .dn-reassurance { grid-template-columns:1fr; gap:15px; padding:17px; } .dn-reassurance>div+div { border-left:0; border-top:1px solid #e2cfb4; padding:15px 0 0; } #donation-page .dn-reassurance h3 { font-size:16px!important; } .dn-closingPhoto>div { min-height:235px; } .dn-closingPhoto figcaption { font-size:12px; }
+  .dn-contributionForm { padding:18px 14px 14px; } #donation-page .dn-contributionForm h2 { font-size:19px!important; margin-bottom:8px; } #donation-page .dn-contributionForm h3 { font-size:15px!important; gap:8px; margin-bottom:10px; } .dn-contributionForm h3::before,.dn-contributionForm h3::after { width:21px; } .dn-amountOptions { margin:0 0 14px; gap:9px; } .dn-amountOptions>label { min-height:52px; padding:8px; gap:8px; border-radius:10px; } .dn-amountOptions input { width:20px; height:20px; } .dn-amountOptions strong { font-size:17px; } .dn-amountOptions small { font-size:11px; } .dn-contributionExplanation,.dn-partialNote { font-size:13px; line-height:1.35; } .dn-continueButton { min-height:40px; font-size:15px!important; } .dn-noPayment { font-size:13px; } .dn-customContribution { margin-inline:0; }
+}
+
+
+
+.dn-main { padding-top:113px; }
+
+#donation-page :is(.dn-main,.dn-contributionDialog) strong { font-weight:500; }
+
+/* Sewa changes keep the selected amount in the summary instead of a duplicate input. */
+.dn-selectedAmount { display:block; margin-top:4px; color:#80572b; font-size:17px; }
+.dn-changeSewa { flex:none; padding:0; border:0; border-bottom:1px solid currentColor; background:transparent; color:#80572b; font-size:14px; font-weight:500; }
+.dn-customFormAmount { grid-column:1 / -1; }
+.dn-sewaChoices { min-width:0; margin:0 0 18px; padding:0; border:0; text-align:left; }
+.dn-sewaChoices legend { margin-bottom:12px; font-size:15px; color:#6f5946; }
+.dn-sewaChoices>div { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+.dn-sewaChoices label { display:flex; align-items:center; gap:10px; min-width:0; padding:11px 12px; border:1px solid #dfd2c2; border-radius:10px; background:#fffaf5; cursor:pointer; font-size:14px; line-height:1.35; }
+.dn-sewaChoices label.dn-sewaChoiceSelected { border-color:#c89957; background:#f8e8ce; }
+.dn-sewaChoices input { flex:none; width:18px; height:18px; accent-color:#896337; }
+.dn-sewaChoices span { min-width:0; }
+.dn-sewaChoices small { display:block; margin-top:3px; color:#80572b; font-size:13px; }
+@media(max-width:600px) {
+  .dn-changeSewa { font-size:12px; }
+  .dn-selectedAmount { font-size:16px; }
+  .dn-sewaChoices>div { grid-template-columns:1fr; gap:7px; }
+  .dn-sewaChoices label { padding:9px 11px; font-size:13px; }
+  .dn-sewaChoices small { font-size:12px; }
+}
+
+/* ---- Blog post body (app/(pages)/blog/[slug]/page.tsx) ----
+   Same heading scale and spacing as the admin blog editor (.rte-content in moksha-admin-v1),
+   so a post looks on the site exactly as it did in the editor. Headings H1 > H2 > H3 > H4,
+   all smaller than the post title above (the page's real H1). The article carries
+   data-stage, so the site-wide inner-page heading rules above do not touch it. */
+.blog-content.blog-content {
+  color: #3d2c22;
+  font-size: 16px;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+.blog-content.blog-content > :first-child { margin-top: 0; }
+.blog-content.blog-content p { margin: 0 0 0.85em; }
+.blog-content.blog-content :is(h1, h2, h3, h4, h5, h6) {
+  color: #2C1810;
+  font-family: "Poppins", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.005em;
+}
+.blog-content.blog-content h1 { font-size: 24px; margin: 1.1em 0 0.45em; }
+.blog-content.blog-content h2 { font-size: 21px; margin: 1.05em 0 0.4em; }
+.blog-content.blog-content h3 { font-size: 18px; margin: 1em 0 0.35em; }
+.blog-content.blog-content h4 { font-size: 17px; margin: 0.95em 0 0.3em; }
+.blog-content.blog-content h5 { font-size: 16px; margin: 0.9em 0 0.3em; }
+.blog-content.blog-content h6 { font-size: 15px; margin: 0.9em 0 0.3em; }
+@media (min-width: 640px) {
+  .blog-content.blog-content h1 { font-size: 28px; }
+  .blog-content.blog-content h2 { font-size: 24px; }
+  .blog-content.blog-content h3 { font-size: 20px; }
+  .blog-content.blog-content h4 { font-size: 18px; }
+}
+.blog-content.blog-content :is(strong, b) { font-weight: 700; color: #2C1810; }
+.blog-content.blog-content :is(h1, h2, h3, h4, h5, h6) :is(strong, b) { font-weight: 800; }
+.blog-content.blog-content :is(em, i) { font-style: italic; }
+.blog-content.blog-content u { text-decoration: underline; }
+.blog-content.blog-content s { text-decoration: line-through; }
+.blog-content.blog-content a { color: #8B6A3E; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.blog-content.blog-content :is(ul, ol) { margin: 0 0 0.85em; padding-left: 1.4em; }
+.blog-content.blog-content ul { list-style: disc; }
+.blog-content.blog-content ol { list-style: decimal; }
+.blog-content.blog-content li { margin: 0 0 0.3em; }
+.blog-content.blog-content li > p { margin: 0; }
+.blog-content.blog-content blockquote {
+  margin: 0.9em 0;
+  padding: 0.5em 0 0.5em 1em;
+  border-left: 3px solid #C99A4B;
+  font-style: italic;
+}
+.blog-content.blog-content blockquote > :last-child { margin-bottom: 0; }
+.blog-content.blog-content hr { border: 0; border-top: 1px solid #e2d3c1; margin: 1.2em 0; }
+.blog-content.blog-content img { max-width: 100%; height: auto; border-radius: 8px; }
+.blog-content.blog-content iframe { max-width: 100%; }
+.blog-content.blog-content .blog-table-wrap { overflow-x: auto; margin: 0.9em 0 1em; }
+.blog-content.blog-content table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.blog-content.blog-content :is(td, th) { border: 1px solid #e2d3c1; padding: 7px 10px; text-align: left; vertical-align: top; min-width: 80px; }
+.blog-content.blog-content th { font-weight: 600; color: #2C1810; background: #FAF7F2; }
+.blog-content.blog-content :is(td, th) > :last-child { margin-bottom: 0; }

@@ -15,7 +15,7 @@ import {
   FaKeyboard,
   FaHourglassHalf,
   FaLock,
-} from "react-icons/fa";
+} from "@/lib/icons/fa";
 import { requestApi, TrackedCase } from "@/lib/requestApi";
 import { ApiRequestError } from "@/lib/api";
 import { textOrFallback, useWebsiteSection } from "@/components/website/WebsiteContentContext";
@@ -193,7 +193,7 @@ function TrackRequest() {
             <div className="-mt-1 flex items-center justify-center gap-3">
               <span className="h-px w-24 bg-gradient-to-r from-transparent to-[#B9833D] sm:w-36" />
               <span
-                className="font-serif text-[14px] font-medium tracking-[0.04em] text-[#2B170F]"
+                className="font-sans text-[14px] font-medium tracking-[0.04em] text-[#2B170F]"
                 style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}
               >
                 MOKSHA SEWA
@@ -208,7 +208,7 @@ function TrackRequest() {
             </div>
           </div>
 
-          <h2
+          <h1
             className="mt-1.5 text-[36px] font-normal leading-[1] text-[#2C1810] sm:text-[43px] lg:text-[48px]"
             style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}
           >
@@ -216,7 +216,7 @@ function TrackRequest() {
             {textOrFallback(heroSection?.title, "Track Your Request", 100).includes("Request") && (
               <span className="text-[#A07032]">Request</span>
             )}
-          </h2>
+          </h1>
 
           <div className="mt-1.5 flex items-center justify-center gap-2 text-[#A66E2E]">
             <span className="h-px w-20 bg-gradient-to-r from-transparent to-[#C79A58]" />
@@ -282,7 +282,7 @@ function TrackRequest() {
                         onChange={(e) => setCaseId(e.target.value)}
                         required
                         className={`${inputClass} pr-12`}
-                        placeholder="MS-2026-000125 or REQ-2026-000125"
+                        placeholder="MS/26-27/11/001 or REQ/WEB/26-27/001"
                       />
                       <LotusOrnament className="pointer-events-none absolute right-3 top-1/2 h-6 w-8 -translate-y-1/2 text-[#C89B5B] opacity-55" />
                     </div>

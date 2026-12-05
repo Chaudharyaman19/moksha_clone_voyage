@@ -3,7 +3,10 @@
 import type { ReactElement } from "react";
 import { textOrFallback, useWebsiteSection } from "@/components/website/WebsiteContentContext";
 import * as LucideIcons from "lucide-react";
+import { useInViewOnce } from "@/lib/useInViewOnce";
+import { optimizeCloudinary } from "@/lib/cloudinary";
 
+import AccentTitle from "../shared/AccentTitle";
 interface IconProps {
   name: string;
   className?: string;
@@ -192,6 +195,7 @@ const supportCards = [
 
 export default function PracticalSewaSupport() {
   const websiteSection = useWebsiteSection("family-need");
+  const [bgRef, bgSeen] = useInViewOnce<HTMLDivElement>();
   const managedSupportCards = [
     ...supportCards.map((fallback, index) => {
     const item = websiteSection?.items?.[index];
@@ -217,12 +221,14 @@ export default function PracticalSewaSupport() {
         overflow-hidden
         bg-[#F7F3EC]
         px-4
-        py-[14px]
+        py-6
         sm:px-5
+        sm:py-8
         lg:px-6
+        lg:py-10
       "
     >
-      <div className="mx-auto w-full max-w-[1344px]">
+      <div className="mx-auto w-full wwh-outer max-w-[min(1280px,calc(100vw-56px))] px-[16px]">
 
         {/* =====================================================
             MAIN PANEL
@@ -244,6 +250,7 @@ export default function PracticalSewaSupport() {
           ====================================================== */}
 
           <div
+            ref={bgRef}
             className="
               pointer-events-none
               absolute
@@ -251,7 +258,7 @@ export default function PracticalSewaSupport() {
               bg-no-repeat
             "
             style={{
-              backgroundImage: `url('${websiteSection?.image || "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788165242/moksha-sewa/assets/manish.jpg"}')`,
+              backgroundImage: !bgSeen ? undefined : `url('${optimizeCloudinary(websiteSection?.image || "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788165242/moksha-sewa/assets/manish.jpg", 1600)}')`,
               backgroundSize: "cover",
               backgroundPosition: "76% 50%",
             }}
@@ -308,7 +315,8 @@ export default function PracticalSewaSupport() {
               z-10
               grid
               grid-cols-1
-              lg:h-[570px]
+              lg:h-[560px]
+              lg:min-h-[560px]
               lg:grid-cols-[46%_54%]
             "
           >
@@ -322,8 +330,8 @@ export default function PracticalSewaSupport() {
                 flex
                 flex-col
                 px-6
-                pb-[18px]
-                pt-[12px]
+                pb-[24px]
+                pt-[44px]
                 sm:px-8
                 lg:px-[42px]
               "
@@ -331,18 +339,8 @@ export default function PracticalSewaSupport() {
               {/* LABEL */}
 
               <div className="flex flex-col items-center">
-                <CustomIcon
-                  name="Lotus"
-                  className="
-                    h-[34px]
-                    w-[34px]
-                    text-[#D1540E]
-                  "
-                />
-
                 <div
                   className="
-                    mt-[2px]
                     flex
                     items-center
                     justify-center
@@ -352,7 +350,7 @@ export default function PracticalSewaSupport() {
                   <span className="h-px w-[38px] bg-[#D45B0B]" />
 
                   <span
-                    className="
+                    className="lt-eyebrow 
                       whitespace-nowrap
                       font-sans
                       text-[16px]
@@ -381,20 +379,7 @@ export default function PracticalSewaSupport() {
                   sm:text-[30px]
                 "
               >
-                <span className="block lg:whitespace-nowrap">
-                  {textOrFallback(websiteSection?.title, "When a Family Needs Help,\nWe Arrange the Essentials", 95).split("\n")[0]}
-                </span>
-
-                <span
-                  className="
-                    mt-[4px]
-                    block
-                    text-[#C75008]
-                    lg:whitespace-nowrap
-                  "
-                >
-                  {textOrFallback(websiteSection?.title, "When a Family Needs Help,\nWe Arrange the Essentials", 95).split("\n")[1] ?? ""}
-                </span>
+                <AccentTitle text={textOrFallback(websiteSection?.title, "When a Family Needs Help,\nWe Arrange the Essentials", 95)} />
               </h2>
 
               {/* DIVIDER */}
@@ -451,7 +436,8 @@ export default function PracticalSewaSupport() {
                     key={card.title}
                     className="
                       flex
-                      h-[188px]
+                      h-auto
+                      min-h-[150px]
                       min-w-0
                       flex-col
                       items-center
@@ -470,8 +456,8 @@ export default function PracticalSewaSupport() {
                     <div
                       className="
                         flex
-                        h-[64px]
-                        w-[64px]
+                        h-[52px]
+                        w-[52px]
                         shrink-0
                         items-center
                         justify-center
@@ -483,8 +469,8 @@ export default function PracticalSewaSupport() {
                       <CustomIcon
                         name={card.icon}
                         className="
-                          h-[55px]
-                          w-[55px]
+                          h-[44px]
+                          w-[44px]
                         "
                       />
                     </div>
@@ -494,8 +480,8 @@ export default function PracticalSewaSupport() {
                     <h3
                       className="
                         mt-[3px]
-                        min-h-[38px]
-                        text-[16px]
+                        min-h-[34px]
+                        text-[15px]
                         font-semibold
                         leading-[1.2]
                       "
@@ -513,11 +499,11 @@ export default function PracticalSewaSupport() {
                       className="
                         mt-[3px]
                         flex
-                        min-h-[44px]
+                        min-h-[38px]
                         items-center
                         justify-center
                         whitespace-pre-line
-                        text-[16px]
+                        text-[14px]
                         leading-[1.25]
                         text-[#36312D]
                       "
@@ -565,6 +551,7 @@ export default function PracticalSewaSupport() {
                     inline-flex
                     h-[50px]
                     w-[270px]
+                    max-[1439px]:w-[250px]
                     shrink-0
                     items-center
                     justify-between
@@ -575,7 +562,9 @@ export default function PracticalSewaSupport() {
                     from-[#E85B09]
                     to-[#D94B04]
                     px-[18px]
-                    text-[16px]
+                    max-[1439px]:px-[14px]
+                    text-[15px]
+                    max-[1439px]:text-[14px]
                     font-semibold
                     uppercase
                     text-white
@@ -615,7 +604,7 @@ export default function PracticalSewaSupport() {
 
                 <span
                   className="
-                    mx-[18px]
+                    mx-[12px]
                     h-[48px]
                     w-px
                     shrink-0
@@ -630,14 +619,14 @@ export default function PracticalSewaSupport() {
                     flex
                     min-w-0
                     items-center
-                    gap-[11px]
+                    gap-[8px]
                   "
                 >
                   <div
                     className="
                       flex
-                      h-[48px]
-                      w-[48px]
+                      h-[40px]
+                      w-[40px]
                       shrink-0
                       items-center
                       justify-center
@@ -647,21 +636,27 @@ export default function PracticalSewaSupport() {
                     <CustomIcon
                       name="Headset"
                       className="
-                        h-[41px]
-                        w-[41px]
+                        h-[34px]
+                        w-[34px]
                       "
                     />
                   </div>
 
                   <p
                     className="
-                      text-[16px]
+                      text-[14px]
+                      max-[1439px]:text-[13px]
                       font-semibold
                       leading-[1.3]
                       text-[#3B3733]
                     "
                   >
-                    <span className="whitespace-pre-line">{textOrFallback(websiteSection?.secondaryDescription, "We are available 24x7\nto stand beside you.", 100)}</span>
+                    {/* two lines: each line stays on one row from 1280px up (below that it wraps normally) */}
+                    {textOrFallback(websiteSection?.secondaryDescription, "We are available 24x7\nto stand beside you.", 100)
+                      .split("\n")
+                      .map((line, i) => (
+                        <span key={i} className="block min-[1280px]:whitespace-nowrap">{line}</span>
+                      ))}
                   </p>
                 </div>
               </div>
@@ -684,7 +679,7 @@ export default function PracticalSewaSupport() {
         <div
           className="
             relative
-            mt-[7px]
+            mt-[14px]
             overflow-hidden
             rounded-[12px]
             border
@@ -697,7 +692,7 @@ export default function PracticalSewaSupport() {
             className="
               relative
               grid
-              min-h-[112px]
+              min-h-[94px]
               grid-cols-1
               lg:grid-cols-2
             "
@@ -714,14 +709,14 @@ export default function PracticalSewaSupport() {
                 items-center
                 gap-[23px]
                 px-[44px]
-                py-[14px]
+                py-[10px]
               "
             >
               <div
                 className="
                   flex
-                  h-[82px]
-                  w-[82px]
+                  h-[66px]
+                  w-[66px]
                   shrink-0
                   items-center
                   justify-center
@@ -731,8 +726,8 @@ export default function PracticalSewaSupport() {
                 <CustomIcon
                   name="LotusHands"
                   className="
-                    h-[72px]
-                    w-[72px]
+                    h-[58px]
+                    w-[58px]
                   "
                 />
               </div>
@@ -740,7 +735,7 @@ export default function PracticalSewaSupport() {
               <div>
                 <h3
                   className="
-                    text-[18px]
+                    text-[16px]
                     font-semibold
                     leading-[1.32]
                     text-[#24562A]
@@ -755,7 +750,7 @@ export default function PracticalSewaSupport() {
                 <p
                   className="
                     mt-[3px]
-                    text-[16px]
+                    text-[15px]
                     font-semibold
                     leading-[1.25]
                     text-[#D3580C]
@@ -800,15 +795,15 @@ export default function PracticalSewaSupport() {
                 border-t
                 border-[#D8CDBD]
                 px-[44px]
-                py-[14px]
+                py-[10px]
                 lg:border-t-0
               "
             >
               <div
                 className="
                   flex
-                  h-[74px]
-                  w-[74px]
+                  h-[62px]
+                  w-[62px]
                   shrink-0
                   items-center
                   justify-center
@@ -818,8 +813,8 @@ export default function PracticalSewaSupport() {
                 <CustomIcon
                   name="MapPin"
                   className="
-                    h-[64px]
-                    w-[64px]
+                    h-[52px]
+                    w-[52px]
                   "
                 />
               </div>
@@ -827,7 +822,7 @@ export default function PracticalSewaSupport() {
               <div className="relative z-10">
                 <p
                   className="
-                    text-[16px]
+                    text-[15px]
                     leading-[1.32]
                     text-[#385039]
                   "
@@ -838,7 +833,7 @@ export default function PracticalSewaSupport() {
                 <h3
                   className="
                     mt-[3px]
-                    text-[22px]
+                    text-[19px]
                     font-semibold
                     leading-tight
                     text-[#245524]
@@ -847,7 +842,7 @@ export default function PracticalSewaSupport() {
                     fontFamily: "Georgia, 'Times New Roman', serif",
                   }}
                 >
-                    {textOrFallback(websiteSection?.regionTitle, "Delhi • Ghaziabad • Noida", 80)}
+                    {"Delhi NCR"}
                 </h3>
               </div>
 
