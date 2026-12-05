@@ -147,7 +147,7 @@ export default function SpiritualBlessings({ blessings = null }: { blessings?: P
   // Blessings saved but all hidden by the admin: an empty list, so the section is hidden.
   const list = !blessings || blessings.savedCount === 0 ? [builtInBlessing(section)] : blessings.items;
   const [activeIndex, setActiveIndex] = useState(0);
-  // auto-next stops while the visitor points at / tabs into the section, or a blessing's video plays
+  // auto-next keeps going under the mouse; it stops only while a blessing's video plays or the visitor tabs in by keyboard
   const [hovered, setHovered] = useState(false);
   const [playing, setPlaying] = useState(false);
   const baseId = useId();
@@ -235,9 +235,6 @@ export default function SpiritualBlessings({ blessings = null }: { blessings?: P
           role={list.length > 1 ? "tabpanel" : undefined}
           aria-labelledby={list.length > 1 ? tabId(index) : undefined}
           className="overflow-hidden"
-          // only pointing at the cards pauses (not the arrows): after an arrow click auto-next carries on
-          onMouseEnter={() => setHovered(true)}
-          onMouseLeave={() => setHovered(false)}
         >
           {/* keyed by blessing: switching starts the new one fresh (its own video, shape and duration), sliding in */}
           <div key={active._id} className={list.length > 1 ? "blessing-slide-in" : undefined}>
