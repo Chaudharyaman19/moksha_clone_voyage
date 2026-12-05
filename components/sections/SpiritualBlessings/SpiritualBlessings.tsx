@@ -179,9 +179,10 @@ export default function SpiritualBlessings({ blessings = null }: { blessings?: P
       id="spiritual-blessings-section"
       aria-labelledby="spiritual-blessings-title"
       className="relative w-full overflow-hidden bg-white"
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      onFocus={() => setHovered(true)}
+      // a mouse click on an arrow also focuses it: only keyboard focus (focus-visible) pauses, so clicks don't stop auto-next
+      onFocus={(event) => {
+        if (event.target.matches(":focus-visible")) setHovered(true);
+      }}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setHovered(false);
       }}
@@ -234,6 +235,9 @@ export default function SpiritualBlessings({ blessings = null }: { blessings?: P
           role={list.length > 1 ? "tabpanel" : undefined}
           aria-labelledby={list.length > 1 ? tabId(index) : undefined}
           className="overflow-hidden"
+          // only pointing at the cards pauses (not the arrows): after an arrow click auto-next carries on
+          onMouseEnter={() => setHovered(true)}
+          onMouseLeave={() => setHovered(false)}
         >
           {/* keyed by blessing: switching starts the new one fresh (its own video, shape and duration), sliding in */}
           <div key={active._id} className={list.length > 1 ? "blessing-slide-in" : undefined}>
