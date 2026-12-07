@@ -67,14 +67,14 @@ export function NewsReports({ items }: { items: MediaItem[] }) {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={`${c.readLabel}: ${item.title}`}
-                      className="inline-flex items-center gap-1 text-[12.5px] font-normal text-[#111] underline decoration-[#111]/60 underline-offset-[3px] hover:decoration-[#111] xl:gap-[calc(var(--d)*5)] xl:text-[calc(var(--t)*12.5)]"
+                      className="inline-flex items-center gap-1 text-[12px] font-normal text-[#111] underline decoration-[#111]/60 underline-offset-[3px] hover:decoration-[#111] xl:gap-[calc(var(--d)*5)] xl:text-[calc(var(--t)*12)]"
                     >
                       {c.readLabel}
                       <ArrowUpRightIcon className="size-3 xl:size-[calc(var(--d)*11)]" />
                     </a>
                     <span className="flex items-center gap-2">
-                      <LikeButton item={item} className="!text-[11px] xl:!text-[calc(var(--t)*11)]" />
-                      <ShareButton itemId={item.id} url={item.url} title={item.title} label={share.shareLabel} copiedText={share.copiedText} className="size-7 xl:size-[calc(var(--d)*20)]" />
+                      <LikeButton item={item} className="!text-[10.5px] xl:!text-[calc(var(--t)*10.5)]" />
+                      <ShareButton itemId={item.id} url={item.url} title={item.title} label={share.shareLabel} copiedText={share.copiedText} className="size-[26px] xl:size-[calc(var(--d)*18)]" />
                     </span>
                   </div>
                 </div>

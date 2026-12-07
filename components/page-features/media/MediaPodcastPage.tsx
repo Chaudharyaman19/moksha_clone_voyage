@@ -131,8 +131,8 @@ export default function MediaPodcastPage({ initialFeed }: { initialFeed: MediaFe
                       </>,
                     )}
                     <div className="mt-2 flex items-center gap-3">
-                      <LikeButton item={main} className="!text-[11px] !text-white hover:!text-[#F2C974]" />
-                      <ShareButton itemId={main.id} url={main.url} title={main.title} label="Share" copiedText="Link copied" className="size-7 bg-white hover:!bg-[#F2C974]" />
+                      <LikeButton item={main} className="!text-[10.5px] !text-white hover:!text-[#F2C974]" />
+                      <ShareButton itemId={main.id} url={main.url} title={main.title} label="Share" copiedText="Link copied" className="size-[26px] bg-white hover:!bg-[#F2C974]" />
                     </div>
                   </div>
                 </div>
@@ -165,8 +165,8 @@ export default function MediaPodcastPage({ initialFeed }: { initialFeed: MediaFe
                           <h3 className="mt-1.5 line-clamp-3 text-[17px] font-extrabold leading-snug text-[#08244D]">{episode.title}</h3>
 
                           <div className="mt-auto flex items-center gap-3 pt-3.5">
-                            <LikeButton item={episode} className="shrink-0 !text-[11px] text-[#08244D]" />
-                            <ShareButton itemId={episode.id} url={episode.url} title={episode.title} label="Share" copiedText="Link copied" className="size-7 shrink-0" />
+                            <LikeButton item={episode} className="shrink-0 !text-[10.5px] text-[#08244D]" />
+                            <ShareButton itemId={episode.id} url={episode.url} title={episode.title} label="Share" copiedText="Link copied" className="size-[26px] shrink-0" />
                             {open(
                               episode,
                               "inline-flex h-[36px] w-full items-center justify-center gap-1.5 rounded-[7px] border border-[#08244D]/70 bg-white text-[13px] font-bold text-[#08244D] transition hover:bg-[#F3F7FB]",

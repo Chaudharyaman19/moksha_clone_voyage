@@ -255,20 +255,20 @@ export default function NewsReportsPage({ initialFeed, copy }: { initialFeed: Me
 
                     <div className="flex flex-1 flex-col px-3.5 pb-3.5 pt-3">
                       {dateLine(report, "mb-1.5 flex min-w-0 items-center gap-x-1.5 whitespace-nowrap text-[11.5px] leading-snug")}
-                      <h3 className="mb-2 line-clamp-3 text-[15.5px] font-semibold leading-[1.32] text-[#111]">{report.title}</h3>
+                      <h3 className="mb-2 line-clamp-3 text-[14.5px] font-semibold leading-[1.32] text-[#111]">{report.title}</h3>
 
                       <div className="mt-auto">
                         <button
                           type="button"
                           onClick={() => openReport(report)}
-                          className="mb-2 inline-flex cursor-pointer items-center gap-1.5 text-[12px] font-bold text-[#111] transition-colors hover:text-[#1E3A8A]"
+                          className="mb-2 inline-flex cursor-pointer items-center gap-1.5 text-[11.5px] font-bold text-[#111] transition-colors hover:text-[#1E3A8A]"
                         >
                           <span>Read Report</span>
-                          <FiArrowRight className="h-3.5 w-3.5 stroke-[2.25]" aria-hidden="true" />
+                          <FiArrowRight className="h-3 w-3 stroke-[2.25]" aria-hidden="true" />
                         </button>
 
-                        <div className="flex w-full items-center justify-between pt-0.5 text-[11px] font-semibold text-[#111]">
-                          <LikeButton item={report} className="!text-[11px]" />
+                        <div className="flex w-full items-center justify-between pt-0.5 text-[10.5px] font-semibold text-[#111]">
+                          <LikeButton item={report} className="!text-[10.5px]" />
 
                           <span aria-hidden="true" className="h-3.5 w-[1.5px] bg-[#111]" />
 

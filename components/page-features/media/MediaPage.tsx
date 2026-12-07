@@ -209,8 +209,8 @@ function CoverageCard({
         )}
       </OpenItem>
       <div className="flex flex-1 flex-col px-3.5 pb-3 pt-2.5">
-        <h3 className="truncate text-[16px] font-extrabold leading-snug text-[#08244D]">{outletOf(item)}</h3>
-        <p className="mt-0.5 line-clamp-2 text-[13.5px] leading-snug text-[#3F5370]" title={item.title}>
+        <h3 className="truncate text-[15px] font-extrabold leading-snug text-[#08244D]">{outletOf(item)}</h3>
+        <p className="mt-0.5 line-clamp-2 text-[13px] leading-snug text-[#3F5370]" title={item.title}>
           {item.title}
         </p>
         {meta && <p className="mt-1 text-[11.5px] text-[#5D708A]">{meta}</p>}
@@ -218,7 +218,7 @@ function CoverageCard({
           <OpenItem
             item={item}
             onPlay={onPlay}
-            className={`inline-flex w-fit items-center gap-1 text-[12.5px] font-bold text-[#08244D] hover:text-[#C7851B] ${
+            className={`inline-flex w-fit items-center gap-1 text-[12px] font-bold text-[#08244D] hover:text-[#C7851B] ${
               variant === "print" ? "underline decoration-[1.5px] underline-offset-4" : ""
             }`}
           >
@@ -226,8 +226,8 @@ function CoverageCard({
             {variant !== "print" && <ArrowRight className={`h-3 w-3 ${variant === "digital" ? "text-[#C7851B]" : ""}`} />}
           </OpenItem>
           <span className="flex items-center gap-2">
-            <LikeButton item={item} className="!text-[11px] text-[#08244D]" />
-            <ShareButton itemId={item.id} url={item.url} title={item.title} label="Share" copiedText="Link copied" className="size-7" />
+            <LikeButton item={item} className="!text-[10.5px] text-[#08244D]" />
+            <ShareButton itemId={item.id} url={item.url} title={item.title} label="Share" copiedText="Link copied" className="size-[26px]" />
           </span>
         </div>
       </div>
@@ -932,10 +932,10 @@ export default function MediaPage({ initialFeed }: { initialFeed: MediaFeed }) {
                       </div>
 
                       <div className="flex flex-1 flex-col px-3 pb-3 pt-2.5">
-                        <h3 className="line-clamp-2 text-[15px] font-extrabold leading-snug text-[#08244D]" title={post.title}>
+                        <h3 className="line-clamp-2 text-[14px] font-extrabold leading-snug text-[#08244D]" title={post.title}>
                           {post.title}
                         </h3>
-                        <div className="mt-1 space-y-0.5 text-[12px] text-[#3F5370]">
+                        <div className="mt-1 space-y-0.5 text-[11.5px] text-[#3F5370]">
                           {who && (
                             <p className="flex items-center gap-1.5">
                               <UserRound className="h-3.5 w-3.5 shrink-0" />
@@ -965,11 +965,11 @@ export default function MediaPage({ initialFeed }: { initialFeed: MediaFeed }) {
                         )}
 
                         <div className="mt-auto flex items-center justify-between gap-1.5 pt-2.5">
-                          <LikeButton item={post} className="shrink-0 !text-[11px] text-[#08244D]" />
+                          <LikeButton item={post} className="shrink-0 !text-[10.5px] text-[#08244D]" />
                           <button
                             type="button"
                             onClick={() => handleShare(post.id, post.title, post.url)}
-                            className="inline-flex h-7 shrink-0 items-center gap-1 rounded-[5px] border border-[#08244D]/40 bg-white px-2 text-[11px] font-semibold text-[#08244D] transition hover:bg-[#F4F7FB]"
+                            className="inline-flex h-[26px] shrink-0 items-center gap-1 rounded-[5px] border border-[#08244D]/40 bg-white px-2 text-[10.5px] font-semibold text-[#08244D] transition hover:bg-[#F4F7FB]"
                           >
                             {copiedId === post.id ? (
                               <>
@@ -985,7 +985,7 @@ export default function MediaPage({ initialFeed }: { initialFeed: MediaFeed }) {
                             <button
                               type="button"
                               onClick={() => setPlayingPost(post)}
-                              className="inline-flex h-7 min-w-0 items-center gap-1 overflow-hidden whitespace-nowrap rounded-[5px] bg-[#0A2A5E] px-2 text-[11px] font-bold text-white transition hover:bg-[#0C3168]"
+                              className="inline-flex h-[26px] min-w-0 items-center gap-1 overflow-hidden whitespace-nowrap rounded-[5px] bg-[#0A2A5E] px-2 text-[10.5px] font-bold text-white transition hover:bg-[#0C3168]"
                             >
                               <span className="truncate">{cta}</span> <ArrowRight className="h-3 w-3 shrink-0" />
                             </button>
@@ -994,7 +994,7 @@ export default function MediaPage({ initialFeed }: { initialFeed: MediaFeed }) {
                               href={post.url}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex h-7 min-w-0 items-center gap-1 overflow-hidden whitespace-nowrap rounded-[5px] bg-[#0A2A5E] px-2 text-[11px] font-bold text-white transition hover:bg-[#0C3168]"
+                              className="inline-flex h-[26px] min-w-0 items-center gap-1 overflow-hidden whitespace-nowrap rounded-[5px] bg-[#0A2A5E] px-2 text-[10.5px] font-bold text-white transition hover:bg-[#0C3168]"
                             >
                               <span className="truncate">{cta}</span> <ArrowUpRight className="h-3 w-3 shrink-0" />
                             </a>
