@@ -121,7 +121,7 @@ export function SocialPosts({ items }: { items: MediaItem[] }) {
                     setTab(t.key);
                     setShown(STEP);
                   }}
-                  className={`h-9 shrink-0 rounded-lg border px-4 text-[14.5px] font-normal whitespace-nowrap transition xl:h-[calc(var(--d)*31)] xl:rounded-[calc(var(--d)*8)] xl:px-[calc(var(--d)*16.5)] xl:text-[calc(var(--t)*14.5)] ${
+                  className={`h-8 shrink-0 rounded-lg border px-3.5 text-[13.5px] font-normal whitespace-nowrap transition xl:h-[calc(var(--d)*28)] xl:rounded-[calc(var(--d)*7)] xl:px-[calc(var(--d)*14)] xl:text-[calc(var(--t)*13.5)] ${
                     active ? "border-[#002854] bg-[#002854] text-white" : "border-[#d3d6e8] bg-white text-[#111] hover:border-[#002854]/50"
                   }`}
                 >
@@ -194,16 +194,16 @@ function PostCard({ item, c, onPlay }: { item: MediaItem; c: Words; onPlay: (ite
 
       <div className="flex flex-1 flex-col px-2.5 pt-3 pb-2 xl:px-[calc(var(--d)*6)] xl:pt-[calc(var(--d)*10)] xl:pb-[calc(var(--d)*4)]">
         {(item.sourceName || item.author) && (
-          <p className="truncate text-[14px] leading-snug font-normal text-[#111] xl:text-[calc(var(--t)*13.5)] xl:leading-[calc(var(--t)*18)]">
+          <p className="truncate text-[13px] leading-snug font-normal text-[#111] xl:text-[calc(var(--t)*12.5)] xl:leading-[calc(var(--t)*17)]">
             {item.sourceName && item.author ? `${item.sourceName} (${item.author})` : item.sourceName || item.author}
           </p>
         )}
-        <p className="text-[13px] leading-snug text-[#3d3f4c] xl:text-[calc(var(--t)*12.5)] xl:leading-[calc(var(--t)*16)]">{metaLine(item, c)}</p>
-        <h3 className="mt-1.5 line-clamp-3 text-[18px] leading-[1.2] font-normal text-[#111] xl:mt-[calc(var(--d)*7)] xl:text-[calc(var(--t)*17.5)] xl:leading-[calc(var(--t)*19.5)]" title={item.title}>
+        <p className="text-[12px] leading-snug text-[#3d3f4c] xl:text-[calc(var(--t)*11.5)] xl:leading-[calc(var(--t)*15)]">{metaLine(item, c)}</p>
+        <h3 className="mt-1.5 line-clamp-3 text-[16px] leading-[1.2] font-normal text-[#111] xl:mt-[calc(var(--d)*7)] xl:text-[calc(var(--t)*15.5)] xl:leading-[calc(var(--t)*18)]" title={item.title}>
           {item.title}
         </h3>
-        {item.subtitle && <p className="mt-1 truncate text-[13.5px] text-[#3d3f4c] xl:mt-[calc(var(--d)*4)] xl:text-[calc(var(--t)*13)]">{item.subtitle}</p>}
-        {statsLine(item, c) && <p className="mt-1 text-[12.5px] text-[#3d3f4c] xl:mt-[calc(var(--d)*4)] xl:text-[calc(var(--t)*12)]">{statsLine(item, c)}</p>}
+        {item.subtitle && <p className="mt-1 truncate text-[12.5px] text-[#3d3f4c] xl:mt-[calc(var(--d)*4)] xl:text-[calc(var(--t)*12)]">{item.subtitle}</p>}
+        {statsLine(item, c) && <p className="mt-1 text-[11.5px] text-[#3d3f4c] xl:mt-[calc(var(--d)*4)] xl:text-[calc(var(--t)*11)]">{statsLine(item, c)}</p>}
 
         <div className="mt-auto flex items-center justify-between gap-2 pt-3.5 xl:pt-[calc(var(--d)*12)]">
           <a
@@ -212,14 +212,14 @@ function PostCard({ item, c, onPlay }: { item: MediaItem; c: Words; onPlay: (ite
             rel="noopener noreferrer"
             onClick={open}
             aria-label={`${label}: ${item.title}`}
-            className="inline-flex h-9 items-center gap-2 rounded-md bg-[#012a52] px-3.5 text-[14px] font-normal whitespace-nowrap text-white transition hover:bg-[#0b3c70] xl:h-[calc(var(--d)*27)] xl:gap-[calc(var(--d)*8)] xl:rounded-[calc(var(--d)*5)] xl:px-[calc(var(--d)*12)] xl:text-[calc(var(--t)*13.5)]"
+            className="inline-flex h-7 items-center gap-1 rounded-md bg-[#012a52] px-2.5 text-[11.5px] font-normal whitespace-nowrap text-white transition hover:bg-[#0b3c70] xl:h-[calc(var(--d)*21)] xl:gap-[calc(var(--d)*5)] xl:rounded-[calc(var(--d)*4)] xl:px-[calc(var(--d)*8)] xl:text-[calc(var(--t)*11)]"
           >
             {label}
-            <ArrowRightIcon className="size-3.5 xl:size-[calc(var(--d)*13)]" />
+            <ArrowRightIcon className="size-2.5 xl:size-[calc(var(--d)*10)]" />
           </a>
-          <span className="flex items-center gap-2">
-            <LikeButton item={item} />
-            <ShareButton itemId={item.id} url={item.url} title={item.title} label={c.shareLabel} copiedText={c.copiedText} className="size-9 xl:size-[calc(var(--d)*26)]" />
+          <span className="flex items-center gap-1.5">
+            <LikeButton item={item} className="!text-[11px] xl:!text-[calc(var(--t)*11)]" />
+            <ShareButton itemId={item.id} url={item.url} title={item.title} label={c.shareLabel} copiedText={c.copiedText} className="size-7 xl:size-[calc(var(--d)*20)]" />
           </span>
         </div>
       </div>

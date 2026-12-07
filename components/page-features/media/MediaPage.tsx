@@ -218,16 +218,16 @@ function CoverageCard({
           <OpenItem
             item={item}
             onPlay={onPlay}
-            className={`inline-flex w-fit items-center gap-1.5 text-[14px] font-bold text-[#08244D] hover:text-[#C7851B] ${
+            className={`inline-flex w-fit items-center gap-1 text-[12.5px] font-bold text-[#08244D] hover:text-[#C7851B] ${
               variant === "print" ? "underline decoration-[1.5px] underline-offset-4" : ""
             }`}
           >
             {cta}
-            {variant !== "print" && <ArrowRight className={`h-3.5 w-3.5 ${variant === "digital" ? "text-[#C7851B]" : ""}`} />}
+            {variant !== "print" && <ArrowRight className={`h-3 w-3 ${variant === "digital" ? "text-[#C7851B]" : ""}`} />}
           </OpenItem>
           <span className="flex items-center gap-2">
-            <LikeButton item={item} className="text-[#08244D]" />
-            <ShareButton itemId={item.id} url={item.url} title={item.title} label="Share" copiedText="Link copied" className="size-8" />
+            <LikeButton item={item} className="!text-[11px] text-[#08244D]" />
+            <ShareButton itemId={item.id} url={item.url} title={item.title} label="Share" copiedText="Link copied" className="size-7" />
           </span>
         </div>
       </div>
@@ -965,19 +965,19 @@ export default function MediaPage({ initialFeed }: { initialFeed: MediaFeed }) {
                         )}
 
                         <div className="mt-auto flex items-center justify-between gap-1.5 pt-2.5">
-                          <LikeButton item={post} className="shrink-0 text-[#08244D]" />
+                          <LikeButton item={post} className="shrink-0 !text-[11px] text-[#08244D]" />
                           <button
                             type="button"
                             onClick={() => handleShare(post.id, post.title, post.url)}
-                            className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[5px] border border-[#08244D]/40 bg-white px-2.5 text-[12.5px] font-semibold text-[#08244D] transition hover:bg-[#F4F7FB]"
+                            className="inline-flex h-7 shrink-0 items-center gap-1 rounded-[5px] border border-[#08244D]/40 bg-white px-2 text-[11px] font-semibold text-[#08244D] transition hover:bg-[#F4F7FB]"
                           >
                             {copiedId === post.id ? (
                               <>
-                                <Check className="h-3.5 w-3.5 text-emerald-700" /> Copied
+                                <Check className="h-3 w-3 text-emerald-700" /> Copied
                               </>
                             ) : (
                               <>
-                                <Forward className="h-3.5 w-3.5" /> Share
+                                <Forward className="h-3 w-3" /> Share
                               </>
                             )}
                           </button>
@@ -985,18 +985,18 @@ export default function MediaPage({ initialFeed }: { initialFeed: MediaFeed }) {
                             <button
                               type="button"
                               onClick={() => setPlayingPost(post)}
-                              className="inline-flex h-8 min-w-0 items-center gap-1 whitespace-nowrap rounded-[5px] bg-[#0A2A5E] px-2.5 text-[12.5px] font-bold text-white transition hover:bg-[#0C3168]"
+                              className="inline-flex h-7 min-w-0 items-center gap-1 whitespace-nowrap rounded-[5px] bg-[#0A2A5E] px-2 text-[11px] font-bold text-white transition hover:bg-[#0C3168]"
                             >
-                              {cta} <ArrowRight className="h-3.5 w-3.5" />
+                              {cta} <ArrowRight className="h-3 w-3" />
                             </button>
                           ) : (
                             <a
                               href={post.url}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex h-8 min-w-0 items-center gap-1 whitespace-nowrap rounded-[5px] bg-[#0A2A5E] px-2.5 text-[12.5px] font-bold text-white transition hover:bg-[#0C3168]"
+                              className="inline-flex h-7 min-w-0 items-center gap-1 whitespace-nowrap rounded-[5px] bg-[#0A2A5E] px-2 text-[11px] font-bold text-white transition hover:bg-[#0C3168]"
                             >
-                              {cta} <ArrowUpRight className="h-3.5 w-3.5" />
+                              {cta} <ArrowUpRight className="h-3 w-3" />
                             </a>
                           )}
                         </div>

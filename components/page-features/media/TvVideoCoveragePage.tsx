@@ -286,8 +286,8 @@ function VideoCard({ item, onPlay }: { item: MediaItem; onPlay: (item: MediaItem
         </a>
       )}
       <span className="absolute right-2 bottom-2 flex items-center gap-1.5">
-        <LikeButton item={item} />
-        <ShareButton itemId={item.id} url={item.url} title={item.title} label="Share" copiedText="Link copied" className="size-8" />
+        <LikeButton item={item} className="!text-[11px]" />
+        <ShareButton itemId={item.id} url={item.url} title={item.title} label="Share" copiedText="Link copied" className="size-7" />
       </span>
     </div>
   );
