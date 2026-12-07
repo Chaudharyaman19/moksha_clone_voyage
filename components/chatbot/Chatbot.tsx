@@ -3030,7 +3030,12 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
             data-lenis-prevent
             data-moksha-chatbot="true"
             onKeyDown={(e) => e.key === "Escape" && closeChat()}
-            className={`${closing ? "mv-chat-out" : "mv-chat-in"} fixed z-[1000] flex flex-col overflow-hidden ${panelBg} ${chatFont.className} shadow-[0_24px_60px_-12px_rgba(44,24,16,0.45),0_0_0_1px_rgba(139,106,62,0.14)] inset-x-2 bottom-2 rounded-[24px] sm:inset-x-auto sm:right-5 sm:bottom-[88px] sm:w-[360px] ${isMinimized ? "" : "h-[80dvh] sm:h-[540px] sm:max-h-[calc(100vh-108px)]"
+            // No copy, cut, paste or text dropped in, anywhere in the chat (its messages, the input, the call-me card)
+            onCopy={(e) => e.preventDefault()}
+            onCut={(e) => e.preventDefault()}
+            onPaste={(e) => e.preventDefault()}
+            onDrop={(e) => e.preventDefault()}
+            className={`${closing ? "mv-chat-out" : "mv-chat-in"} select-none [&_input]:select-text [&_textarea]:select-text fixed z-[1000] flex flex-col overflow-hidden ${panelBg} ${chatFont.className} shadow-[0_24px_60px_-12px_rgba(44,24,16,0.45),0_0_0_1px_rgba(139,106,62,0.14)] inset-x-2 bottom-2 rounded-[24px] sm:inset-x-auto sm:right-5 sm:bottom-[88px] sm:w-[360px] ${isMinimized ? "" : "h-[80dvh] sm:h-[540px] sm:max-h-[calc(100vh-108px)]"
               }`}
           >
             {/* Header: deep maroon with a lotus, the avatar in a gold ring, and a gold wave into the cream body */}
