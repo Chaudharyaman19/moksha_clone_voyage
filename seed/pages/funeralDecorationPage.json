@@ -1,0 +1,103 @@
+{
+  "enabled": true,
+  "seo": {
+    "metaTitle": "Funeral Flower Decoration for Hearse & Pyre | Moksha Sewa",
+    "metaDescription": "Moksha Sewa volunteers arrange fresh flower decoration for the hearse van, pyre and prayer hall for dignified last rites. Request help 24x7.",
+    "metaKeywords": "funeral flower decoration, hearse van flower decoration, cremation decoration",
+    "canonicalUrl": "https://mokshasewa.org/furaldecoration",
+    "ogTitle": "Funeral Flower Decoration for Hearse & Pyre | Moksha Sewa",
+    "ogDescription": "Moksha Sewa volunteers arrange fresh flower decoration for the hearse van, pyre and prayer hall for dignified last rites. Request help 24x7.",
+    "ogImage": "https://mokshasewa.org/assets/funeraldecoration.jpeg",
+    "ogImageAlt": "Funeral floral decoration for a respectful final journey",
+    "h1Tag": "Floral Decoration",
+    "breadcrumbName": "Floral Decoration",
+    "robotsIndex": true,
+    "robotsFollow": true,
+    "schemaMarkup": "{\"@context\":\"https://schema.org\",\"@type\":\"WebPage\",\"name\":\"Funeral Flower Decoration for Hearse & Pyre | Moksha Sewa\",\"description\":\"Moksha Sewa volunteers arrange fresh flower decoration for the hearse van, pyre and prayer hall for dignified last rites. Request help 24x7.\",\"url\":\"https://mokshasewa.org/furaldecoration\",\"isPartOf\":{\"@type\":\"WebSite\",\"name\":\"Moksha Sewa\",\"url\":\"https://mokshasewa.org\"}}"
+  },
+  "sections": [
+    {
+      "key": "funeralDecoration-hero",
+      "name": "Funeral Decoration Hero",
+      "enabled": true,
+      "title": "Funeral Decoration",
+      "subtitle": "A Beautiful Final Journey.",
+      "description": "We believe in bidding farewell with utmost respect and serenity. Our volunteers arrange traditional floral decorations for the hearse van, pyre, and prayer hall using fresh and sacred flowers to honor the departed soul.",
+      "image": "/assets/how-we-help/three.png",
+      "buttonLabel": "Request Decoration",
+      "buttonHref": "/request-help",
+      "secondaryButtonLabel": "24x7 Helpline",
+      "secondaryButtonHref": "tel:+919999999999"
+    },
+    {
+      "key": "funeralDecoration-highlights",
+      "name": "Funeral Decoration Highlights",
+      "enabled": true,
+      "items": []
+    },
+    {
+      "key": "funeralDecoration-how-it-works",
+      "name": "Funeral Decoration How It Works",
+      "enabled": true,
+      "title": "Our Decoration Services",
+      "items": [
+        {
+          "title": "Hearse Van Decoration",
+          "description": "Elegant and respectful floral decoration for the ambulance or hearse van, creating a dignified setting for the final journey.",
+          "label": "florist"
+        },
+        {
+          "title": "Pyre & Pathway Setup",
+          "description": "Fresh flowers and sacred leaves are arranged around the cremation area to create a peaceful and respectful environment.",
+          "label": "leaf"
+        },
+        {
+          "title": "Prayer Hall Serenity",
+          "description": "Calming floral arrangements for the Shanti Path and prayer area, creating a serene atmosphere for family and grieving guests.",
+          "label": "nature"
+        }
+      ]
+    },
+    {
+      "key": "funeralDecoration-support",
+      "name": "Funeral Decoration Support Section",
+      "enabled": true,
+      "title": "",
+      "description": "",
+      "image": "",
+      "items": []
+    },
+    {
+      "key": "funeralDecoration-stories",
+      "name": "Funeral Decoration Stories",
+      "enabled": true,
+      "items": []
+    },
+    {
+      "key": "funeralDecoration-receive",
+      "name": "Funeral Decoration What Families Receive",
+      "enabled": true,
+      "title": "",
+      "items": []
+    },
+    {
+      "key": "funeralDecoration-trust",
+      "name": "Funeral Decoration Why Families Trust Us",
+      "enabled": true,
+      "title": "&quot;Flowers speak the language of peace, honoring a beautiful life that has moved on.&quot;",
+      "description": "Our volunteers carefully handpick fresh flowers, ensuring the final journey of your loved one is surrounded by purity, respect, and unconditional love.",
+      "items": []
+    },
+    {
+      "key": "funeralDecoration-donation",
+      "name": "Funeral Decoration Donation CTA",
+      "enabled": true,
+      "title": "",
+      "description": "",
+      "buttonLabel": "",
+      "buttonHref": "",
+      "secondaryButtonLabel": "",
+      "secondaryButtonHref": ""
+    }
+  ]
+}

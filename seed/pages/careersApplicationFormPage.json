@@ -1,0 +1,19 @@
+{
+  "enabled": true,
+  "seo": {
+    "metaTitle": "Job Application Form – Moksha Sewa Careers",
+    "metaDescription": "Fill in your details on the official Moksha Sewa job application form and submit your interest in joining our team.",
+    "metaKeywords": "Moksha Sewa application form, job application form, Moksha Sewa apply",
+    "canonicalUrl": "https://mokshasewa.org/careers/application-form",
+    "ogTitle": "Job Application Form – Moksha Sewa Careers",
+    "ogDescription": "Fill in your details on the official Moksha Sewa job application form and submit your interest in joining our team.",
+    "ogImage": "https://mokshasewa.org/assets/og/logo-moksha-seva-og.png",
+    "ogImageAlt": "Moksha Sewa careers application form",
+    "h1Tag": "Careers – Application Form",
+    "breadcrumbName": "Careers – Application Form",
+    "robotsIndex": false,
+    "robotsFollow": true,
+    "schemaMarkup": "{\"@context\":\"https://schema.org\",\"@type\":\"WebPage\",\"name\":\"Job Application Form – Moksha Sewa Careers\",\"description\":\"Fill in your details on the official Moksha Sewa job application form and submit your interest in joining our team.\",\"url\":\"https://mokshasewa.org/careers/application-form\",\"isPartOf\":{\"@type\":\"WebSite\",\"name\":\"Moksha Sewa\",\"url\":\"https://mokshasewa.org\"}}"
+  },
+  "sections": []
+}

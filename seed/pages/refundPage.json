@@ -1,0 +1,158 @@
+{
+  "enabled": true,
+  "seo": {
+    "metaTitle": "Moksha Sewa Refund Policy – Donation Payments",
+    "metaDescription": "Read the Moksha Sewa refund policy for donations, payments and transactions, including when refunds may be considered.",
+    "metaKeywords": "Moksha Sewa refund policy, donation refund, refund policy",
+    "canonicalUrl": "https://mokshasewa.org/refund-policy",
+    "ogTitle": "Moksha Sewa Refund Policy – Donation Payments",
+    "ogDescription": "Read the Moksha Sewa refund policy for donations, payments and transactions, including when refunds may be considered.",
+    "ogImage": "https://mokshasewa.org/assets/og/logo-moksha-seva-og.png",
+    "ogImageAlt": "Moksha Sewa refund policy",
+    "h1Tag": "Refund Policy",
+    "breadcrumbName": "Refund Policy",
+    "robotsIndex": true,
+    "robotsFollow": true,
+    "schemaMarkup": "{\"@context\":\"https://schema.org\",\"@type\":\"WebPage\",\"name\":\"Moksha Sewa Refund Policy – Donation Payments\",\"description\":\"Read the Moksha Sewa refund policy for donations, payments and transactions, including when refunds may be considered.\",\"url\":\"https://mokshasewa.org/refund-policy\",\"isPartOf\":{\"@type\":\"WebSite\",\"name\":\"Moksha Sewa\",\"url\":\"https://mokshasewa.org\"}}"
+  },
+  "sections": [
+    {
+      "key": "refund-hero",
+      "name": "Refund Policy Hero",
+      "enabled": true,
+      "eyebrow": "Legal Information",
+      "title": "Refund Policy",
+      "subtitle": "Please read our refund terms carefully",
+      "description": "At Moksha Sewa, we ensure complete transparency in all our donation and transaction processes. This Refund Policy explains the conditions under which refunds may be considered.",
+      "items": [
+        {
+          "label": "Effective Date",
+          "value": "17 August 2026"
+        },
+        {
+          "label": "Last Updated",
+          "value": "17 August 2026"
+        },
+        {
+          "label": "Governing Law",
+          "value": "Laws of India"
+        },
+        {
+          "label": "Applies To",
+          "value": "Donations & Transactions"
+        }
+      ],
+      "image": "/assets/privacy-policy/privacy.webp"
+    },
+    {
+      "key": "refund-content",
+      "name": "Main Sections",
+      "enabled": true,
+      "items": [
+        {
+          "title": "General Donation Policy",
+          "description": "As a charitable organisation, Moksha Sewa depends entirely on voluntary donations to fund our humanitarian services. Because these funds are immediately allocated to active cases, ambulance fuel, ritual materials, and daily operations, donations are generally considered final and non-refundable."
+        },
+        {
+          "title": "Accidental Multiple Deductions",
+          "description": "If due to a technical error, network issue, or gateway glitch, your account is charged multiple times for a single donation attempt, you are eligible for a refund of the duplicate amount(s)."
+        },
+        {
+          "title": "Erroneous Donation Amount",
+          "description": "If you accidentally typed a significantly higher amount than intended (e.g., entering ₹10,000 instead of ₹1,000) and notify us immediately within 24 hours, we may review the request on a case-by-case basis."
+        },
+        {
+          "title": "How to Request a Refund",
+          "description": "To request a refund for an accidental or duplicate transaction, you must write to us at info@mokshasewa.org within 3 days (72 hours) of the transaction."
+        },
+        {
+          "title": "Processing Time",
+          "description": "Once a refund is approved by our finance committee, it will be initiated back to the original payment source (credit card, debit card, UPI, or bank account). This process typically takes 7-10 working days, depending on your bank or payment provider."
+        },
+        {
+          "title": "Tax Exemption (80G) Certificates",
+          "description": "If an 80G tax exemption receipt has already been generated and dispatched to you for a specific donation, that donation cannot be refunded under any circumstances, as the transaction has already been legally recorded for tax purposes."
+        }
+      ]
+    },
+    {
+      "key": "refund-premium-cards",
+      "name": "Premium Cards",
+      "enabled": true,
+      "items": [
+        {
+          "title": "How to Request a Refund",
+          "label": "Simple steps to request your refund hassle-free.",
+          "description": "To request a refund, contact us within 7 days of the transaction with your:\n• Full name\n• Transaction ID / Receipt\n• Reason for refund\n• Supporting details (if any)"
+        },
+        {
+          "title": "Refund Process & Timeline",
+          "label": "Know how long it takes to get your refund.",
+          "description": "Once your request is reviewed and approved, refunds will be processed within 7–10 working days to the original payment method.",
+          "image": "https://images.unsplash.com/photo-1501139083538-0139583c060f?q=80&w=900&auto=format&fit=crop"
+        },
+        {
+          "title": "Mode of Refund",
+          "label": "Refunds through your original payment method.",
+          "description": "Refunds will be made using the same method through which the original payment was made."
+        },
+        {
+          "title": "Chargebacks",
+          "label": "Understand the impact of chargebacks on future donations.",
+          "description": "Initiating a chargeback without contacting us first may affect your ability to make future donations and will incur additional charges, which will be deducted from the refundable amount (if any).",
+          "image": "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?q=80&w=900&auto=format&fit=crop"
+        }
+      ]
+    },
+    {
+      "key": "refund-addendum-sections",
+      "name": "Addendum Sections",
+      "enabled": true,
+      "items": [
+        {
+          "title": "Partial Refunds",
+          "description": "In certain situations, a partial refund may be considered at our sole discretion depending on the nature of the request and the services or benefits provided."
+        },
+        {
+          "title": "Changes to This Policy",
+          "description": "We may update this Refund Policy from time to time. The updated version will be posted on our website."
+        },
+        {
+          "title": "Grievance / Contact",
+          "description": "For any refund-related queries or grievances, please contact us."
+        }
+      ]
+    },
+    {
+      "key": "refund-contact",
+      "name": "Refund Contact Block",
+      "enabled": true,
+      "title": "Questions About Refunds?",
+      "description": "If you have any questions about this Refund Policy, please reach out to us.",
+      "buttonLabel": "Contact Us",
+      "buttonHref": "/contact"
+    },
+    {
+      "key": "refund-intro",
+      "name": "Introduction Text",
+      "enabled": true,
+      "description": "Moksha Sewa (an initiative of Namo Gange Trust) is a non-profit organisation. Donations made to support our humanitarian activities are voluntary and non-refundable except as provided in this Refund Policy."
+    },
+    {
+      "key": "refund-sidebar",
+      "name": "Sidebar Items",
+      "enabled": true,
+      "items": [
+        {
+          "title": "Note",
+          "description": "Refunds are processed only in eligible cases as per this policy.\n\nWe request you to read this policy carefully before making any donation or payment."
+        },
+        {
+          "title": "Our Commitment",
+          "description": "We are committed to transparency and accountability in managing all donations.\n\nEvery contribution directly supports our mission to serve humanity.",
+          "image": "/assets/privacy-policy/our_commitment.webp"
+        }
+      ]
+    }
+  ]
+}

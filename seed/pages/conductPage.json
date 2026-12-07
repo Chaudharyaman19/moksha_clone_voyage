@@ -1,0 +1,104 @@
+{
+  "enabled": true,
+  "seo": {
+    "metaTitle": "Moksha Sewa Code of Conduct – Responsible Service",
+    "metaDescription": "Read the Moksha Sewa code of conduct covering dignity, privacy, ethical behaviour and responsible service for volunteers and partners.",
+    "metaKeywords": "Moksha Sewa code of conduct, volunteer conduct, responsible sewa",
+    "canonicalUrl": "https://mokshasewa.org/code-of-conduct",
+    "ogTitle": "Moksha Sewa Code of Conduct – Responsible Service",
+    "ogDescription": "Read the Moksha Sewa code of conduct covering dignity, privacy, ethical behaviour and responsible service for volunteers and partners.",
+    "ogImage": "https://mokshasewa.org/assets/og/logo-moksha-seva-og.png",
+    "ogImageAlt": "Moksha Sewa code of conduct",
+    "h1Tag": "Code of Conduct",
+    "breadcrumbName": "Code of Conduct",
+    "robotsIndex": true,
+    "robotsFollow": true,
+    "schemaMarkup": "{\"@context\":\"https://schema.org\",\"@type\":\"WebPage\",\"name\":\"Moksha Sewa Code of Conduct – Responsible Service\",\"description\":\"Read the Moksha Sewa code of conduct covering dignity, privacy, ethical behaviour and responsible service for volunteers and partners.\",\"url\":\"https://mokshasewa.org/code-of-conduct\",\"isPartOf\":{\"@type\":\"WebSite\",\"name\":\"Moksha Sewa\",\"url\":\"https://mokshasewa.org\"}}"
+  },
+  "sections": [
+    {
+      "key": "conduct-hero",
+      "name": "Code of Conduct Hero",
+      "enabled": true,
+      "eyebrow": "Ethical Standards",
+      "title": "Code of Conduct",
+      "subtitle": "Principles That Guide Every Action",
+      "description": "We uphold strict standards of empathy, privacy, dignity, and zero commercial interest in all our humanitarian activities. This Code applies to all staff, volunteers, and partners.",
+      "items": [
+        {
+          "label": "Effective Date",
+          "value": "17 August 2026"
+        },
+        {
+          "label": "Applies To",
+          "value": "All Volunteers"
+        },
+        {
+          "label": "Governing Law",
+          "value": "Laws of India"
+        },
+        {
+          "label": "Scope",
+          "value": "Field & Online Conduct"
+        }
+      ],
+      "image": "/assets/privacy-policy/privacy.webp"
+    },
+    {
+      "key": "conduct-content",
+      "name": "Code of Conduct Content",
+      "enabled": true,
+      "items": [
+        {
+          "title": "Dignity and Respect",
+          "description": "Every individual, regardless of their background, caste, religion, or economic status, must be treated with absolute dignity and respect, especially during their final journey."
+        },
+        {
+          "title": "Empathetic Conduct",
+          "description": "Be respectful, calm, and patient with grieving families. Ensure that your tone, words, and actions offer comfort and do not add to their distress."
+        },
+        {
+          "title": "Strict Confidentiality",
+          "description": "Protect family privacy and sensitive case details at all times. Do not share personal information, photos, or details on social media or with unauthorized persons without explicit consent."
+        },
+        {
+          "title": "Zero Financial Transactions",
+          "description": "Volunteers and ground staff must never demand, request, or accept cash, gifts, or favors directly from families. All donations must be routed through official channels."
+        },
+        {
+          "title": "Legal Compliance",
+          "description": "Never bypass legal procedures. Ensure that required police clearances, hospital death certificates, and municipal authorizations are obtained before proceeding with any final rites."
+        },
+        {
+          "title": "Non-Discrimination",
+          "description": "Assistance is provided purely on the basis of humanitarian need. We do not discriminate against any community, faith, gender, or nationality."
+        },
+        {
+          "title": "Reporting Violations",
+          "description": "Any breach of this Code of Conduct must be reported immediately to the central coordination desk for strict disciplinary action."
+        }
+      ]
+    },
+    {
+      "key": "conduct-contact",
+      "name": "Code of Conduct Contact",
+      "enabled": true,
+      "title": "Report a Violation",
+      "description": "If you witness a violation of our Code of Conduct, please report it immediately to our Grievance Officer.",
+      "buttonLabel": "Contact Us",
+      "buttonHref": "/contact"
+    },
+    {
+      "key": "conduct-sidebar",
+      "name": "Sidebar Items",
+      "enabled": true,
+      "items": [
+        {
+          "title": "Our Commitment",
+          "description": "We are committed to maintaining a respectful, safe, and supportive environment.\n\nBy engaging with our community, you agree to uphold these values.",
+          "image": "/assets/privacy-policy/our_commitment.webp"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,207 @@
+{
+  "enabled": true,
+  "seo": {
+    "metaTitle": "Unclaimed Body Antim Sanskar (Lawaris Laash) | Moksha Sewa",
+    "metaDescription": "Moksha Sewa arranges respectful last rites for legally authorised unclaimed bodies (lawaris laash) after police and hospital formalities. See the process.",
+    "metaKeywords": "unclaimed body antim sanskar, lawaris laash cremation, unidentified body last rites Delhi NCR",
+    "canonicalUrl": "https://mokshasewa.org/unclaimed-body-sewa",
+    "ogTitle": "Unclaimed Body Antim Sanskar (Lawaris Laash) | Moksha Sewa",
+    "ogDescription": "Moksha Sewa arranges respectful last rites for legally authorised unclaimed bodies (lawaris laash) after police and hospital formalities. See the process.",
+    "ogImage": "https://mokshasewa.org/assets/unclaimed-body/unclaimed-hero.png",
+    "ogImageAlt": "Unclaimed body sewa dignified last rites support",
+    "h1Tag": "Unclaimed Body Sewa",
+    "breadcrumbName": "Unclaimed Body Sewa",
+    "robotsIndex": true,
+    "robotsFollow": true,
+    "schemaMarkup": "{\"@context\":\"https://schema.org\",\"@type\":\"WebPage\",\"name\":\"Unclaimed Body Antim Sanskar (Lawaris Laash) | Moksha Sewa\",\"description\":\"Moksha Sewa arranges respectful last rites for legally authorised unclaimed bodies (lawaris laash) after police and hospital formalities. See the process.\",\"url\":\"https://mokshasewa.org/unclaimed-body-sewa\",\"isPartOf\":{\"@type\":\"WebSite\",\"name\":\"Moksha Sewa\",\"url\":\"https://mokshasewa.org\"}}"
+  },
+  "sections": [
+    {
+      "key": "unclaimed-hero",
+      "name": "Unclaimed Body Hero",
+      "enabled": true,
+      "eyebrow": "Unclaimed Body Sewa",
+      "title": "Ensuring Final Dignity\nFor Every Departed Soul",
+      "subtitle": "A Sacred Duty Undertaken By Moksha Sewa",
+      "description": "Standing for those who have no one. We perform final rites for authorised unclaimed bodies after strict police & legal verification.",
+      "image": "/hero-images/dignity-in-every-final-journey-bg.png",
+      "buttonLabel": "Report Unclaimed Case",
+      "buttonHref": "/request-help"
+    },
+    {
+      "key": "unclaimed-what-is",
+      "name": "What Is Unclaimed Sewa",
+      "enabled": true,
+      "eyebrow": "Understanding The Mission",
+      "title": "Standing Beside The Unknown & Forgotten",
+      "description": "Every human life deserves a respectful farewell. Moksha Sewa coordinates with local police and hospital authorities to perform sacred rites.",
+      "image": "/assets/about-optimized/a_mission.png",
+      "items": [
+        {
+          "description": "Support proceeds only after the required verification and authorisation from the competent authority."
+        },
+        {
+          "description": "Police, hospital, municipal and legal procedures must be completed wherever applicable."
+        },
+        {
+          "description": "Case information and documents are handled responsibly, with privacy and dignity."
+        }
+      ]
+    },
+    {
+      "key": "unclaimed-process",
+      "name": "The Sewa Process",
+      "enabled": true,
+      "eyebrow": "The Sewa Process",
+      "title": "How Unclaimed Body Sewa Works",
+      "description": "",
+      "items": [
+        {
+          "title": "Case Referral",
+          "description": "Case details are received from an appropriate or verifiable source."
+        },
+        {
+          "title": "Verification & Authorisation",
+          "description": "Available case information, documentation and required authorisation are reviewed before assistance is undertaken."
+        },
+        {
+          "title": "Sewa Coordination",
+          "description": "Eligible assistance is coordinated according to case requirements, applicable process and available resources."
+        },
+        {
+          "title": "Dignified Final Journey",
+          "description": "Approved support is provided with sensitivity, dignity and respect."
+        }
+      ]
+    },
+    {
+      "key": "unclaimed-final-journey",
+      "name": "Sewa Support",
+      "enabled": true,
+      "eyebrow": "Sewa Support",
+      "title": "Support for a Dignified Final Journey",
+      "description": "Depending on the verified case, applicable requirements and available resources, assistance may include:",
+      "image": "/assets/unclaimed-body/ghat-background.png",
+      "items": [
+        {
+          "title": "Final-Journey Transport",
+          "description": "Appropriate transport coordination where required and permitted."
+        },
+        {
+          "title": "Cremation & Last-Rites Coordination",
+          "description": "Support with eligible final-journey arrangements."
+        },
+        {
+          "title": "Ritual Essentials",
+          "description": "Basic materials required for final rites where applicable."
+        },
+        {
+          "title": "Priest / Ritual Coordination",
+          "description": "Appropriate ritual guidance or coordination where relevant."
+        },
+        {
+          "title": "On-Ground Sewa",
+          "description": "Compassionate presence and practical coordination during the final journey."
+        }
+      ]
+    },
+    {
+      "key": "unclaimed-dignity-first",
+      "name": "Sewa With Responsibility",
+      "enabled": true,
+      "eyebrow": "Sewa With Responsibility",
+      "title": "Dignity Comes First.",
+      "description": "Humanitarian support during a final journey requires sensitivity, privacy and responsible processes.",
+      "image": "",
+      "items": [
+        {
+          "title": "Authorised Support",
+          "description": "Required legal and administrative clearances are verified before eligible assistance proceeds."
+        },
+        {
+          "title": "Privacy & Respect",
+          "description": "Sensitive case information is handled responsibly, privately and with dignity at every stage."
+        },
+        {
+          "title": "Responsible Documentation",
+          "description": "Relevant case and activity records are maintained where applicable for clear accountability."
+        },
+        {
+          "title": "No Exploitation",
+          "description": "Human dignity always takes priority over publicity, promotion or unnecessary public exposure."
+        }
+      ]
+    },
+    {
+      "key": "unclaimed-organisation",
+      "name": "Organisation Behind Mission",
+      "enabled": true,
+      "eyebrow": "Namo Gange Trust",
+      "title": "The Organisation Behind Moksha Sewa",
+      "description": "A Humanitarian Initiative of Namo Gange Trust.",
+      "image": "/assets/logo-moksha-seva.png",
+      "items": [
+        {
+          "title": "Governance",
+          "description": "Ethical leadership and transparent processes at every step."
+        },
+        {
+          "title": "Social Service",
+          "description": "Working for community welfare and meaningful social impact."
+        },
+        {
+          "title": "Humanitarian Action",
+          "description": "Compassionate action for people who need timely support."
+        },
+        {
+          "title": "Responsible Sewa",
+          "description": "Dignity-first support with accountability and care."
+        }
+      ]
+    },
+    {
+      "key": "unclaimed-faq",
+      "name": "Unclaimed Body FAQ",
+      "enabled": true,
+      "eyebrow": "Help & Information",
+      "title": "Frequently Asked Questions",
+      "description": "About Unclaimed Body Sewa",
+      "items": [
+        {
+          "title": "What is an unclaimed body?",
+          "description": "The legal or administrative status of a deceased person is determined by competent authorities under applicable procedures. Moksha Sewa does not independently declare a body to be unclaimed."
+        },
+        {
+          "title": "Who can request Unclaimed Body Sewa?",
+          "description": "Hospital authorities, police officers, or verified social workers can notify us."
+        },
+        {
+          "title": "What documents or authorisation may be required?",
+          "description": "Police clearance certificates, official hospital handovers, and statutory waiting periods are verified."
+        },
+        {
+          "title": "What support can Moksha Sewa provide?",
+          "description": "Final-journey transport, cremation coordination, and basic ritual materials."
+        },
+        {
+          "title": "Does Moksha Sewa declare a body legally unclaimed?",
+          "description": "No, we do not declare bodies as unclaimed. We only assist cases authorised by competent authorities."
+        },
+        {
+          "title": "Where is Unclaimed Body Sewa currently available?",
+          "description": "Please contact our coordination desk for availability in your region."
+        }
+      ]
+    },
+    {
+      "key": "unclaimed-request",
+      "name": "Request Unclaimed Case Support",
+      "enabled": true,
+      "eyebrow": "Need Assistance With",
+      "title": "an Unclaimed Body Case?",
+      "description": "Share the available details so our team can understand the situation and review the appropriate next step.\nIf the matter is currently with a hospital, police station or other competent authority, please complete the applicable official process and obtain the required authorisation before final-journey assistance can proceed.",
+      "buttonLabel": "Submit Sewa Request",
+      "buttonHref": "/request-help"
+    }
+  ]
+}

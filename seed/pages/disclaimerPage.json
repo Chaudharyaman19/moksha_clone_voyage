@@ -1,0 +1,19 @@
+{
+  "enabled": true,
+  "seo": {
+    "metaTitle": "Moksha Sewa Disclaimer – Website Information",
+    "metaDescription": "Read the Moksha Sewa disclaimer covering website content, external links, service eligibility and limitation of liability.",
+    "metaKeywords": "Moksha Sewa disclaimer, website disclaimer",
+    "canonicalUrl": "https://mokshasewa.org/disclaimer",
+    "ogTitle": "Moksha Sewa Disclaimer – Website Information",
+    "ogDescription": "Read the Moksha Sewa disclaimer covering website content, external links, service eligibility and limitation of liability.",
+    "ogImage": "https://mokshasewa.org/assets/og/logo-moksha-seva-og.png",
+    "ogImageAlt": "Moksha Sewa disclaimer",
+    "h1Tag": "Disclaimer",
+    "breadcrumbName": "Disclaimer",
+    "robotsIndex": true,
+    "robotsFollow": true,
+    "schemaMarkup": "{\"@context\":\"https://schema.org\",\"@type\":\"WebPage\",\"name\":\"Moksha Sewa Disclaimer – Website Information\",\"description\":\"Read the Moksha Sewa disclaimer covering website content, external links, service eligibility and limitation of liability.\",\"url\":\"https://mokshasewa.org/disclaimer\",\"isPartOf\":{\"@type\":\"WebSite\",\"name\":\"Moksha Sewa\",\"url\":\"https://mokshasewa.org\"}}"
+  },
+  "sections": []
+}

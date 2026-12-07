@@ -1,0 +1,168 @@
+{
+  "enabled": true,
+  "seo": {
+    "metaTitle": "Family Support After Cremation: Meals & Relief | Moksha Sewa",
+    "metaDescription": "After the last rites, Moksha Sewa helps eligible families with meals, death-certificate paperwork, tehravi khana support and compassionate guidance.",
+    "metaKeywords": "family support after cremation, death certificate guidance, bereavement relief support",
+    "canonicalUrl": "https://mokshasewa.org/specialservices",
+    "ogTitle": "Family Support After Cremation: Meals & Relief | Moksha Sewa",
+    "ogDescription": "After the last rites, Moksha Sewa helps eligible families with meals, death-certificate paperwork, tehravi khana support and compassionate guidance.",
+    "ogImage": "https://mokshasewa.org/assets/family-support/hero-bg-2.png",
+    "ogImageAlt": "Special seva and family relief support by Moksha Sewa",
+    "h1Tag": "Special Services",
+    "breadcrumbName": "Special Services",
+    "robotsIndex": true,
+    "robotsFollow": true,
+    "schemaMarkup": "{\"@context\":\"https://schema.org\",\"@type\":\"WebPage\",\"name\":\"Family Support After Cremation: Meals & Relief | Moksha Sewa\",\"description\":\"After the last rites, Moksha Sewa helps eligible families with meals, death-certificate paperwork, tehravi khana support and compassionate guidance.\",\"url\":\"https://mokshasewa.org/specialservices\",\"isPartOf\":{\"@type\":\"WebSite\",\"name\":\"Moksha Sewa\",\"url\":\"https://mokshasewa.org\"}}"
+  },
+  "sections": [
+    {
+      "key": "specialService-hero",
+      "name": "Special Service Hero",
+      "enabled": true,
+      "eyebrow": "Extended Family Support",
+      "title": "Family Support",
+      "subtitle": "Standing Beside You.",
+      "description": "Beyond the final rites, Moksha Sewa helps eligible families with case-based guidance, relief coordination and compassionate support, subject to verification and availability.",
+      "image": "/assets/family-support/hero-bg-2.png",
+      "buttonLabel": "Request Support",
+      "buttonHref": "/request-help",
+      "secondaryButtonLabel": "24x7 Helpline",
+      "secondaryButtonHref": "tel:+919220147229"
+    },
+    {
+      "key": "specialService-highlights",
+      "name": "Special Service Highlights",
+      "enabled": true,
+      "items": [
+        {
+          "title": "Emotional Support",
+          "description": "Counseling and a sympathetic ear for grieving families.",
+          "image": "/assets/serving/counseling-support.png"
+        },
+        {
+          "title": "Tehravi Khana",
+          "description": "Respectful management of the 13th-day meal for grieving families.",
+          "image": "/assets/serving/food-essentials.png"
+        },
+        {
+          "title": "Formalities",
+          "description": "Help with death certificates and important legal procedures.",
+          "image": "/assets/serving/document-assistance.png"
+        },
+        {
+          "title": "Ambulance",
+          "description": "Transport support for eligible cases after required verification.",
+          "image": "/assets/serving/emergency-transport.png"
+        },
+        {
+          "title": "Eligibility Based",
+          "description": "Assistance is provided subject to verification and availability.",
+          "image": "/assets/serving/community-outreach.png"
+        },
+        {
+          "title": "Hospital Care",
+          "description": "On-ground help and coordination during hospital discharge formalities.",
+          "image": "/assets/serving/hospital-support.png"
+        },
+        {
+          "title": "Ground Help",
+          "description": "Volunteers support and guide families carefully at every step.",
+          "image": "/assets/serving/on-ground-support.png"
+        },
+        {
+          "title": "Remote Reach",
+          "description": "Extending compassionate and dignified support to remote areas.",
+          "image": "/assets/serving/rural-remote-reach.png"
+        }
+      ]
+    },
+    {
+      "key": "specialService-how-it-works",
+      "name": "Special Service How It Works",
+      "enabled": true,
+      "title": "How We Extend Our Help",
+      "items": [
+        {
+          "title": "Contact Us",
+          "description": "Reach out through our 24x7 helpline whenever your family needs help.",
+          "label": "phone"
+        },
+        {
+          "title": "Needs Assessment",
+          "description": "We understand your family's emotional, practical and financial needs.",
+          "label": "comment"
+        },
+        {
+          "title": "Arrange Support",
+          "description": "We arrange meals, paperwork and compassionate support for your family.",
+          "label": "clipboard"
+        },
+        {
+          "title": "Ongoing Care",
+          "description": "Our support continues beyond the cremation ground with care each step.",
+          "label": "users"
+        }
+      ]
+    },
+    {
+      "key": "specialService-support",
+      "name": "Special Service Support Section",
+      "enabled": true,
+      "title": "Empowered by <br class=\"hidden lg:block\" /><span class=\"text-[#9A6A31]\">Namo Gange Volunteers</span>",
+      "description": "Our widespread network of dedicated volunteers is always ready to mobilize. They step forward to organize meals, manage hospital formalities, and support grieving families.",
+      "image": "/assets/about-optimized/family-support.webp",
+      "items": []
+    },
+    {
+      "key": "specialService-stories",
+      "name": "Special Service Stories",
+      "enabled": true,
+      "items": []
+    },
+    {
+      "key": "specialService-receive",
+      "name": "Special Service What Families Receive",
+      "enabled": true,
+      "eyebrow": "Holistic Support System",
+      "title": "An Extended Family <br /><span class=\"text-[#9A6A31]\">For Those Who Need One</span>",
+      "description": "\"Our service does not end at the cremation ground. We believe in providing holistic support that helps a family get back on its feet while remembering their departed with love and peace.\"",
+      "image": "/assets/serving/hospital-support.png",
+      "buttonLabel": "Know More About Our Work",
+      "buttonHref": "/contact",
+      "items": [
+        {
+          "title": "Sympathetic ear for intense grief and trauma"
+        },
+        {
+          "title": "Assistance with death certificates and formalities"
+        },
+        {
+          "title": "Relief coordination for verified family needs"
+        },
+        {
+          "title": "Assistance subject to eligibility and availability"
+        }
+      ]
+    },
+    {
+      "key": "specialService-trust",
+      "name": "Special Service Why Families Trust Us",
+      "enabled": true,
+      "title": "",
+      "items": []
+    },
+    {
+      "key": "specialService-donation",
+      "name": "Special Service Donation CTA",
+      "enabled": true,
+      "title": "Your Support Helps Us <br />Feed Grieving Families",
+      "description": "By donating, you help us organize Tehravi Khana and provide continued assistance for families who cannot afford the post-cremation rituals and meals.",
+      "image": "/assets/serving/counseling-support.png",
+      "buttonLabel": "Donate to Moksha Sewa",
+      "buttonHref": "/donation",
+      "secondaryButtonLabel": "Support Our Seva",
+      "secondaryButtonHref": "/volunteer/register"
+    }
+  ]
+}

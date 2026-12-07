@@ -1,0 +1,144 @@
+{
+  "enabled": true,
+  "seo": {
+    "metaTitle": "Moksha Sewa Services – Compassionate Final Journey Support",
+    "metaDescription": "Explore Moksha Sewa services for dignified final journeys, including transport, rituals, family coordination and verified support.",
+    "metaKeywords": "Moksha Sewa services, final journey support, last rites assistance, cremation support services",
+    "canonicalUrl": "https://mokshasewa.org/services",
+    "ogTitle": "Moksha Sewa Services – Compassionate Final Journey Support",
+    "ogDescription": "Explore Moksha Sewa services for dignified final journeys, including transport, rituals, family coordination and verified support.",
+    "ogImage": "https://mokshasewa.org/assets/og/logo-moksha-seva-og.png",
+    "ogImageAlt": "Moksha Sewa final journey support services",
+    "h1Tag": "Our Services",
+    "breadcrumbName": "Our Services",
+    "robotsIndex": true,
+    "robotsFollow": true,
+    "schemaMarkup": "{\"@context\":\"https://schema.org\",\"@type\":\"WebPage\",\"name\":\"Moksha Sewa Services – Compassionate Final Journey Support\",\"description\":\"Explore Moksha Sewa services for dignified final journeys, including transport, rituals, family coordination and verified support.\",\"url\":\"https://mokshasewa.org/services\",\"isPartOf\":{\"@type\":\"WebSite\",\"name\":\"Moksha Sewa\",\"url\":\"https://mokshasewa.org\"}}"
+  },
+  "sections": [
+    {
+      "key": "services-hero",
+      "name": "Services Hero",
+      "enabled": true,
+      "eyebrow": "Sewa & Support Services",
+      "title": "Comprehensive Final Journey Support With Care & Dignity",
+      "subtitle": "A humanitarian initiative of Namo Gange Trust.",
+      "description": "Providing compassionate, end-to-end assistance including hearse vans, priest coordination, funeral samagri, prayer hall arrangements, and family support.",
+      "image": "/hero-images/dignity-in-every-final-journey-bg.png",
+      "buttonLabel": "Request Sewa Help",
+      "buttonHref": "/request-help",
+      "secondaryButtonLabel": "Call Helpline",
+      "secondaryButtonHref": "tel:1800123456"
+    },
+    {
+      "key": "services-ambulance",
+      "name": "Ambulance & Hearse Van",
+      "enabled": true,
+      "eyebrow": "Transport Sewa",
+      "title": "Ambulance & Hearse Van Assistance",
+      "description": "24/7 dignified transport support across Delhi, Noida, Ghaziabad and NCR with trained drivers and hygienic vehicles.",
+      "image": "/assets/about-optimized/existimage.png",
+      "buttonLabel": "Book Transport",
+      "buttonHref": "/request-help",
+      "items": [
+        {
+          "title": "24/7 Availability",
+          "description": "Prompt response for urgent requirements."
+        },
+        {
+          "title": "Sanitised & Equipped",
+          "description": "Hygienic, respectful transport facilities."
+        },
+        {
+          "title": "Inter-City Movement",
+          "description": "State border clearance & long-distance transport."
+        }
+      ]
+    },
+    {
+      "key": "services-funeral",
+      "name": "Funeral Rites & Management",
+      "enabled": true,
+      "eyebrow": "Final Rites",
+      "title": "Dignified Funeral & Cremation Support",
+      "description": "Assistance with cremation ground bookings, wood or electric rites, and complete ritual management.",
+      "image": "/assets/about-reference/story-ghat-temple.png",
+      "buttonLabel": "Learn More",
+      "buttonHref": "/contact",
+      "items": [
+        {
+          "title": "Cremation Ground Slotting",
+          "description": "Coordination with electric & traditional ghats."
+        },
+        {
+          "title": "Complete Ritual Management",
+          "description": "Respectful execution as per traditions."
+        }
+      ]
+    },
+    {
+      "key": "services-pandit",
+      "name": "Vedic Pandit & Priest",
+      "enabled": true,
+      "eyebrow": "Spiritual Guidance",
+      "title": "Vedic Pandit & Priest Coordination",
+      "description": "Experienced Vedic priests to perform last rites, antim sanskar, and prayer ceremonies with utmost reverence.",
+      "image": "/assets/about-reference/who-we-are-background-v2.png",
+      "items": [
+        {
+          "title": "Vedic Rites",
+          "description": "Customary rituals conducted with sacred precision."
+        },
+        {
+          "title": "Multilingual Support",
+          "description": "Priests versed in regional traditions and languages."
+        }
+      ]
+    },
+    {
+      "key": "services-prayer-hall",
+      "name": "Prayer Hall & Samagri",
+      "enabled": true,
+      "eyebrow": "Arrangements",
+      "title": "Prayer Hall Booking & Samagri Kit",
+      "description": "Providing complete eco-friendly samagri kits and arranging prayer halls for shradhanjali or chautha.",
+      "image": "/assets/about-reference/story-evening-ghat.png"
+    },
+    {
+      "key": "services-harsevan",
+      "name": "Harsevan & Transport Support",
+      "enabled": true,
+      "eyebrow": "Harsevan",
+      "title": "Harsevan Vehicle Support",
+      "description": "Specially dedicated vehicles for traditional carrying and respect during the procession.",
+      "image": "/assets/about-optimized/family-support.webp"
+    },
+    {
+      "key": "services-decoration",
+      "name": "Funeral Floral Decoration",
+      "enabled": true,
+      "eyebrow": "Floral Tributes",
+      "title": "Floral & Vahan Decoration",
+      "description": "Thoughtfully designed floral tributes and vehicle decorations to honor the memory of the departed.",
+      "image": "/assets/about-optimized/about-hero-new.webp"
+    },
+    {
+      "key": "services-calling-relatives",
+      "name": "Calling Relatives & Assistance",
+      "enabled": true,
+      "eyebrow": "Family Coordination",
+      "title": "Inform Relatives & Support Center",
+      "description": "Assisting bereaved families with broadcast notifications, venue guidance, and relative coordination.",
+      "image": "/assets/about-reference/who-we-are-background-v2.png"
+    },
+    {
+      "key": "services-special",
+      "name": "Special Customized Services",
+      "enabled": true,
+      "eyebrow": "Custom Support",
+      "title": "Special Needs & Custom Assistance",
+      "description": "Tailored support for out-of-station families, legal documentation help, and emergency assistance.",
+      "image": "/assets/about-optimized/existimage.png"
+    }
+  ]
+}

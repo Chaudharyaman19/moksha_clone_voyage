@@ -1,0 +1,92 @@
+{
+  "enabled": true,
+  "seo": {
+    "metaTitle": "Moksha Sewa Privacy Policy – Data Handling",
+    "metaDescription": "Read the Moksha Sewa privacy policy for how enquiry, donation, volunteer and assistance request information is handled.",
+    "metaKeywords": "Moksha Sewa privacy policy, privacy policy",
+    "canonicalUrl": "https://mokshasewa.org/privacy-policy",
+    "ogTitle": "Moksha Sewa Privacy Policy – Data Handling",
+    "ogDescription": "Read the Moksha Sewa privacy policy for how enquiry, donation, volunteer and assistance request information is handled.",
+    "ogImage": "https://mokshasewa.org/assets/og/logo-moksha-seva-og.png",
+    "ogImageAlt": "Moksha Sewa privacy policy",
+    "h1Tag": "Privacy Policy",
+    "breadcrumbName": "Privacy Policy",
+    "robotsIndex": true,
+    "robotsFollow": true,
+    "schemaMarkup": "{\"@context\":\"https://schema.org\",\"@type\":\"WebPage\",\"name\":\"Moksha Sewa Privacy Policy – Data Handling\",\"description\":\"Read the Moksha Sewa privacy policy for how enquiry, donation, volunteer and assistance request information is handled.\",\"url\":\"https://mokshasewa.org/privacy-policy\",\"isPartOf\":{\"@type\":\"WebSite\",\"name\":\"Moksha Sewa\",\"url\":\"https://mokshasewa.org\"}}"
+  },
+  "sections": [
+    {
+      "key": "privacy-hero",
+      "name": "Privacy Policy Hero",
+      "enabled": true,
+      "eyebrow": "Legal Information",
+      "title": "Privacy Policy",
+      "subtitle": "Your privacy is important to us.",
+      "description": "This Privacy Policy explains how Moksha Sewa (an initiative of Namo Gange Trust) collects, uses, protects, and shares your personal information when you visit our website or use our services.",
+      "items": [
+        {
+          "label": "Effective Date",
+          "value": "17 August 2026"
+        },
+        {
+          "label": "Last Updated",
+          "value": "17 August 2026"
+        },
+        {
+          "label": "Governing Law",
+          "value": "Laws of India"
+        },
+        {
+          "label": "Applies To",
+          "value": "Website & All Services"
+        }
+      ],
+      "image": "/assets/privacy-policy/privacy.webp"
+    },
+    {
+      "key": "privacy-content",
+      "name": "Privacy Content",
+      "enabled": true,
+      "items": [
+        {
+          "title": "About Moksha Sewa",
+          "description": "Moksha Sewa provides humanitarian assistance relating to dignified final-rites support, particularly for eligible economically weaker families and legally authorised unclaimed cases.\n\nOur services include ambulance/hearse-van coordination, cremation-ground support, wood, cloth, flowers and ritual-material assistance, priest and ritual guidance, family guidance, hospital and ground coordination, food and basic-essentials assistance, volunteer support and documentation guidance.\n\nAll assistance is subject to case verification, availability and applicable legal, police, hospital, municipal and other competent-authority requirements."
+        },
+        {
+          "title": "Information We Collect",
+          "description": "We collect only the information that is necessary for providing our services and improving our experience.\n\n• Name, mobile number, email address\n• Communication preferences\n• City/location and address or service location where required\n• Nature of assistance required and details of the case\n• Documents or details required for legal / authority formalities"
+        },
+        {
+          "title": "How We Use Your Information",
+          "description": "We may use your personal information to:\n\n• Respond to requests for Seva assistance.\n• Verify and assess assistance requests.\n• Coordinate eligible support with families, volunteers, hospitals, cremation grounds and authorities.\n• Maintain records relating to donations, assistance and enquiries.\n• Prevent fraud, misuse and unauthorised activity."
+        },
+        {
+          "title": "Your Privacy Rights",
+          "description": "Subject to applicable law, you may have the following rights regarding your personal data:\n\n• Right to be Informed\n• Right to Access\n• Right to Correction\n• Right to Erasure\n• Right to Withdraw Consent"
+        }
+      ]
+    },
+    {
+      "key": "privacy-contact",
+      "name": "Privacy Contact Block",
+      "enabled": true,
+      "title": "Have Questions About Your Privacy?",
+      "description": "If you have any questions, requests or concerns regarding this policy or your personal information, please contact our Grievance Officer.",
+      "buttonLabel": "Contact Us",
+      "buttonHref": "/contact"
+    },
+    {
+      "key": "privacy-sidebar",
+      "name": "Sidebar Items",
+      "enabled": true,
+      "items": [
+        {
+          "title": "Our Commitment",
+          "description": "We are committed to transparency and protecting your personal information.\n\nWe collect only what we need and use it responsibly to serve humanity.",
+          "image": "/assets/privacy-policy/our_commitment.webp"
+        }
+      ]
+    }
+  ]
+}

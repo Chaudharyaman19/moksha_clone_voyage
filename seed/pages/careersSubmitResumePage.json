@@ -1,0 +1,19 @@
+{
+  "enabled": true,
+  "seo": {
+    "metaTitle": "Check Your Eligibility – Moksha Sewa Careers",
+    "metaDescription": "Check if you are eligible to apply for a role at Moksha Sewa and continue your job application in a few simple steps.",
+    "metaKeywords": "Moksha Sewa careers eligibility, job eligibility check, apply for Moksha Sewa job",
+    "canonicalUrl": "https://mokshasewa.org/careers/submit-resume",
+    "ogTitle": "Check Your Eligibility – Moksha Sewa Careers",
+    "ogDescription": "Check if you are eligible to apply for a role at Moksha Sewa and continue your job application in a few simple steps.",
+    "ogImage": "https://mokshasewa.org/assets/og/logo-moksha-seva-og.png",
+    "ogImageAlt": "Moksha Sewa careers eligibility check",
+    "h1Tag": "Careers – Eligibility Check",
+    "breadcrumbName": "Careers – Eligibility Check",
+    "robotsIndex": false,
+    "robotsFollow": true,
+    "schemaMarkup": "{\"@context\":\"https://schema.org\",\"@type\":\"WebPage\",\"name\":\"Check Your Eligibility – Moksha Sewa Careers\",\"description\":\"Check if you are eligible to apply for a role at Moksha Sewa and continue your job application in a few simple steps.\",\"url\":\"https://mokshasewa.org/careers/submit-resume\",\"isPartOf\":{\"@type\":\"WebSite\",\"name\":\"Moksha Sewa\",\"url\":\"https://mokshasewa.org\"}}"
+  },
+  "sections": []
+}

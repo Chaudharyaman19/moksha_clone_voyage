@@ -1,0 +1,52 @@
+{
+  "enabled": true,
+  "seo": {
+    "metaTitle": "Careers at Moksha Sewa: Join Our Mission",
+    "metaDescription": "Explore careers at Moksha Sewa. Join our mission providing dignified last rites and humanitarian end-of-life support across India.",
+    "metaKeywords": "Moksha Sewa careers, jobs, career opportunities, Namo Gange Trust careers",
+    "canonicalUrl": "https://mokshasewa.org/careers",
+    "ogTitle": "Careers at Moksha Sewa: Join Our Mission",
+    "ogDescription": "Explore careers at Moksha Sewa. Join our mission providing dignified last rites and humanitarian end-of-life support across India.",
+    "ogImage": "https://mokshasewa.org/assets/og/logo-moksha-seva-og.png",
+    "ogImageAlt": "Careers at Moksha Sewa",
+    "h1Tag": "Careers",
+    "breadcrumbName": "Careers",
+    "robotsIndex": true,
+    "robotsFollow": true,
+    "schemaMarkup": "{\"@context\":\"https://schema.org\",\"@type\":\"WebPage\",\"name\":\"Careers at Moksha Sewa: Join Our Mission\",\"description\":\"Explore careers at Moksha Sewa. Join our mission providing dignified last rites and humanitarian end-of-life support across India.\",\"url\":\"https://mokshasewa.org/careers\",\"isPartOf\":{\"@type\":\"WebSite\",\"name\":\"Moksha Sewa\",\"url\":\"https://mokshasewa.org\"}}"
+  },
+  "sections": [
+    {
+      "key": "careers-hero",
+      "name": "Careers Hero",
+      "enabled": true,
+      "eyebrow": "Moksha Sewa Careers",
+      "title": "Careers at Moksha Sewa: Join Our Mission",
+      "subtitle": "Be part of a more compassionate tomorrow. Support families and sacred last rites across India.",
+      "description": "Explore opportunities to serve with dignity, purpose, and compassion.",
+      "image": "/hero-images/dignity-in-every-final-journey-bg.png",
+      "imageAlt": "Careers at Moksha Sewa team at work"
+    },
+    {
+      "key": "careers-values",
+      "name": "Why Work With Us",
+      "enabled": true,
+      "title": "Our Core Pillars",
+      "subtitle": "Compassion, dignity, transparency and dedicated community service.",
+      "items": [
+        {
+          "title": "Meaningful Mission",
+          "description": "Bring dignity and peace to families during their most difficult moments."
+        },
+        {
+          "title": "Compassionate Culture",
+          "description": "Work with supportive teammates committed to community seva."
+        },
+        {
+          "title": "Continuous Learning",
+          "description": "Grow your career while creating positive social impact across regions."
+        }
+      ]
+    }
+  ]
+}

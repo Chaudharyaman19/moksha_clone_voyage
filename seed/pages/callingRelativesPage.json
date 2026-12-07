@@ -1,0 +1,103 @@
+{
+  "enabled": true,
+  "seo": {
+    "metaTitle": "Relatives Notification & Family Help | Moksha Sewa",
+    "metaDescription": "Moksha Sewa volunteers inform relatives, guide arrivals and handle repeated calls so a grieving family can focus on the final farewell.",
+    "metaKeywords": "calling relatives service, bereavement family coordination, funeral communication help",
+    "canonicalUrl": "https://mokshasewa.org/callingrelativesservices",
+    "ogTitle": "Relatives Notification & Family Help | Moksha Sewa",
+    "ogDescription": "Moksha Sewa volunteers inform relatives, guide arrivals and handle repeated calls so a grieving family can focus on the final farewell.",
+    "ogImage": "https://mokshasewa.org/assets/callingrelative.jpeg",
+    "ogImageAlt": "Family coordination and calling relatives support",
+    "h1Tag": "Calling Relatives",
+    "breadcrumbName": "Calling Relatives",
+    "robotsIndex": true,
+    "robotsFollow": true,
+    "schemaMarkup": "{\"@context\":\"https://schema.org\",\"@type\":\"WebPage\",\"name\":\"Relatives Notification & Family Help | Moksha Sewa\",\"description\":\"Moksha Sewa volunteers inform relatives, guide arrivals and handle repeated calls so a grieving family can focus on the final farewell.\",\"url\":\"https://mokshasewa.org/callingrelativesservices\",\"isPartOf\":{\"@type\":\"WebSite\",\"name\":\"Moksha Sewa\",\"url\":\"https://mokshasewa.org\"}}"
+  },
+  "sections": [
+    {
+      "key": "callingRelatives-hero",
+      "name": "Calling Relatives Hero",
+      "enabled": true,
+      "title": "Family & Relative Support",
+      "subtitle": "Compassionate Communication.",
+      "description": "In times of sudden loss, making phone calls to inform relatives can be emotionally draining. Our compassionate volunteers take this burden off your shoulders, respectfully notifying all extended family members and friends.",
+      "image": "/assets/serving/counseling-support.png",
+      "buttonLabel": "Request Assistance",
+      "buttonHref": "/request-help",
+      "secondaryButtonLabel": "24x7 Helpline",
+      "secondaryButtonHref": "tel:+919999999999"
+    },
+    {
+      "key": "callingRelatives-highlights",
+      "name": "Calling Relatives Highlights",
+      "enabled": true,
+      "items": []
+    },
+    {
+      "key": "callingRelatives-how-it-works",
+      "name": "Calling Relatives How It Works",
+      "enabled": true,
+      "title": "How We Assist You",
+      "items": [
+        {
+          "title": "Respectful Notifications",
+          "description": "We thoughtfully convey the news and Antim Sanskar details to relatives and friends with sensitivity, clarity and complete respect.",
+          "label": "users"
+        },
+        {
+          "title": "Coordinating Arrivals",
+          "description": "We help guide relatives travelling from outside the city so they receive timely information and can reach the family without confusion.",
+          "label": "connect"
+        },
+        {
+          "title": "Emotional Shielding",
+          "description": "We reduce the immediate family's emotional burden by handling repeated communication with relatives and friends in a calm manner.",
+          "label": "empathize"
+        }
+      ]
+    },
+    {
+      "key": "callingRelatives-support",
+      "name": "Calling Relatives Support Section",
+      "enabled": true,
+      "title": "",
+      "description": "",
+      "image": "",
+      "items": []
+    },
+    {
+      "key": "callingRelatives-stories",
+      "name": "Calling Relatives Stories",
+      "enabled": true,
+      "items": []
+    },
+    {
+      "key": "callingRelatives-receive",
+      "name": "Calling Relatives What Families Receive",
+      "enabled": true,
+      "title": "",
+      "items": []
+    },
+    {
+      "key": "callingRelatives-trust",
+      "name": "Calling Relatives Why Families Trust Us",
+      "enabled": true,
+      "title": "&quot;You have lost someone precious. Focus on saying goodbye, let us handle the words for the rest.&quot;",
+      "description": "Our volunteers step in as your extended family, offering support that lets you grieve without the added burden of coordination and communication.",
+      "items": []
+    },
+    {
+      "key": "callingRelatives-donation",
+      "name": "Calling Relatives Donation CTA",
+      "enabled": true,
+      "title": "",
+      "description": "",
+      "buttonLabel": "",
+      "buttonHref": "",
+      "secondaryButtonLabel": "",
+      "secondaryButtonHref": ""
+    }
+  ]
+}

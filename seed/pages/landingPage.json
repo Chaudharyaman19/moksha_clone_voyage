@@ -1,0 +1,1415 @@
+{
+  "enabled": true,
+  "seo": {
+    "metaTitle": "Antim Sanskar & Cremation Support - Delhi NCR | Moksha Sewa",
+    "metaDescription": "Moksha Sewa (Namo Gange Trust) arranges dignified antim sanskar for unclaimed and needy families: shav vahan, pandit, samagri and cremation help.",
+    "metaKeywords": "Moksha Sewa, Namo Gange Trust, antim sanskar support, cremation assistance Delhi NCR, shav vahan, unclaimed body last rites, cremation help Ghaziabad Noida",
+    "canonicalUrl": "https://mokshasewa.org/",
+    "ogTitle": "Antim Sanskar & Cremation Support - Delhi NCR | Moksha Sewa",
+    "ogDescription": "Moksha Sewa (Namo Gange Trust) arranges dignified antim sanskar for unclaimed and needy families: shav vahan, pandit, samagri and cremation help.",
+    "ogImage": "https://mokshasewa.org/hero-images/3.png",
+    "ogImageAlt": "Moksha Sewa humanitarian last-rites assistance mission",
+    "h1Tag": "Home",
+    "breadcrumbName": "Home",
+    "robotsIndex": true,
+    "robotsFollow": true,
+    "schemaMarkup": "{\"@context\":\"https://schema.org\",\"@type\":\"WebPage\",\"name\":\"Antim Sanskar & Cremation Support - Delhi NCR | Moksha Sewa\",\"description\":\"Moksha Sewa (Namo Gange Trust) arranges dignified antim sanskar for unclaimed and needy families: shav vahan, pandit, samagri and cremation help.\",\"url\":\"https://mokshasewa.org/\",\"isPartOf\":{\"@type\":\"WebSite\",\"name\":\"Moksha Sewa\",\"url\":\"https://mokshasewa.org\"}}"
+  },
+  "sections": [
+    {
+      "key": "hero",
+      "name": "Hero Slider",
+      "enabled": true,
+      "eyebrow": "Moksha Sewa",
+      "title": "When a Family Needs Help,\nWe Arrange the Essentials",
+      "subtitle": "We help eligible families in Delhi NCR with final journey transport, cremation arrangements and essential ritual materials.",
+      "description": "Elderly pandit and family praying at the river ghat with ritual thali for Moksha Sewa",
+      "image": "/hero-images/hero-essentials-sewa.jpg",
+      "logoImage": "/hero-images/image6.png",
+      "initiativeLabel": "An Initiative of Namo Gange Trust",
+      "buttonLabel": "Request Free Sewa",
+      "buttonHref": "/request-help",
+      "supportTitle": "We are here to support with care, respect and compassion.",
+      "supportDescription": "You are not alone. We are with you.",
+      "regionTitle": "Delhi • Ghaziabad • Noida",
+      "regionDescription": "Currently serving with care in",
+      "secondaryButtonLabel": "Call Helpline · 92201 47229",
+      "secondaryButtonHref": "tel:+919220147229",
+      "slides": [
+        {
+          "title": "When a Family Needs Help,\nWe Arrange the Essentials",
+          "headingHighlight": "We Arrange the Essentials",
+          "description": "We help eligible families in Delhi NCR with final journey transport, cremation arrangements and essential ritual materials.",
+          "image": "/hero-images/hero-essentials-sewa.jpg",
+          "alt": "Elderly pandit and family praying at the river ghat with ritual thali for Moksha Sewa",
+          "buttonLabel": "Request Free Sewa",
+          "buttonHref": "/request-help",
+          "secondaryButtonLabel": "Call Helpline · 92201 47229",
+          "secondaryButtonHref": "tel:+919220147229",
+          "variant": "default",
+          "showContent": true
+        },
+        {
+          "title": "Dignity in Every\nFinal Journey",
+          "description": "Free last-rites assistance in Delhi NCR for eligible families facing financial hardship, people without family support, and authorised unclaimed cases.",
+          "image": "/hero-images/hero-ghat-v2.jpg",
+          "alt": "Moksha Sewa team helping a helpless family with a dignified final journey",
+          "buttonLabel": "Request Free Sewa",
+          "buttonHref": "/request-help",
+          "secondaryButtonLabel": "Call Helpline",
+          "secondaryButtonHref": "tel:+919220147229",
+          "variant": "default",
+          "showContent": true
+        },
+        {
+          "title": "No One Leaves\nWithout Final Dignity.",
+          "headingHighlight": "Without Final Dignity.",
+          "description": "Respectful last rites for authorised unclaimed cases.",
+          "descriptionHighlight": "Respectful last rites",
+          "image": "/hero-images/image2.png",
+          "alt": "Moksha Sewa volunteers providing dignified last rites support for an authorised unclaimed case",
+          "buttonLabel": "Know Our Mission",
+          "buttonHref": "/about",
+          "secondaryButtonLabel": "Support This Mission",
+          "secondaryButtonHref": "/donation",
+          "variant": "default",
+          "showContent": true
+        },
+        {
+          "title": "Be the Reason\nDignity Reaches Someone.",
+          "headingHighlight": "Dignity Reaches Someone.",
+          "description": "Your support brings dignity through every farewell.",
+          "descriptionHighlight": "dignity",
+          "image": "/hero-images/image3.png",
+          "alt": "Moksha Sewa volunteers supporting an elderly couple with dignity and compassion",
+          "buttonLabel": "Support This Mission",
+          "buttonHref": "/donation",
+          "secondaryButtonLabel": "Become a Volunteer",
+          "secondaryButtonHref": "/volunteer/register",
+          "variant": "default",
+          "showContent": true
+        },
+        {
+          "title": "When a Family Cannot\nAfford a Final Farewell.",
+          "headingHighlight": "Afford a Final Farewell.",
+          "description": "Humanity stands beside families through every farewell.",
+          "descriptionHighlight": "families",
+          "image": "/hero-images/image7.png",
+          "alt": "Moksha Sewa volunteers standing beside a grieving family with dignity and compassion",
+          "buttonLabel": "Request Support",
+          "buttonHref": "/request-help",
+          "secondaryButtonLabel": "Support a Family",
+          "secondaryButtonHref": "/donation",
+          "variant": "family-support",
+          "showContent": true
+        },
+        {
+          "title": "Final Journey to Prayer\nWe Stand Beside Them.",
+          "headingHighlight": "We Stand Beside Them.",
+          "description": "Transport and rituals support families with compassion.",
+          "descriptionHighlight": "with compassion.",
+          "image": "/hero-images/image8.png",
+          "alt": "Moksha Sewa transport, rituals and family support during a dignified final journey",
+          "buttonLabel": "Explore Our Sewa",
+          "buttonHref": "/prayerhallservices",
+          "secondaryButtonLabel": "Support This Mission",
+          "secondaryButtonHref": "/donation",
+          "variant": "journey-prayer",
+          "showContent": true
+        },
+        {
+          "title": "Be the Reason\nDignity Reaches Someone.",
+          "headingHighlight": "Dignity Reaches Someone.",
+          "description": "Your time brings comfort, care and compassion.",
+          "descriptionHighlight": "care and compassion.",
+          "image": "/hero-images/volunteer-impact-v2.png",
+          "alt": "Moksha Sewa volunteers serving with compassion and dignity",
+          "buttonLabel": "Become a Volunteer",
+          "buttonHref": "/volunteer/register",
+          "secondaryButtonLabel": "Support This Mission",
+          "secondaryButtonHref": "/donation",
+          "variant": "volunteer-impact",
+          "showContent": true
+        }
+      ],
+      "items": [
+        {
+          "value": "Delhi NCR",
+          "label": "",
+          "icon": "map-pin"
+        },
+        {
+          "value": "Free for eligible cases",
+          "label": "",
+          "icon": "layers"
+        },
+        {
+          "value": "24×7 Helpline",
+          "label": "",
+          "icon": "phone"
+        }
+      ]
+    },
+    {
+      "key": "who-we-help",
+      "name": "Who We Help",
+      "enabled": true,
+      "title": "Who We Help",
+      "description": "Moksha Sewa offers free last-rites support in Delhi NCR with dignity, respect and sensitivity.",
+      "items": [
+        {
+          "title": "Authorised\nUnclaimed Cases",
+          "description": "We help arrange last rites for unclaimed persons after receiving the required authorisation.",
+          "image": "/assets/who-we-help/authorised-unclaimed.jpg"
+        },
+        {
+          "title": "People Without\nFamily Support",
+          "description": "When no family member is available to arrange the last rites, we help with the essential arrangements.",
+          "image": "/assets/who-we-help/without-family.jpg"
+        },
+        {
+          "title": "Families Facing\nFinancial Hardship",
+          "description": "We help eligible families who cannot afford essential last-rites arrangements.",
+          "image": "/assets/who-we-help/financial-hardship.jpg"
+        }
+      ],
+      "subtitle": "Standing Beside Those Who Need Us Most",
+      "legalNotice": "Support is subject to case verification, availability and applicable legal requirements."
+    },
+    {
+      "key": "practical-support",
+      "name": "Practical Sewa Support",
+      "enabled": true,
+      "eyebrow": "Our Sewa",
+      "title": "Essential Support for a\nDignified Final Journey",
+      "image": "/assets/km.jpeg",
+      "sloganTitle": "Together, We Serve with Dignity",
+      "immediateHelpTitle": "Need Immediate Help?",
+      "immediateHelpDescription": "Our team is available 24x7 to support you.",
+      "supportNowLabel": "Support Now",
+      "supportMissionTitle": "Support Our Mission",
+      "supportMissionDescription": "Your support can bring dignity to many final journeys.",
+      "description": "Moksha Sewa provides free last-rites assistance in Delhi NCR for eligible cases.",
+      "items": [
+        {
+          "title": "Ambulance & Final Journey Van",
+          "description": "Respectful transport for the deceased from hospital/home to cremation ground.",
+          "image": "/assets/how-we-help/one.png",
+          "features": [
+            "24x7 Availability",
+            "Safe & Timely Transport",
+            "Trained & Verified Partners"
+          ]
+        },
+        {
+          "title": "Cremation Coordination",
+          "description": "Support in arranging cremation ground coordination and required formalities.",
+          "image": "/assets/how-we-help/two.png",
+          "features": [
+            "Cremation Ground Support",
+            "Essential Arrangements",
+            "Clean & Respectful Process"
+          ]
+        },
+        {
+          "title": "Ritual & Priest Support",
+          "description": "Priest, wood, cloth, flowers and all ritual essentials arranged.",
+          "image": "/assets/how-we-help/pandit.png",
+          "features": [
+            "Experienced Priests",
+            "Ritual Essentials",
+            "As Per Tradition & Customs"
+          ]
+        },
+        {
+          "title": "Family & On-Ground Support",
+          "description": "Guidance, volunteers and documentation assistance at every step.",
+          "image": "/assets/how-we-help/three.png",
+          "features": [
+            "Volunteer Support",
+            "Documentation Help",
+            "Emotional Support"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "family-need",
+      "name": "Family Need",
+      "enabled": true,
+      "eyebrow": "Practical Sewa Support",
+      "title": "When a Family Needs Help,\nWe Arrange the Essentials",
+      "image": "/assets/manish.jpeg",
+      "description": "During a difficult final journey, families may need more than arrangements—they may need guidance, coordination and someone willing to stand beside them.",
+      "items": [
+        {
+          "title": "Verified Support",
+          "description": "For eligible cases"
+        },
+        {
+          "title": "Guided Assistance",
+          "description": "With sensitivity\nand respect"
+        },
+        {
+          "title": "Local Coordination",
+          "description": "Across the current\nservice region"
+        }
+      ],
+      "buttonLabel": "Request Sewa Support",
+      "secondaryDescription": "We are available 24x7\nto stand beside you.",
+      "supportTitle": "We are here to support with care, respect and compassion.",
+      "supportDescription": "You are not alone. We are with you.",
+      "regionDescription": "Currently serving with care in",
+      "buttonHref": "/request-help"
+    },
+    {
+      "key": "how-sewa-works",
+      "name": "How Sewa Works",
+      "enabled": true,
+      "eyebrow": "How Sewa Works",
+      "title": "Support With Care, Verification & Responsibility",
+      "description": "A simple process. Compassionate support. Dignified final journey.",
+      "items": [
+        {
+          "value": "01",
+          "title": "Request Sewa Help",
+          "description": "Share the basic\ncase details."
+        },
+        {
+          "value": "02",
+          "title": "Case Verification",
+          "description": "Our team reviews the need\nand applicable requirements."
+        },
+        {
+          "value": "03",
+          "title": "Sewa Coordination",
+          "description": "Required assistance is\ncoordinated based on\navailability."
+        },
+        {
+          "value": "04",
+          "title": "Dignified Final Journey",
+          "description": "The family/case receives\ncompassionate on-ground\nassistance."
+        }
+      ],
+      "buttonHref": "/request-help",
+      "buttonLabel": ""
+    },
+    {
+      "key": "compassion",
+      "name": "Compassion Section",
+      "enabled": true,
+      "eyebrow": "CREMATION & LAST RITES SUPPORT",
+      "title": "When a Family Needs Help\nWe Arrange the Essentials",
+      "image": "/assets/chatgpt.png",
+      "phoneLabel": "Call for Help",
+      "phoneNumber": "9220147229",
+      "secondaryTitle": "Priest Support",
+      "secondaryDescription": "Experienced & Verified",
+      "description": "At Moksha Sewa, we support economically weaker families and legally authorised unclaimed cases with practical final-rites coordination. Our team helps coordinate transport, ritual guidance, essential materials, relief support and on-ground volunteers after verification and required formalities.",
+      "buttonLabel": "Request Sewa Support",
+      "buttonHref": "/request-help"
+    },
+    {
+      "key": "humanitarian-commitment",
+      "name": "Our Humanitarian Commitment",
+      "enabled": true,
+      "eyebrow": "Our Humanitarian Commitment",
+      "title": "No One Should Leave\nThis World Without Dignity.",
+      "items": [
+        {
+          "title": "Legally Authorised Cases",
+          "description": "We support only legally authorised unclaimed cases."
+        },
+        {
+          "title": "Dignified Final Rites",
+          "description": "Every soul deserves a respectful and dignified farewell."
+        },
+        {
+          "title": "Compassionate Human Presence",
+          "description": "Our volunteers stand with care, respect and humanity."
+        }
+      ],
+      "buttonLabel": "Know About Unclaimed Body Sewa",
+      "bottomStatement": "We follow all legal requirements and work in coordination with authorities to ensure dignity and responsibility.",
+      "secondaryDescription": "All support is subject to verification, applicable legal requirements and availability of resources.",
+      "image": "/assets/image.png",
+      "buttonHref": "/unclaimed-body-sewa"
+    },
+    {
+      "key": "sewa-stories",
+      "name": "Sewa Stories",
+      "enabled": true,
+      "title": "Sewa Stories",
+      "items": [
+        {
+          "title": "ECONOMICALLY WEAKER FAMILY",
+          "image": "/assets/about-optimized/family-support.webp"
+        },
+        {
+          "title": "ELDERLY WITHOUT SUPPORT",
+          "image": "/assets/about-optimized/hearse-van.webp"
+        },
+        {
+          "title": "UNCLAIMED BODY CASE",
+          "image": "/assets/about-optimized/cremation-ritual.webp"
+        }
+      ],
+      "subtitle": "Every Sewa Has a Human Story",
+      "description": "Behind every case is a life, a family and a final journey deserving of respect.",
+      "image": "/assets/about-reference/story-evening-ghat.png"
+    },
+    {
+      "key": "support-matters",
+      "name": "Why Your Support Matters",
+      "enabled": true,
+      "eyebrow": "Why Your Support Matters",
+      "title": "A Dignified Farewell\nShould Never Depend on\na Family's Ability to Pay.",
+      "subtitle": "Your contribution helps extend verified last-rites assistance where support is genuinely needed.",
+      "description": "Your support helps us coordinate essential assistance, mobilise volunteers and stand beside eligible families during a difficult final journey.",
+      "image": "/hero-images/support-mission-ghat.png",
+      "buttonLabel": "Support This Mission",
+      "buttonHref": "/donation"
+    },
+    {
+      "key": "join-mission",
+      "name": "Join The Mission",
+      "enabled": true,
+      "eyebrow": "Join The Mission",
+      "title": "There Is a Place for Everyone in Sewa",
+      "description": "Every act of kindness helps us bring dignity, compassion and support to those who need it most in their final journey.",
+      "items": [
+        {
+          "title": "Give in Sewa",
+          "label": "Donate",
+          "description": "Help extend dignified final-rites\nsupport to eligible cases.",
+          "image": "/assets/donation-images/donate-sewa.png",
+          "href": "/donation"
+        },
+        {
+          "title": "Serve in Sewa",
+          "label": "Volunteer",
+          "description": "Give your valuable time, presence,\nand compassionate support.",
+          "image": "/assets/donation-images/volunteer-sewa.png",
+          "href": "/volunteer/register"
+        },
+        {
+          "title": "Partner in Sewa",
+          "label": "Partner",
+          "description": "CSR, institutions, hospitals, and\nvarious community partners.",
+          "image": "/assets/donation-images/partner-sewa.png",
+          "href": "/partnership"
+        }
+      ],
+      "bottomStatement": "Whether you give, serve or partner – your support creates a meaningful difference in ensuring dignity and respect in every final journey we are able to support."
+    },
+    {
+      "key": "support-in-action",
+      "name": "Your Support In Action",
+      "enabled": true,
+      "eyebrow": "Your Support In Action",
+      "title": "Helping Complete a Final Journey With Dignity",
+      "buttonLabel": "Support Our Mission",
+      "buttonHref": "/donation",
+      "items": [
+        {
+          "title": "Final Journey\nTransport",
+          "description": "Safe and respectful transport of the departed to the cremation facility.",
+          "image": "/assets/how-we-help/five.png"
+        },
+        {
+          "title": "Cremation\nCoordination",
+          "description": "Coordinating with crematoriums and ensuring a smooth cremation process.",
+          "image": "/assets/how-we-help/four.png"
+        },
+        {
+          "title": "Ritual\nEssentials",
+          "description": "Providing essential items required for the final rites and rituals.",
+          "image": "/assets/about-optimized/samagri.webp"
+        },
+        {
+          "title": "Priest & Ritual\nGuidance",
+          "description": "Arranging experienced priests who guide and conduct the final rites with respect.",
+          "image": "/assets/about-optimized/pandit-ji.webp"
+        },
+        {
+          "title": "On-Ground\nSupport",
+          "description": "Our team stands beside the family, providing support and care at every step.",
+          "image": "/assets/about-optimized/family-support.webp"
+        }
+      ]
+    },
+    {
+      "key": "trust-transparency",
+      "name": "Trust & Transparency",
+      "enabled": true,
+      "eyebrow": "Sewa With Responsibility",
+      "title": "Trust &\nTransparency",
+      "description": "Our commitment to transparency, integrity and responsible service.",
+      "logoImage": "/assets/footer-moksha-mark.png",
+      "partnerLogoImage": "/hero-images/namo-gange-logo.webp",
+      "secondaryLogoImage": "/hero-images/namo-gange-logo.png",
+      "secondaryImage": "/assets/about-reference/story-ghat-temple.png",
+      "quote": "We believe in being open, accountable and answerable\nto all those who walk with us in this mission.",
+      "legalNotice": "Namo Gange Trust is registered under the Indian Trusts Act.\nAll donations are utilized for humanitarian last-rites sewa.",
+      "lowerTitle": "Transparency in every step.",
+      "lowerDescription": "Moksha Sewa follows responsible practices, transparency and applicable legal norms to ensure trust.",
+      "bottomStatement": "A mission of compassion. | A commitment to transparency. | A promise of accountability.",
+      "buttonLabel": "Know About The Trust",
+      "buttonHref": "/about",
+      "items": [
+        {
+          "title": "About\nNamo Gange Trust",
+          "description": "Learn about our vision, mission, values, community purpose, commitment while staying connected."
+        },
+        {
+          "title": "Governance &\nPolicies",
+          "description": "Understand our governance, policies, ethical standards, accountability, and processes clearly."
+        },
+        {
+          "title": "Impact /\nReports",
+          "description": "Explore our impact, reports, case highlights, progress, outcomes and shared responsibility clearly."
+        },
+        {
+          "title": "Donation &\nRefund Policy",
+          "description": "Read about donations, fund use, refunds, policies, transparency and responsible management clearly."
+        },
+        {
+          "title": "SEWA",
+          "description": "Service with\ncompassion"
+        },
+        {
+          "title": "INTEGRITY",
+          "description": "Ethical actions,\nhonest intent"
+        },
+        {
+          "title": "TRANSPARENCY",
+          "description": "Open processes,\nclear communication"
+        },
+        {
+          "title": "ACCOUNTABILITY",
+          "description": "Answerable to all,\nalways improving"
+        }
+      ]
+    },
+    {
+      "key": "spiritual-blessings",
+      "name": "Blessings From Spiritual Leaders",
+      "enabled": true,
+      "eyebrow": "Blessings & Good Wishes",
+      "title": "Blessings from Spiritual Leaders",
+      "subtitle": "पूज्य गुरुजनों का आशीर्वाद",
+      "videoUrl": "",
+      "image": "/blessings/guruji-portrait.jpg",
+      "availabilityText": "1:48",
+      "secondaryButtonLabel": "Watch the Blessing",
+      "secondaryTitle": "Services featured in the video",
+      "buttonLabel": "Watch More Moksha Sewa Videos",
+      "buttonHref": "/mokshavediogallery",
+      "items": [
+        {
+          "title": "HH Shri Rajrajeshwar Guruji",
+          "subtitle": "Founder, International Siddhashram Shakti Centre, Harrow, London",
+          "description": "Guruji founded the Centre in 2000. His work in the UK spans community service, interfaith dialogue and Hindu cultural programmes.",
+          "label": "Blessings for Moksha Sewa",
+          "value": "Guruji offers his blessings to Moksha Sewa, a Namo Gange Trust initiative helping families arrange dignified final rites and receive practical support."
+        },
+        {
+          "title": "Final Journey Transport"
+        },
+        {
+          "title": "Cremation Coordination"
+        },
+        {
+          "title": "Ritual & Priest Support"
+        },
+        {
+          "title": "On-Ground Family Support"
+        }
+      ]
+    },
+    {
+      "key": "journey-glimpse",
+      "name": "Glimpse Of Journey",
+      "enabled": true,
+      "eyebrow": "Sewa In Action",
+      "title": "Moments of Compassion, Service & Dignity",
+      "buttonLabel": "View Sewa Gallery",
+      "buttonHref": "/mokshagallery",
+      "items": [
+        {
+          "title": "On-Ground Sewa",
+          "description": "Compassionate support on the ground, ensuring every step of the journey is handled with care.",
+          "image": "/assets/sewa/on_ground_image.png",
+          "icon": "/assets/sewa/on-ground.png"
+        },
+        {
+          "title": "Volunteer Sewa",
+          "description": "Dedicated volunteers selflessly giving their time and energy to serve those in need.",
+          "image": "/assets/sewa/voluteer_sewa_image.png",
+          "icon": "/assets/sewa/voluteer-seva.png"
+        },
+        {
+          "title": "Ritual Support",
+          "description": "Providing ritual essentials and guidance with dignity, respect and authenticity.",
+          "image": "/assets/sewa/ritual_support_image.png",
+          "icon": "/assets/sewa/ritual-support.png"
+        },
+        {
+          "title": "Community Outreach",
+          "description": "Building awareness, extending care and supporting communities with empathy.",
+          "image": "/assets/sewa/community_outreach_image.png",
+          "icon": "/assets/sewa/community-outreach.png"
+        }
+      ],
+      "image": "/assets/sewa/sewa_in_action_bg.png"
+    },
+    {
+      "key": "final-act",
+      "name": "One Final Act Of Humanity",
+      "enabled": true,
+      "eyebrow": "One Final Act of Humanity",
+      "title": "When No One Else Is There,\nHumanity Must Be.",
+      "description": "Stand with Moksha Sewa in helping ensure dignity, compassion and respect in the final journey of those we are able to support.",
+      "image": "/hero-images/one-final-act-humanity.png",
+      "logoImage": "/assets/footer-moksha-mark.png",
+      "partnerLogoImage": "/hero-images/namo-gange-logo.webp",
+      "secondaryTitle": "Moksha Sewa",
+      "initiativeLabel": "A Namo Gange Trust Initiative",
+      "buttonLabel": "Request Sewa Help",
+      "buttonHref": "/request-help",
+      "secondaryButtonLabel": "Support This Mission",
+      "secondaryButtonHref": "/donation"
+    },
+    {
+      "key": "faq",
+      "name": "FAQ",
+      "enabled": true,
+      "eyebrow": "Help & Information",
+      "title": "Frequently Asked Questions",
+      "description": "Find quick answers to common questions about Moksha Sewa, our services and how you can get involved.",
+      "image": "/assets/faq/bg.png",
+      "logoImage": "/assets/logo-moksha-seva.png",
+      "items": [
+        {
+          "title": "Who can request Moksha Sewa support?",
+          "description": "Moksha Sewa support can be requested by families, authorised representatives, institutions and individuals who need assistance with last rites and related services.",
+          "image": "/assets/faq/request.png"
+        },
+        {
+          "title": "Does Moksha Sewa assist with legally authorised unclaimed bodies?",
+          "description": "Yes. Subject to applicable legal permissions and local procedures, Moksha Sewa can assist with legally authorised unclaimed body cases.",
+          "image": "/assets/faq/legally.png"
+        },
+        {
+          "title": "What cremation and last-rites assistance is available?",
+          "description": "Moksha Sewa provides assistance and coordination for cremation, transportation, essential last-rites arrangements and other support based on the circumstances.",
+          "image": "/assets/faq/cremation.png"
+        },
+        {
+          "title": "Where is Moksha Sewa currently available?",
+          "description": "Moksha Sewa services are currently available in selected locations. Please contact the team to confirm availability in your area.",
+          "image": "/assets/faq/where_is_moksha.png"
+        },
+        {
+          "title": "How can I become a volunteer?",
+          "description": "You can express your interest in volunteering by contacting the Moksha Sewa team and sharing your basic details and preferred area of support.",
+          "image": "/assets/faq/volunteer.png"
+        },
+        {
+          "title": "How can I support Moksha Sewa through a donation?",
+          "description": "You can support Moksha Sewa through an authorised donation channel. Contact the organisation for current donation details and available donation options.",
+          "image": "/assets/faq/support.png"
+        }
+      ]
+    },
+    {
+      "key": "footer",
+      "name": "Main Footer (all pages except Contact)",
+      "enabled": true,
+      "fieldsOnly": true,
+      "fields": [
+        {
+          "key": "band.tagline",
+          "label": "Sentence on the left",
+          "value": "Stand with dignity. Serve with compassion.",
+          "group": "Top gold band"
+        },
+        {
+          "key": "band.btn1.label",
+          "label": "Button text",
+          "value": "Request Help",
+          "group": "Top gold band – button 1"
+        },
+        {
+          "key": "band.btn1.href",
+          "label": "Button link",
+          "value": "/request-help",
+          "group": "Top gold band – button 1",
+          "kind": "link"
+        },
+        {
+          "key": "band.btn2.label",
+          "label": "Button text",
+          "value": "Donate Now",
+          "group": "Top gold band – button 2"
+        },
+        {
+          "key": "band.btn2.href",
+          "label": "Button link",
+          "value": "/donation",
+          "group": "Top gold band – button 2",
+          "kind": "link"
+        },
+        {
+          "key": "band.btn3.label",
+          "label": "Button text",
+          "value": "Become a Volunteer",
+          "group": "Top gold band – button 3"
+        },
+        {
+          "key": "band.btn3.href",
+          "label": "Button link",
+          "value": "/volunteer/register",
+          "group": "Top gold band – button 3",
+          "kind": "link"
+        },
+        {
+          "key": "brand.name",
+          "label": "Brand name",
+          "value": "Moksha Sewa",
+          "group": "Brand column (left)",
+          "hint": "Also used as the logo's alt text."
+        },
+        {
+          "key": "brand.tagline",
+          "label": "Yellow line under logo",
+          "value": "A Namo Gange Trust Initiative",
+          "group": "Brand column (left)"
+        },
+        {
+          "key": "brand.description",
+          "label": "Paragraph",
+          "value": "We stand with the forgotten, the unclaimed and the helpless to ensure every life's final journey is dignified, peaceful and respectful.",
+          "group": "Brand column (left)",
+          "kind": "textarea"
+        },
+        {
+          "key": "brand.logo",
+          "label": "Moksha Sewa logo (white)",
+          "value": "/homelogo/mok-footer-white.png",
+          "group": "Brand column (left)",
+          "kind": "image"
+        },
+        {
+          "key": "brand.partnerLogo",
+          "label": "Namo Gange logo",
+          "value": "/footer/am.png",
+          "group": "Brand column (left)",
+          "kind": "image"
+        },
+        {
+          "key": "brand.partnerLogoAlt",
+          "label": "Namo Gange logo – alt text",
+          "value": "Namo Gange - A Journey to Healthy World",
+          "group": "Brand column (left)"
+        },
+        {
+          "key": "bg.image",
+          "label": "Ghat background photo",
+          "value": "/footer/goldback.png",
+          "group": "Footer background",
+          "kind": "image"
+        },
+        {
+          "key": "bg.imageAlt",
+          "label": "Ghat background photo – alt text",
+          "value": "Moksha Sewa Sacred Varanasi Ghat Scenic Sunset Footer",
+          "group": "Footer background"
+        },
+        {
+          "key": "quick.title",
+          "label": "Column heading",
+          "value": "Quick Links",
+          "group": "Column – Quick Links"
+        },
+        {
+          "key": "quick.1.label",
+          "label": "Link 1 – text",
+          "value": "Home",
+          "group": "Column – Quick Links"
+        },
+        {
+          "key": "quick.1.href",
+          "label": "Link 1 – link",
+          "value": "/",
+          "group": "Column – Quick Links",
+          "kind": "link"
+        },
+        {
+          "key": "quick.2.label",
+          "label": "Link 2 – text",
+          "value": "About Us",
+          "group": "Column – Quick Links"
+        },
+        {
+          "key": "quick.2.href",
+          "label": "Link 2 – link",
+          "value": "/about",
+          "group": "Column – Quick Links",
+          "kind": "link"
+        },
+        {
+          "key": "quick.3.label",
+          "label": "Link 3 – text",
+          "value": "Our Services",
+          "group": "Column – Quick Links"
+        },
+        {
+          "key": "quick.3.href",
+          "label": "Link 3 – link",
+          "value": "/services",
+          "group": "Column – Quick Links",
+          "kind": "link"
+        },
+        {
+          "key": "quick.4.label",
+          "label": "Link 4 – text",
+          "value": "Our Initiatives",
+          "group": "Column – Quick Links"
+        },
+        {
+          "key": "quick.4.href",
+          "label": "Link 4 – link",
+          "value": "/initiatives",
+          "group": "Column – Quick Links",
+          "kind": "link"
+        },
+        {
+          "key": "quick.5.label",
+          "label": "Link 5 – text",
+          "value": "Volunteer With Us",
+          "group": "Column – Quick Links"
+        },
+        {
+          "key": "quick.5.href",
+          "label": "Link 5 – link",
+          "value": "/volunteer/register",
+          "group": "Column – Quick Links",
+          "kind": "link"
+        },
+        {
+          "key": "quick.6.label",
+          "label": "Link 6 – text",
+          "value": "Gallery",
+          "group": "Column – Quick Links"
+        },
+        {
+          "key": "quick.6.href",
+          "label": "Link 6 – link",
+          "value": "/mokshagallery",
+          "group": "Column – Quick Links",
+          "kind": "link"
+        },
+        {
+          "key": "quick.7.label",
+          "label": "Link 7 – text",
+          "value": "Contact Us",
+          "group": "Column – Quick Links"
+        },
+        {
+          "key": "quick.7.href",
+          "label": "Link 7 – link",
+          "value": "/contact",
+          "group": "Column – Quick Links",
+          "kind": "link"
+        },
+        {
+          "key": "services.title",
+          "label": "Column heading",
+          "value": "Our Services",
+          "group": "Column – Our Services"
+        },
+        {
+          "key": "services.1.label",
+          "label": "Link 1 – text",
+          "value": "Dignified Cremation\nServices",
+          "group": "Column – Our Services",
+          "kind": "textarea",
+          "hint": "Each new line = a new line on the website."
+        },
+        {
+          "key": "services.1.href",
+          "label": "Link 1 – link",
+          "value": "/services",
+          "group": "Column – Our Services",
+          "kind": "link"
+        },
+        {
+          "key": "services.2.label",
+          "label": "Link 2 – text",
+          "value": "Antim Sanskar Assistance",
+          "group": "Column – Our Services"
+        },
+        {
+          "key": "services.2.href",
+          "label": "Link 2 – link",
+          "value": "/services",
+          "group": "Column – Our Services",
+          "kind": "link"
+        },
+        {
+          "key": "services.3.label",
+          "label": "Link 3 – text",
+          "value": "Dead Body Transportation",
+          "group": "Column – Our Services"
+        },
+        {
+          "key": "services.3.href",
+          "label": "Link 3 – link",
+          "value": "/ambulanceservices",
+          "group": "Column – Our Services",
+          "kind": "link"
+        },
+        {
+          "key": "services.4.label",
+          "label": "Link 4 – text",
+          "value": "Pandit & Ritual Support",
+          "group": "Column – Our Services"
+        },
+        {
+          "key": "services.4.href",
+          "label": "Link 4 – link",
+          "value": "/panditservices",
+          "group": "Column – Our Services",
+          "kind": "link"
+        },
+        {
+          "key": "services.5.label",
+          "label": "Link 5 – text",
+          "value": "Funeral Materials\n& Arrangements",
+          "group": "Column – Our Services",
+          "kind": "textarea",
+          "hint": "Each new line = a new line on the website."
+        },
+        {
+          "key": "services.5.href",
+          "label": "Link 5 – link",
+          "value": "/furalservices",
+          "group": "Column – Our Services",
+          "kind": "link"
+        },
+        {
+          "key": "services.6.label",
+          "label": "Link 6 – text",
+          "value": "Family Guidance & Support",
+          "group": "Column – Our Services"
+        },
+        {
+          "key": "services.6.href",
+          "label": "Link 6 – link",
+          "value": "/specialservices",
+          "group": "Column – Our Services",
+          "kind": "link"
+        },
+        {
+          "key": "initiatives.title",
+          "label": "Column heading",
+          "value": "Our Seva Initiatives",
+          "group": "Column – Our Seva Initiatives"
+        },
+        {
+          "key": "initiatives.1.label",
+          "label": "Link 1 – text",
+          "value": "Dignified Last Rites",
+          "group": "Column – Our Seva Initiatives"
+        },
+        {
+          "key": "initiatives.1.href",
+          "label": "Link 1 – link",
+          "value": "/initiatives",
+          "group": "Column – Our Seva Initiatives",
+          "kind": "link"
+        },
+        {
+          "key": "initiatives.2.label",
+          "label": "Link 2 – text",
+          "value": "Unclaimed Bodies Support",
+          "group": "Column – Our Seva Initiatives"
+        },
+        {
+          "key": "initiatives.2.href",
+          "label": "Link 2 – link",
+          "value": "/unclaimed-body-sewa",
+          "group": "Column – Our Seva Initiatives",
+          "kind": "link"
+        },
+        {
+          "key": "initiatives.3.label",
+          "label": "Link 3 – text",
+          "value": "Underprivileged Family\nAssistance",
+          "group": "Column – Our Seva Initiatives",
+          "kind": "textarea",
+          "hint": "Each new line = a new line on the website."
+        },
+        {
+          "key": "initiatives.3.href",
+          "label": "Link 3 – link",
+          "value": "/initiatives",
+          "group": "Column – Our Seva Initiatives",
+          "kind": "link"
+        },
+        {
+          "key": "initiatives.4.label",
+          "label": "Link 4 – text",
+          "value": "Volunteer & Seva Network",
+          "group": "Column – Our Seva Initiatives"
+        },
+        {
+          "key": "initiatives.4.href",
+          "label": "Link 4 – link",
+          "value": "/volunteer/register",
+          "group": "Column – Our Seva Initiatives",
+          "kind": "link"
+        },
+        {
+          "key": "initiatives.5.label",
+          "label": "Link 5 – text",
+          "value": "Community Welfare & Outreach",
+          "group": "Column – Our Seva Initiatives"
+        },
+        {
+          "key": "initiatives.5.href",
+          "label": "Link 5 – link",
+          "value": "/initiatives",
+          "group": "Column – Our Seva Initiatives",
+          "kind": "link"
+        },
+        {
+          "key": "initiatives.6.label",
+          "label": "Link 6 – text",
+          "value": "Awareness & Social\nResponsibility",
+          "group": "Column – Our Seva Initiatives",
+          "kind": "textarea",
+          "hint": "Each new line = a new line on the website."
+        },
+        {
+          "key": "initiatives.6.href",
+          "label": "Link 6 – link",
+          "value": "/blog",
+          "group": "Column – Our Seva Initiatives",
+          "kind": "link"
+        },
+        {
+          "key": "presence.title",
+          "label": "Heading",
+          "value": "Our Global Presence",
+          "group": "Our Global Presence box",
+          "hint": "The 3 office cards inside this box (address / phone) are edited in Contact Page → section 6."
+        },
+        {
+          "key": "presence.bgImage",
+          "label": "Box background picture",
+          "value": "/footer/image.webp",
+          "group": "Our Global Presence box",
+          "kind": "image"
+        },
+        {
+          "key": "value1.title",
+          "label": "Title",
+          "value": "Compassion",
+          "group": "Values band – item 1"
+        },
+        {
+          "key": "value1.desc",
+          "label": "Text",
+          "value": "We serve with\nempathy and humanity.",
+          "group": "Values band – item 1",
+          "kind": "textarea",
+          "hint": "Each new line = a new line on the website."
+        },
+        {
+          "key": "value2.title",
+          "label": "Title",
+          "value": "Dignity",
+          "group": "Values band – item 2"
+        },
+        {
+          "key": "value2.desc",
+          "label": "Text",
+          "value": "Every life is treated\nwith respect.",
+          "group": "Values band – item 2",
+          "kind": "textarea",
+          "hint": "Each new line = a new line on the website."
+        },
+        {
+          "key": "value3.title",
+          "label": "Title",
+          "value": "Service",
+          "group": "Values band – item 3"
+        },
+        {
+          "key": "value3.desc",
+          "label": "Text",
+          "value": "We support every step\nof the final journey.",
+          "group": "Values band – item 3",
+          "kind": "textarea",
+          "hint": "Each new line = a new line on the website."
+        },
+        {
+          "key": "value4.title",
+          "label": "Title",
+          "value": "Trust",
+          "group": "Values band – item 4"
+        },
+        {
+          "key": "value4.desc",
+          "label": "Text",
+          "value": "Transparent, accountable\nand responsible.",
+          "group": "Values band – item 4",
+          "kind": "textarea",
+          "hint": "Each new line = a new line on the website."
+        },
+        {
+          "key": "value5.title",
+          "label": "Title",
+          "value": "Together",
+          "group": "Values band – item 5"
+        },
+        {
+          "key": "value5.desc",
+          "label": "Text",
+          "value": "United for a more\ncompassionate world.",
+          "group": "Values band – item 5",
+          "kind": "textarea",
+          "hint": "Each new line = a new line on the website."
+        },
+        {
+          "key": "bottom.copyright",
+          "label": "Copyright line (after the year)",
+          "value": "Moksha Sewa – Dignified Last Rites & Support",
+          "group": "Bottom bar – left text",
+          "hint": "The “©” and the current year are added automatically before this text."
+        },
+        {
+          "key": "bottom.initiative",
+          "label": "Middle text",
+          "value": "A Initiative of Namo Gange Trust",
+          "group": "Bottom bar – left text"
+        },
+        {
+          "key": "bottom.rights",
+          "label": "Last text",
+          "value": "All Rights Reserved.",
+          "group": "Bottom bar – left text"
+        },
+        {
+          "key": "legal1.label",
+          "label": "Link 1 text",
+          "value": "Sitemap",
+          "group": "Bottom bar – right links"
+        },
+        {
+          "key": "legal1.href",
+          "label": "Link 1 address",
+          "value": "/sitemap.xml",
+          "group": "Bottom bar – right links",
+          "kind": "link"
+        },
+        {
+          "key": "legal2.label",
+          "label": "Link 2 text",
+          "value": "Privacy Policy",
+          "group": "Bottom bar – right links"
+        },
+        {
+          "key": "legal2.href",
+          "label": "Link 2 address",
+          "value": "/privacy-policy",
+          "group": "Bottom bar – right links",
+          "kind": "link"
+        },
+        {
+          "key": "legal3.label",
+          "label": "Link 3 text",
+          "value": "Terms & Conditions",
+          "group": "Bottom bar – right links"
+        },
+        {
+          "key": "legal3.href",
+          "label": "Link 3 address",
+          "value": "/terms",
+          "group": "Bottom bar – right links",
+          "kind": "link"
+        },
+        {
+          "key": "bottom.designedBy",
+          "label": "“Designed by” text",
+          "value": "Designed & Developed by",
+          "group": "Bottom bar – right links"
+        },
+        {
+          "key": "bottom.designerLogo",
+          "label": "Developer logo (red box)",
+          "value": "/assets/encodency-logo.png",
+          "group": "Bottom bar – right links",
+          "kind": "image"
+        },
+        {
+          "key": "bottom.designerLogoAlt",
+          "label": "Developer logo – alt text",
+          "value": "enCodency Pvt. Ltd.",
+          "group": "Bottom bar – right links"
+        },
+        {
+          "key": "popup.successMessage",
+          "label": "Message shown after the footer request is sent",
+          "value": "Thank you for reaching out. Our support team will contact you shortly.",
+          "group": "Pop-up message"
+        }
+      ],
+      "eyebrow": "A Namo Gange Trust Initiative",
+      "title": "Moksha Sewa",
+      "subtitle": "Seva • Samman • Samarpan",
+      "description": "We stand with the forgotten, the unclaimed and the helpless to ensure every life's final journey is dignified, peaceful and respectful.",
+      "image": "/assets/footer-ghat-sunset.png",
+      "logoImage": "/assets/footer-moksha-mark.png",
+      "partnerLogoImage": "/assets/namo-gange-logo.webp",
+      "secondaryImage": "/assets/request_support.webp",
+      "bottomStatement": "© 2026 Moksha Sewa – Dignified Last Rites & Support | A Initiative of Namo Gange Trust | All Rights Reserved.",
+      "actionTitle": "Stand with dignity. Serve with compassion.",
+      "contactAddress": "Delhi • Ghaziabad • Noida, India",
+      "phoneNumber": "9220147229",
+      "contactEmail": "info@mokshasewa.org",
+      "availabilityText": "We are available\n24/7 for you",
+      "quickLinksTitle": "Quick Links",
+      "servicesTitle": "Our Services",
+      "initiativesTitle": "Our Seva Initiatives",
+      "contactTitle": "Contact Us",
+      "requestTitle": "Request Support",
+      "requestDescription": "Share your email and our support team will contact you.",
+      "inputPlaceholder": "Your email address",
+      "submitLabel": "Send Request",
+      "submittedLabel": "Submitted",
+      "successMessage": "Thank you for reaching out. Our support team will contact you shortly.",
+      "secondaryButtonLabel": "Request Help",
+      "secondaryButtonHref": "/request-help",
+      "tertiaryButtonLabel": "Become a Volunteer",
+      "tertiaryButtonHref": "/volunteer/register",
+      "initiativeLabel": "A Initiative of Namo Gange Trust",
+      "buttonLabel": "Donate Now",
+      "buttonHref": "/donation",
+      "items": [
+        {
+          "label": "Home",
+          "href": "/"
+        },
+        {
+          "label": "About Us",
+          "href": "/about"
+        },
+        {
+          "label": "Gallery",
+          "href": "/mokshagallery"
+        },
+        {
+          "label": "Blog",
+          "href": "/blog"
+        },
+        {
+          "label": "Contact Us",
+          "href": "/contact"
+        },
+        {
+          "label": "Request Sewa Help",
+          "href": "/request-help"
+        },
+        {
+          "label": "Transport Coordination",
+          "href": "/ambulanceservices"
+        },
+        {
+          "label": "Ritual Material Support",
+          "href": "/furalservices"
+        },
+        {
+          "label": "Priest Guidance",
+          "href": "/panditservices"
+        },
+        {
+          "label": "Family Guidance",
+          "href": "/specialservices"
+        },
+        {
+          "label": "Unclaimed Body Sewa",
+          "href": "/unclaimed-body-sewa"
+        },
+        {
+          "label": "Unclaimed Bodies Support",
+          "href": "/mortal-records"
+        },
+        {
+          "label": "Volunteer Programme",
+          "href": "/volunteer/register"
+        },
+        {
+          "label": "Awareness & Outreach",
+          "href": "/blog"
+        },
+        {
+          "title": "Compassion",
+          "description": "We serve with\nempathy and humanity."
+        },
+        {
+          "title": "Dignity",
+          "description": "Every life is treated\nwith respect."
+        },
+        {
+          "title": "Service",
+          "description": "We support every step\nof the final journey."
+        },
+        {
+          "title": "Trust",
+          "description": "Transparent, accountable\nand responsible."
+        },
+        {
+          "title": "Together",
+          "description": "United for a more\ncompassionate world."
+        },
+        {
+          "label": "Sitemap",
+          "href": "/sitemap.xml"
+        },
+        {
+          "label": "Privacy Policy",
+          "href": "/privacy-policy"
+        },
+        {
+          "label": "Terms & Conditions",
+          "href": "/terms"
+        }
+      ],
+      "legalNotice": "© 2026 Moksha Sewa. All Rights Reserved."
+    },
+    {
+      "key": "topbar",
+      "name": "Topbar",
+      "enabled": true,
+      "title": "Sewa now available in Delhi NCR",
+      "secondaryTitle": "Login",
+      "items": [
+        {
+          "label": "User Login",
+          "href": "/login"
+        },
+        {
+          "label": "Admin Login",
+          "href": "admin"
+        }
+      ]
+    },
+    {
+      "key": "navbar",
+      "name": "Navbar",
+      "enabled": true,
+      "image": "/assets/logo-moksha-seva.png",
+      "items": [
+        {
+          "label": "Home",
+          "href": "/"
+        },
+        {
+          "label": "About Us",
+          "href": "/about"
+        },
+        {
+          "label": "Sewa & Support",
+          "href": "#services"
+        },
+        {
+          "label": "Ground Support",
+          "href": "/prayerhallservices"
+        },
+        {
+          "label": "Support for Needy Families",
+          "href": "/specialservices"
+        },
+        {
+          "label": "Ambulance & Body Transport",
+          "href": "/ambulanceservices"
+        },
+        {
+          "label": "Ritual Material Support",
+          "href": "/furalservices"
+        },
+        {
+          "label": "Priest & Ritual Guidance",
+          "href": "/panditservices"
+        },
+        {
+          "label": "Unclaimed Body Sewa",
+          "href": "/unclaimed-body-sewa"
+        },
+        {
+          "label": "Our Work",
+          "href": "/mortal-records"
+        },
+        {
+          "label": "Photo Gallery",
+          "href": "/mokshagallery"
+        },
+        {
+          "label": "Videos",
+          "href": "/mokshavediogallery"
+        },
+        {
+          "label": "Join Us",
+          "href": "/volunteer/register"
+        },
+        {
+          "label": "Become a Volunteer",
+          "href": "/volunteer/register"
+        },
+        {
+          "label": "CSR Partnership",
+          "href": "/csr"
+        },
+        {
+          "label": "Partner With Us",
+          "href": "/partnership"
+        },
+        {
+          "label": "Help & Information",
+          "href": "/request-help"
+        },
+        {
+          "label": "How to Request Help",
+          "href": "/request-help"
+        },
+        {
+          "label": "Blog & Awareness",
+          "href": "/blog"
+        },
+        {
+          "label": "Media",
+          "href": "/media"
+        },
+        {
+          "label": "Careers",
+          "href": "/careers"
+        },
+        {
+          "label": "Contact Us",
+          "href": "/contact"
+        },
+        {
+          "label": "Request Help",
+          "href": "/request-help"
+        },
+        {
+          "label": "Donate",
+          "href": "/donation"
+        }
+      ]
+    }
+  ]
+}

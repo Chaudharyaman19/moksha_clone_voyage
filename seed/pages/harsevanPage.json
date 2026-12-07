@@ -1,0 +1,103 @@
+{
+  "enabled": true,
+  "seo": {
+    "metaTitle": "Hearse Van (Shav Vahan) for Last Rites | Moksha Sewa",
+    "metaDescription": "Moksha Sewa coordinates respectful hearse van (shav vahan) transport for eligible cases in Delhi, Ghaziabad and Noida. Request support 24x7.",
+    "metaKeywords": "hearse van service, shav vahan, dead body transport vehicle Ghaziabad",
+    "canonicalUrl": "https://mokshasewa.org/harsevanservices",
+    "ogTitle": "Hearse Van (Shav Vahan) for Last Rites | Moksha Sewa",
+    "ogDescription": "Moksha Sewa coordinates respectful hearse van (shav vahan) transport for eligible cases in Delhi, Ghaziabad and Noida. Request support 24x7.",
+    "ogImage": "https://mokshasewa.org/assets/harse.jpeg",
+    "ogImageAlt": "Moksha Sewa hearse van shav vahan service",
+    "h1Tag": "Hearse Van Services",
+    "breadcrumbName": "Hearse Van Services",
+    "robotsIndex": true,
+    "robotsFollow": true,
+    "schemaMarkup": "{\"@context\":\"https://schema.org\",\"@type\":\"WebPage\",\"name\":\"Hearse Van (Shav Vahan) for Last Rites | Moksha Sewa\",\"description\":\"Moksha Sewa coordinates respectful hearse van (shav vahan) transport for eligible cases in Delhi, Ghaziabad and Noida. Request support 24x7.\",\"url\":\"https://mokshasewa.org/harsevanservices\",\"isPartOf\":{\"@type\":\"WebSite\",\"name\":\"Moksha Sewa\",\"url\":\"https://mokshasewa.org\"}}"
+  },
+  "sections": [
+    {
+      "key": "harsevan-hero",
+      "name": "Harsevan Hero",
+      "enabled": true,
+      "title": "Hearse Van (Shav Vahan)",
+      "subtitle": "For a Dignified Final Journey.",
+      "description": "The final journey should be carried out with the utmost dignity. We help coordinate Hearse Van (Shav Vahan) support for eligible cases, subject to verification, location and availability.",
+      "image": "/assets/serving/emergency-transport.png",
+      "buttonLabel": "Request Hearse Van",
+      "buttonHref": "/request-help",
+      "secondaryButtonLabel": "24x7 Helpline",
+      "secondaryButtonHref": "tel:+919999999999"
+    },
+    {
+      "key": "harsevan-highlights",
+      "name": "Harsevan Highlights",
+      "enabled": true,
+      "items": []
+    },
+    {
+      "key": "harsevan-how-it-works",
+      "name": "Harsevan How It Works",
+      "enabled": true,
+      "title": "How We Assist You",
+      "items": [
+        {
+          "title": "Immediate Availability",
+          "description": "Our hearse vans are coordinated promptly across service areas to provide timely and dignified transportation when families need support.",
+          "label": "car"
+        },
+        {
+          "title": "Professional Drivers",
+          "description": "Experienced and empathetic drivers understand the sensitivity of the moment and ensure every journey is handled carefully and respectfully.",
+          "label": "wheel"
+        },
+        {
+          "title": "Seamless Coordination",
+          "description": "Our volunteers help coordinate between the family, hospital and cremation ground to reduce confusion and unnecessary logistical burden.",
+          "label": "phone"
+        }
+      ]
+    },
+    {
+      "key": "harsevan-support",
+      "name": "Harsevan Support Section",
+      "enabled": true,
+      "title": "",
+      "description": "",
+      "image": "",
+      "items": []
+    },
+    {
+      "key": "harsevan-stories",
+      "name": "Harsevan Stories",
+      "enabled": true,
+      "items": []
+    },
+    {
+      "key": "harsevan-receive",
+      "name": "Harsevan What Families Receive",
+      "enabled": true,
+      "title": "",
+      "items": []
+    },
+    {
+      "key": "harsevan-trust",
+      "name": "Harsevan Why Families Trust Us",
+      "enabled": true,
+      "title": "&quot;We ensure their final journey is as peaceful and dignified as the life they lived.&quot;",
+      "description": "You should never have to worry about transportation logistics while mourning. Moksha Sewa stands ready to help you navigate this difficult time.",
+      "items": []
+    },
+    {
+      "key": "harsevan-donation",
+      "name": "Harsevan Donation CTA",
+      "enabled": true,
+      "title": "",
+      "description": "",
+      "buttonLabel": "",
+      "buttonHref": "",
+      "secondaryButtonLabel": "",
+      "secondaryButtonHref": ""
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "enabled": true,
+  "seo": {
+    "metaTitle": "Page Not Found - Moksha Sewa",
+    "metaDescription": "The page you are looking for may have moved or no longer exists.",
+    "robotsIndex": false,
+    "robotsFollow": false,
+    "ogImage": "https://mokshasewa.org/assets/404/moksha-sewa-404-bg.png"
+  },
+  "sections": []
+}

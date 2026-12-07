@@ -1,0 +1,19 @@
+{
+  "enabled": true,
+  "seo": {
+    "metaTitle": "Review & Submit Your Application – Moksha Sewa Careers",
+    "metaDescription": "Review your details and submit your job application to join the Moksha Sewa team.",
+    "metaKeywords": "Moksha Sewa submit application, job application review",
+    "canonicalUrl": "https://mokshasewa.org/careers/review-submit",
+    "ogTitle": "Review & Submit Your Application – Moksha Sewa Careers",
+    "ogDescription": "Review your details and submit your job application to join the Moksha Sewa team.",
+    "ogImage": "https://mokshasewa.org/assets/og/logo-moksha-seva-og.png",
+    "ogImageAlt": "Moksha Sewa careers review and submit",
+    "h1Tag": "Careers – Review & Submit",
+    "breadcrumbName": "Careers – Review & Submit",
+    "robotsIndex": false,
+    "robotsFollow": true,
+    "schemaMarkup": "{\"@context\":\"https://schema.org\",\"@type\":\"WebPage\",\"name\":\"Review & Submit Your Application – Moksha Sewa Careers\",\"description\":\"Review your details and submit your job application to join the Moksha Sewa team.\",\"url\":\"https://mokshasewa.org/careers/review-submit\",\"isPartOf\":{\"@type\":\"WebSite\",\"name\":\"Moksha Sewa\",\"url\":\"https://mokshasewa.org\"}}"
+  },
+  "sections": []
+}

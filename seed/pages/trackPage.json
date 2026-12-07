@@ -1,0 +1,67 @@
+{
+  "enabled": true,
+  "seo": {
+    "metaTitle": "Track Your Moksha Sewa Request Status",
+    "metaDescription": "Track your Moksha Sewa request status online using your case details and phone number for real-time updates and support.",
+    "metaKeywords": "track request, Moksha Sewa case status",
+    "canonicalUrl": "https://mokshasewa.org/track",
+    "ogTitle": "Track Your Moksha Sewa Request Status",
+    "ogDescription": "Track your Moksha Sewa request status online using your case details and phone number for real-time updates and support.",
+    "ogImage": "https://mokshasewa.org/assets/og/logo-moksha-seva-og.png",
+    "ogImageAlt": "Track your Moksha Sewa request status",
+    "h1Tag": "Track Request",
+    "breadcrumbName": "Track Request",
+    "robotsIndex": false,
+    "robotsFollow": true,
+    "schemaMarkup": "{\"@context\":\"https://schema.org\",\"@type\":\"WebPage\",\"name\":\"Track Your Moksha Sewa Request Status\",\"description\":\"Track your Moksha Sewa request status online using your case details and phone number for real-time updates and support.\",\"url\":\"https://mokshasewa.org/track\",\"isPartOf\":{\"@type\":\"WebSite\",\"name\":\"Moksha Sewa\",\"url\":\"https://mokshasewa.org\"}}"
+  },
+  "sections": [
+    {
+      "key": "track-hero",
+      "name": "Track Status Hero",
+      "enabled": true,
+      "eyebrow": "Track Status",
+      "title": "Track Case Or Request Progress In Real-Time",
+      "subtitle": "Transparent & Accountable Verification System",
+      "description": "Enter your Request Number or Case ID to view live verification, volunteer assignment, and completion status.",
+      "image": "/assets/about-optimized/existimage.png"
+    },
+    {
+      "key": "track-info",
+      "name": "Track Info & Guidance",
+      "enabled": true,
+      "eyebrow": "How It Works",
+      "title": "Complete Transparency At Every Milestone",
+      "description": "Every step is logged from initial intake to final certificate upload."
+    },
+    {
+      "key": "track-how-it-works",
+      "name": "Track Process Steps",
+      "enabled": true,
+      "eyebrow": "How It Works",
+      "title": "The Tracking Process",
+      "items": [
+        {
+          "title": "Initial Request",
+          "description": "Information collected and case registered."
+        },
+        {
+          "title": "Verification",
+          "description": "Details verified by our coordination desk."
+        },
+        {
+          "title": "Assignment",
+          "description": "Volunteer or vehicle allocated to the case."
+        },
+        {
+          "title": "In Progress",
+          "description": "Active on-ground coordination and assistance."
+        },
+        {
+          "title": "Completed",
+          "description": "Support successfully provided and documented."
+        }
+      ]
+    }
+  ]
+}

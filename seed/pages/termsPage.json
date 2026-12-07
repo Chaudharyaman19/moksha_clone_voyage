@@ -1,0 +1,116 @@
+{
+  "enabled": true,
+  "seo": {
+    "metaTitle": "Moksha Sewa Terms and Conditions for Users",
+    "metaDescription": "Read the Moksha Sewa terms and conditions for using the website, requesting assistance, donating and volunteering.",
+    "metaKeywords": "Moksha Sewa terms, terms and conditions",
+    "canonicalUrl": "https://mokshasewa.org/terms",
+    "ogTitle": "Moksha Sewa Terms and Conditions for Users",
+    "ogDescription": "Read the Moksha Sewa terms and conditions for using the website, requesting assistance, donating and volunteering.",
+    "ogImage": "https://mokshasewa.org/assets/og/logo-moksha-seva-og.png",
+    "ogImageAlt": "Moksha Sewa terms and conditions",
+    "h1Tag": "Terms",
+    "breadcrumbName": "Terms",
+    "robotsIndex": true,
+    "robotsFollow": true,
+    "schemaMarkup": "{\"@context\":\"https://schema.org\",\"@type\":\"WebPage\",\"name\":\"Moksha Sewa Terms and Conditions for Users\",\"description\":\"Read the Moksha Sewa terms and conditions for using the website, requesting assistance, donating and volunteering.\",\"url\":\"https://mokshasewa.org/terms\",\"isPartOf\":{\"@type\":\"WebSite\",\"name\":\"Moksha Sewa\",\"url\":\"https://mokshasewa.org\"}}"
+  },
+  "sections": [
+    {
+      "key": "terms-hero",
+      "name": "Terms & Conditions Hero",
+      "enabled": true,
+      "eyebrow": "Legal Information",
+      "title": "Terms & Conditions",
+      "subtitle": "Please read these terms carefully.",
+      "description": "These terms govern your use of the Moksha Sewa platform and services.",
+      "items": [
+        {
+          "label": "Effective Date",
+          "value": "17 August 2026"
+        },
+        {
+          "label": "Last Updated",
+          "value": "17 August 2026"
+        },
+        {
+          "label": "Governing Law",
+          "value": "Laws of India"
+        },
+        {
+          "label": "Applies To",
+          "value": "Website & All Services"
+        }
+      ],
+      "image": "/assets/privacy-policy/privacy.webp"
+    },
+    {
+      "key": "terms-content",
+      "name": "Terms Content",
+      "enabled": true,
+      "items": [
+        {
+          "title": "Acceptance of Terms",
+          "description": "By accessing or using the Moksha Sewa website and our services, you agree to these Terms & Conditions and our Privacy Policy. If you do not agree, please do not use our website or services."
+        },
+        {
+          "title": "About Moksha Sewa",
+          "description": "Moksha Sewa, an initiative of Namo Gange Trust, is dedicated to providing dignified final-rites support and humanitarian assistance to eligible individuals and families, especially for unclaimed and underprivileged cases. Our services are subject to verification, availability and applicable laws."
+        },
+        {
+          "title": "Use of Our Website",
+          "description": "You agree to use our website only for lawful purposes and in a manner that does not infringe the rights of, restrict or inhibit anyone else's use. You must not attempt to gain unauthorized access, interfere with the functioning of the website or introduce harmful code."
+        },
+        {
+          "title": "Our Services",
+          "description": "Services include assistance with ambulance/hearse-van, cremation-ground support, ritual materials, priest guidance, documentation support, food and basic-essentials assistance, volunteer support and related humanitarian services. All services are subject to verification, availability and legal requirements."
+        },
+        {
+          "title": "Eligibility",
+          "description": "Our services are intended for individuals/families in genuine need. We may request information and documents for verification. We reserve the right to accept or decline any request at our sole discretion."
+        },
+        {
+          "title": "User Responsibilities",
+          "description": "You agree to provide accurate, complete and current information. You must not misuse our services, provide false information or engage in any activity that may harm our organisation, beneficiaries, volunteers or service partners."
+        },
+        {
+          "title": "Requests for Assistance",
+          "description": "All requests are subject to verification and availability of resources. Assistance will be provided in accordance with our policies, priorities and capacity. We do not guarantee immediate or specific outcomes."
+        },
+        {
+          "title": "Donations & Payments",
+          "description": "Donations are voluntary and non-refundable. Transactions are processed securely through authorised payment gateways. We do not store your card details, CVV, UPI PIN or net-banking passwords."
+        },
+        {
+          "title": "Volunteer Engagement",
+          "description": "Volunteers must act with compassion, integrity and respect. We reserve the right to accept, assign or terminate volunteer participation based on suitability and conduct."
+        },
+        {
+          "title": "Content & Intellectual Property",
+          "description": "All content on this website, including text, images, logos and graphics, is the property of Moksha Sewa or its licensors. You may not copy, reproduce or use our content without prior written permission."
+        }
+      ]
+    },
+    {
+      "key": "terms-contact",
+      "name": "Terms Contact Block",
+      "enabled": true,
+      "title": "Questions About These Terms?",
+      "description": "If you have any questions about these Terms & Conditions, please reach out to us.",
+      "buttonLabel": "Contact Us",
+      "buttonHref": "/contact"
+    },
+    {
+      "key": "terms-sidebar",
+      "name": "Sidebar Items",
+      "enabled": true,
+      "items": [
+        {
+          "title": "Our Commitment",
+          "description": "We are committed to transparency and upholding these guidelines for all users.\n\nPlease read carefully before engaging with our services.",
+          "image": "/assets/privacy-policy/our_commitment.webp"
+        }
+      ]
+    }
+  ]
+}

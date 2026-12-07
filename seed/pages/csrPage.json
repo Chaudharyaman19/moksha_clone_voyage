@@ -1,0 +1,270 @@
+{
+  "enabled": true,
+  "seo": {
+    "metaTitle": "CSR Partnership for Last-Rites Support | Moksha Sewa",
+    "metaDescription": "Companies can support Moksha Sewa through CSR: sponsor hearse vans, cremation kits and unclaimed body rites with defined scope and impact reporting.",
+    "metaKeywords": "CSR partnership, corporate social responsibility, Moksha Sewa CSR funding",
+    "canonicalUrl": "https://mokshasewa.org/csr",
+    "ogTitle": "CSR Partnership for Last-Rites Support | Moksha Sewa",
+    "ogDescription": "Companies can support Moksha Sewa through CSR: sponsor hearse vans, cremation kits and unclaimed body rites with defined scope and impact reporting.",
+    "ogImage": "https://mokshasewa.org/assets/og/logo-moksha-seva-og.png",
+    "ogImageAlt": "CSR partnership with Moksha Sewa",
+    "h1Tag": "CSR Partnership",
+    "breadcrumbName": "CSR Partnership",
+    "robotsIndex": true,
+    "robotsFollow": true,
+    "schemaMarkup": "{\"@context\":\"https://schema.org\",\"@type\":\"WebPage\",\"name\":\"CSR Partnership for Last-Rites Support | Moksha Sewa\",\"description\":\"Companies can support Moksha Sewa through CSR: sponsor hearse vans, cremation kits and unclaimed body rites with defined scope and impact reporting.\",\"url\":\"https://mokshasewa.org/csr\",\"isPartOf\":{\"@type\":\"WebSite\",\"name\":\"Moksha Sewa\",\"url\":\"https://mokshasewa.org\"}}"
+  },
+  "sections": [
+    {
+      "key": "csr-hero",
+      "name": "CSR Hero",
+      "enabled": true,
+      "eyebrow": "Corporate Social Responsibility",
+      "title": "Empower Dignified Final Rites Support\nThrough Corporate CSR",
+      "subtitle": "Fulfilling Social Impact With Complete Tax Exemption & Audits",
+      "description": "Partner with Namo Gange Trust's Moksha Sewa initiative to sponsor hearse vans, cremation kits, and unclaimed body rites.",
+      "image": "/assets/csr/csr-hero-photo.jpg",
+      "buttonLabel": "Discuss a CSR Partnership",
+      "buttonHref": "#csr-enquiry",
+      "secondaryButtonLabel": "Request Organisation Profile",
+      "secondaryButtonHref": "#organisation",
+      "items": [
+        {
+          "title": "Defined Scope",
+          "value": "Target"
+        },
+        {
+          "title": "Due Diligence",
+          "value": "ShieldCheck"
+        },
+        {
+          "title": "Documentation",
+          "value": "ClipboardCheck"
+        },
+        {
+          "title": "Impact Reporting",
+          "value": "Report"
+        },
+        {
+          "title": "Strengthen essential",
+          "description": "final-journey assistance",
+          "value": "HeartHands"
+        },
+        {
+          "title": "Stand beside eligible",
+          "description": "& verified families",
+          "value": "People"
+        },
+        {
+          "title": "Build long-term,",
+          "description": "responsible partnerships",
+          "value": "Handshake"
+        },
+        {
+          "title": "Create measurable",
+          "description": "human impact",
+          "value": "ClipboardCheck"
+        }
+      ]
+    },
+    {
+      "key": "csr-support-journey",
+      "name": "CSR Support Journey",
+      "enabled": true,
+      "eyebrow": "Where Your CSR Support Helps",
+      "title": "Meaningful Support at a Deeply Human Moment.",
+      "description": "CSR collaborations can help strengthen essential final-journey\nassistance for eligible and verified humanitarian cases.",
+      "image": "/assets/csr/meaningful-support-bg.jpeg",
+      "bottomStatement": "Important Note:\nSupport is case-based and subject to verification, applicable formalities, availability and the mutually agreed project scope.",
+      "items": [
+        {
+          "title": "Final-Journey\nTransport",
+          "description": "Dignified and respectful\ntransport for the departed.",
+          "value": "Ambulance",
+          "image": "/assets/csr/journey-1.jpg"
+        },
+        {
+          "title": "Cremation &\nLast-Rites Support",
+          "description": "Coordination of cremation\nand last-rites with care.",
+          "value": "Fire",
+          "image": "/assets/csr/journey-2.jpg"
+        },
+        {
+          "title": "Ritual\nEssentials",
+          "description": "Providing essential materials\nrequired for rituals.",
+          "value": "Ritual",
+          "image": "/assets/csr/journey-3.jpg"
+        },
+        {
+          "title": "Family\nGuidance",
+          "description": "Supporting families with guidance\nand necessary formalities.",
+          "value": "Family",
+          "image": "/assets/csr/journey-4.jpg"
+        },
+        {
+          "title": "On-Ground\nAssistance",
+          "description": "On-ground support with compassion,\ndignity and respect.",
+          "value": "HeartHands",
+          "image": "/assets/csr/journey-5.jpg"
+        }
+      ]
+    },
+    {
+      "key": "csr-compliance",
+      "name": "Compliance & 80G Tax Exemption",
+      "enabled": true,
+      "eyebrow": "100% Tax Benefit",
+      "title": "80G & 12A Certified Legal Compliance",
+      "description": "All corporate donations receive tax deduction benefits under Section 80G with audited utilization certificates.",
+      "image": "/assets/csr/compliance-photo.jpg",
+      "supportTitle": "Rigorous Due Diligence",
+      "supportDescription": "We strictly adhere to ethical practices, maintaining transparency and compliance in every project.",
+      "bottomStatement": "Transparent operations\nsupported by robust audits",
+      "buttonLabel": "Request Compliance Information",
+      "buttonHref": "#csr-enquiry",
+      "items": [
+        {
+          "title": "Due Diligence",
+          "description": "Applicable organisational\nand project documentation\nis reviewed.",
+          "value": "DocumentSearch"
+        },
+        {
+          "title": "Defined Scope",
+          "description": "Objectives, responsibilities,\nbudgets and deliverables\nare mutually defined.",
+          "value": "Target"
+        },
+        {
+          "title": "Documentation",
+          "description": "Relevant activity and\nutilisation records are\nmaintained as applicable.",
+          "value": "Folder"
+        },
+        {
+          "title": "Reporting",
+          "description": "Programme and impact\nreporting is provided\naccording to the agreed\nframework.",
+          "value": "Report"
+        }
+      ]
+    },
+    {
+      "key": "csr-responsibility",
+      "name": "Institutional Governance",
+      "enabled": true,
+      "eyebrow": "The Organisation Behind Moksha Sewa",
+      "title": "Institutional Responsibility\nBehind the Mission.",
+      "description": "Moksha Sewa is an initiative of Namo Gange Trust.\nThrough this institutional framework, the initiative\nseeks to build responsible humanitarian collaborations\ncentred on dignity, service and accountability.",
+      "image": "/assets/csr/institutional-responsibility-bg.jpeg",
+      "partnerLogoImage": "/hero-images/namo-gange-logo.webp",
+      "buttonLabel": "Know Namo Gange Trust",
+      "buttonHref": "#",
+      "supportTitle": "Our Institutional Pillars",
+      "items": [
+        {
+          "title": "Governance",
+          "description": "Upholding transparent systems,\nethical practices and strong\ninstitutional governance.",
+          "value": "Institution"
+        },
+        {
+          "title": "Social Service",
+          "description": "Working for community welfare\nand creating inclusive, compassionate\nand meaningful social impact.",
+          "value": "People"
+        },
+        {
+          "title": "Humanitarian Action",
+          "description": "Extending timely support and relief\nto those in need with dignity,\ncare and respect.",
+          "value": "HeartHands"
+        },
+        {
+          "title": "Responsible Partnerships",
+          "description": "Building accountable partnerships\nthat create sustainable impact\nand long-term shared value.",
+          "value": "Handshake"
+        }
+      ]
+    },
+    {
+      "key": "csr-models",
+      "name": "CSR Engagement Models",
+      "enabled": true,
+      "eyebrow": "Custom Models",
+      "title": "Flexible Sponsorship & Grant Programs",
+      "description": "Sponsor a Hearse Van, adopt a cremation zone, or fund unclaimed body support campaigns.",
+      "image": "/assets/csr/engagement-models-bg.png",
+      "buttonLabel": "Discuss a CSR Partnership",
+      "buttonHref": "#csr-enquiry",
+      "items": [
+        {
+          "title": "Project Partnership",
+          "description": "Support a defined humanitarian programme with mutually agreed objectives, scope and reporting.",
+          "value": "Handshake",
+          "image": "/assets/csr/model-project.jpg"
+        },
+        {
+          "title": "Employee Volunteering",
+          "description": "Create suitable opportunities for employees to contribute their time, skills and participation.",
+          "value": "People",
+          "image": "/assets/csr/model-volunteering.jpg"
+        },
+        {
+          "title": "Institutional Partnership",
+          "description": "Collaborate through hospitals, institutions, organisations and community networks where appropriate.",
+          "value": "Institution",
+          "image": "/assets/csr/model-institutional.jpg"
+        }
+      ]
+    },
+    {
+      "key": "csr-enquiry",
+      "name": "CSR Enquiry (Left Graphic Banner)",
+      "enabled": true,
+      "eyebrow": "Corporate Inquiry",
+      "title": "Connect With Our CSR Leadership Team",
+      "description": "Share your company's CSR priorities and we will create a tailored proposal.",
+      "image": "/assets/csr/responsible-partnership-conversation.png",
+      "contactTitle": "CSR Partnership Enquiry",
+      "phoneNumber": "+91 92201 47229",
+      "contactEmail": "csr@mokshasewa.org",
+      "contactAddress": "Delhi • Ghaziabad • Noida",
+      "submitLabel": "Submit CSR Enquiry",
+      "submittedLabel": "Inquiry Submitted",
+      "supportDescription": "For CSR, institutional and corporate partnership enquiries.",
+      "secondaryTitle": "Thank you!",
+      "secondaryDescription": "Your CSR partnership enquiry has been received. Our team will review the information and respond through the contact details provided.",
+      "legalNotice": "I consent to being contacted regarding this enquiry and acknowledge the Privacy Policy.",
+      "items": [
+        {
+          "title": "Meaningful\nImpact",
+          "description": "Support dignified\nhumanitarian\ninitiatives.",
+          "value": "Handshake"
+        },
+        {
+          "title": "Responsible\nCollaboration",
+          "description": "Built on trust, compliance\nand accountability.",
+          "value": "ShieldCheck"
+        },
+        {
+          "title": "Community\nDriven",
+          "description": "Strengthen support\nwhere it's needed\nmost.",
+          "value": "People"
+        },
+        {
+          "title": "Transparent\nReporting",
+          "description": "Clear updates and\nimpact reporting",
+          "value": "Report"
+        }
+      ]
+    },
+    {
+      "key": "csr-cta",
+      "name": "CSR Final Call To Action",
+      "enabled": true,
+      "eyebrow": "Take Action",
+      "title": "Make Final Journey Dignity Part Of Your Corporate Legacy",
+      "description": "Join us in bringing compassion and accountability to those in need.",
+      "image": "/assets/csr/final-cta-bg.png",
+      "buttonLabel": "Request Proposal",
+      "buttonHref": "#csr-enquiry",
+      "secondaryButtonLabel": "Request Organisation Profile",
+      "secondaryButtonHref": "#organisation"
+    }
+  ]
+}

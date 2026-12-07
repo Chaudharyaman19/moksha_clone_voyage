@@ -1,0 +1,19 @@
+{
+  "enabled": true,
+  "seo": {
+    "metaTitle": "Upload Your CV – Moksha Sewa Careers",
+    "metaDescription": "Upload your CV and apply for open roles at Moksha Sewa to support dignified end-of-life care and humanitarian service.",
+    "metaKeywords": "Moksha Sewa upload CV, submit resume Moksha Sewa, Moksha Sewa jobs",
+    "canonicalUrl": "https://mokshasewa.org/careers/uploade_cv",
+    "ogTitle": "Upload Your CV – Moksha Sewa Careers",
+    "ogDescription": "Upload your CV and apply for open roles at Moksha Sewa to support dignified end-of-life care and humanitarian service.",
+    "ogImage": "https://mokshasewa.org/assets/og/logo-moksha-seva-og.png",
+    "ogImageAlt": "Moksha Sewa careers upload CV",
+    "h1Tag": "Careers – Upload CV",
+    "breadcrumbName": "Careers – Upload CV",
+    "robotsIndex": false,
+    "robotsFollow": true,
+    "schemaMarkup": "{\"@context\":\"https://schema.org\",\"@type\":\"WebPage\",\"name\":\"Upload Your CV – Moksha Sewa Careers\",\"description\":\"Upload your CV and apply for open roles at Moksha Sewa to support dignified end-of-life care and humanitarian service.\",\"url\":\"https://mokshasewa.org/careers/uploade_cv\",\"isPartOf\":{\"@type\":\"WebSite\",\"name\":\"Moksha Sewa\",\"url\":\"https://mokshasewa.org\"}}"
+  },
+  "sections": []
+}
