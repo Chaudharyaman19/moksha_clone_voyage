@@ -517,10 +517,44 @@ export default function Hero() {
   const activeSlide = slideContent[currentIndex] ?? slideContent[0];
   const activeImage = images[currentIndex] ?? images[0];
 
-  // Smooth slide change: keep the previous image underneath while the new one fades in.
-  const [imgTrack, setImgTrack] = useState<{ cur: string; out: string | null }>({ cur: activeImage, out: null });
+  const isFamilySupportSlide = activeSlide.familySupportLayout === true;
+  const isJourneyPrayerSlide = activeSlide.journeyPrayerLayout === true;
+  const isVolunteerImpactSlide = activeSlide.volunteerImpactLayout === true;
+  const isImageOnlySlide = activeSlide.imageOnly === true;
+
+  // Each image sits in its own fixed-position frame. The frame never animates left/right, so the picture is
+  // never resized mid-fade (that resize was the "jerk"); the old frame just stays put while the new one fades in.
+  const frameClassFor = (s: SlideContent | undefined, idx: number) =>
+    s?.imageOnly
+      ? "left-0 right-0"
+      : s?.familySupportLayout
+        ? "left-0 right-0 md:left-[42%]"
+        : s?.journeyPrayerLayout
+          ? "left-0 right-0 md:left-[40%]"
+          : s?.volunteerImpactLayout
+            ? "left-0 right-0 md:left-[36%]"
+            : `left-0 ${idx === 0 ? "right-0" : "right-0 md:right-[-80px] 2xl:right-0"}`;
+  const activeFrameClass = frameClassFor(activeSlide, currentIndex);
+  const imgFitClassFor = (s: SlideContent | undefined) =>
+    s?.imageOnly
+      ? "object-contain object-center"
+      : s?.familySupportLayout || s?.journeyPrayerLayout || s?.volunteerImpactLayout
+        ? "object-cover object-right"
+        : "object-cover object-[68%_center] sm:object-[72%_center] md:object-[76%_center]";
+  const activeFitClass = imgFitClassFor(activeSlide);
+
+  // Smooth slide change: keep the previous image (and its frame) underneath while the new one fades in.
+  type ImgTrack = { cur: string; curFrame: string; curFit: string; out: string | null; outFrame: string; outFit: string };
+  const [imgTrack, setImgTrack] = useState<ImgTrack>({ cur: activeImage, curFrame: activeFrameClass, curFit: activeFitClass, out: null, outFrame: "", outFit: "" });
   if (imgTrack.cur !== activeImage) {
-    setImgTrack({ cur: activeImage, out: imgTrack.cur });
+    setImgTrack({
+      cur: activeImage,
+      curFrame: activeFrameClass,
+      curFit: activeFitClass,
+      out: imgTrack.cur,
+      outFrame: imgTrack.curFrame,
+      outFit: imgTrack.curFit,
+    });
   }
   const outgoingImage = imgTrack.out;
 
@@ -575,13 +609,9 @@ export default function Hero() {
   }, [images, slideContent]);
   useEffect(() => {
     if (!outgoingImage) return;
-    const t = window.setTimeout(() => setImgTrack((p) => (p.cur === activeImage ? { cur: p.cur, out: null } : p)), 1500);
+    const t = window.setTimeout(() => setImgTrack((p) => (p.cur === activeImage ? { ...p, out: null } : p)), 1600);
     return () => window.clearTimeout(t);
   }, [outgoingImage, activeImage]);
-  const isFamilySupportSlide = activeSlide.familySupportLayout === true;
-  const isJourneyPrayerSlide = activeSlide.journeyPrayerLayout === true;
-  const isVolunteerImpactSlide = activeSlide.volunteerImpactLayout === true;
-  const isImageOnlySlide = activeSlide.imageOnly === true;
   // the photo fills the full width only on mobile (and image-only slides); on laptop it sits in the right part
   const heroImageSizes = isFamilySupportSlide || isJourneyPrayerSlide || isVolunteerImpactSlide ? "(min-width: 768px) 64vw, 100vw" : "100vw";
 
@@ -796,22 +826,27 @@ export default function Hero() {
         className="hero-section-1366 group relative w-full min-h-[715px] overflow-hidden bg-[#fbf5ea] sm:min-h-[685px] md:aspect-[16/10] md:min-h-[615px] lg:aspect-[20/8.7] lg:min-h-[595px] 2xl:aspect-auto 2xl:min-h-[640px] 2xl:max-h-[700px]"
       >
         {/* HD image slider: image is kept on the right, so it is not stretched across the full page. */}
-        <div
-          className={`absolute inset-y-0 overflow-hidden transition-[left,right] duration-1000 ease-in-out ${isImageOnlySlide
-            ? "left-0 right-0"
-            : isFamilySupportSlide
-            ? "left-0 right-0 md:left-[42%]"
-            : isJourneyPrayerSlide
-              ? "left-0 right-0 md:left-[40%]"
-              : isVolunteerImpactSlide
-                ? "left-0 right-0 md:left-[36%]"
-                : `left-0 ${currentIndex === 0 ? "right-0" : "right-0 md:right-[-80px] 2xl:right-0"}`
-            }`}
-        >
-          <div className="absolute inset-0 min-w-full transition-opacity duration-1000 ease-out">
+        <div className="absolute inset-0 overflow-hidden">
+          {outgoingImage && (
+            <div key={`${outgoingImage}-out`} className={`absolute inset-y-0 overflow-hidden ${imgTrack.outFrame}`}>
+              <Image
+                src={outgoingImage}
+                alt=""
+                aria-hidden
+                fill
+                loading="eager"
+                quality={75}
+                sizes={heroImageSizes}
+                className={imgTrack.outFit}
+              />
+            </div>
+          )}
+          <div
+            key={activeImage}
+            className={`absolute inset-y-0 overflow-hidden transform-gpu ${activeFrameClass} ${outgoingImage ? "hero-img-fade" : ""}`}
+          >
             {isImageOnlySlide && (
               <Image
-                key={`${activeImage}-backdrop`}
                 src={activeImage}
                 alt=""
                 aria-hidden
@@ -821,35 +856,16 @@ export default function Hero() {
                 className="scale-110 object-cover object-center opacity-70 blur-2xl"
               />
             )}
-            {outgoingImage && !isImageOnlySlide && (
-              <Image
-                key={`${outgoingImage}-out`}
-                src={outgoingImage}
-                alt=""
-                aria-hidden
-                fill
-                loading="eager"
-                quality={75}
-                sizes={heroImageSizes}
-                className="object-cover object-right"
-              />
-            )}
             <Image
-              key={activeImage}
               src={activeImage}
               alt={activeSlide.alt}
               fill
+              decoding="async"
               // the hero is always above the fold: the first slide is preloaded, later ones load straight away (never lazy)
               {...(currentIndex === 0 ? { priority: true, fetchPriority: "high" as const } : { loading: "eager" as const })}
               quality={75}
               sizes={heroImageSizes}
-              className={`${outgoingImage ? "hero-img-fade " : ""}${
-                isImageOnlySlide
-                  ? "object-contain object-center"
-                  : isFamilySupportSlide || isJourneyPrayerSlide || isVolunteerImpactSlide
-                  ? "object-cover object-right transition-transform duration-[6000ms] ease-out"
-                  : "object-cover object-[68%_center] transition-transform duration-[6000ms] ease-out sm:object-[72%_center] md:object-[76%_center]"
-              }`}
+              className={activeFitClass}
             />
           </div>
         </div>
