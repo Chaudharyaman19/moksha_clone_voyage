@@ -985,18 +985,18 @@ export default function MediaPage({ initialFeed }: { initialFeed: MediaFeed }) {
                             <button
                               type="button"
                               onClick={() => setPlayingPost(post)}
-                              className="inline-flex h-7 min-w-0 items-center gap-1 whitespace-nowrap rounded-[5px] bg-[#0A2A5E] px-2 text-[11px] font-bold text-white transition hover:bg-[#0C3168]"
+                              className="inline-flex h-7 min-w-0 items-center gap-1 overflow-hidden whitespace-nowrap rounded-[5px] bg-[#0A2A5E] px-2 text-[11px] font-bold text-white transition hover:bg-[#0C3168]"
                             >
-                              {cta} <ArrowRight className="h-3 w-3" />
+                              <span className="truncate">{cta}</span> <ArrowRight className="h-3 w-3 shrink-0" />
                             </button>
                           ) : (
                             <a
                               href={post.url}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex h-7 min-w-0 items-center gap-1 whitespace-nowrap rounded-[5px] bg-[#0A2A5E] px-2 text-[11px] font-bold text-white transition hover:bg-[#0C3168]"
+                              className="inline-flex h-7 min-w-0 items-center gap-1 overflow-hidden whitespace-nowrap rounded-[5px] bg-[#0A2A5E] px-2 text-[11px] font-bold text-white transition hover:bg-[#0C3168]"
                             >
-                              {cta} <ArrowUpRight className="h-3 w-3" />
+                              <span className="truncate">{cta}</span> <ArrowUpRight className="h-3 w-3 shrink-0" />
                             </a>
                           )}
                         </div>
