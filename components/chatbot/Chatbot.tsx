@@ -442,7 +442,7 @@ interface CallEvent {
   item_id?: string;
   delta?: string;
   transcript?: string;
-  text?: string; // pipeline.heard: what the visitor has said so far
+  text?: string; // pipeline.heard: what the visitor has said so far; pipeline.show: her long answer, written in the chat
   logprobs?: Array<{ logprob: number }>;
   item?: { id: string; type: string; role?: string; content?: Array<{ type: string }> };
   response?: { status?: string; output?: Array<{ type: string; name?: string; call_id?: string; arguments?: string }> };
@@ -1413,6 +1413,12 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
            team sees it in admin → Demo Bot (its trace) and Voice Separation; here only the browser console has it */
         const left = String(event.text || "").trim();
         if (left) console.debug(`[Garima] another voice left out: "${left}"`);
+        break;
+      }
+      case "pipeline.show": {
+        // A long answer of hers in the call: written here in full, while she says only that it is on the screen
+        const shown = String(event.text || "").trim().slice(0, 3000);
+        if (shown && event.item_id) saveTurn("assistant", shown, event.item_id);
         break;
       }
       case "pipeline.warned":
