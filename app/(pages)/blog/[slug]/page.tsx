@@ -5,7 +5,8 @@ import Topbar from "@/components/layout/topbar/Topbar";
 import Navbar from "@/components/layout/navbar/Navbar";
 import Footer from "@/components/layout/Footer/FooterNew";
 import { blogsApi, BlogPost } from "@/lib/blogsApi";
-import JsonLd from "@/components/seo/JsonLd";
+import { ServerJsonLd } from "@/components/seo/JsonLd";
+import { cleanBlogHtml } from "@/lib/blogHtml";
 import { breadcrumbJsonLd, languageAlternates } from "@/lib/seo";
 import { toOgImage } from "@/lib/cloudinary";
 import ShareBar from "@/components/page-features/blog/ShareBar";
@@ -23,6 +24,17 @@ import {
 } from "react-icons/fi";
 
 export const dynamic = "force-dynamic";
+
+function absoluteUrl(path: string): string {
+  return path.startsWith("http") ? path : `https://mokshasewa.org${path.startsWith("/") ? "" : "/"}${path}`;
+}
+
+/** Cloudinary images are cropped to 1200×630 by toOgImage; other images use the size saved in the admin. */
+function ogImageSize(url: string, seo: BlogPost["seo"]): { width?: number; height?: number } {
+  if (url.includes("res.cloudinary.com") && url.includes("w_1200,h_630")) return { width: 1200, height: 630 };
+  if (seo?.ogImageWidth && seo?.ogImageHeight) return { width: seo.ogImageWidth, height: seo.ogImageHeight };
+  return {};
+}
 export const revalidate = 0;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
@@ -39,8 +51,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const canonicalUrl = blog.seo?.canonicalUrl || `https://mokshasewa.org/blog/${blog.slug}`;
   const ogImg = blog.seo?.ogImage || blog.bannerImage || blog.coverImage || "/assets/og/logo-moksha-seva-og.png";
   const desc = blog.seo?.metaDescription || blog.excerpt || (blog.content ? blog.content.replace(/<[^>]*>/g, "").substring(0, 160).trim() : "");
-  const fullOgImage = toOgImage(ogImg.startsWith("http") ? ogImg : `https://mokshasewa.org${ogImg.startsWith("/") ? "" : "/"}${ogImg}`);
+  const fullOgImage = toOgImage(absoluteUrl(ogImg));
   const ogImageAlt = blog.seo?.ogImageAlt || blog.bannerImageAlt || blog.coverImageAlt || finalTitle;
+  const ogSize = ogImageSize(fullOgImage, blog.seo);
+  const ogTitle = blog.seo?.ogTitle || finalTitle;
+  const ogDescription = blog.seo?.ogDescription || desc;
+  // Twitter / X: its own fields from the admin, each falling back to the Open Graph value.
+  const twitterImage = blog.seo?.twitterImage ? toOgImage(absoluteUrl(blog.seo.twitterImage)) : fullOgImage;
 
   return {
     title: { absolute: `${finalTitle} | Moksha Sewa` },
@@ -53,15 +70,14 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     openGraph: {
       type: "article",
       locale: "en_IN",
-      title: blog.seo?.ogTitle || finalTitle,
-      description: blog.seo?.ogDescription || desc,
+      title: ogTitle,
+      description: ogDescription,
       url: canonicalUrl,
       siteName: "Moksha Sewa",
       images: [
         {
           url: fullOgImage,
-          width: 1200,
-          height: 630,
+          ...ogSize,
           alt: ogImageAlt,
         },
       ],
@@ -72,10 +88,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       tags: blog.tags || [],
     },
     twitter: {
-      card: "summary_large_image",
-      title: blog.seo?.ogTitle || finalTitle,
-      description: blog.seo?.ogDescription || desc,
-      images: [fullOgImage],
+      card: blog.seo?.twitterCard === "summary" ? "summary" : "summary_large_image",
+      title: blog.seo?.twitterTitle || ogTitle,
+      description: blog.seo?.twitterDescription || ogDescription,
+      images: [{ url: twitterImage, alt: blog.seo?.twitterImageAlt || ogImageAlt }],
     },
     robots: {
       index: blog.seo?.robotsIndex !== false,
@@ -114,12 +130,14 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
     : "Recent";
 
   // Approximate reading time
-  const wordCount = blog.content ? blog.content.split(/\s+/).length : 200;
+  const wordCount = blog.content
+    ? blog.content.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").split(/\s+/).filter(Boolean).length
+    : 200;
   const readTimeMinutes = Math.max(1, Math.ceil(wordCount / 180));
 
   const currentUrl = blog.seo?.canonicalUrl || `https://mokshasewa.org/blog/${blog.slug}`;
-  const ogImg = blog.seo?.ogImage || blog.coverImage || "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788165264/moksha-sewa/assets/og/logo-moksha-seva-og.png";
-  const fullOgImage = toOgImage(ogImg.startsWith("http") ? ogImg : `https://mokshasewa.org${ogImg.startsWith("/") ? "" : "/"}${ogImg}`);
+  const ogImg = blog.seo?.ogImage || blog.bannerImage || blog.coverImage || "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788165264/moksha-sewa/assets/og/logo-moksha-seva-og.png";
+  const fullOgImage = toOgImage(absoluteUrl(ogImg));
 
   // Complete Google-recommended BlogPosting schema
   const blogPostingJsonLd = {
@@ -176,12 +194,10 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   }
 
   // Clean content from excessive empty paragraphs and multiple consecutive breaks
-  const cleanContent = blog.content
-    ? blog.content
-        .replace(/(<p>(?:\s|&nbsp;|<br\s*\/?>)*<\/p>\s*)+/gi, "")
-        .replace(/(<br\s*\/?>\s*){2,}/gi, "<br>")
-        .replace(/\n{3,}/g, "\n\n")
-    : "";
+  // Strips pasted Docs/Word/web styling (backgrounds, colours, line-heights, empty lines).
+  const cleanContent = cleanBlogHtml(blog.content)
+    .replace(/<table\b/gi, '<div class="blog-table-wrap"><table')
+    .replace(/<\/table>/gi, "</table></div>");
 
   return (
     <div className="min-h-screen w-full overflow-x-hidden bg-[#FAF7F2] text-[#2C1810] antialiased">
@@ -212,8 +228,8 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
       <Topbar />
       <Navbar />
 
-      <JsonLd data={breadcrumbJsonLd(`/blog/${blog.slug}`, blog.title)} />
-      <JsonLd data={parsedCustomSchema || blogPostingJsonLd} />
+      <ServerJsonLd id="schema-blog-breadcrumb" data={breadcrumbJsonLd(`/blog/${blog.slug}`, blog.title)} />
+      <ServerJsonLd id="schema-blog-post" data={parsedCustomSchema || blogPostingJsonLd} />
 
       {/* ===================== HERO HEADER (COMPACT & TIGHT SPACING) ===================== */}
       <header className="relative w-full overflow-hidden border-b border-[#E7D5C2]/70 bg-[#FAF7F2]">
@@ -262,7 +278,9 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           </div>
 
           {/* Title */}
-          <h1 className="font-bold text-2xl sm:text-3xl lg:text-[34px] leading-snug tracking-tight text-[#2C1810] max-w-4xl">
+          {/* The post title is the page's only real H1 and always the biggest heading:
+              28/34/40px vs at most 24/28px for an H1 written inside the post body. */}
+          <h1 className="font-bold text-[28px] sm:text-[34px] lg:text-[40px] leading-tight tracking-tight text-[#2C1810] max-w-4xl">
             {blog.title.replace(/\s*[\|–-]\s*Moksha Sewa\s*$/i, "").trim() || blog.title}
           </h1>
 
@@ -333,15 +351,12 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
             )}
 
             {/* Formatted Content with tight typography */}
-            <article className="prose max-w-none text-[#5A3E2B] text-sm sm:text-[15px] leading-relaxed prose-headings:font-bold prose-headings:tracking-tight prose-headings:text-[#2C1810] prose-h1:text-2xl prose-h1:mt-3 prose-h1:mb-1 prose-h2:text-lg sm:prose-h2:text-xl prose-h2:mt-3 prose-h2:mb-1 prose-h3:text-base sm:prose-h3:text-lg prose-h3:mt-2.5 prose-h3:mb-1 prose-p:text-[#5A3E2B] prose-p:leading-relaxed prose-p:mb-1.5 [&_p:empty]:hidden [&_p:has(>br:only-child)]:hidden [&_br+br]:hidden prose-li:text-[#5A3E2B] prose-li:my-0.5 prose-blockquote:border-l-3 prose-blockquote:border-[#C99A4B] prose-blockquote:bg-[#FAF7F2] prose-blockquote:text-[#5A3E2B] prose-blockquote:italic prose-blockquote:py-1.5 prose-blockquote:px-3 prose-blockquote:my-2 prose-blockquote:rounded-r-lg prose-a:text-[#8B6A3E] prose-a:font-semibold hover:prose-a:underline">
-              {cleanContent.includes("<") ? (
-                <div dangerouslySetInnerHTML={{ __html: cleanContent }} />
-              ) : (
-                <div className="space-y-1.5 whitespace-pre-line text-[#5A3E2B] text-sm sm:text-[15px] leading-relaxed">
-                  {cleanContent}
-                </div>
-              )}
-            </article>
+            <article
+              data-stage
+              data-no-accent
+              className="blog-content"
+              dangerouslySetInnerHTML={{ __html: cleanContent }}
+            />
 
             {/* Tags List */}
             {blog.tags && blog.tags.length > 0 && (

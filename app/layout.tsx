@@ -79,8 +79,11 @@ export const metadata: Metadata = {
     icon: optimizeCloudinary(DEFAULT_OG_IMAGE, 96),
   },
 };
-import { getWebsiteSettings } from "@/lib/websiteSettingsApi";
+import { getHeaderMenu, getMergedWebsiteSections, getWebsiteSettings } from "@/lib/websiteSettingsApi";
+import { GlobalWebsiteProvider } from "@/components/website/WebsiteContentContext";
+import { GLOBAL_SECTION_KEYS } from "@/lib/globalSections";
 import SmoothScrolling from "@/components/common/SmoothScrolling";
+import IntentPrefetch from "@/components/common/IntentPrefetch";
 import Script from "next/script";
 import { GlobalAudioProvider } from "@/contexts/GlobalAudioContext";
 
@@ -89,7 +92,12 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const settings = await getWebsiteSettings();
+  const [settings, headerMenu] = await Promise.all([getWebsiteSettings(), getHeaderMenu()]);
+  // Footer / topbar / navbar content from the admin, shared with every page (also pages that
+  // render the site chrome without their own WebsiteContentProvider, e.g. blog posts, careers, 404).
+  const globalSections = getMergedWebsiteSections("landing", settings).filter((s) =>
+    (GLOBAL_SECTION_KEYS as readonly string[]).includes(s.key)
+  );
   const advancedSeo = settings?.advancedSeo;
   // The CMS field wins, but an env var lets Analytics run before advancedSeo is populated.
   const configuredGa4Id = (advancedSeo?.ga4MeasurementId || process.env.NEXT_PUBLIC_GA4_MEASUREMENT_ID || "").trim();
@@ -196,14 +204,17 @@ gtag('config', '${ga4MeasurementId}', { send_page_view: true });`,
         />
         <StoreProvider>
           <SiteAnalyticsTracker />
+          <IntentPrefetch />
           <GlobalAudioProvider audioUrl={configuredAudioUrl}>
-            <DynamicCanonical />
-            <Sideicon />
-            <HeadingAccent />
-            <ChatbotLauncher />
-            <SmoothScrolling>
-              {children}
-            </SmoothScrolling>
+            <GlobalWebsiteProvider value={{ sections: globalSections, headerMenu }}>
+              <DynamicCanonical />
+              <Sideicon />
+              <HeadingAccent />
+              <ChatbotLauncher />
+              <SmoothScrolling>
+                {children}
+              </SmoothScrolling>
+            </GlobalWebsiteProvider>
           </GlobalAudioProvider>
         </StoreProvider>
         {advancedSeo?.globalBodyCode && (

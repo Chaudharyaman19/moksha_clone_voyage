@@ -1,60 +1,84 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { lookupPincode } from "@/lib/pincode";
+import {
+  ArrowDown,
+  ArrowRight,
+  BookOpen,
+  BriefcaseBusiness,
+  Building2,
+  Cake,
+  CalendarDays,
+  Camera,
+  Car,
+  ChevronDown,
+  CircleAlert,
+  CircleCheck,
+  Clock,
+  Droplet,
+  HeartHandshake,
+  IdCard,
+  Info,
+  Languages,
+  LoaderCircle,
+  Lock,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Mountain,
+  Phone,
+  ShieldCheck,
+  Sparkles,
+  Upload,
+  UserRound,
+  Users,
+  X,
+} from "lucide-react";
 
 import Topbar from "@/components/layout/topbar/Topbar";
 import Navbar from "@/components/layout/navbar/Navbar";
 import Footer from "@/components/layout/Footer/FooterNew";
-import { itemOrFallback, textOrFallback, imageOrFallback, useWebsiteSection } from "@/components/website/WebsiteContentContext";
-
-import {
-  FaCalendarAlt,
-  FaCheckCircle,
-  FaClipboardCheck,
-  FaClock,
-  FaEnvelope,
-  FaExclamationCircle,
-  FaFileAlt,
-  FaGraduationCap,
-  FaHandHoldingHeart,
-  FaHandsHelping,
-  FaHeart,
-  FaIdCard,
-  FaMapMarkerAlt,
-  FaPhoneAlt,
-  FaRegClock,
-  FaShieldAlt,
-  FaStar,
-  FaTruck,
-  FaUser,
-  FaUserCheck,
-  FaUserFriends,
-  FaUsers,
-} from "@/lib/icons/fa";
-
-import { PiFlowerLotus } from "@/lib/icons/pi";
-
+import { useWebsiteSection } from "@/components/website/WebsiteContentContext";
+import { lookupPincode } from "@/lib/pincode";
 import { useAppDispatch } from "@/store/hooks";
 import { setCredentials } from "@/store/slices/authSlice";
 import {
   volunteerApi,
-  VolunteerGender,
   VolunteerBloodGroup,
-  VolunteerSchedulePreference,
+  VolunteerGender,
   VolunteerPreferredRole,
+  VolunteerSchedulePreference,
 } from "@/lib/volunteerApi";
 import { ApiRequestError } from "@/lib/api";
 import { trackEvent } from "@/lib/analytics";
-import SuccessPopup from "@/components/common/SuccessPopup";
-import { X } from "lucide-react";
+
+import { ConductBanner, ConductDeclaration, ConductGrid } from "./VolunteerCodeOfConduct";
 import {
-  ConductBanner,
-  ConductDeclaration,
-  ConductGrid,
-} from "./VolunteerCodeOfConduct";
+  APPLICATION_STORAGE_KEY,
+  Eyebrow,
+  VOLUNTEER_IMAGES,
+  VOLUNTEER_ROUTES,
+  goldButtonClass,
+  primaryButtonClass,
+  type StoredApplication,
+} from "./sewa/shared";
+import {
+  AVAILABILITY_OPTIONS,
+  DEFAULT_SERVICE_AREAS,
+  DEFAULT_SKILLS,
+  ID_PROOF_TYPES,
+  INDIAN_STATES_AND_UTS,
+  LANGUAGE_OPTIONS,
+  PREFERRED_TIME_OPTIONS,
+} from "./sewa/constants";
+
+/* ────────────────────────────────────────────────────────────────────────────
+ * Form model — identical fields to the previous registration form, so the
+ * payload sent to POST /volunteers/register is unchanged.
+ * ──────────────────────────────────────────────────────────────────────────── */
 
 interface VolunteerForm {
   firstName: string;
@@ -62,16 +86,14 @@ interface VolunteerForm {
   phone: string;
   email: string;
   password: string;
-
   dateOfBirth: string;
   gender: string;
   bloodGroup: string;
-
-  address: string;
-  city: string;
   state: string;
+  district: string;
+  town: string;
+  locality: string;
   pincode: string;
-
   motivation: string;
   experience: string;
   availability: string;
@@ -93,236 +115,309 @@ interface VolunteerForm {
   idProofNumber: string;
 }
 
-interface TrustItem {
-  title: string;
-  description: string;
-  icon: React.ComponentType<{
-    className?: string;
-  }>;
-}
-
 const EMPTY_FORM: VolunteerForm = {
   firstName: "",
   lastName: "",
   phone: "",
   email: "",
   password: "",
-
   dateOfBirth: "",
   gender: "",
   bloodGroup: "",
-
-  address: "",
-  city: "",
   state: "",
+  district: "",
+  town: "",
+  locality: "",
   pincode: "",
-
   motivation: "",
   experience: "",
   availability: "",
   preferredRole: "",
-  whatsappPhone: "", occupation: "", organisation: "", languagesKnown: "", hoursPerWeek: "",
-  emergencyOnCall: "", canParticipateFieldCases: "", ownVehicle: "", volunteeredBefore: "",
-  previousOrganisationRole: "", emergencyContactName: "", emergencyContactRelationship: "",
-  emergencyContactPhone: "", idProofType: "", idProofNumber: "",
+  whatsappPhone: "",
+  occupation: "",
+  organisation: "",
+  languagesKnown: "",
+  hoursPerWeek: "",
+  emergencyOnCall: "",
+  canParticipateFieldCases: "",
+  ownVehicle: "",
+  volunteeredBefore: "",
+  previousOrganisationRole: "",
+  emergencyContactName: "",
+  emergencyContactRelationship: "",
+  emergencyContactPhone: "",
+  idProofType: "",
+  idProofNumber: "",
 };
 
-const SUGGESTED_SKILLS = [
-  "Driving",
-  "First Aid",
-  "Documentation Help",
-  "Ritual Assistance",
-  "Translation",
-];
-const SERVICE_AREAS = ["Field Volunteer", "Hospital & Authority Coordination", "Cremation & Ritual Assistance", "Unclaimed Body Support", "Economically Weaker Family Support", "24×7 Helpline Support", "Ambulance / Logistics Support", "Documentation & Case Support", "Community Awareness", "Social Media / Digital Volunteering", "Photography / Videography / Content", "Fundraising & Donor Outreach", "Professional / Pro-Bono Support", "Events & Campaign Support"];
+const PHONE_FIELDS = new Set(["phone", "whatsappPhone", "emergencyContactPhone"]);
+const PHONE_PATTERN = "[6-9][0-9]{9}";
+const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024;
 
-const REGISTRATION_STEPS = [
-  { title: "Basic Details", subtitle: "Tell us about yourself" },
-  { title: "Choose Your Seva", subtitle: "How would you like to serve?" },
-  { title: "Verification & Consent", subtitle: "Review & submit" },
-];
-
-const trustItems: TrustItem[] = [
-  {
-    title: "Make a Real Difference",
-    description: "Your time and compassion can bring dignity and peace.",
-    icon: FaUsers,
-  },
-  {
-    title: "Serve with Respect",
-    description: "Be part of a mission that honours every life.",
-    icon: FaHeart,
-  },
-  {
-    title: "Learn & Grow",
-    description: "Receive training, guidance and real-life experience.",
-    icon: FaGraduationCap,
-  },
-  {
-    title: "Be Part of a Family",
-    description: "Join a compassionate community that stands together.",
-    icon: FaHandsHelping,
-  },
-];
-
-const inputClass =
-  "h-[36px] w-full rounded-[6px] border border-[#E6D8C9] bg-white px-3 text-[16px] font-normal text-[#35241B] outline-none transition placeholder:text-[#9E9186] focus:border-[#EC711A] focus:ring-2 focus:ring-[#EC711A]/10";
-
-const iconInputClass =
-  "h-[36px] w-full rounded-[6px] border border-[#E6D8C9] bg-white pl-9 pr-3 text-[16px] font-normal text-[#35241B] outline-none transition placeholder:text-[#9E9186] focus:border-[#EC711A] focus:ring-2 focus:ring-[#EC711A]/10";
-
-const labelClass =
-  "mb-0.5 block text-[16px] font-medium leading-none text-[#3B2A20]";
-
-function LotusOrnament({
-  className = "h-8 w-11",
-}: {
-  className?: string;
-}) {
-  return (
-    <svg
-      viewBox="0 0 72 50"
-      className={className}
-      fill="none"
-      aria-hidden="true"
-    >
-      <path
-        d="M36 4c-7 8-9 15-7 22 2 5 7 9 7 9s5-4 7-9c2-7 0-14-7-22Z"
-        stroke="#ED6B13"
-        strokeWidth="1.8"
-      />
-
-      <path
-        d="M12 17c9 0 16 3 20 9 3 5 3 10 3 10s-6 0-12-4c-6-4-9-9-11-15Z"
-        stroke="#ED6B13"
-        strokeWidth="1.8"
-      />
-
-      <path
-        d="M60 17c-9 0-16 3-20 9-3 5-3 10-3 10s6 0 12-4c6-4 9-9 11-15Z"
-        stroke="#ED6B13"
-        strokeWidth="1.8"
-      />
-
-      <path
-        d="M20 12c7 2 12 6 15 12 2 5 1 10 1 10s-6-2-10-7c-4-5-6-10-6-15Z"
-        stroke="#ED6B13"
-        strokeWidth="1.8"
-      />
-
-      <path
-        d="M52 12c-7 2-12 6-15 12-2 5-1 10-1 10s6-2 10-7c4-5 6-10 6-15Z"
-        stroke="#ED6B13"
-        strokeWidth="1.8"
-      />
-
-      <path
-        d="M8 31c9 8 18 12 28 12s19-4 28-12"
-        stroke="#ED6B13"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
+function formatSubmitError(caughtError: unknown): string {
+  if (caughtError instanceof ApiRequestError) {
+    const msg = caughtError.message?.trim();
+    if (msg && msg !== "Something went wrong. Please try again.") return msg;
+    if (caughtError.status === 413) return "Uploaded files are too large. Please keep each file under 10MB.";
+    if (caughtError.status === 409) return "An account with this mobile number or email already exists.";
+    if (caughtError.status === 400 || caughtError.status === 422) {
+      return "Some registration details or uploaded files are invalid. Please review your entries and try again.";
+    }
+    if (caughtError.status >= 500) {
+      return `Registration server returned an error (${caughtError.status}). Please try again shortly.`;
+    }
+    return `Unable to submit registration (HTTP ${caughtError.status}). Please try again.`;
+  }
+  if (caughtError instanceof SyntaxError) {
+    return "The server returned an unexpected response (file size may exceed limits or the server encountered an error). Please try again.";
+  }
+  if (caughtError instanceof TypeError || (caughtError instanceof Error && /fetch|network/i.test(caughtError.message))) {
+    return "Unable to connect to the registration server. Please check your connection or verify the backend server is running, then try again.";
+  }
+  if (caughtError instanceof Error && caughtError.message.trim()) {
+    return caughtError.message.trim();
+  }
+  return "Unable to submit your application right now. Please check your details and try again.";
 }
 
-function SectionTitle({
+const YES_NO_QUESTIONS: { name: keyof VolunteerForm; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+  { name: "emergencyOnCall", label: "Available for emergency / on-call sewa?", icon: Phone },
+  { name: "canParticipateFieldCases", label: "Can participate in field cases?", icon: MapPin },
+  { name: "ownVehicle", label: "Own vehicle available?", icon: Car },
+  { name: "volunteeredBefore", label: "Volunteered with an NGO before?", icon: HeartHandshake },
+];
+
+const NEXT_STEPS = ["Application review", "Verification & orientation", "Sewa assignment"];
+
+const COMMITMENTS = ["Treat families with dignity", "Follow your coordinator’s guidance", "Protect every family’s privacy"];
+
+const GUIDELINES = [
+  "Begin only after approval and orientation.",
+  "Refer unclaimed cases to your coordinator.",
+  "Do not accept fees or donations directly.",
+  "Ask before taking or sharing photos.",
+];
+
+/* ────────────────────────────────────────────────────────────────────────────
+ * Presentational helpers
+ * ──────────────────────────────────────────────────────────────────────────── */
+
+const inputClass =
+  "h-9 w-full min-w-0 rounded-[8px] border border-[#E3D3BF] bg-white px-3 text-[13.5px] text-[#2C1810] outline-none transition placeholder:text-[#A08E7C] focus:border-[#8B6A3E] focus:ring-4 focus:ring-[#C99A4B]/20 disabled:bg-[#F7F1E8]";
+
+const textareaClass =
+  "min-h-[52px] w-full min-w-0 resize-y rounded-[8px] border border-[#E3D3BF] bg-white px-3 py-1.5 text-[13.5px] leading-snug text-[#2C1810] outline-none transition placeholder:text-[#A08E7C] focus:border-[#8B6A3E] focus:ring-4 focus:ring-[#C99A4B]/20";
+
+const checkboxClass =
+  "mt-0.5 h-[15px] w-[15px] shrink-0 cursor-pointer rounded border-[#CDB89C] accent-[#8B6A3E]";
+
+function Field({
+  icon: Icon,
+  label,
+  required,
+  optional,
+  hint,
+  htmlFor,
+  className = "",
   children,
 }: {
+  icon?: React.ComponentType<{ className?: string }>;
+  label: React.ReactNode;
+  required?: boolean;
+  optional?: boolean;
+  hint?: React.ReactNode;
+  htmlFor?: string;
+  className?: string;
   children: React.ReactNode;
 }) {
   return (
-    <div className="mb-1.5 flex items-center gap-2">
-      <span className="h-px w-4 bg-[#ED6B13]" />
-
-      <h3 className="font-sans text-[16px] font-normal text-[#3C251B]">
+    <div className={`min-w-0 ${className}`}>
+      <label htmlFor={htmlFor} className="mb-1 flex items-start gap-1.5 text-[13px] font-semibold leading-snug text-[#2C1810]">
+        {Icon && <Icon className="mt-[2px] h-3.5 w-3.5 shrink-0 text-[#8B6A3E]" />}
+        <span className="min-w-0">
+          {label}
+          {required && <span className="ml-0.5 text-[#D95A06]">*</span>}
+          {optional && <span className="ml-1 font-normal text-[#7A6553]">(optional)</span>}
+        </span>
+      </label>
+      <div className={Icon ? "sm:pl-5" : ""}>
         {children}
-      </h3>
+        {hint && <div className="mt-1 text-[11.5px] leading-snug text-[#7A6553]">{hint}</div>}
+      </div>
     </div>
   );
 }
 
+function SelectBox({ className = "", children, ...props }: React.SelectHTMLAttributes<HTMLSelectElement>) {
+  return (
+    <div className="relative">
+      <select {...props} className={`${inputClass} cursor-pointer appearance-none pr-8 ${className}`}>
+        {children}
+      </select>
+      <ChevronDown aria-hidden className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5A4030]" />
+    </div>
+  );
+}
+
+function FormSection({
+  number,
+  title,
+  id,
+  className = "",
+  children,
+}: {
+  number: string;
+  title: string;
+  id?: string;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section
+      id={id}
+      className={`scroll-mt-32 rounded-[14px] border border-[#EBDCC7] bg-white p-4 shadow-[0_10px_24px_rgba(90,64,48,0.06)] sm:p-5 ${className}`}
+    >
+      <div className="mb-3.5 flex items-center gap-3">
+        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#FBF0DC] text-[14px] font-extrabold text-[#5A4030] shadow-[inset_0_0_0_1px_#EBDCC7]">
+          {number}
+        </span>
+        <h2 className="shrink-0 text-[17px] font-extrabold text-[#2C1810] sm:text-[19px]">{title}</h2>
+        <span aria-hidden className="h-[2px] min-w-6 flex-1 bg-gradient-to-r from-[#C99A4B] to-[#C99A4B]/10" />
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function SubHeading({ children, compact = false }: { children: React.ReactNode; compact?: boolean }) {
+  return (
+    <h3
+      className={`flex items-center gap-3 border-t border-dashed border-[#E6D5BE] text-[12px] font-bold uppercase tracking-[0.06em] text-[#8B6A3E] ${
+        compact ? "mb-2 mt-3 pt-2.5" : "mb-2.5 mt-4 pt-3.5"
+      }`}
+    >
+      {children}
+    </h3>
+  );
+}
+
+function CheckOption({
+  label,
+  checked,
+  onChange,
+  name,
+  compact = false,
+}: {
+  label: string;
+  checked: boolean;
+  onChange: () => void;
+  name?: string;
+  compact?: boolean;
+}) {
+  return (
+    <label
+      className={`flex min-w-0 cursor-pointer items-start gap-2 rounded-[7px] border leading-snug transition ${
+        compact ? "min-h-[28px] px-2 py-1 text-[11.5px]" : "min-h-[34px] px-2.5 py-1.5 text-[12.5px]"
+      } ${
+        checked ? "border-[#C99A4B] bg-[#FBF3E4] text-[#2C1810]" : "border-[#EFE2D0] bg-white text-[#5B4635] hover:border-[#D9BE93]"
+      }`}
+    >
+      <input type="checkbox" name={name} checked={checked} onChange={onChange} className={checkboxClass} />
+      <span className="min-w-0">{label}</span>
+    </label>
+  );
+}
+
+/** File input styled as a button + full file name (wraps instead of truncating). */
+function FilePicker({
+  id,
+  accept,
+  buttonLabel,
+  fileName,
+  onFile,
+  bordered = false,
+}: {
+  id: string;
+  accept: string;
+  buttonLabel: string;
+  fileName?: string;
+  onFile: (file: File | null) => void;
+  bordered?: boolean;
+}) {
+  return (
+    <div
+      className={`relative flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1 ${
+        bordered ? "min-h-9 rounded-[8px] border border-dashed border-[#D9BE93] bg-[#FFFCF7] px-2 py-1" : ""
+      }`}
+    >
+      {/* Keep `required` only while no file has been chosen in state so switching steps never breaks validation. */}
+      <input
+        id={id}
+        type="file"
+        accept={accept}
+        required={!fileName}
+        onChange={(event) => onFile(event.target.files?.[0] ?? null)}
+        className="peer absolute inset-0 h-full w-full cursor-pointer text-[0px] opacity-0 file:hidden"
+      />
+      <span className="pointer-events-none inline-flex shrink-0 items-center gap-1.5 rounded-[7px] bg-[#FBF0DC] px-2.5 py-1.5 text-[13px] font-semibold text-[#5A4030] peer-hover:bg-[#F4E2C2] peer-focus-visible:ring-4 peer-focus-visible:ring-[#C99A4B]/30">
+        <Upload className="h-3.5 w-3.5" />
+        {buttonLabel}
+      </span>
+      <span className={`pointer-events-none min-w-0 break-all text-[12.5px] leading-snug ${fileName ? "font-medium text-[#2C1810]" : "text-[#7A6553]"}`}>
+        {fileName || "No file chosen"}
+      </span>
+    </div>
+  );
+}
+
+/* ────────────────────────────────────────────────────────────────────────────
+ * Page
+ * ──────────────────────────────────────────────────────────────────────────── */
+
 export default function VolunteerRegister() {
   const router = useRouter();
   const dispatch = useAppDispatch();
-  const heroSection = useWebsiteSection("volunteer-hero");
-  const registerSection = useWebsiteSection("volunteer-register");
 
-  const stepsSection = useWebsiteSection("volunteer-registration-steps");
+  // Admin-editable option lists (Website Settings → Volunteer page) keep working.
   const skillsSection = useWebsiteSection("volunteer-skills");
   const areasSection = useWebsiteSection("volunteer-service-areas");
-  const formContent = useWebsiteSection("volunteer-form-content");
   const formDropdowns = useWebsiteSection("volunteer-form-dropdowns");
 
-  const fc = React.useCallback((index: number, defaultTitle: string, defaultDesc?: string) => {
-    const item = formContent?.items?.[index] || { title: defaultTitle, description: defaultDesc || "" };
-    return { title: item.title || defaultTitle, description: item.description || defaultDesc || "" };
-  }, [formContent]);
+  const dropdown = useCallback(
+    (index: number, fallback: string) => {
+      const raw = formDropdowns?.items?.[index]?.description || fallback;
+      return raw
+        .split(",")
+        .map((option) => option.trim())
+        .filter(Boolean);
+    },
+    [formDropdowns],
+  );
 
-  const textStep1 = fc(0, "Step 1 of 3: Basic Details", "Please provide your basic information.");
-  const labelFirstName = fc(1, "First Name *");
-  const labelLastName = fc(2, "Last Name *");
-  const labelMobile = fc(3, "Mobile Number *");
-  const labelEmail = fc(4, "Email Address *");
-  const labelDOB = fc(5, "Date of Birth *");
-  const labelGender = fc(6, "Gender *");
-  const labelBloodGroup = fc(7, "Blood Group");
-  const textAddressInfo = fc(8, "Address Information");
-  const labelPincode = fc(9, "Pincode *");
-  const labelState = fc(10, "State *");
-  const labelCity = fc(11, "City *");
-  const labelAddress = fc(12, "Address *");
-  const textInfoSafe = fc(13, "Your information is safe with us.");
-  const textStep2 = fc(14, "Step 2 of 3: Choose Your Seva", "How would you like to serve?");
-  const textAboutYou = fc(15, "About You");
-  const labelWhyVolunteer = fc(16, "Why Volunteer With Us? *");
-  const labelSkillsExp = fc(17, "Skills / Experience");
-  const labelAvailability = fc(18, "Availability *");
-  const labelPreferredRole = fc(19, "Preferred Role *");
-  const textStep3 = fc(20, "Step 3 of 3: Verification & Consent", "Almost there.");
-  const textIdentity = fc(21, "Identity Verification");
-  const labelPhoto = fc(22, "Upload Photograph *");
-  const labelIDProof = fc(23, "Upload ID Proof (Aadhaar / PAN) *");
-  const labelAgree = fc(24, "I agree to the Moksha Sewa");
-  const labelCodeOfConduct = fc(25, "Volunteer Code of Conduct");
+  const genderOptions = dropdown(0, "Male, Female, Other");
+  const bloodGroupOptions = dropdown(1, "A+, A-, B+, B-, AB+, AB-, O+, O-");
+  const scheduleOptions = dropdown(2, "Weekdays, Weekends, Evenings, Emergency Support, Flexible");
+  const roleOptions = dropdown(3, "Field Volunteer, Transport Support, Documentation, Family Coordination, Ritual Assistance");
 
-  const fd = React.useCallback((index: number, defaultDesc: string) => {
-    const item = formDropdowns?.items?.[index] || { description: defaultDesc };
-    return (item.description || defaultDesc).split(",").map(s => s.trim()).filter(Boolean);
-  }, [formDropdowns]);
-
-  const genderOptions = fd(0, "Male, Female, Other");
-  const bloodGroupOptions = fd(1, "A+, A-, B+, B-, AB+, AB-, O+, O-");
-  const availabilityOptions = fd(2, "Weekdays, Weekends, Evenings, Emergency Support, Flexible");
-  const roleOptions = fd(3, "Field Volunteer, Transport Support, Documentation, Family Coordination, Ritual Assistance");
-
-  const activeSteps = React.useMemo(() => {
-    const rawItems = stepsSection?.items?.length ? stepsSection.items : [
-      { title: "Basic Details", description: "Tell us about yourself" },
-      { title: "Choose Your Seva", description: "How would you like to serve?" },
-      { title: "Verification & Consent", description: "Review & submit" },
-    ];
-    return rawItems.map(item => ({ title: item.title || "", subtitle: item.description || "" }));
-  }, [stepsSection]);
-
-  const activeSkills = React.useMemo(() => {
-    const rawItems = skillsSection?.items?.length ? skillsSection.items : SUGGESTED_SKILLS.map(s => ({ title: s }));
-    return rawItems.map(item => item.title || "");
-  }, [skillsSection]);
-
-  const activeAreas = React.useMemo(() => {
-    const rawItems = areasSection?.items?.length ? areasSection.items : SERVICE_AREAS.map(s => ({ title: s }));
-    return rawItems.map(item => item.title || "");
+  const serviceAreas = useMemo(() => {
+    const items = areasSection?.items?.length ? areasSection.items.map((item) => item.title || "") : DEFAULT_SERVICE_AREAS;
+    return items.filter(Boolean);
   }, [areasSection]);
 
-  const [form, setForm] =
-    useState<VolunteerForm>(EMPTY_FORM);
+  const skillOptions = useMemo(() => {
+    const items = skillsSection?.items?.length ? skillsSection.items.map((item) => item.title || "") : DEFAULT_SKILLS;
+    return items.filter(Boolean);
+  }, [skillsSection]);
 
-  const [skills, setSkills] =
-    useState<string[]>([]);
+  const [form, setForm] = useState<VolunteerForm>(EMPTY_FORM);
+  const [skills, setSkills] = useState<string[]>([]);
   const [volunteerAreas, setVolunteerAreas] = useState<string[]>([]);
   const [availabilityDays, setAvailabilityDays] = useState<string[]>([]);
   const [preferredTimes, setPreferredTimes] = useState<string[]>([]);
+  const [isAdult, setIsAdult] = useState(false);
+  const [detailsAccurate, setDetailsAccurate] = useState(false);
+  const [dataConsent, setDataConsent] = useState(false);
+
   const [photograph, setPhotograph] = useState<File | null>(null);
   const [photoPreviewUrl, setPhotoPreviewUrl] = useState<string | null>(null);
   const [idProof, setIdProof] = useState<File | null>(null);
@@ -335,17 +430,145 @@ export default function VolunteerRegister() {
   } | null>(null);
   const [idScanError, setIdScanError] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!photograph) {
-      setPhotoPreviewUrl(null);
+  const [pincodeStatus, setPincodeStatus] = useState<"idle" | "loading" | "done" | "error">("idle");
+  const [placeOptions, setPlaceOptions] = useState<string[]>([]);
+
+  const [conductAgreed, setConductAgreed] = useState(false);
+  const conductAgreedRef = useRef(false);
+  const submitAfterConductRef = useRef(false);
+  const [showConductModal, setShowConductModal] = useState(false);
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState("");
+  const [availabilityError, setAvailabilityError] = useState(false);
+
+  const formRef = useRef<HTMLFormElement>(null);
+  const availabilityRef = useRef<HTMLFieldSetElement>(null);
+  const errorRef = useRef<HTMLDivElement>(null);
+
+  const showSubmitError = useCallback((message: string) => {
+    setError(message);
+    window.setTimeout(() => {
+      errorRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 0);
+  }, []);
+
+  const needsProfessionalDetails = volunteerAreas.some((area) => /professional/i.test(area));
+
+  const updateConductAgreed = useCallback((value: boolean) => {
+    conductAgreedRef.current = value;
+    setConductAgreed(value);
+  }, []);
+
+  /* Photograph preview (object URL revoked when replaced or on unmount) */
+  const photoUrlRef = useRef<string | null>(null);
+  const handlePhotographChange = (file: File | null) => {
+    if (file && file.size > MAX_FILE_SIZE_BYTES) {
+      showSubmitError("Photograph exceeds the 10MB limit. Please choose a smaller image file.");
       return;
     }
-    const url = URL.createObjectURL(photograph);
-    setPhotoPreviewUrl(url);
-    return () => URL.revokeObjectURL(url);
-  }, [photograph]);
+    setError("");
+    if (photoUrlRef.current) URL.revokeObjectURL(photoUrlRef.current);
+    photoUrlRef.current = file ? URL.createObjectURL(file) : null;
+    setPhotograph(file);
+    setPhotoPreviewUrl(photoUrlRef.current);
+  };
+  useEffect(
+    () => () => {
+      if (photoUrlRef.current) URL.revokeObjectURL(photoUrlRef.current);
+    },
+    [],
+  );
+
+  /* PIN code → state / district / town auto-fill. Every field stays editable afterwards.
+     The status is reset/started in handleChange; this effect only runs the lookup. */
+  useEffect(() => {
+    if (!/^\d{6}$/.test(form.pincode)) return;
+    let cancelled = false;
+    lookupPincode(form.pincode).then((result) => {
+      if (cancelled) return;
+      if (!result) {
+        setPincodeStatus("error");
+        setPlaceOptions([]);
+        return;
+      }
+      const places = result.places ?? [];
+      setPlaceOptions(places);
+      setForm((current) => ({
+        ...current,
+        state: result.state || current.state,
+        district: result.district || result.city || current.district,
+        town: current.town || (places.length === 1 ? places[0] : current.town),
+      }));
+      setPincodeStatus("done");
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [form.pincode]);
+
+  /* Code of Conduct modal: lock page scroll + close on Escape */
+  const closeConductModal = () => {
+    submitAfterConductRef.current = false;
+    setShowConductModal(false);
+  };
+
+  useEffect(() => {
+    if (!showConductModal) return;
+    const html = document.documentElement;
+    const body = document.body;
+    const previous = {
+      htmlOverflow: html.style.overflow,
+      htmlOverscroll: html.style.overscrollBehavior,
+      bodyOverflow: body.style.overflow,
+      bodyOverscroll: body.style.overscrollBehavior,
+    };
+    html.style.overflow = "hidden";
+    html.style.overscrollBehavior = "none";
+    body.style.overflow = "hidden";
+    body.style.overscrollBehavior = "none";
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        submitAfterConductRef.current = false;
+        setShowConductModal(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      html.style.overflow = previous.htmlOverflow;
+      html.style.overscrollBehavior = previous.htmlOverscroll;
+      body.style.overflow = previous.bodyOverflow;
+      body.style.overscrollBehavior = previous.bodyOverscroll;
+    };
+  }, [showConductModal]);
+
+  const handleChange = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+    const { name } = event.target;
+    let { value } = event.target;
+    if (PHONE_FIELDS.has(name)) value = value.replace(/\D/g, "").slice(0, 10);
+    if (name === "pincode") {
+      value = value.replace(/\D/g, "").slice(0, 6);
+      if (value !== form.pincode) {
+        const complete = /^\d{6}$/.test(value);
+        setPincodeStatus(complete ? "loading" : "idle");
+        if (!complete) setPlaceOptions([]);
+      }
+    }
+    setForm((current) => ({ ...current, [name]: value }));
+  };
+
+  const toggleIn = (setter: React.Dispatch<React.SetStateAction<string[]>>, value: string) =>
+    setter((items) => (items.includes(value) ? items.filter((item) => item !== value) : [...items, value]));
 
   const handleIdProofChange = async (file: File | null) => {
+    if (file && file.size > MAX_FILE_SIZE_BYTES) {
+      showSubmitError("ID proof file exceeds the 10MB limit. Please choose a smaller file.");
+      return;
+    }
+    setError("");
     setIdProof(file);
     setIdScanResult(null);
     setIdScanError(null);
@@ -355,18 +578,11 @@ export default function VolunteerRegister() {
     try {
       const apiBase =
         process.env.NEXT_PUBLIC_API_URL ||
-        (process.env.NODE_ENV === "production"
-          ? "https://api.mokshasewa.org/api/v1"
-          : "http://localhost:5001/api/v1");
+        (process.env.NODE_ENV === "production" ? "https://api.mokshasewa.org/api/v1" : "http://localhost:5001/api/v1");
       const formData = new FormData();
       formData.append("idProof", file);
-      const res = await fetch(`${apiBase}/volunteers/scan-id-proof`, {
-        method: "POST",
-        body: formData,
-      });
-      if (!res.ok) {
-        throw new Error(`Scan failed (${res.status})`);
-      }
+      const res = await fetch(`${apiBase}/volunteers/scan-id-proof`, { method: "POST", body: formData });
+      if (!res.ok) throw new Error(`Scan failed (${res.status})`);
       const data = await res.json();
       const payload = data?.data ?? data;
       const scan = payload?.idProofScan ?? payload;
@@ -383,244 +599,114 @@ export default function VolunteerRegister() {
     }
   };
 
-  const [consent, setConsent] =
-    useState(false);
-
-  const [conductAgreed, setConductAgreed] = useState(false);
-
-  const conductAgreedRef = useRef(false);
-
-  useEffect(() => {
-    conductAgreedRef.current = conductAgreed;
-  }, [conductAgreed]);
-
-  const closeConductModal = useCallback(() => {
-    setShowConductModal(false);
-    if (!conductAgreedRef.current) {
-      setConsent(false);
-    }
-  }, []);
-
-  const [isSubmitting, setIsSubmitting] =
-    useState(false);
-
-  const [error, setError] =
-    useState("");
-
-  const [showSuccessPopup, setShowSuccessPopup] = useState(false);
-
-  const [showConductModal, setShowConductModal] = useState(false);
-
-  useEffect(() => {
-    if (!showConductModal) return;
-
-    const previousHtmlOverflow = document.documentElement.style.overflow;
-    const previousHtmlOverscrollBehavior = document.documentElement.style.overscrollBehavior;
-    const previousOverflow = document.body.style.overflow;
-    const previousOverscrollBehavior = document.body.style.overscrollBehavior;
-    document.documentElement.style.overflow = "hidden";
-    document.documentElement.style.overscrollBehavior = "none";
-    document.body.style.overflow = "hidden";
-    document.body.style.overscrollBehavior = "none";
-
-    return () => {
-      document.documentElement.style.overflow = previousHtmlOverflow;
-      document.documentElement.style.overscrollBehavior = previousHtmlOverscrollBehavior;
-      document.body.style.overflow = previousOverflow;
-      document.body.style.overscrollBehavior = previousOverscrollBehavior;
-    };
-  }, [showConductModal]);
-
-  const [pincodeStatus, setPincodeStatus] = useState<"idle" | "loading" | "done" | "error">("idle");
-
-  const [step, setStep] = useState(0);
-  const formRef = useRef<HTMLFormElement>(null);
-
   const scrollToForm = () => {
-    if (!formRef.current) return;
-    const top = formRef.current.getBoundingClientRect().top + window.scrollY - 100;
-    window.scrollTo({ top, behavior: "smooth" });
-  };
-
-  const goToNextStep = () => {
-    if (formRef.current && !formRef.current.checkValidity()) {
-      formRef.current.reportValidity();
-      return;
-    }
-    setStep((current) => Math.min(current + 1, REGISTRATION_STEPS.length - 1));
-    scrollToForm();
-  };
-
-  const goToPreviousStep = () => {
-    setStep((current) => Math.max(current - 1, 0));
-    scrollToForm();
-  };
-
-  const [heroSlide, setHeroSlide] = useState(0);
-
-  useEffect(() => {
-    const intervalId = window.setInterval(() => {
-      setHeroSlide((current) => (current + 1) % 2);
-    }, 5000);
-
-    return () => window.clearInterval(intervalId);
-  }, []);
-
-  useEffect(() => {
-    if (!showConductModal) return;
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        closeConductModal();
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    document.body.style.overflow = "hidden";
-
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = "";
-    };
-  }, [showConductModal, closeConductModal]);
-
-  // Pincode-first lookup: once 6 digits are typed, auto-fill state/city so the volunteer doesn't
-  // have to type them by hand. Both stay editable afterward in case the lookup gets it wrong.
-  useEffect(() => {
-    if (!/^\d{6}$/.test(form.pincode)) {
-      setPincodeStatus("idle");
-      return;
-    }
-    let cancelled = false;
-    setPincodeStatus("loading");
-    lookupPincode(form.pincode).then((result) => {
-      if (cancelled) return;
-      if (result) {
-        setForm((current) => ({ ...current, city: result.city, state: result.state }));
-        setPincodeStatus("done");
-      } else {
-        setPincodeStatus("error");
-      }
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [form.pincode]);
-
-  const toggleSkill = (skill: string) => {
-    setSkills((current) =>
-      current.includes(skill)
-        ? current.filter(
-          (item) => item !== skill,
-        )
-        : [...current, skill],
-    );
-  };
-  const toggleList = (setter: React.Dispatch<React.SetStateAction<string[]>>, value: string) => setter((items) => items.includes(value) ? items.filter((item) => item !== value) : [...items, value]);
-
-  const handleChange = (
-    event: React.ChangeEvent<
-      | HTMLInputElement
-      | HTMLTextAreaElement
-      | HTMLSelectElement
-    >,
-  ) => {
-    const { name } = event.target;
-    let { value } = event.target;
-
-    if (["phone", "whatsappPhone", "emergencyContactPhone"].includes(name)) {
-      value = value.replace(/\D/g, "").slice(0, 10);
-    }
-
-    if (name === "pincode") {
-      value = value.replace(/\D/g, "").slice(0, 6);
-    }
-
-    setForm((current) => ({
-      ...current,
-      [name]: value,
-    }));
+    document.getElementById("volunteer-registration")?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   const submitRegistration = async () => {
     setError("");
-
     setIsSubmitting(true);
 
+    // Locality + town/village become the street address; district is the service city
+    // (the same value the PIN lookup filled into `city` before).
+    const address = [form.locality.trim(), form.town.trim()].filter(Boolean).join(", ");
+
     try {
-      const result =
-        await volunteerApi.register({
-          name: `${form.firstName} ${form.lastName}`.trim(),
-          phone: form.phone,
-          email: form.email,
-          password: form.password,
-          city: form.city,
-          skills,
-          dateOfBirth: form.dateOfBirth || undefined,
-          gender: (form.gender || undefined) as VolunteerGender | undefined,
-          bloodGroup: (form.bloodGroup || undefined) as VolunteerBloodGroup | undefined,
-          address: form.address || undefined,
-          state: form.state || undefined,
-          pincode: form.pincode || undefined,
-          motivation: form.motivation || undefined,
-          experience: form.experience || undefined,
-          schedulePreference: (form.availability || undefined) as VolunteerSchedulePreference | undefined,
-          preferredRole: (form.preferredRole || undefined) as VolunteerPreferredRole | undefined,
-          whatsappPhone: form.whatsappPhone || undefined,
-          occupation: form.occupation || undefined,
-          organisation: form.organisation || undefined,
-          volunteerAreas,
-          availabilityDays,
-          preferredTimes,
-          emergencyOnCall: form.emergencyOnCall === "Yes",
-          canParticipateFieldCases: form.canParticipateFieldCases === "Yes",
-          ownVehicle: form.ownVehicle === "Yes",
-          languagesKnown: form.languagesKnown || undefined,
-          hoursPerWeek: form.hoursPerWeek || undefined,
-          volunteeredBefore: form.volunteeredBefore === "Yes",
-          previousOrganisationRole: form.previousOrganisationRole || undefined,
-          emergencyContact: { name: form.emergencyContactName, relationship: form.emergencyContactRelationship, phone: form.emergencyContactPhone || undefined },
-          idProofType: form.idProofType || undefined,
-          idProofNumber: form.idProofNumber || undefined,
-          declarationAccepted: true,
-          photograph: photograph || undefined,
-          idProof: idProof || undefined,
-        });
+      const result = await volunteerApi.register({
+        name: `${form.firstName} ${form.lastName}`.trim(),
+        phone: form.phone,
+        email: form.email,
+        password: form.password,
+        city: form.district.trim(),
+        skills,
+        dateOfBirth: form.dateOfBirth || undefined,
+        gender: (form.gender || undefined) as VolunteerGender | undefined,
+        bloodGroup: (form.bloodGroup || undefined) as VolunteerBloodGroup | undefined,
+        address: address || undefined,
+        state: form.state || undefined,
+        pincode: form.pincode || undefined,
+        motivation: form.motivation || undefined,
+        experience: form.experience || undefined,
+        schedulePreference: (form.availability || undefined) as VolunteerSchedulePreference | undefined,
+        preferredRole: (form.preferredRole || undefined) as VolunteerPreferredRole | undefined,
+        whatsappPhone: form.whatsappPhone || undefined,
+        occupation: form.occupation || undefined,
+        organisation: form.organisation || undefined,
+        volunteerAreas,
+        availabilityDays,
+        preferredTimes,
+        emergencyOnCall: form.emergencyOnCall === "Yes",
+        canParticipateFieldCases: form.canParticipateFieldCases === "Yes",
+        ownVehicle: form.ownVehicle === "Yes",
+        languagesKnown: form.languagesKnown || undefined,
+        hoursPerWeek: form.hoursPerWeek || undefined,
+        volunteeredBefore: form.volunteeredBefore === "Yes",
+        previousOrganisationRole: form.previousOrganisationRole || undefined,
+        emergencyContact: {
+          name: form.emergencyContactName,
+          relationship: form.emergencyContactRelationship,
+          phone: form.emergencyContactPhone || undefined,
+        },
+        idProofType: form.idProofType || undefined,
+        idProofNumber: form.idProofNumber || undefined,
+        declarationAccepted: true,
+        photograph: photograph || undefined,
+        idProof: idProof || undefined,
+      });
 
       dispatch(
         setCredentials({
-          user: {
-            ...result.user,
-            userType: "VOLUNTEER",
-          },
-          accessToken:
-            result.accessToken,
-          refreshToken:
-            result.refreshToken,
+          user: { ...result.user, userType: "VOLUNTEER" },
+          accessToken: result.accessToken,
+          refreshToken: result.refreshToken,
         }),
       );
 
       trackEvent("volunteer_form_submit", { form_name: "volunteer_registration", status: "success" });
-      setShowSuccessPopup(true);
+
+      const stored: StoredApplication = {
+        reference: result.volunteer?.code,
+        firstName: form.firstName.trim(),
+        submittedAt: new Date().toISOString(),
+      };
+      try {
+        window.sessionStorage.setItem(APPLICATION_STORAGE_KEY, JSON.stringify(stored));
+      } catch {
+        /* storage unavailable (private mode) — the confirmation page still renders */
+      }
+
+      router.push(VOLUNTEER_ROUTES.received);
     } catch (caughtError) {
-      setError(
-        caughtError instanceof
-          ApiRequestError
-          ? caughtError.message
-          : "Something went wrong. Please try again.",
-      );
-    } finally {
+      showSubmitError(formatSubmitError(caughtError));
       setIsSubmitting(false);
     }
   };
 
-  const handleSubmit = async (
-    event: React.FormEvent<HTMLFormElement>,
-  ) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError("");
 
-    if (!consent || !conductAgreed) {
+    if (availabilityDays.length === 0) {
+      setAvailabilityError(true);
+      window.setTimeout(() => {
+        availabilityRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+        availabilityRef.current?.querySelector("input")?.focus({ preventScroll: true });
+      }, 0);
+      return;
+    }
+
+    if (!photograph) {
+      showSubmitError("Please upload your photograph (JPG, PNG, or WebP, max 10MB) before submitting.");
+      return;
+    }
+
+    if (!idProof) {
+      showSubmitError("Please upload your ID proof document (JPG, PNG, WebP, or PDF, max 10MB) before submitting.");
+      return;
+    }
+
+    if (!conductAgreedRef.current) {
+      submitAfterConductRef.current = true;
       setShowConductModal(true);
       return;
     }
@@ -628,1065 +714,738 @@ export default function VolunteerRegister() {
     await submitRegistration();
   };
 
+  const stateOptions = useMemo(
+    () => (form.state && !INDIAN_STATES_AND_UTS.includes(form.state) ? [form.state, ...INDIAN_STATES_AND_UTS] : INDIAN_STATES_AND_UTS),
+    [form.state],
+  );
+
   return (
-    <div className="min-h-screen overflow-x-hidden bg-[#FCF8F1] text-[#302017]">
+    <div className="min-h-screen overflow-x-clip bg-[#FFFCF7] font-sans text-[#2C1810]">
       <Topbar />
       <Navbar />
 
-      <main className="relative overflow-hidden px-3 pb-6 pt-0 sm:px-5 lg:px-7 lg:pb-8">
-        {/* Side decorations */}
-        <div className="pointer-events-none absolute -left-14 top-[38%] hidden opacity-[0.08] lg:block">
-          <LotusOrnament className="h-64 w-64" />
-        </div>
-
-        <div className="pointer-events-none absolute -right-14 top-[42%] hidden opacity-[0.08] lg:block">
-          <LotusOrnament className="h-64 w-64" />
-        </div>
-
-        <div className="relative mx-auto w-full max-w-7xl lg:px-4">
-          {/* Volunteer hero */}
-          <section className="relative left-1/2 mb-5 aspect-[16/6.2] min-h-[430px] w-screen -translate-x-1/2 overflow-hidden bg-[#F4EDE3] lg:min-h-[680px]">
+      <main data-stage data-no-accent className="pt-[112px]">
+        {/* ── Hero ─────────────────────────────────────────────── */}
+        <section className="relative overflow-hidden bg-[#FBF5EA]">
+          <div className="relative aspect-[16/9] w-full lg:aspect-auto lg:absolute lg:inset-y-0 lg:right-0 lg:h-full lg:w-[56%]">
+            <Image
+              src={VOLUNTEER_IMAGES.registration}
+              alt="A Moksha Sewa coordinator going through a form with a family"
+              fill
+              priority
+              unoptimized
+              sizes="(min-width: 1024px) 56vw, 100vw"
+              className="object-cover object-[50%_25%]"
+            />
             <div
-              className="absolute inset-0 flex transition-transform duration-700 ease-in-out"
-              style={{ transform: `translateX(-${heroSlide * 100}%)` }}
-            >
-              <div className="relative h-full w-full shrink-0">
-                <Image
-                  src={heroSection?.image || "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788164963/moksha-sewa/hero-images/volunteer-elderly-woman.png"}
-                  alt="Moksha Sewa volunteer sitting with and comforting an elderly woman"
-                  fill
-                  priority
-                  sizes="100vw"
-                  className="object-cover object-center"
-                />
-              </div>
-
-              <div className="relative h-full w-full shrink-0">
-                <Image
-                  src={heroSection?.secondaryImage || "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788164964/moksha-sewa/hero-images/volunteer-hero-second.png"}
-                  alt="Moksha Sewa volunteer carrying ritual materials at a sacred river ghat"
-                  fill
-                  sizes="100vw"
-                  className="object-cover object-center"
-                />
-              </div>
-            </div>
-
-            <div
-              className="absolute inset-0"
+              aria-hidden
+              className="absolute inset-0 hidden lg:block"
               style={{
                 background:
-                  "linear-gradient(90deg, rgba(247,240,231,0.98) 0%, rgba(247,240,231,0.93) 24%, rgba(247,240,231,0.62) 42%, rgba(247,240,231,0.20) 60%, rgba(247,240,231,0.02) 76%)",
+                  "linear-gradient(90deg, #FBF5EA 0%, rgba(251,245,234,0.85) 5%, rgba(251,245,234,0.35) 11%, rgba(251,245,234,0) 18%)",
               }}
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#2C1810]/8 via-transparent to-transparent" />
+            <div aria-hidden className="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-[#FBF5EA] to-transparent lg:hidden" />
+          </div>
 
-       <div className="relative mx-auto flex h-full w-full max-w-7xl items-center px-4 sm:px-5 lg:px-0">
-  <div className="max-w-[540px] translate-y-2 sm:translate-y-5">
-    <div className="mb-1 flex w-full max-w-[440px] flex-col items-start text-left sm:mb-2">
-      <div className="hidden w-[150px] self-center sm:block sm:w-[190px] lg:w-[220px]">
-        <Image
-          src={heroSection?.logoImage || "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788164952/moksha-sewa/hero-images/image6.png"}
-          alt="Namo Gange"
-          width={420}
-          height={150}
-          priority
-          sizes="220px"
-          className="h-auto w-full object-contain"
-        />
-      </div>
-
-      <div className="relative top-[12px] mt-0 flex flex-col items-start text-left sm:top-0 sm:mt-[30px]">
-        <span className="text-[14px] font-semibold leading-[1.1] text-[#2C1810] sm:text-[16px]">
-          {textOrFallback(heroSection?.eyebrow, "Moksha Sewa", 50)}
-        </span>
-
-        <span className="mt-[2px] text-[13px] font-medium leading-[1.15] text-[#8F5A21] sm:text-[16px]">
-          {textOrFallback(heroSection?.subtitle, "An Initiative of Namo Gange Trust", 60)}
-        </span>
-      </div>
-    </div>
-
-    <h1 className="mt-3 font-sans text-[27px] font-medium leading-[1.02] text-[#102B44] sm:mt-0 sm:text-[42px] lg:text-[52px]">
-      {textOrFallback(heroSection?.title, "Be the Reason Someone Receives a Dignified Farewell.", 100)}
-    </h1>
-
-    <div className="mt-1 flex items-center gap-1.5 sm:gap-2">
-      <span className="h-[2px] w-10 bg-[#DC671F] sm:w-14" />
-      <span className="h-1.5 w-1.5 rotate-45 bg-[#DC671F] sm:h-2 sm:w-2" />
-      <span className="h-px w-14 bg-gradient-to-r from-[#DC671F] to-transparent sm:w-20" />
-    </div>
-
-    <p className="mt-1.5 max-w-[510px] text-[14px] leading-[1.4] text-[#17283A] sm:mt-2 sm:text-[17px] sm:leading-6">
-      {textOrFallback(heroSection?.description, "Your time can bring comfort, care and compassion to families when they need it most.", 200)}
-    </p>
-
-    <div className="mt-2 flex flex-wrap gap-2 sm:mt-1 sm:gap-2.5">
-      <a
-        href={heroSection?.buttonHref || "#volunteer-registration"}
-        onClick={(e) => {
-          if (!heroSection?.buttonHref || heroSection.buttonHref.startsWith("#")) {
-            e.preventDefault();
-            const el = document.getElementById("volunteer-registration");
-            if (el) el.scrollIntoView({ behavior: "smooth" });
-          }
-        }}
-        className="flex h-[42px] items-center justify-center rounded-[6px] bg-[#DC671F] px-5 text-[15px] font-semibold text-white shadow-sm transition hover:bg-[#C25816] sm:h-[48px] sm:px-6 sm:text-[16px]"
-      >
-        {textOrFallback(heroSection?.buttonLabel, "Register as a Volunteer", 40)}
-      </a>
-
-      <a
-        href="/donation"
-        target="_blank"
-        rel="noopener noreferrer"
-        className="inline-flex h-[40px] items-center justify-center border border-[#C6520A] bg-[#D95A06] px-3 text-[14px] font-semibold text-white shadow-[0_8px_18px_rgba(190,74,0,0.18)] transition hover:-translate-y-0.5 hover:bg-[#C94F03] sm:h-[46px] sm:px-5 sm:text-[16px]"
-      >
-        Support This Mission
-      </a>
-    </div>
-  </div>
-</div>
-          </section>
-
-          {/* Our Volunteers Primarily Support */}
-          <section className="mb-6 grid gap-3 border border-[#E7D9C9] bg-[#FBF3E7] p-3.5 lg:grid-cols-[1fr_0.32fr] lg:gap-4">
-            <div>
-              <h2 className="mb-2 text-center font-sans text-[20px] font-semibold text-[#3B2A20]">
-                Our Volunteers Primarily Support
-              </h2>
-
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                {[
-                  { icon: FaHandHoldingHeart, title: "Unclaimed Bodies", description: "Ensuring dignity for those with no one left by their side." },
-                  { icon: FaUserFriends, title: "People Without Family", description: "Standing beside those who have no family to call their own." },
-                  { icon: FaHandsHelping, title: "Economically Weaker Families", description: "Supporting families in need of a dignified last farewell." },
-                  { icon: FaHeart, title: "Humanity & Dignity", description: "Every life deserves respect, every journey deserves dignity." },
-                ].map(({ icon: Icon, title, description }) => (
-                  <div key={title} className="flex flex-col gap-1">
-                    <div className="flex items-center gap-2">
-                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white text-[#ED6B13] shadow-[0_4px_10px_rgba(89,57,31,0.08)]">
-                        <Icon className="h-4 w-4" />
-                      </span>
-                      <h3 className="text-[16px] font-semibold leading-tight text-[#3B2A20]">{title}</h3>
-                    </div>
-                    <p className="text-[16px] leading-[1.35] text-[#75655A]">{description}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="flex flex-col justify-center border border-[#EDD9BF] bg-white/70 p-3">
-              <span className="font-sans text-[26px] leading-none text-[#ED6B13]">&ldquo;</span>
-              <p className="mt-1 text-[16px] font-medium leading-[1.4] text-[#3B2A20]">
-                Seva towards the last journey is the highest form of humanity.
+          <div className="relative mx-auto flex w-full max-w-7xl px-5 pb-7 pt-5 sm:px-8 lg:min-h-[430px] lg:items-center lg:py-10 xl:min-h-[460px]">
+            <div className="w-full max-w-[520px] lg:w-[44%]">
+              <Eyebrow trail>Volunteer registration</Eyebrow>
+              <h1 className="mt-2.5 text-[28px] font-extrabold leading-[1.08] text-[#2C1810] sm:text-[36px] xl:text-[40px]">
+                Give your time.
+                <br />
+                Stand beside a family.
+              </h1>
+              <p className="mt-2.5 text-[14.5px] leading-[1.55] text-[#5B4635] sm:text-[15.5px]">
+                Volunteer with Moksha Sewa to support grieving families and help ensure a dignified farewell for those
+                without support.
               </p>
-              <p className="mt-1.5 text-[16px] text-[#8F5A21]">– Namo Gange Trust</p>
+              <button type="button" onClick={scrollToForm} className={`${goldButtonClass} mt-4`}>
+                Start Registration
+                <ArrowDown className="h-4 w-4" />
+              </button>
+              <p className="mt-2.5 text-[12.5px] font-medium text-[#5A4030] sm:text-[13px]">Moksha Sewa · A Namo Gange Trust initiative</p>
             </div>
-          </section>
+          </div>
+        </section>
 
-          {/* Heading */}
-          <header id="volunteer-registration" className="mb-3 scroll-mt-12 text-center">
-            <h2 className="font-sans text-[28px] font-semibold text-[#2C1810] sm:text-[34px]">
-              {textOrFallback(registerSection?.title, "Volunteer Registration", 50)}
-            </h2>
+        {/* ── Registration ─────────────────────────────────────── */}
+        <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-8 sm:py-7 lg:py-8">
+          <header id="volunteer-registration" className="mb-4 scroll-mt-32">
+            <Eyebrow trail>Volunteer with Moksha Sewa</Eyebrow>
+            <h2 className="mt-1.5 text-[26px] font-extrabold leading-[1.1] text-[#2C1810] sm:text-[32px]">Volunteer Registration</h2>
+            <p className="mt-1 text-[14.5px] font-semibold text-[#5A4030] sm:text-[15.5px]">Moksha Sewa · A Namo Gange Trust initiative</p>
           </header>
 
-          {/* Stepper progress */}
-          <div className="mb-4 flex items-start justify-center gap-3 sm:gap-6 lg:gap-10">
-            {activeSteps.map((item, index) => {
-              const isActive = index === step;
-              const isComplete = index < step;
+          <div className="grid gap-5 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:items-start lg:gap-6">
+            {/* Form column */}
+            <div className="flex min-w-0 flex-col">
+              <form ref={formRef} onSubmit={handleSubmit} className="flex flex-1 flex-col gap-5">
+                {/* 01 — Personal details */}
+                <FormSection number="01" title="Personal Details">
+                  <div>
+                  <div className="grid gap-x-3.5 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
+                    <Field icon={UserRound} label="First name" required htmlFor="vr-firstName">
+                      <input id="vr-firstName" name="firstName" autoComplete="given-name" required value={form.firstName} onChange={handleChange} className={inputClass} placeholder="Enter first name" />
+                    </Field>
+                    <Field icon={UserRound} label="Last name" required htmlFor="vr-lastName">
+                      <input id="vr-lastName" name="lastName" autoComplete="family-name" required value={form.lastName} onChange={handleChange} className={inputClass} placeholder="Enter last name" />
+                    </Field>
 
-              return (
-                <React.Fragment key={item.title}>
-                  <div className="flex flex-col items-center text-center">
-                    <span
-                      className={`grid h-9 w-9 shrink-0 place-items-center rounded-full border text-[16px] font-semibold transition sm:h-10 sm:w-10 ${isActive
-                        ? "border-[#ED6B13] bg-[#ED6B13] text-white shadow-[0_6px_14px_rgba(229,78,11,0.28)]"
-                        : isComplete
-                          ? "border-[#ED6B13] bg-white text-[#ED6B13]"
-                          : "border-[#E2CDB4] bg-white text-[#A88E76]"
-                        }`}
-                    >
-                      {isComplete ? <FaCheckCircle className="h-4 w-4" /> : index + 1}
-                    </span>
+                    <Field icon={Phone} label="Mobile number" required htmlFor="vr-phone">
+                      <div className="flex min-w-0 gap-2">
+                        <span className="inline-flex h-9 shrink-0 items-center rounded-[8px] border border-[#E3D3BF] bg-[#FBF5EA] px-2.5 text-[13.5px] font-semibold text-[#5A4030]">+91</span>
+                        <input
+                          id="vr-phone"
+                          name="phone"
+                          type="tel"
+                          autoComplete="tel-national"
+                          inputMode="numeric"
+                          required
+                          maxLength={10}
+                          pattern={PHONE_PATTERN}
+                          title="Enter a valid 10-digit Indian mobile number"
+                          value={form.phone}
+                          onChange={handleChange}
+                          className={inputClass}
+                          placeholder="10-digit mobile number"
+                        />
+                      </div>
+                    </Field>
+                    <Field icon={Mail} label="Email" required htmlFor="vr-email">
+                      <input id="vr-email" name="email" type="email" autoComplete="email" required value={form.email} onChange={handleChange} className={inputClass} placeholder="Enter your email address" />
+                    </Field>
 
-                    <span className={`mt-1.5 text-[16px] font-medium leading-none ${isActive ? "text-[#3B2A20]" : "text-[#9E9186]"}`}>
-                      {item.title}
-                    </span>
-                    <span className="mt-0.5 hidden text-[16px] leading-none text-[#B0A091] sm:block">
-                      {item.subtitle}
-                    </span>
+                    <Field icon={MessageCircle} label="WhatsApp number" optional htmlFor="vr-whatsapp">
+                      <input
+                        id="vr-whatsapp"
+                        name="whatsappPhone"
+                        type="tel"
+                        inputMode="numeric"
+                        maxLength={10}
+                        pattern={PHONE_PATTERN}
+                        title="Enter a valid 10-digit Indian mobile number"
+                        value={form.whatsappPhone}
+                        onChange={handleChange}
+                        className={inputClass}
+                        placeholder="If different from mobile"
+                      />
+                    </Field>
+                    <Field icon={Cake} label="Date of birth" required htmlFor="vr-dob">
+                      <input id="vr-dob" name="dateOfBirth" type="date" required value={form.dateOfBirth} onChange={handleChange} className={inputClass} />
+                    </Field>
+
+                    <Field icon={Users} label="Gender" required htmlFor="vr-gender">
+                      <SelectBox id="vr-gender" name="gender" required value={form.gender} onChange={handleChange}>
+                        <option value="">Select gender</option>
+                        {genderOptions.map((option) => (
+                          <option key={option} value={option}>{option}</option>
+                        ))}
+                      </SelectBox>
+                    </Field>
+                    <Field icon={Droplet} label="Blood group" optional htmlFor="vr-blood">
+                      <SelectBox id="vr-blood" name="bloodGroup" value={form.bloodGroup} onChange={handleChange}>
+                        <option value="">Select blood group</option>
+                        {bloodGroupOptions.map((option) => (
+                          <option key={option} value={option}>{option}</option>
+                        ))}
+                      </SelectBox>
+                    </Field>
+
+                    <Field icon={Languages} label="Preferred language" optional htmlFor="vr-language">
+                      <SelectBox id="vr-language" name="languagesKnown" value={form.languagesKnown} onChange={handleChange}>
+                        <option value="">Select preferred language</option>
+                        {LANGUAGE_OPTIONS.map((option) => (
+                          <option key={option} value={option}>{option}</option>
+                        ))}
+                      </SelectBox>
+                    </Field>
+                    <Field icon={BriefcaseBusiness} label="Occupation / profession" optional htmlFor="vr-occupation">
+                      <input id="vr-occupation" name="occupation" value={form.occupation} onChange={handleChange} className={inputClass} placeholder="e.g., Teacher, Student, Engineer" />
+                    </Field>
+
+                    <Field icon={Building2} label="Organisation / institution" optional htmlFor="vr-organisation">
+                      <input id="vr-organisation" name="organisation" value={form.organisation} onChange={handleChange} className={inputClass} placeholder="Where you work or study" />
+                    </Field>
+                    <Field icon={Lock} label="Create password" required htmlFor="vr-password" hint="At least 8 characters. You’ll use it to sign in as a volunteer.">
+                      <input id="vr-password" name="password" type="password" autoComplete="new-password" required minLength={8} value={form.password} onChange={handleChange} className={inputClass} placeholder="Create a password" />
+                    </Field>
                   </div>
 
-                  {index < activeSteps.length - 1 && (
-                    <span className={`mt-1 h-px w-8 shrink-0 sm:mt-1 sm:w-16 ${index < step ? "bg-[#ED6B13]" : "bg-[#E2CDB4]"}`} />
-                  )}
-                </React.Fragment>
-              );
-            })}
-          </div>
+                  <label className="mt-3.5 flex cursor-pointer items-start gap-2.5 text-[13px] leading-snug text-[#2C1810]">
+                    <input type="checkbox" required checked={isAdult} onChange={(event) => setIsAdult(event.target.checked)} className={checkboxClass} />
+                    <span>
+                      I am 18 years of age or older.<span className="ml-0.5 text-[#D95A06]">*</span>
+                    </span>
+                  </label>
+                  </div>
+                </FormSection>
 
-          <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[1fr_0.36fr] lg:items-stretch">
-            {/* Registration form */}
-            <section className="relative overflow-hidden border border-[#E7D9C9] bg-white/95 px-4 py-2.5 shadow-[0_14px_38px_rgba(93,55,30,0.08)] sm:px-5">
-              <form
-                ref={formRef}
-                onSubmit={handleSubmit}
-                className="space-y-1.5"
-              >
+                {/* 02 — Sewa preferences */}
+                <FormSection number="02" title="Sewa Preferences">
+                  <div>
+                  <div className="grid gap-x-3 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
+                    <Field
+                      icon={IdCard}
+                      label="PIN code"
+                      required
+                      htmlFor="vr-pincode"
+                      hint={
+                        pincodeStatus === "loading" ? (
+                          <span className="inline-flex items-center gap-1.5"><LoaderCircle className="h-3.5 w-3.5 animate-spin" /> Looking up area…</span>
+                        ) : pincodeStatus === "done" ? (
+                          <span className="text-[#2F7A4B]">Found: {[form.district, form.state].filter(Boolean).join(", ")}</span>
+                        ) : pincodeStatus === "error" ? (
+                          <span className="text-[#B4471B]">Not found — enter manually.</span>
+                        ) : (
+                          "Auto-fills state & district."
+                        )
+                      }
+                    >
+                      <input
+                        id="vr-pincode"
+                        name="pincode"
+                        type="tel"
+                        autoComplete="postal-code"
+                        inputMode="numeric"
+                        required
+                        maxLength={6}
+                        pattern="[0-9]{6}"
+                        title="Enter a valid 6-digit PIN code"
+                        value={form.pincode}
+                        onChange={handleChange}
+                        className={inputClass}
+                        placeholder="6-digit PIN code"
+                      />
+                    </Field>
+                    <Field icon={MapPin} label="State / UT" required htmlFor="vr-state">
+                      <SelectBox id="vr-state" name="state" required value={form.state} onChange={handleChange}>
+                        <option value="">Select state / UT</option>
+                        {stateOptions.map((option) => (
+                          <option key={option} value={option}>{option}</option>
+                        ))}
+                      </SelectBox>
+                    </Field>
+                    <Field icon={Building2} label="District" required htmlFor="vr-district">
+                      <input id="vr-district" name="district" required minLength={2} value={form.district} onChange={handleChange} className={inputClass} placeholder="Enter district" />
+                    </Field>
 
-                {step === 0 && (
-                  <>
-                    <div className="mb-2 text-center">
-                      <h2 className="text-[16px] font-semibold text-[#3B2A20]">{textStep1.title}</h2>
-                      <p className="mt-0.5 text-[16px] text-[#8F7A66]">{textStep1.description}</p>
-                    </div>
-                    <div>
-                      <div className="mb-1.5 flex items-center gap-2">
-                        <LotusOrnament className="h-6 w-8" />
-                        <h2 className="font-sans text-[18px] font-normal text-[#382117]">
-                          Personal Information
-                        </h2>
-                      </div>
-
-                      <div className="grid gap-x-4 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">
-                        <div>
-                          <label className={labelClass}>{labelFirstName.title}</label>
-                          <div className="relative">
-                            <FaUser className="pointer-events-none absolute left-3 top-1/2 h-3 w-3 -translate-y-1/2 text-[#A45331]" />
-                            <input name="firstName" value={form.firstName ?? ""} onChange={handleChange} required className={iconInputClass} placeholder={labelFirstName.description} />
-                          </div>
-                        </div>
-
-                        <div>
-                          <label className={labelClass}>{labelLastName.title}</label>
-                          <div className="relative">
-                            <FaUser className="pointer-events-none absolute left-3 top-1/2 h-3 w-3 -translate-y-1/2 text-[#A45331]" />
-                            <input name="lastName" value={form.lastName ?? ""} onChange={handleChange} required className={iconInputClass} placeholder={labelLastName.description} />
-                          </div>
-                        </div>
-
-
-                        <div>
-                          <label className={labelClass}>{labelMobile.title}</label>
-                          <div className="relative">
-                            <FaPhoneAlt className="pointer-events-none absolute left-3 top-1/2 h-3 w-3 -translate-y-1/2 text-[#A45331]" />
-                            <input name="phone" type="tel" required inputMode="numeric" maxLength={10} pattern="[6-9][0-9]{9}" value={form.phone ?? ""} onChange={handleChange} className={iconInputClass} placeholder={labelMobile.description} />
-                          </div>
-                        </div>
-
-                        <div>
-                          <label className={labelClass}>{labelEmail.title}</label>
-                          <div className="relative">
-                            <FaEnvelope className="pointer-events-none absolute left-3 top-1/2 h-3 w-3 -translate-y-1/2 text-[#A45331]" />
-                            <input name="email" type="email" required value={form.email ?? ""} onChange={handleChange} className={iconInputClass} placeholder={labelEmail.description} />
-                          </div>
-                        </div>
-
-                        <div>
-                          <label className={labelClass}>{labelDOB.title}</label>
-                          <div className="relative">
-                            <FaCalendarAlt className="pointer-events-none absolute left-3 top-1/2 h-3 w-3 -translate-y-1/2 text-[#A45331]" />
-                            <input name="dateOfBirth" type="date" required value={form.dateOfBirth ?? ""} onChange={handleChange} className={`${iconInputClass} pr-2`} />
-                          </div>
-                        </div>
-
-                        <div>
-                          <label className={labelClass}>{labelGender.title}</label>
-                          <select name="gender" value={form.gender ?? ""} onChange={handleChange} required className={`${inputClass} appearance-none`}>
-                            <option value="">{labelGender.description || "Select"}</option>
-                            {genderOptions.map((opt) => (
-                              <option key={opt} value={opt}>{opt}</option>
-                            ))}
-                          </select>
-                        </div>
-
-                        <div>
-                          <label className={labelClass}>{labelBloodGroup.title}</label>
-                          <select name="bloodGroup" value={form.bloodGroup ?? ""} onChange={handleChange} className={`${inputClass} appearance-none`}>
-                            <option value="">{labelBloodGroup.description || "Select"}</option>
-                            {bloodGroupOptions.map((opt) => (
-                              <option key={opt} value={opt}>{opt}</option>
-                            ))}
-                          </select>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="border-t border-dashed border-[#EDB886] pt-1.5">
-                      <SectionTitle>{textAddressInfo.title}</SectionTitle>
-
-                      <div className="grid gap-x-4 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">
-                        <div>
-                          <label className={labelClass}>{labelPincode.title}</label>
-                          <input name="pincode" type="tel" value={form.pincode ?? ""} onChange={handleChange} required inputMode="numeric" maxLength={6} pattern="[0-9]{6}" title="Enter a valid 6-digit pincode" className={inputClass} placeholder={labelPincode.description || "6-digit pincode"} />
-                        </div>
-
-                        <div>
-                          <label className={labelClass}>{labelState.title}</label>
-                          <input name="state" value={form.state ?? ""} onChange={handleChange} required className={inputClass} placeholder={labelState.description || "Auto-filled"} />
-                        </div>
-
-                        <div>
-                          <label className={labelClass}>{labelCity.title}</label>
-                          <input name="city" value={form.city ?? ""} onChange={handleChange} required className={inputClass} placeholder={labelCity.description || "Auto-filled"} />
-                        </div>
-
-                        <div>
-                          <label className={labelClass}>{labelAddress.title}</label>
-                          <div className="relative">
-                            <FaMapMarkerAlt className="pointer-events-none absolute left-3 top-1/2 h-3 w-3 -translate-y-1/2 text-[#A45331]" />
-                            <input name="address" value={form.address ?? ""} onChange={handleChange} required className={iconInputClass} placeholder={labelAddress.description || "House/flat, street"} />
-                          </div>
-                        </div>
-                      </div>
-
-                      {pincodeStatus === "loading" && (
-                        <p className="mt-1 text-[16px] text-[#9E9186]">Looking up state and city…</p>
+                    <Field icon={Mountain} label="City / town / village" required htmlFor="vr-town">
+                      <input
+                        id="vr-town"
+                        name="town"
+                        list={placeOptions.length ? "vr-town-options" : undefined}
+                        required
+                        minLength={2}
+                        value={form.town}
+                        onChange={handleChange}
+                        className={inputClass}
+                        placeholder={placeOptions.length ? "Select or type city / town" : "Enter city / town / village"}
+                      />
+                      {placeOptions.length > 0 && (
+                        <datalist id="vr-town-options">
+                          {placeOptions.map((place) => (
+                            <option key={place} value={place} />
+                          ))}
+                        </datalist>
                       )}
-                      {pincodeStatus === "done" && (
-                        <p className="mt-1 text-[16px] text-emerald-600">Found: {form.city}, {form.state}</p>
-                      )}
-                      {pincodeStatus === "error" && (
-                        <p className="mt-1 text-[16px] text-[#C1502E]">Couldn&apos;t find this pincode — please enter state and city manually.</p>
-                      )}
-                    </div>
+                    </Field>
+                    <Field icon={MapPin} label="Locality" required htmlFor="vr-locality" className="lg:col-span-2">
+                      <input id="vr-locality" name="locality" autoComplete="address-line1" required minLength={3} value={form.locality} onChange={handleChange} className={inputClass} placeholder="House / street / area" />
+                    </Field>
+                  </div>
 
-                    <div className="flex flex-col gap-3 border-t border-dashed border-[#EDB886] mt-1">
-                      <div className="flex items-start gap-2 text-[16px] text-[#75655A]">
-                        <FaShieldAlt className="mt-0.5 mb-1 h-3.5 w-3.5 shrink-0 text-[#ED6B13]" />
+                  {/* Interests */}
+                  <fieldset className="mt-2.5 min-w-0 border-t border-dashed border-[#E6D5BE] pt-2.5">
+                    <legend className="mb-1 flex items-start gap-1.5 text-[12.5px] font-semibold text-[#2C1810]">
+                      <Users className="mt-[2px] h-3.5 w-3.5 shrink-0 text-[#8B6A3E]" />
+                      <span>
+                        Sewa interests <span className="font-normal text-[#7A6553]">(select one or more)</span>
+                      </span>
+                    </legend>
+                    <div className="grid gap-1 sm:grid-cols-2 sm:pl-5 lg:grid-cols-3">
+                      {serviceAreas.map((area) => (
+                        <CheckOption key={area} label={area} checked={volunteerAreas.includes(area)} onChange={() => toggleIn(setVolunteerAreas, area)} compact />
+                      ))}
+                    </div>
+                  </fieldset>
+
+                  {/* Availability + Preferred time side by side */}
+                  <div className="mt-2.5 grid gap-3 border-t border-dashed border-[#E6D5BE] pt-2.5 md:grid-cols-2">
+                    <fieldset ref={availabilityRef} className="min-w-0">
+                      <legend className="mb-1 flex items-start gap-1.5 text-[12.5px] font-semibold text-[#2C1810]">
+                        <CalendarDays className="mt-[2px] h-3.5 w-3.5 shrink-0 text-[#8B6A3E]" />
                         <span>
-                          <span className="font-semibold text-[#3B2A20]">{textInfoSafe.title} </span>
-                          {textInfoSafe.description || "We respect your privacy and will never share your details without your consent."}
+                          Availability<span className="ml-0.5 text-[#D95A06]">*</span>{" "}
+                          <span className="font-normal text-[#7A6553]">(at least one)</span>
                         </span>
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={goToNextStep}
-                        className="ml-auto inline-flex h-[39px] items-center justify-center gap-2 rounded-[6px] bg-gradient-to-r from-[#FF6A13] to-[#EF4E0A] px-5 text-[16px] font-medium text-white shadow-[0_7px_18px_rgba(229,78,11,0.22)] transition hover:brightness-95"
-                      >
-                        Save &amp; Continue
-                        <span>→</span>
-                      </button>
-                    </div>
-                  </>
-                )}
-
-                {step === 1 && (
-                  <>
-                    <div className="mb-2 text-center">
-                      <h2 className="text-[16px] font-semibold text-[#3B2A20]">{textStep2.title}</h2>
-                      <p className="mt-0.5 text-[16px] text-[#8F7A66]">{textStep2.description}</p>
-                    </div>
-                    <div className="border-t border-dashed border-[#EDB886] pt-1.5">
-                      <SectionTitle>{textAboutYou.title}</SectionTitle>
-
-                      <div className="grid gap-x-4 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">
-                        <div>
-                          <label className={labelClass}>{labelWhyVolunteer.title}</label>
-                          <div className="relative">
-                            <FaHeart className="pointer-events-none absolute left-3 top-2.5 h-3 w-3 text-[#A45331]" />
-                            <textarea name="motivation" value={form.motivation ?? ""} onChange={handleChange} required rows={1} className="min-h-[36px] w-full resize-none rounded-[6px] border border-[#E6D8C9] bg-white py-1 pl-9 pr-3 text-[16px] text-[#35241B] outline-none placeholder:text-[#9E9186] focus:border-[#EC711A] focus:ring-2 focus:ring-[#EC711A]/10" placeholder={labelWhyVolunteer.description || "Share your motivation"} />
-                          </div>
-                        </div>
-
-                        <div>
-                          <label className={labelClass}>{labelSkillsExp.title}</label>
-                          <div className="relative">
-                            <FaStar className="pointer-events-none absolute left-3 top-2.5 h-3 w-3 text-[#A45331]" />
-                            <textarea name="experience" value={form.experience ?? ""} onChange={handleChange} rows={1} className="min-h-[36px] w-full resize-none rounded-[6px] border border-[#E6D8C9] bg-white py-1 pl-9 pr-3 text-[16px] text-[#35241B] outline-none placeholder:text-[#9E9186] focus:border-[#EC711A] focus:ring-2 focus:ring-[#EC711A]/10" placeholder={labelSkillsExp.description || "Your skills or experience"} />
-                          </div>
-                        </div>
-
-                        <div>
-                          <label className={labelClass}>{labelAvailability.title}</label>
-                          <div className="relative">
-                            <FaRegClock className="pointer-events-none absolute left-3 top-1/2 h-3 w-3 -translate-y-1/2 text-[#A45331]" />
-                            <select name="availability" value={form.availability ?? ""} onChange={handleChange} required className={`${iconInputClass} appearance-none`}>
-                              <option value="">{labelAvailability.description || "Select"}</option>
-                              {availabilityOptions.map(opt => (
-                                <option key={opt} value={opt}>{opt}</option>
-                              ))}
-                            </select>
-                          </div>
-                        </div>
-
-                        <div>
-                          <label className={labelClass}>{labelPreferredRole.title}</label>
-                          <select name="preferredRole" value={form.preferredRole ?? ""} onChange={handleChange} required className={`${inputClass} appearance-none`}>
-                            <option value="">{labelPreferredRole.description || "Select"}</option>
-                            {roleOptions.map(opt => (
-                              <option key={opt} value={opt}>{opt}</option>
-                            ))}
-                          </select>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="border-t border-dashed border-[#EDB886] pt-1.5">
-                      <SectionTitle>Service &amp; Availability Details</SectionTitle>
-
-                      <div className="grid gap-x-4 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">
-                        {[['whatsappPhone', 'WhatsApp Number', 'tel'], ['occupation', 'Occupation / Profession', 'text'], ['organisation', 'Organisation / Institution', 'text'], ['languagesKnown', 'Languages Known', 'text'], ['hoursPerWeek', 'Approx. Hours / Week', 'text']].map(([name, text, type]) => (
-                          <label key={name}>
-                            <span className={labelClass}>{text}</span>
-                            <input name={name} type={type} value={form[name as keyof VolunteerForm] ?? ""} onChange={handleChange} inputMode={name === 'whatsappPhone' ? 'numeric' : undefined} maxLength={name === 'whatsappPhone' ? 10 : undefined} pattern={name === 'whatsappPhone' ? '[6-9][0-9]{9}' : undefined} className={inputClass} />
-                          </label>
-                        ))}
-                      </div>
-
-                      <p className={`${labelClass} mt-4 border-t border-dashed border-[#EDB886] pt-3`}>Preferred Areas of Volunteering</p>
-                      <div className="mt-2 grid gap-x-4 gap-y-2 sm:grid-cols-2 lg:grid-cols-4">
-                        {activeAreas.map((area) => (
-                          <label key={area} className="flex items-start gap-2 text-[16px] leading-5 text-[#5E4B3F]">
-                            <input type="checkbox" checked={volunteerAreas.includes(area)} onChange={() => toggleList(setVolunteerAreas, area)} className="mt-0.5 accent-[#ED6B13]" />
-                            {area}
-                          </label>
-                        ))}
-                      </div>
-
-                      <div className="mt-4 grid gap-3 border-t border-dashed border-[#EDB886] pt-3 sm:grid-cols-2 lg:gap-6">
-                        <div>
-                          <span className={labelClass}>Available Days</span>
-                          <div className="mt-1 flex flex-wrap gap-x-4 gap-y-2">
-                            {['Weekdays', 'Weekends', 'Flexible'].map(v => (
-                              <label key={v} className="text-[16px]"><input type="checkbox" checked={availabilityDays.includes(v)} onChange={() => toggleList(setAvailabilityDays, v)} className="mr-1 accent-[#ED6B13]" />{v}</label>
-                            ))}
-                          </div>
-                        </div>
-
-                        <div>
-                          <span className={labelClass}>Preferred Time</span>
-                          <div className="mt-1 flex flex-wrap gap-x-4 gap-y-2">
-                            {['Morning', 'Day', 'Evening', 'Night'].map(v => (
-                              <label key={v} className="text-[16px]"><input type="checkbox" checked={preferredTimes.includes(v)} onChange={() => toggleList(setPreferredTimes, v)} className="mr-1 accent-[#ED6B13]" />{v}</label>
-                            ))}
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="mt-4 grid gap-x-4 gap-y-4 border-t border-dashed border-[#EDB886] pt-3 sm:grid-cols-2 lg:grid-cols-[1fr_1.2fr_1fr_1fr]">
-                        {[['emergencyOnCall', 'Emergency / On-Call Seva? *'], ['canParticipateFieldCases', 'Can Participate in Field Cases? *'], ['ownVehicle', 'Own Vehicle Available? *'], ['volunteeredBefore', 'NGO Experience? *']].map(([name, text]) => (
-                          <label key={name}>
-                            <span className={labelClass}>{text}</span>
-                            <select name={name} value={form[name as keyof VolunteerForm] ?? ""} onChange={handleChange} required className={inputClass}>
-                              <option value="">Select</option>
-                              <option>Yes</option>
-                              <option>No</option>
-                            </select>
-                          </label>
-                        ))}
-                      </div>
-
-                      <div className="mt-1.5">
-                        <label>
-                          <span className={labelClass}>Previous Organisation &amp; Role</span>
-                          <input name="previousOrganisationRole" value={form.previousOrganisationRole ?? ""} onChange={handleChange} className={inputClass} />
-                        </label>
-                      </div>
-                    </div>
-
-                    <div className="flex justify-between border-t border-dashed border-[#EDB886] mt-1">
-                      <button
-                        type="button"
-                        onClick={goToPreviousStep}
-                        className="inline-flex h-[39px] items-center justify-center gap-2 rounded-[6px] border border-[#E6D8C9] bg-white px-5 text-[16px] font-medium text-[#674E3E] transition hover:border-[#E9A166]"
-                      >
-                        <span>←</span>
-                        Back
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={goToNextStep}
-                        className="inline-flex h-[39px] items-center justify-center gap-2 rounded-[6px] bg-gradient-to-r from-[#FF6A13] to-[#EF4E0A] px-5 text-[16px] font-medium text-white shadow-[0_7px_18px_rgba(229,78,11,0.22)] transition hover:brightness-95"
-                      >
-                        Save &amp; Continue
-                        <span>→</span>
-                      </button>
-                    </div>
-                  </>
-                )}
-
-                {step === 2 && (
-                  <>
-                    <div className="mb-2 text-center">
-                      <h2 className="text-[16px] font-semibold text-[#3B2A20]">{textStep3.title}</h2>
-                      <p className="mt-0.5 text-[16px] text-[#8F7A66]">{textStep3.description}</p>
-                    </div>
-                    <div className="border-t border-dashed border-[#EDB886] pt-1.5">
-                      <SectionTitle>{textIdentity.title}</SectionTitle>
-
-                      <div className="grid gap-x-4 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">
-                        {[['emergencyContactName', 'Contact Person *', 'text'], ['emergencyContactRelationship', 'Relationship *', 'text'], ['emergencyContactPhone', 'Emergency Mobile No. *', 'tel']].map(([name, text, type]) => (
-                          <label key={name}>
-                            <span className={labelClass}>{text}</span>
-                            <input name={name} type={type} required value={form[name as keyof VolunteerForm] ?? ""} onChange={handleChange} inputMode={type === 'tel' ? 'numeric' : undefined} maxLength={type === 'tel' ? 10 : undefined} pattern={type === 'tel' ? '[6-9][0-9]{9}' : undefined} className={inputClass} />
-                          </label>
-                        ))}
-
-                        <label>
-                          <span className={labelClass}>ID Proof Type *</span>
-                          <select name="idProofType" value={form.idProofType ?? ""} onChange={handleChange} required className={inputClass}>
-                            <option value="">Select</option>
-                            {['Aadhaar', 'Voter ID', 'Driving Licence', 'Passport', 'Other'].map(v => <option key={v}>{v}</option>)}
-                          </select>
-                        </label>
-
-                        <label>
-                          <span className={labelClass}>ID Proof Number *</span>
-                          <input name="idProofNumber" value={form.idProofNumber ?? ""} onChange={handleChange} required className={inputClass} />
-                        </label>
-
-                        <label>
-                          <span className={labelClass}>{labelPhoto.title}</span>
-                          <div className="flex items-center gap-3">
-                            <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#E2CDB4] bg-[#FFF8F0]">
-                              {photoPreviewUrl ? (
-                                // eslint-disable-next-line @next/next/no-img-element
-                                <img
-                                  src={photoPreviewUrl}
-                                  alt="Photograph preview"
-                                  className="h-full w-full object-cover"
-                                />
-                              ) : (
-                                <svg
-                                  viewBox="0 0 24 24"
-                                  fill="none"
-                                  stroke="currentColor"
-                                  strokeWidth="1.75"
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                  className="h-6 w-6 text-[#B0A091]"
-                                  aria-hidden="true"
-                                >
-                                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
-                                  <circle cx="12" cy="13" r="4" />
-                                </svg>
-                              )}
-                            </div>
-                            <div className="min-w-0 flex-1">
-                              <input
-                                type="file"
-                                accept="image/jpeg,image/png,image/webp"
-                                required
-                                onChange={(e) => setPhotograph(e.target.files?.[0] ?? null)}
-                                className={`${inputClass} h-auto py-1.5`}
-                              />
-                              <span className="mt-0.5 block text-[16px] text-[#75655A]">JPG, PNG or WebP · max 10MB</span>
-                            </div>
-                          </div>
-                        </label>
-
-                        <label className="sm:col-span-2">
-                          <span className={labelClass}>{labelIDProof.title}</span>
-                          <input
-                            type="file"
-                            accept="image/jpeg,image/png,image/webp,application/pdf"
-                            required
-                            onChange={(e) => handleIdProofChange(e.target.files?.[0] ?? null)}
-                            className={`${inputClass} h-auto py-1.5`}
+                      </legend>
+                      <div className="flex flex-wrap gap-1 sm:pl-5">
+                        {AVAILABILITY_OPTIONS.map((option) => (
+                          <CheckOption
+                            key={option}
+                            label={option}
+                            checked={availabilityDays.includes(option)}
+                            onChange={() => {
+                              setAvailabilityError(false);
+                              toggleIn(setAvailabilityDays, option);
+                            }}
+                            compact
                           />
-                          <span className="mt-0.5 block text-[16px] text-[#75655A]">JPG, PNG, WebP or PDF · max 10MB</span>
-                          {idScanLoading && (
-                            <span className="mt-1.5 inline-flex items-center gap-2 text-[14px] font-medium text-[#8F5A21]">
-                              <svg
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                                className="h-3.5 w-3.5 animate-spin"
-                                aria-hidden="true"
-                              >
-                                <circle cx="12" cy="12" r="10" strokeOpacity="0.25" />
-                                <path d="M12 2a10 10 0 0 1 10 10" />
-                              </svg>
-                              Scanning ID proof...
+                        ))}
+                      </div>
+                      {availabilityError && (
+                        <p role="alert" className="mt-1 flex items-center gap-1.5 text-[12px] font-medium text-[#B4471B] sm:pl-5">
+                          <CircleAlert className="h-3.5 w-3.5 shrink-0" /> Please select at least one availability option.
+                        </p>
+                      )}
+                    </fieldset>
+
+                    <fieldset className="min-w-0">
+                      <legend className="mb-1 flex items-start gap-1.5 text-[12.5px] font-semibold text-[#2C1810]">
+                        <Clock className="mt-[2px] h-3.5 w-3.5 shrink-0 text-[#8B6A3E]" />
+                        <span>
+                          Preferred time <span className="font-normal text-[#7A6553]">(optional)</span>
+                        </span>
+                      </legend>
+                      <div className="flex flex-wrap gap-1 sm:pl-5">
+                        {PREFERRED_TIME_OPTIONS.map((option) => (
+                          <CheckOption key={option} label={option} checked={preferredTimes.includes(option)} onChange={() => toggleIn(setPreferredTimes, option)} compact />
+                        ))}
+                      </div>
+                    </fieldset>
+                  </div>
+
+                  <div className="mt-2.5 grid gap-x-3 gap-y-2 border-t border-dashed border-[#E6D5BE] pt-2.5 sm:grid-cols-2">
+                    <Field icon={CalendarDays} label="Preferred schedule" required htmlFor="vr-schedule">
+                      <SelectBox id="vr-schedule" name="availability" required value={form.availability} onChange={handleChange}>
+                        <option value="">Select schedule</option>
+                        {scheduleOptions.map((option) => (
+                          <option key={option} value={option}>{option}</option>
+                        ))}
+                      </SelectBox>
+                    </Field>
+                    <Field icon={HeartHandshake} label="Preferred role" required htmlFor="vr-role">
+                      <SelectBox id="vr-role" name="preferredRole" required value={form.preferredRole} onChange={handleChange}>
+                        <option value="">Select preferred role</option>
+                        {roleOptions.map((option) => (
+                          <option key={option} value={option}>{option}</option>
+                        ))}
+                      </SelectBox>
+                    </Field>
+
+                    <Field icon={Clock} label="Preferred days / hours" optional htmlFor="vr-hours">
+                      <input id="vr-hours" name="hoursPerWeek" value={form.hoursPerWeek} onChange={handleChange} className={inputClass} placeholder="e.g., Mon–Fri, 10 AM–4 PM" />
+                    </Field>
+                    <Field
+                      icon={BriefcaseBusiness}
+                      label="Skills / experience"
+                      optional={!needsProfessionalDetails}
+                      required={needsProfessionalDetails}
+                      htmlFor="vr-experience"
+                      hint={<span className="italic">Required for Professional Sewa</span>}
+                    >
+                      <input
+                        id="vr-experience"
+                        name="experience"
+                        required={needsProfessionalDetails}
+                        value={form.experience}
+                        onChange={handleChange}
+                        className={inputClass}
+                        placeholder="e.g., counselling, legal"
+                      />
+                    </Field>
+
+                    <Field icon={Sparkles} label="Why would you like to volunteer?" required htmlFor="vr-motivation" className="sm:col-span-2">
+                      <textarea id="vr-motivation" name="motivation" required rows={2} value={form.motivation} onChange={handleChange} className={textareaClass} placeholder="Share what motivates you to offer sewa" />
+                    </Field>
+                  </div>
+
+                  <div className="mt-2.5 min-w-0">
+                    <p className="mb-1 flex items-start gap-1.5 text-[12.5px] font-semibold text-[#2C1810]">
+                      <Sparkles className="mt-[2px] h-3.5 w-3.5 shrink-0 text-[#8B6A3E]" />
+                      <span>
+                        Skills you can offer <span className="font-normal text-[#7A6553]">(optional)</span>
+                      </span>
+                    </p>
+                    <div className="flex flex-wrap gap-1 sm:pl-5">
+                      {skillOptions.map((skill) => {
+                        const selected = skills.includes(skill);
+                        return (
+                          <button
+                            key={skill}
+                            type="button"
+                            aria-pressed={selected}
+                            onClick={() => toggleIn(setSkills, skill)}
+                            className={`inline-flex max-w-full items-center gap-1 rounded-full border px-2.5 py-0.5 text-left text-[11.5px] font-medium leading-tight transition ${
+                              selected ? "border-[#8B6A3E] bg-[#8B6A3E] text-white" : "border-[#E3D3BF] bg-white text-[#5A4030] hover:border-[#C99A4B]"
+                            }`}
+                          >
+                            {selected && <CircleCheck className="h-3 w-3 shrink-0" />}
+                            <span className="min-w-0 break-words">{skill}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="mt-2.5 grid gap-x-3 gap-y-2 border-t border-dashed border-[#E6D5BE] pt-2.5 sm:grid-cols-2">
+                    {YES_NO_QUESTIONS.map(({ name, label, icon }) => (
+                      <Field key={name} icon={icon} label={label} required htmlFor={`vr-${name}`}>
+                        <SelectBox id={`vr-${name}`} name={name} required value={form[name]} onChange={handleChange}>
+                          <option value="">Select</option>
+                          <option value="Yes">Yes</option>
+                          <option value="No">No</option>
+                        </SelectBox>
+                      </Field>
+                    ))}
+                    <Field icon={Building2} label="Previous organisation & role" optional htmlFor="vr-prevorg" className="sm:col-span-2">
+                      <input id="vr-prevorg" name="previousOrganisationRole" value={form.previousOrganisationRole} onChange={handleChange} className={inputClass} placeholder="e.g., Red Cross — Field volunteer" />
+                    </Field>
+                  </div>
+                  </div>
+                </FormSection>
+
+                {/* 03 — Review & consent */}
+                <FormSection number="03" title="Review & Consent">
+                  <div>
+                  <h3 className="mb-2 text-[12px] font-bold uppercase tracking-[0.06em] text-[#8B6A3E]">Emergency contact</h3>
+                  <div className="grid gap-x-3 gap-y-2.5 sm:grid-cols-3">
+                    <Field icon={UserRound} label="Contact person" required htmlFor="vr-ec-name">
+                      <input id="vr-ec-name" name="emergencyContactName" required value={form.emergencyContactName} onChange={handleChange} className={inputClass} placeholder="Full name" />
+                    </Field>
+                    <Field icon={Users} label="Relationship" required htmlFor="vr-ec-relation">
+                      <input id="vr-ec-relation" name="emergencyContactRelationship" required value={form.emergencyContactRelationship} onChange={handleChange} className={inputClass} placeholder="e.g., Father, Spouse" />
+                    </Field>
+                    <Field icon={Phone} label="Emergency mobile" required htmlFor="vr-ec-phone">
+                      <input
+                        id="vr-ec-phone"
+                        name="emergencyContactPhone"
+                        type="tel"
+                        inputMode="numeric"
+                        required
+                        maxLength={10}
+                        pattern={PHONE_PATTERN}
+                        title="Enter a valid 10-digit Indian mobile number"
+                        value={form.emergencyContactPhone}
+                        onChange={handleChange}
+                        className={inputClass}
+                        placeholder="10-digit mobile"
+                      />
+                    </Field>
+                  </div>
+
+                  <SubHeading compact>Identity verification</SubHeading>
+                  <div className="grid gap-x-3 gap-y-2.5 sm:grid-cols-2">
+                    <Field icon={IdCard} label="ID proof type" required htmlFor="vr-idtype">
+                      <SelectBox id="vr-idtype" name="idProofType" required value={form.idProofType} onChange={handleChange}>
+                        <option value="">Select ID proof</option>
+                        {ID_PROOF_TYPES.map((option) => (
+                          <option key={option} value={option}>{option}</option>
+                        ))}
+                      </SelectBox>
+                    </Field>
+                    <Field icon={IdCard} label="ID proof number" required htmlFor="vr-idnumber">
+                      <input id="vr-idnumber" name="idProofNumber" required value={form.idProofNumber} onChange={handleChange} className={inputClass} placeholder="Enter ID number" />
+                    </Field>
+
+                    <Field icon={Camera} label="Upload photograph" required htmlFor="vr-photo" hint="JPG, PNG or WebP · max 10MB">
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        <div className="grid h-[50px] w-[50px] shrink-0 place-items-center overflow-hidden rounded-[8px] border border-[#E3D3BF] bg-[#FBF5EA]">
+                          {photoPreviewUrl ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img src={photoPreviewUrl} alt="Selected photograph preview" className="h-full w-full object-cover" />
+                          ) : (
+                            <Camera className="h-4 w-4 text-[#A08E7C]" />
+                          )}
+                        </div>
+                        <FilePicker
+                          id="vr-photo"
+                          accept="image/jpeg,image/png,image/webp"
+                          buttonLabel={photograph ? "Change photo" : "Choose photo"}
+                          fileName={photograph?.name}
+                          onFile={handlePhotographChange}
+                        />
+                      </div>
+                    </Field>
+
+                    <Field icon={Upload} label="Upload ID proof (Aadhaar / PAN)" required htmlFor="vr-idproof" hint="JPG, PNG, WebP or PDF · max 10MB">
+                      <FilePicker
+                        id="vr-idproof"
+                        accept="image/jpeg,image/png,image/webp,application/pdf"
+                        buttonLabel={idProof ? "Change file" : "Choose file"}
+                        fileName={idProof?.name}
+                        onFile={handleIdProofChange}
+                        bordered
+                      />
+                      {idScanLoading && (
+                        <p className="mt-1.5 inline-flex items-center gap-2 text-[12.5px] font-medium text-[#8B6A3E]">
+                          <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> Scanning ID proof…
+                        </p>
+                      )}
+                      {!idScanLoading && idScanResult && (
+                        <div className="mt-1.5 flex flex-wrap items-center gap-1.5 rounded-[8px] border border-[#E3D3BF] bg-[#FBF5EA] px-2.5 py-1.5 text-[12px]">
+                          {idScanResult.detectedType && <span className="font-semibold text-[#2C1810]">Detected: {idScanResult.detectedType}</span>}
+                          {typeof idScanResult.isValidFormat === "boolean" && (
+                            <span
+                              className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11.5px] font-semibold ${
+                                idScanResult.isValidFormat ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"
+                              }`}
+                            >
+                              {idScanResult.isValidFormat ? <CircleCheck className="h-3 w-3" /> : <CircleAlert className="h-3 w-3" />}
+                              {idScanResult.isValidFormat ? "Valid format" : "Format mismatch"}
                             </span>
                           )}
-                          {!idScanLoading && idScanResult && (
-                            <div className="mt-2 flex flex-wrap items-center gap-2 rounded-lg border border-[#E2CDB4] bg-[#FFF8F0] px-3 py-2 text-[14px]">
-                              {idScanResult.detectedType && (
-                                <span className="font-semibold text-[#3B2A20]">
-                                  Detected: {idScanResult.detectedType}
-                                </span>
-                              )}
-                              {typeof idScanResult.isValidFormat === "boolean" && (
-                                <span
-                                  className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-semibold ${
-                                    idScanResult.isValidFormat
-                                      ? "bg-emerald-100 text-emerald-800"
-                                      : "bg-amber-100 text-amber-800"
-                                  }`}
-                                >
-                                  {idScanResult.isValidFormat ? (
-                                    <>
-                                      <FaCheckCircle className="h-3 w-3" />
-                                      Valid Format
-                                    </>
-                                  ) : (
-                                    <>
-                                      <FaExclamationCircle className="h-3 w-3" />
-                                      Format Mismatch
-                                    </>
-                                  )}
-                                </span>
-                              )}
-                              {idScanResult.maskedNumber && (
-                                <span className="font-mono text-[#59391F]">{idScanResult.maskedNumber}</span>
-                              )}
-                              {idScanResult.message && (
-                                <span className="text-[#75655A]">{idScanResult.message}</span>
-                              )}
-                            </div>
-                          )}
-                          {!idScanLoading && idScanError && (
-                            <span className="mt-1.5 inline-flex items-center gap-1.5 text-[14px] text-[#8F5A21]">
-                              <FaExclamationCircle className="h-3.5 w-3.5" />
-                              {idScanError}
-                            </span>
-                          )}
-                        </label>
-                      </div>
-                    </div>
-
-                    {/* Password */}
-                    <div className="border-t border-dashed border-[#EDB886] pt-1.5">
-                      <div className="grid gap-x-4 gap-y-4 sm:grid-cols-[0.75fr_1.25fr]">
-                        <div>
-                          <label
-                            className={labelClass}
-                          >
-                            Password *
-                          </label>
-
-                          <input
-                            name="password"
-                            type="password"
-                            required
-                            minLength={8}
-                            value={form.password}
-                            onChange={handleChange}
-                            className={inputClass}
-                            placeholder="At least 8 characters"
-                          />
+                          {idScanResult.maskedNumber && <span className="break-all font-mono text-[#5A4030]">{idScanResult.maskedNumber}</span>}
+                          {idScanResult.message && <span className="text-[#7A6553]">{idScanResult.message}</span>}
                         </div>
+                      )}
+                      {!idScanLoading && idScanError && (
+                        <p className="mt-1.5 inline-flex items-start gap-1.5 text-[12px] text-[#8B6A3E]">
+                          <CircleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" /> {idScanError}
+                        </p>
+                      )}
+                    </Field>
+                  </div>
 
-                        <div>
-                          <label
-                            className={labelClass}
-                          >
-                            Skills
-                          </label>
+                  <SubHeading compact>Declaration</SubHeading>
+                  <div className="flex items-start gap-2.5 rounded-[10px] border border-[#EBDCC7] bg-[#FBF5EA] px-3 py-2">
+                    <BookOpen className="mt-0.5 h-4 w-4 shrink-0 text-[#B76B16]" />
+                    <p className="min-w-0 text-[12.5px] leading-snug text-[#5B4635]">
+                      <button type="button" onClick={() => setShowConductModal(true)} className="font-bold text-[#5A4030] underline underline-offset-2 hover:text-[#B76B16]">
+                        Read the Code of Conduct.
+                      </button>{" "}
+                      Understand the expected conduct, values and responsibilities for all Moksha Sewa volunteers.
+                    </p>
+                  </div>
 
-                          <div className="flex min-h-[36px] flex-wrap items-center gap-1">
-                            {activeSkills.map((skill) => {
-                                const selected =
-                                  skills.includes(
-                                    skill,
-                                  );
-
-                                return (
-                                  <button
-                                    key={skill}
-                                    type="button"
-                                    onClick={() =>
-                                      toggleSkill(
-                                        skill,
-                                      )
-                                    }
-                                    className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[16px] font-medium transition ${selected
-                                      ? "border-[#ED6B13] bg-[#ED6B13] text-white"
-                                      : "border-[#E6D8C9] bg-[#FCF8F2] text-[#674E3E] hover:border-[#E9A166]"
-                                      }`}
-                                  >
-                                    {selected && (
-                                      <FaCheckCircle className="h-2.5 w-2.5" />
-                                    )}
-
-                                    {skill}
-                                  </button>
-                                );
-                              },
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    <label className="flex cursor-pointer items-start gap-2 border-t border-dashed border-[#EDB886] mt-1 text-[16px] leading-5 text-[#5E4B3F]">
+                  <div className="mt-2.5 space-y-2">
+                    <label className="flex cursor-pointer items-start gap-2.5 text-[13px] leading-snug text-[#2C1810]">
+                      <input type="checkbox" required checked={detailsAccurate} onChange={(event) => setDetailsAccurate(event.target.checked)} className={checkboxClass} />
+                      <span>I confirm that the details I have provided are accurate and complete.<span className="ml-0.5 text-[#D95A06]">*</span></span>
+                    </label>
+                    <label className="flex cursor-pointer items-start gap-2.5 text-[13px] leading-snug text-[#2C1810]">
                       <input
                         type="checkbox"
-                        checked={consent}
+                        checked={conductAgreed}
                         onChange={(event) => {
-                          const checked = event.target.checked;
-                          setConsent(checked);
-                          if (checked) {
-                            setConductAgreed(false);
+                          if (event.target.checked) {
+                            // Agreement is given inside the Code of Conduct dialog.
                             setShowConductModal(true);
+                          } else {
+                            updateConductAgreed(false);
                           }
                         }}
-                        className="mt-0.5 h-3.5 w-3.5 shrink-0 rounded border-[#D6C3B2] text-[#ED6B13] focus:ring-[#ED6B13]/20"
+                        className={checkboxClass}
                       />
-
-                      {labelAgree.title}
-                      <span className="text-red-500">
-                        *
+                      <span>I have read and agree to follow the Code of Conduct.<span className="ml-0.5 text-[#D95A06]">*</span></span>
+                    </label>
+                    <label className="flex cursor-pointer items-start gap-2.5 text-[13px] leading-snug text-[#2C1810]">
+                      <input type="checkbox" required checked={dataConsent} onChange={(event) => setDataConsent(event.target.checked)} className={checkboxClass} />
+                      <span>
+                        I consent to Moksha Sewa (A Namo Gange Trust initiative) using my information for application processing
+                        and related volunteer activities.<span className="ml-0.5 text-[#D95A06]">*</span>
                       </span>
                     </label>
+                  </div>
 
-                    {error && (
-                      <div className="rounded-[6px] border border-red-200 bg-red-50 px-3 py-2 text-[16px] text-red-700">
-                        {error}
-                      </div>
-                    )}
-
-                    <div className="flex gap-2.5">
-                      <button
-                        type="button"
-                        onClick={goToPreviousStep}
-                        className="inline-flex h-[39px] shrink-0 items-center justify-center gap-2 rounded-[6px] border border-[#E6D8C9] bg-white px-5 text-[16px] font-medium text-[#674E3E] transition hover:border-[#E9A166]"
-                      >
-                        <span>←</span>
-                        Back
-                      </button>
-
-                      <button
-                        type="submit"
-                        disabled={isSubmitting || !consent || !conductAgreed}
-                        title={!conductAgreed ? "Please agree to the Code of Conduct to continue" : undefined}
-                        className="group flex h-[39px] w-full items-center justify-center gap-2.5 rounded-[6px] bg-gradient-to-r from-[#FF6A13] to-[#EF4E0A] px-4 text-[16px] font-medium text-white shadow-[0_7px_18px_rgba(229,78,11,0.22)] transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-60"
-                      >
-                        {isSubmitting ? (
-                          <>
-                            <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                            Registering...
-                          </>
-                        ) : (
-                          <>
-                            <PiFlowerLotus className="h-5 w-5" />
-                            Register as Volunteer
-                            <span className="transition-transform group-hover:translate-x-1">
-                              →
-                            </span>
-                          </>
-                        )}
-                      </button>
+                  {error && (
+                    <div
+                      ref={errorRef}
+                      role="alert"
+                      className="mt-3 flex items-start gap-2 rounded-[10px] border border-red-300 bg-red-50 px-3.5 py-2.5 text-[13px] font-medium text-red-800"
+                    >
+                      <CircleAlert className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
+                      <span className="min-w-0 break-words">{error}</span>
                     </div>
+                  )}
+                  </div>
 
-                    <p className="flex items-center justify-center gap-2 text-center text-[16px] text-[#75655A]">
-                      <FaShieldAlt className="text-[#726D67]" />
-                      Your information is safe and
-                      secure with us.
-                    </p>
-                  </>
-                )}
+                  <div>
+                  <div className="mt-3.5 flex justify-end border-t border-[#EFE2D0] pt-3">
+                    <button type="submit" disabled={isSubmitting || !isAdult} className={`${primaryButtonClass} w-full sm:w-auto sm:min-w-[220px]`}>
+                      {isSubmitting ? (
+                        <>
+                          <LoaderCircle className="h-4 w-4 animate-spin" /> Submitting…
+                        </>
+                      ) : (
+                        <>
+                          Submit Application <ArrowRight className="h-4 w-4" />
+                        </>
+                      )}
+                    </button>
+                  </div>
+                  <p className="mt-2 flex items-center gap-1.5 text-[12px] text-[#7A6553]">
+                    <ShieldCheck className="h-4 w-4 shrink-0 text-[#8B6A3E]" /> Your information is safe and secure with us.
+                  </p>
+                  </div>
+                </FormSection>
               </form>
-            </section>
+            </div>
 
-            {/* Right panel */}
-            <aside className="flex h-full flex-col overflow-hidden border border-[#EDD9BF] bg-[#FFF8EC] p-4 shadow-[0_14px_36px_rgba(106,65,29,0.09)]">
-              <h2 className="font-sans text-[17px] font-semibold text-[#40271B]">
-                Why Volunteer With Moksha Sewa?
-              </h2>
-
-              <div className="mt-1 flex flex-col gap-3.5">
-                {trustItems.map((item) => {
-                  const Icon = item.icon;
-
-                  return (
-                    <div key={item.title} className="flex items-start gap-3">
-                      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-[#E7C59F] bg-white text-[#ED6B13]">
-                        <Icon className="h-4 w-4" />
-                      </span>
-
-                      <div className="min-w-0">
-                        <h3 className="text-[16px] font-semibold leading-tight text-[#3E261B]">
-                          {item.title}
-                        </h3>
-
-                        <p className="mt-0.5 text-[16px] leading-[1.35] text-[#715C4E]">
-                          {item.description}
-                        </p>
-                      </div>
-                    </div>
-                  );
-                })}
+            {/* Side column */}
+            <aside className="flex min-w-0 flex-col gap-3 lg:sticky lg:top-[118px]">
+              <div className="w-full overflow-hidden rounded-[12px] border border-[#EBDCC7] shadow-[0_8px_20px_rgba(90,64,48,0.08)]">
+                <Image
+                  src={VOLUNTEER_IMAGES.registration}
+                  alt="Moksha Sewa coordinator explaining the volunteer process to a family"
+                  width={1376}
+                  height={768}
+                  unoptimized
+                  className="block h-auto w-full"
+                />
               </div>
 
-              {step === 1 && (
-                <div className="mt-3.5 grid grid-cols-2 gap-2.5 border-t border-dashed border-[#EDB886] pt-3.5">
-                  {[
-                    { value: "500+", label: "Active Volunteers" },
-                    { value: "24×7", label: "Support Available" },
-                  ].map((stat) => (
-                    <div key={stat.label} className="border border-[#E7C59F] bg-white/70 px-2.5 py-2 text-center">
-                      <div className="text-[18px] font-semibold leading-tight text-[#ED6B13]">{stat.value}</div>
-                      <div className="mt-0.5 text-[16px] leading-tight text-[#715C4E]">{stat.label}</div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="rounded-[12px] border border-[#EBDCC7] bg-[#FBF5EA] p-3.5">
+                  <div className="flex items-center gap-2">
+                    <h2 className="shrink-0 text-[15px] font-extrabold text-[#2C1810]">What happens next?</h2>
+                    <span aria-hidden className="h-[2px] min-w-3 flex-1 bg-[#C99A4B]" />
+                  </div>
+                  <ol className="mt-2.5">
+                    {NEXT_STEPS.map((step, index) => (
+                      <li key={step} className="relative flex items-center gap-2.5 pb-2.5 last:pb-0">
+                        {index < NEXT_STEPS.length - 1 && (
+                          <span aria-hidden className="absolute bottom-0 left-[12px] top-6 w-[1.5px] bg-[#E2CBA6]" />
+                        )}
+                        <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-white text-[11px] font-extrabold text-[#5A4030] shadow-[inset_0_0_0_1px_#E2CBA6]">
+                          {String(index + 1).padStart(2, "0")}
+                        </span>
+                        <span className="text-[12.5px] font-bold leading-snug text-[#2C1810]">{step}</span>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+
+                <div className="flex flex-col justify-between rounded-[12px] border border-[#EBDCC7] bg-[#FBF5EA] p-3.5">
+                  <div className="flex items-start gap-2">
+                    <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#B76B16]" />
+                    <div className="min-w-0">
+                      <h2 className="text-[15px] font-extrabold text-[#B76B16]">Before you apply</h2>
+                      <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#5B4635]">
+                        Keep your basic details, location information, ID proof and a photograph handy to complete the
+                        registration in one go.
+                      </p>
                     </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="relative overflow-hidden rounded-[12px] bg-gradient-to-br from-[#2C1810] via-[#3D2617] to-[#5A3B22] p-4 text-white shadow-[0_12px_26px_rgba(44,24,16,0.18)]">
+                <div className="absolute right-3 top-2.5 h-16 w-20 opacity-95 sm:h-20 sm:w-24">
+                  <Image src="/homelogo/mok-footer-white.png" alt="" fill quality={100} sizes="96px" className="object-contain drop-shadow-[0_4px_12px_rgba(0,0,0,0.35)]" />
+                </div>
+                <span aria-hidden className="block h-[2px] w-16 rounded-full bg-[#F4C46A]" />
+                <h2 className="mt-2 pr-20 text-[17.5px] font-extrabold leading-tight text-white sm:pr-24">Your Commitment as a Volunteer</h2>
+                <ul className="mt-2.5 space-y-1.5">
+                  {COMMITMENTS.map((item) => (
+                    <li key={item} className="flex items-start gap-2 text-[13px] leading-snug text-[#FFF6E8]">
+                      <CircleCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#F4C46A]" />
+                      {item}
+                    </li>
                   ))}
-                </div>
-              )}
+                </ul>
+                <span aria-hidden className="mt-3 block h-[1px] w-full bg-[#F4C46A]/60" />
+                <Link href={VOLUNTEER_ROUTES.contact} className="mt-2.5 inline-flex items-center gap-1.5 text-[13px] font-semibold text-white underline underline-offset-4 hover:text-[#F4C46A]">
+                  Need help with your application? <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
 
-              {step === 1 && (
-                <div className="relative mt-3.5 w-full flex-1 min-h-[160px] overflow-hidden">
-                  <Image
-                    src="https://res.cloudinary.com/dr8mld4i0/image/upload/v1788164954/moksha-sewa/hero-images/image7.png"
-                    alt="Moksha Sewa volunteers comforting a grieving family at a river ghat"
-                    fill
-                    priority
-                    sizes="(min-width: 1024px) 22vw, 90vw"
-                    className="object-cover object-[72%_48%]"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
-                  <p className="absolute bottom-2.5 left-2.5 right-2.5 text-[16px] font-semibold leading-tight text-white">
-                    Every act of Seva creates a lasting impact.
-                  </p>
+              <div className="rounded-[12px] border border-[#EBDCC7] bg-white p-4 shadow-[0_8px_20px_rgba(90,64,48,0.05)]">
+                <div className="flex items-center gap-3">
+                  <h2 className="shrink-0 text-[16.5px] font-extrabold text-[#2C1810]">Volunteer Guidelines</h2>
+                  <span aria-hidden className="h-[2px] min-w-6 flex-1 bg-[#C99A4B]" />
                 </div>
-              )}
-
-              {step === 1 && (
-                <div className="mt-3.5 flex items-start gap-2.5 border border-[#E7C59F] bg-white/70 px-3 py-2.5">
-                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#FDEBD3] text-[#ED6B13]">
-                    <FaStar className="h-3.5 w-3.5" />
-                  </span>
-                  <p className="text-[16px] leading-[1.4] text-[#5E4B3F]">
-                    Tip: You can select multiple areas of volunteering that interest you.
-                  </p>
+                <ol className="mt-2.5 space-y-2">
+                  {GUIDELINES.map((item, index) => (
+                    <li key={item} className="flex items-start gap-2.5">
+                      <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#FBF0DC] text-[11px] font-extrabold text-[#5A4030]">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+                      <span className="pt-0.5 text-[12.5px] leading-snug text-[#2C1810]">{item}</span>
+                    </li>
+                  ))}
+                </ol>
+                <div className="mt-3 border-t border-[#EFE2D0] pt-2.5">
+                  <Link href={VOLUNTEER_ROUTES.codeOfConduct} className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#5A4030] underline underline-offset-4 hover:text-[#B76B16]">
+                    Read the full Code of Conduct <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
                 </div>
-              )}
+              </div>
             </aside>
           </div>
+        </div>
 
-          {/* Step 2 preview + What happens next */}
-          <div className="mt-6 grid gap-4 lg:grid-cols-[1.35fr_1fr]">
-            <section className="border border-[#E7D9C9] bg-[#FBF3E7] p-4">
-              <h2 className="text-[16px] font-semibold text-[#3B2A20]">
-                Step 2 Preview: Choose Your Seva
-                <span className="ml-2 text-[16px] font-normal text-[#8F7A66]">(You can select multiple)</span>
-              </h2>
-
-              <div className="mt-1 grid grid-cols-2 gap-4 sm:grid-cols-3">
-                {[
-                  { icon: FaHandHoldingHeart, title: "Field Sewa", description: "Cremation rites & family assistance" },
-                  { icon: FaUserFriends, title: "Unclaimed Body Support", description: "Hospital, police & authority support" },
-                  { icon: FaTruck, title: "Transport & Logistics", description: "Ambulance, mortuary & operational help" },
-                  { icon: FaPhoneAlt, title: "Helpline & Case Support", description: "Calls, documentation & case support" },
-                  { icon: FaUsers, title: "Community & Digital", description: "Awareness, social media & creative work" },
-                  { icon: FaUserCheck, title: "Professional Sewa", description: "Legal, medical & counselling expertise" },
-                ].map(({ icon: Icon, title, description }) => (
-                  <div key={title} className="flex flex-col items-center text-center">
-                    <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[#FDEBD3] text-[#ED6B13]">
-                      <Icon className="h-5 w-5" />
-                    </span>
-                    <span className="mt-1.5 text-[16px] font-semibold leading-tight text-[#3B2A20]">{title}</span>
-                    <span className="mt-0.5 text-[16px] leading-[1.3] text-[#8F7A66]">{description}</span>
-                  </div>
-                ))}
-              </div>
-
-              <p className="mt-4 border-t border-dashed border-[#EDB886] pt-2.5 text-center text-[16px] text-[#8F7A66]">
-                Flexible time commitment · On-call opportunities · Training &amp; orientation provided
-              </p>
-            </section>
-
-            <section className="border border-[#E7D9C9] bg-white p-4">
-              <h2 className="text-center text-[16px] font-semibold text-[#3B2A20]">What Happens Next?</h2>
-
-              <div className="mt-1 grid grid-cols-2 gap-4 sm:grid-cols-3">
-                {[
-                  { icon: FaFileAlt, title: "Application", description: "Submit your volunteer registration" },
-                  { icon: FaShieldAlt, title: "Verification", description: "We carefully verify your details" },
-                  { icon: FaGraduationCap, title: "Orientation", description: "Attend our training & orientation" },
-                  { icon: FaClipboardCheck, title: "Approval", description: "Approved as an official volunteer" },
-                  { icon: FaIdCard, title: "ID & Kit", description: "Receive your ID card & volunteer kit" },
-                  { icon: FaHeart, title: "Sewa Assignment", description: "Start serving & make a real impact" },
-                ].map(({ icon: Icon, title, description }) => (
-                  <div key={title} className="flex flex-col items-center text-center">
-                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-[#E7C59F] text-[#ED6B13]">
-                      <Icon className="h-4 w-4" />
-                    </span>
-                    <span className="mt-1.5 text-[16px] font-semibold leading-tight text-[#3B2A20]">{title}</span>
-                    <span className="mt-0.5 text-[16px] leading-[1.3] text-[#8F7A66]">{description}</span>
-                  </div>
-                ))}
-              </div>
-
-              <p className="mt-1 rounded-[6px] bg-[#FDEBD3] px-3 py-2 text-center text-[16px] text-[#8F5A21]">
-                We will contact you after reviewing your application.
-              </p>
-            </section>
-          </div>
-
-          {/* Bottom contact band */}
-          <section className="mt-6 grid gap-4 sm:grid-cols-[0.85fr_1fr_0.9fr_1.05fr]">
-            <div className="relative min-h-[220px] overflow-hidden border border-[#E7D9C9] bg-[#F4EDE3]">
-              <Image
-                src="https://res.cloudinary.com/dr8mld4i0/image/upload/v1788164971/moksha-sewa/hero-images/volunteer-team-shirts.png"
-                alt="Two Moksha Sewa volunteers in branded polo shirts standing together"
-                fill
-                sizes="240px"
-                className="object-cover object-center"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-black/10 to-transparent" />
-              <p className="absolute bottom-4 left-4 right-4 text-[16px] font-medium leading-[1.4] text-white">
-                Your compassion can bring comfort. Your presence can bring hope. Your seva can bring dignity.
-              </p>
-            </div>
-
-            <div className="border border-[#E7D9C9] bg-[#FBF3E7] p-5">
-              <h3 className="text-[16px] font-semibold text-[#3B2A20]">What We Provide</h3>
-              <ul className="mt-3 flex flex-col gap-2.5">
-                {["Training & orientation", "Safety guidelines & support", "Identity card & volunteer kit", "Flexible opportunity to serve", "24x7 helpline & field support", "Recognition for your service", "Certificate of appreciation"].map((item) => (
-                  <li key={item} className="flex items-start gap-2 text-[16px] text-[#5E4B3F]">
-                    <FaCheckCircle className="mt-0.5 h-3 w-3 shrink-0 text-[#ED6B13]" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="border border-[#E7D9C9] bg-[#FBF3E7] p-5">
-              <h3 className="text-[16px] font-semibold text-[#3B2A20]">Need Help?</h3>
-              <p className="mt-0.5 text-[16px] text-[#8F7A66]">We&apos;re here to help you.</p>
-              <div className="mt-3 flex items-start gap-2 text-[16px] text-[#5E4B3F]">
-                <FaPhoneAlt className="mt-0.5 h-3 w-3 shrink-0 text-[#ED6B13]" />
-                <div>
-                  <a href="tel:+919220147229" className="hover:text-[#ED6B13]">+91 92201 47229</a>
-                  <div className="text-[16px] text-[#8F7A66]">24x7 Helpline</div>
-                </div>
-              </div>
-              <div className="mt-2.5 flex items-start gap-2 text-[16px] text-[#5E4B3F]">
-                <FaEnvelope className="mt-0.5 h-3 w-3 shrink-0 text-[#ED6B13]" />
-                <div>
-                  <a href="mailto:info@mokshasewa.org" className="hover:text-[#ED6B13]">info@mokshasewa.org</a>
-                  <div className="text-[16px] text-[#8F7A66]">Email Us</div>
-                </div>
-              </div>
-              <div className="mt-2.5 flex items-start gap-2 text-[16px] text-[#5E4B3F]">
-                <FaClock className="mt-0.5 h-3 w-3 shrink-0 text-[#ED6B13]" />
-                <div>
-                  Open 24 hours
-                  <div className="text-[16px] text-[#8F7A66]">Every day</div>
-                </div>
-              </div>
-            </div>
-
-            <div className="relative min-h-[220px] overflow-hidden border border-[#E7D9C9]">
-              <Image
-                src="https://res.cloudinary.com/dr8mld4i0/image/upload/v1788164951/moksha-sewa/hero-images/image4.png"
-                alt="Moksha Sewa volunteers supporting an elderly couple"
-                fill
-                sizes="(min-width: 1024px) 22vw, 45vw"
-                quality={90}
-                className="object-cover object-[80%_65%]"
-              />
-            </div>
-          </section>
-
-          {/* Thank you banner */}
-          <section className="mt-6 flex flex-col items-center gap-2.5 border border-[#EDD9BF] bg-gradient-to-r from-[#FBF3E7] to-[#FDEBD3] px-5 py-3 text-center sm:flex-row sm:justify-between sm:gap-3.5 sm:text-left">
-            <div className="flex flex-col items-center gap-2.5 sm:flex-row sm:gap-3.5 sm:text-left">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-[#ED6B13] shadow-[0_4px_10px_rgba(89,57,31,0.10)]">
-                <FaHandsHelping className="h-5 w-5" />
-              </span>
-              <div className="leading-snug">
-                <p className="text-[16px] font-semibold text-[#3B2A20]">
-                  Thank you for taking the first step towards serving humanity.
-                </p>
-                <p className="text-[16px] text-[#75655A]">
-                  Together, let&apos;s ensure that no one is left alone in their final journey.
-                </p>
-              </div>
-            </div>
-
-            <a
-              href="#volunteer-registration"
-              className="inline-flex h-[39px] shrink-0 items-center justify-center gap-2 rounded-[6px] bg-gradient-to-r from-[#FF6A13] to-[#EF4E0A] px-5 text-[16px] font-medium text-white shadow-[0_7px_18px_rgba(229,78,11,0.22)] transition hover:brightness-95"
-            >
-              Register Now
-              <span>→</span>
-            </a>
-          </section>
-
-          {/* Bottom message */}
-
+        <div className="bg-gradient-to-r from-[#73532F] via-[#8B6A3E] to-[#73532F] px-5 py-3 text-center text-[13px] font-medium text-white sm:text-[14px]">
+          Volunteer registration by Moksha Sewa · A Namo Gange Trust initiative
         </div>
       </main>
 
       <Footer />
 
-      {/* Code of Conduct modal */}
+      {/* Code of Conduct dialog (agreement happens here) */}
       {showConductModal && (
         <div
           data-lenis-prevent
           data-lenis-prevent-touch
+          role="dialog"
+          aria-modal="true"
+          aria-label="Volunteer Code of Conduct"
           className="fixed inset-0 z-[80] flex items-center justify-center overflow-hidden bg-black/65 p-2 sm:p-4"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) closeConductModal();
+          }}
         >
           <div
             data-lenis-prevent
             data-lenis-prevent-touch
-            className="flex h-[calc(100dvh-1rem)] min-h-0 w-full flex-col overflow-hidden rounded-[10px] border border-[#C49535] bg-[#FBF8F2] shadow-[0_24px_70px_rgba(0,0,0,0.45)] sm:h-auto sm:max-h-[92dvh] sm:w-[60vw]"
+            className="flex h-[calc(100dvh-1rem)] min-h-0 w-full flex-col overflow-hidden rounded-[12px] border border-[#C99A4B] bg-[#FBF8F2] shadow-[0_24px_70px_rgba(0,0,0,0.45)] sm:h-auto sm:max-h-[92dvh] sm:w-[min(960px,92vw)]"
           >
-            {/* Modal header */}
-            <div className="sticky top-0 z-20 flex shrink-0 items-center justify-between gap-3 border-b-2 border-[#C98A1C] bg-[#004435] px-3 py-2 sm:px-5 sm:py-3 rounded-t-[8px]">
+            <div className="flex shrink-0 items-center justify-between gap-3 border-b-2 border-[#C99A4B] bg-gradient-to-r from-[#2C1810] to-[#5A3B22] px-4 py-3 sm:px-5">
               <div className="min-w-0">
-                <h2 className="text-[14px] font-bold uppercase tracking-[0.03em] text-white sm:text-[16px]">
-                  Volunteer Code of Conduct
-                </h2>
-                <p className="mt-0.5 text-[12px] leading-[1.3] text-[#E6DED1] sm:text-[13px]">
-                  Please review and agree to continue registration
-                </p>
+                <h2 className="text-[15px] font-bold uppercase tracking-[0.04em] text-white sm:text-[16px]">Volunteer Code of Conduct</h2>
+                <p className="mt-0.5 text-[12.5px] leading-snug text-[#EADCC8] sm:text-[13px]">Please review and agree to continue your registration</p>
               </div>
-
               <button
                 type="button"
                 onClick={closeConductModal}
                 aria-label="Close code of conduct"
-                className="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-full bg-white/10 text-white transition hover:bg-white/25 sm:h-9 sm:w-9"
+                className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/10 text-white transition hover:bg-white/25"
               >
-                <X className="h-[18px] w-[18px] sm:h-5 sm:w-5" />
+                <X className="h-5 w-5" />
               </button>
             </div>
 
-            {/* Modal body */}
             <div
               data-lenis-prevent
               data-lenis-prevent-wheel
               data-lenis-prevent-touch
-              className="min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain bg-[#FBF8F2] p-2 [-webkit-overflow-scrolling:touch] sm:p-3"
               tabIndex={0}
               role="region"
               aria-label="Volunteer Code of Conduct details"
+              className="min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain bg-[#FBF8F2] p-2 [-webkit-overflow-scrolling:touch] sm:p-3"
             >
               <ConductBanner compact />
-
               <ConductGrid compact />
-
               <ConductDeclaration
                 compact
                 asLink={false}
-                submitLabel="Continue"
-                onCheckedChange={setConductAgreed}
-                onSubmit={() => setShowConductModal(false)}
+                submitLabel="Agree & Continue"
+                onCheckedChange={updateConductAgreed}
+                onSubmit={() => {
+                  updateConductAgreed(true);
+                  setShowConductModal(false);
+                  if (submitAfterConductRef.current) {
+                    submitAfterConductRef.current = false;
+                    // Resume the submission the volunteer already started.
+                    window.setTimeout(() => formRef.current?.requestSubmit(), 0);
+                  }
+                }}
               />
             </div>
           </div>
         </div>
       )}
-
-      <SuccessPopup
-        open={showSuccessPopup}
-        onClose={() => {
-          setShowSuccessPopup(false);
-          router.push("/volunteer/dashboard");
-        }}
-        title="Welcome to the Team!"
-        message="Your volunteer registration has been submitted successfully. Taking you to your dashboard."
-      />
     </div>
   );
 }

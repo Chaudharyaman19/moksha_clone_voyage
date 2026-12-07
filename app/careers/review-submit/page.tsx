@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import ApplicationSuccessModal from "../ApplicationSuccessModal";
+import { careersFetch, rememberCandidateKey } from "@/lib/careersKey";
 const sidebarFooterImage = "/career-submit-resume-assets/image copy 3.png";
 import { lockScroll, unlockScroll } from "@/lib/scrollLock";
 import {
@@ -865,7 +866,7 @@ export function ReviewSubmitModal({
       let targetAppId = candidateData?.applicationId;
 
       if (!targetAppId) {
-        const createRes = await fetch(`${apiBase}/careers/applications`, {
+        const createRes = await careersFetch(`${apiBase}/careers/applications`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -890,6 +891,7 @@ export function ReviewSubmitModal({
 
         const createJson = await createRes.json();
         if (createRes.ok && createJson.success) {
+          rememberCandidateKey(createJson.data.candidateKey);
           targetAppId = createJson.data.applicationId || createJson.data._id;
         } else {
           setSubmitError(createJson.message || "Could not start your application. Please try again.");
@@ -897,7 +899,7 @@ export function ReviewSubmitModal({
         }
       }
 
-      const submitRes = await fetch(`${apiBase}/careers/applications/${targetAppId}/submit`, {
+      const submitRes = await careersFetch(`${apiBase}/careers/applications/${targetAppId}/submit`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

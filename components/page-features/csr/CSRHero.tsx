@@ -4,6 +4,7 @@ import { CSRIcon } from "./CSRIcons";
 
 import { imageOrFallback, itemOrFallback, textOrFallback, useWebsiteSection } from "@/components/website/WebsiteContentContext";
 
+import { cldBg } from "@/lib/cloudinary";
 const defaultHighlights = [
   { icon: "Target", label: "Defined Scope" },
   { icon: "ShieldCheck", label: "Due Diligence" },
@@ -71,7 +72,7 @@ export default function CSRHero() {
           "
           style={{
             backgroundImage:
-              `url('${heroImage}')`,
+              `url('${cldBg(heroImage)}')`,
 
             backgroundSize: "cover",
 
@@ -528,7 +529,7 @@ export default function CSRHero() {
           "
           style={{
             backgroundImage:
-              `url('${heroImage}')`,
+              `url('${cldBg(heroImage)}')`,
           }}
         />
 

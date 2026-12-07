@@ -6,6 +6,7 @@ import dynamic from "next/dynamic";
 import { chatFont } from "./chatFont";
 import type { OpenMode } from "./Chatbot";
 import { startAvatar, type RealAvatar } from "./saumyaRealAvatar";
+import { cldBg } from "@/lib/cloudinary";
 import "./SaumyaAvatar.css";
 
 // The chat window and everything behind it: only needed once the page is idle, or Garima is clicked
@@ -128,15 +129,22 @@ function VideoBot({
     intro(active);
   }, [hidden, failed, phase]);
 
-  // Her video: asked for once the page is idle
+  // Her video: asked for once the page has loaded and is idle, so it never takes the bandwidth of the page's own images
   useEffect(() => {
     const start = () => {
       setCard(!seeThroughVideo());
       setLoad(true);
     };
-    const idle = "requestIdleCallback" in window ? window.requestIdleCallback(start, { timeout: 2500 }) : 0;
-    const timer = idle ? undefined : setTimeout(start, 1200);
+    let idle = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const whenIdle = () => {
+      if ("requestIdleCallback" in window) idle = window.requestIdleCallback(start, { timeout: 2500 });
+      else timer = setTimeout(start, 1200);
+    };
+    if (document.readyState === "complete") whenIdle();
+    else window.addEventListener("load", whenIdle, { once: true });
     return () => {
+      window.removeEventListener("load", whenIdle);
       if (idle) window.cancelIdleCallback(idle);
       clearTimeout(timer);
     };
@@ -270,7 +278,7 @@ function VideoBot({
           <video
             ref={videoRef}
             className="vb-video"
-            poster={POSTER}
+            poster={cldBg(POSTER, 1280)}
             playsInline
             muted
             preload="auto"
@@ -337,6 +345,9 @@ let drawnIntroPlayed = false;
 const HANDOVER_MS = 900;
 // Garima's layered SVG avatar (folded namaste hands, breathing, natural eye blinks & cursor follow)
 const AVATAR_SVG = "/moksha-chatbot/garima-real.svg";
+/* Garima's drawing (AVATAR_SVG) is there: after she has spoken, the drawn Garima takes the video's place. False would
+   keep her video in the corner instead, held on her namaste (hands folded, NAMASTE_AT). */
+const DRAWN_AVATAR = true;
 
 /* The drawn Garima (the designer's page, public/moksha-ai-assistant-real.html) after the video: she rises with a
    namaste, blinks, glances around and turns her head a little towards the pointer; a click opens the chat. If she
@@ -460,8 +471,10 @@ export function ChatbotLauncher() {
   const openChat = useRef<((mode?: OpenMode) => void) | null>(null);
   /* "video": her video (the drawn Garima waits behind it, already drawn); "handover": the video fades into her (both
      on screen for a moment, so it reads as one Garima); "drawn": only her. Said on an earlier page: "drawn" at once. */
-  const [stage, setStage] = useState<"video" | "handover" | "drawn">(() => (videoOver ? "drawn" : "video"));
+  const [stage, setStage] = useState<"video" | "handover" | "drawn">(() => (videoOver && DRAWN_AVATAR ? "drawn" : "video"));
   const handOver = () => {
+    // No drawing of Garima: her video stays, held on her namaste
+    if (!DRAWN_AVATAR) return;
     setStage((now) => (now === "video" ? "handover" : now));
     window.setTimeout(() => setStage("drawn"), HANDOVER_MS);
   };
@@ -517,7 +530,7 @@ export function ChatbotLauncher() {
       {stage !== "drawn" && (
         <VideoBot hidden={isOpen} leaving={stage === "handover"} onOpen={onOpen} onDismiss={() => setDismissed(true)} onDone={handOver} />
       )}
-      <SaumyaButton onClick={() => onOpen("auto")} hidden={isOpen} waiting={stage === "video"} arriving={stage === "handover"} />
+      {DRAWN_AVATAR && <SaumyaButton onClick={() => onOpen("auto")} hidden={isOpen} waiting={stage === "video"} arriving={stage === "handover"} />}
       {stage !== "video" && (
         <>
           {/* "Chat here" stays under her, as under the video */}

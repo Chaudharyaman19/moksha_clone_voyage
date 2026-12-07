@@ -308,28 +308,31 @@ const botNameFor = (config: { name?: string; nameHi?: string } | null, lang: Lan
   lang === "hi" ? config?.nameHi || config?.name || BOT_NAME_HI : config?.name || BOT_NAME;
 // The chat header's avatar picture (Garima's photograph), unless the Chatbot Manager uploaded another avatar
 const AVATAR = "/images/chatbot/garima-avatar.png";
-// The chat's artwork: the ghat at the bottom, distant temples top right, a faint mandala in the corner
-const CHAT_BG = "/images/chatbot/bg.svg";
+// The chat's artwork: Moksha Sewa's mandir at the ghat at the bottom, a faint mandala in the corner
+const CHAT_BG = "/images/chatbot/sewa-mandir.svg";
 // Garima's intro (a 10-second video with her voice): in a video-call window, the first time the chat opens on a page
 // The visitor asks her to speak louder ("zor se boliye", "awaaz badhaiye", "can you speak loudly?") or softer
 const LOUDER = /(?:tez|tej|zor|jor|ऊँच|ऊंच|तेज़?|ज़ोर|जोर)\s*(?:se|से|awaaz|आवाज़?)?\s*(?:bol|बोल)|(?:aawaz|awaaz|awaz|aavaz|आवाज़?|volume|वॉल्यूम)\s*(?:thod[ai]\s*|थोड़[ाी]\s*)?(?:badha|badhao|badhaiye|tez|tej|unchi|बढ़ा|बढ़ाओ|बढ़ाइए|बढ़ाइये|तेज़?|ऊँची|ऊंची|up)|(?:sunai|सुनाई)\s*(?:nahi|nahin|नहीं)\s*(?:de|दे)|(?:kam|कम|dheemi|धीमी)\s*(?:sunai|सुनाई)|\b(?:louder|speak\s+(?:up|loud(?:ly|er)?)|can'?t\s+hear|cannot\s+hear|volume\s+up|turn\s+(?:it\s+)?up)\b/i;
 const SOFTER = /(?:aawaz|awaaz|awaz|आवाज़?|volume|वॉल्यूम)\s*(?:thod[ai]\s*|थोड़[ाी]\s*)?(?:kam|कम|dheemi|धीमी|down)|\b(?:too\s+loud|speak\s+(?:softly|softer|quietly)|lower\s+(?:your\s+)?voice|volume\s+down|turn\s+(?:it\s+)?down)\b/i;
 
-// Her video call when the chat opens (public/callbot.mp4, with its own voice): she thanks them and asks their name
-const INTRO_VIDEO = "/Garima.mp4";
+/* Her video call when the chat opens, for a first-time visitor (public/name.mp4, with its own voice, 10 s): she greets
+   them, thanks them and asks their name */
+const INTRO_VIDEO = "/name.mp4";
 let introPlayed = false;
 // What she says in it, each word with the second she starts saying it: captions on the video, then in the chat
+// (her three sentences are heard at 2.5–3.7 s, 4.3–6.5 s and 7.0–8.6 s of the video)
 const INTRO_WORDS: [string, number][] = [
-  ["मुझसे", 1.2], ["बात", 1.68], ["करने", 2.0], ["के", 2.24], ["लिए", 2.48], ["धन्यवाद।", 2.72],
-  ["आपको", 4.08], ["किस", 4.48], ["नाम", 4.8], ["से", 5.04], ["संबोधित", 5.2], ["करूँ?", 5.76],
+  ["नमो", 2.4], ["गंगे", 2.67], ["नमस्कार।", 3.05],
+  ["मुझसे", 4.24], ["बात", 4.68], ["करने", 4.95], ["के", 5.3], ["लिए", 5.48], ["धन्यवाद।", 5.75],
+  ["आपको", 6.93], ["किस", 7.2], ["नाम", 7.4], ["से", 7.61], ["संबोधित", 7.74], ["करूँ?", 8.21],
 ];
 const INTRO_TEXT = INTRO_WORDS.map(([word]) => word).join(" ");
 // How long the video is (the call's clock stops there)
-const INTRO_SECONDS = 7;
-/* After asking their name she stays on the video call, held on this moment (smiling, eyes open, hands folded: the
-   video's last frames are a blink), and listens; she goes back into her avatar only once she has heard their name
-   (or they tap "आगे बढ़ें", or the call ends) */
-const INTRO_LISTEN_AT = 6.6;
+const INTRO_SECONDS = 10;
+/* After asking their name she stays on the video call, held on this moment (smiling, eyes open, hands folded), and
+   listens; she goes back into her avatar only once she has heard their name (or they tap "आगे बढ़ें", or the call
+   ends) */
+const INTRO_LISTEN_AT = 9.2;
 /** "0:07", "1:05" */
 const callClock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
 // Her words by sentence, for the captions on the video (each sentence while she says it)
@@ -343,7 +346,7 @@ const INTRO_LINES = INTRO_WORDS.reduce<{ word: string; at: number; i: number }[]
    finished, goes back into it: a circle around her face that closes onto the avatar, her face landing in it. */
 const INTRO_SIZE = { w: 1080, h: 1920 };
 const INTRO_FOCUS_Y = 0.2; // object-position: her face stays in view when the window is shorter than the video
-const INTRO_FACE = { x: 0.54, y: 0.235, w: 0.33 }; // her face in the video, as parts of its width / height
+const INTRO_FACE = { x: 0.52, y: 0.21, w: 0.33 }; // her face in the video (name.mp4), as parts of its width / height
 
 /** Where her avatar is in the chat window, and where (and how big) her face is in the video filling it */
 const introGeometry = (box: HTMLElement, avatar: HTMLElement) => {
@@ -367,7 +370,6 @@ const introGeometry = (box: HTMLElement, avatar: HTMLElement) => {
     inAvatar: `translate(${x - faceX * s}px, ${y - faceY * s}px) scale(${s})`,
   };
 };
-const TEMPLE_TOP = "/images/chatbot/temple-top.svg";
 const MANDALA = "/images/chatbot/mandala.svg";
 const VOICE_KEY = "mv_chat_voice";
 const NOISE_KEY = "mv_chat_noise";
@@ -428,6 +430,8 @@ const NAME_KEY = "mv_chat_name";
 const SALUTATION_KEY = "mv_chat_salutation"; // how the visitor confirmed they like to be addressed ("Vijay" → "Vijay ji")
 const MUTED_KEY = "mv_chat_muted";
 const BLOCK_KEY = "mv_chat_block";
+// This browser, for admin → Chat Visitors: people on one Wi-Fi share an IP, so each browser is its own visitor there
+const BROWSER_KEY = "mv_chat_browser";
 const STRIKES_TO_BLOCK = 4; // abusive messages before the chat blocks itself (three warnings first: Garima's manual)
 const BLOCK_MS = 24 * 60 * 60 * 1000;
 const MAX_NAME_ASKS = 3; // after this many tries the chat carries on without a name
@@ -438,7 +442,7 @@ interface CallEvent {
   item_id?: string;
   delta?: string;
   transcript?: string;
-  text?: string; // pipeline.heard: what the visitor has said so far
+  text?: string; // pipeline.heard: what the visitor has said so far; pipeline.show: her long answer, written in the chat
   logprobs?: Array<{ logprob: number }>;
   item?: { id: string; type: string; role?: string; content?: Array<{ type: string }> };
   response?: { status?: string; output?: Array<{ type: string; name?: string; call_id?: string; arguments?: string }> };
@@ -488,6 +492,17 @@ const store = (key: string, value: string) => {
 
 const newSessionId = () =>
   typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `mv-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+
+// The id kept in this browser (made once), sent with every chat request (X-Chat-Browser)
+const browserId = () => {
+  let id = stored(BROWSER_KEY);
+  if (!id) {
+    id = newSessionId();
+    store(BROWSER_KEY, id);
+  }
+  return id;
+};
+const chatFetch = (url: string, init: RequestInit = {}) => fetch(url, { ...init, headers: { ...((init.headers as Record<string, string>) || {}), "X-Chat-Browser": browserId() } });
 
 const readBlock = (): { strikes: number; until: number } => {
   try {
@@ -613,7 +628,7 @@ function RichText({ text, onNavigate }: { text: string; onNavigate: () => void }
         for (const m of body.matchAll(TOKEN)) {
           const at = m.index ?? 0;
           if (at > last) parts.push(body.slice(last, at));
-          if (m[3]) parts.push(<strong key={at} className="font-semibold text-[#0b2a6b]">{m[3]}</strong>);
+          if (m[3]) parts.push(<strong key={at} className="font-semibold text-[#8a3f0e]">{m[3]}</strong>);
           else if (m[5])
             parts.push(
               <a key={at} href={`tel:${m[5].replace(/[^\d+]/g, "")}`} className={`${LINK_CLASS} whitespace-nowrap`}>
@@ -976,7 +991,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
   useEffect(() => {
     if (!API) return;
     const controller = new AbortController();
-    fetch(`${API}/chat/config`, { signal: controller.signal })
+    chatFetch(`${API}/chat/config`, { signal: controller.signal })
       .then((res) => (res.ok ? res.json() : null))
       .then((body) => {
         const data = body?.data as ChatConfig | undefined;
@@ -1135,7 +1150,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
       const abort = new AbortController();
       s.abort = abort;
       try {
-        const res = await fetch(`${API}/chat/speak`, {
+        const res = await chatFetch(`${API}/chat/speak`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ text: text.slice(0, 1500) }),
@@ -1215,7 +1230,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
       try {
         const form = new FormData();
         form.append("audio", blob, `speech.${/mp4/.test(blob.type) ? "m4a" : /ogg/.test(blob.type) ? "ogg" : "webm"}`);
-        const res = await fetch(`${API}/chat/transcribe`, { method: "POST", body: form });
+        const res = await chatFetch(`${API}/chat/transcribe`, { method: "POST", body: form });
         const body = await res.json().catch(() => null);
         const said = String(body?.data?.text || "").trim();
         setMic("idle");
@@ -1265,7 +1280,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
       // Shown at once; the server's version (misheard words put right) replaces it
       show(text);
     }
-    void fetch(`${API}/chat/call/turn`, {
+    void chatFetch(`${API}/chat/call/turn`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ sessionId: sessionIdRef.current, role, text }),
@@ -1347,7 +1362,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
         } catch {
           // no arguments
         }
-        const res = await fetch(`${API}/chat/call/tool`, {
+        const res = await chatFetch(`${API}/chat/call/tool`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ sessionId: sessionIdRef.current, name: tool.name, args }),
@@ -1398,6 +1413,12 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
            team sees it in admin → Demo Bot (its trace) and Voice Separation; here only the browser console has it */
         const left = String(event.text || "").trim();
         if (left) console.debug(`[Garima] another voice left out: "${left}"`);
+        break;
+      }
+      case "pipeline.show": {
+        // A long answer of hers in the call: written here in full, while she says only that it is on the screen
+        const shown = String(event.text || "").trim().slice(0, 3000);
+        if (shown && event.item_id) saveTurn("assistant", shown, event.item_id);
         break;
       }
       case "pipeline.warned":
@@ -1592,7 +1613,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
       void (async () => {
         let placed: { ok?: boolean; callId?: string; last4?: string } | null = null;
         try {
-          const res = await fetch(`${API}/chat/call-me`, {
+          const res = await chatFetch(`${API}/chat/call-me`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ sessionId: sessionIdRef.current, ready: true }),
@@ -1651,7 +1672,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
     // Bubbles still waiting for words go; the rest stay as they are
     setMessages((prev) => prev.filter((m) => !(m.key && m.live && !m.text && !m.pending)).map((m) => (m.key && m.live && !m.pending ? { ...m, live: false } : m)));
     if (API) {
-      void fetch(`${API}/chat/call/end`, {
+      void chatFetch(`${API}/chat/call/end`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ sessionId: sessionIdRef.current }),
@@ -1732,7 +1753,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
     type Opened = { engine?: string; token?: string; sdp?: string; sessionId: string; maxSeconds: number; name: string; greeting?: string };
     // Asks the backend to open (or ready) the call; what it says about the visitor is kept for the greeting
     const ask = async (request: object): Promise<Opened> => {
-      const res = await fetch(`${API}/chat/call`, {
+      const res = await chatFetch(`${API}/chat/call`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...request, sessionId: sessionIdRef.current, pageUrl: window.location.pathname, noise: noiseOn }),
@@ -1785,7 +1806,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
       // Closed (or ended) while it was connecting: hang up straight away, nothing is heard or said
       if (gen !== callGenRef.current || !aliveRef.current || !activeRef.current) {
         call.stop();
-        void fetch(`${API}/chat/call/end`, {
+        void chatFetch(`${API}/chat/call/end`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ sessionId: sessionIdRef.current }),
@@ -1900,7 +1921,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
     if (teamChecking.current || document.hidden || !sessionIdRef.current || !API) return;
     teamChecking.current = true;
     try {
-      const res = await fetch(`${API}/chat/updates?session=${encodeURIComponent(sessionIdRef.current)}&since=${teamSinceRef.current}`, { cache: "no-store" });
+      const res = await chatFetch(`${API}/chat/updates?session=${encodeURIComponent(sessionIdRef.current)}&since=${teamSinceRef.current}`, { cache: "no-store" });
       const data = res.ok ? ((await res.json())?.data as TeamUpdates | undefined) : undefined;
       if (!data || !aliveRef.current) return;
       /* The team deleted or emptied this chat (admin → Chat Visitors): what is gone isn't shown any more. A new
@@ -2063,7 +2084,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
   // Scripted parts of the chat (quick buttons) are saved with it too, so the team sees the whole conversation
   const track = (lines: Array<{ role: "user" | "assistant"; content: string }>) => {
     if (!API || !sessionIdRef.current) return;
-    void fetch(`${API}/chat/track`, {
+    void chatFetch(`${API}/chat/track`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ sessionId: sessionIdRef.current, pageUrl: window.location.pathname, messages: lines.map((l) => ({ ...l, content: l.content.slice(0, 2000) })) }),
@@ -2108,7 +2129,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
   // POST /chat/start: saves the name (and how to address them) on the chat. The same name from the same place
   // carries on an earlier chat for the team; its messages come back only in the same browser.
   const startByName = async (name: string, salutation = "") => {
-    const res = await fetch(`${API}/chat/start`, {
+    const res = await chatFetch(`${API}/chat/start`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ sessionId: sessionIdRef.current, name, salutation, pageUrl: window.location.pathname }),
@@ -2145,7 +2166,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
 
   /** POST /chat/resume: this browser's conversation as it was left, and the name given in it (read only) */
   const resumeSession = async () => {
-    const res = await fetch(`${API}/chat/resume`, {
+    const res = await chatFetch(`${API}/chat/resume`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ sessionId: sessionIdRef.current }),
@@ -2269,7 +2290,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
     };
     try {
       if (!API) throw new Error("No API");
-      const res = await fetch(`${API}/chat`, {
+      const res = await chatFetch(`${API}/chat`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ sessionId: sessionIdRef.current, message: question, pageUrl: window.location.pathname }),
@@ -2759,7 +2780,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
     let forMs: number | null = BLOCK_MS;
     if (API) {
       try {
-        const res = await fetch(`${API}/chat/abuse`, {
+        const res = await chatFetch(`${API}/chat/abuse`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ sessionId: sessionIdRef.current, message: text }),
@@ -2776,7 +2797,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
   const strike = async () => {
     if (API) {
       try {
-        const res = await fetch(`${API}/chat/abuse`, {
+        const res = await chatFetch(`${API}/chat/abuse`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ sessionId: sessionIdRef.current }),
@@ -2936,9 +2957,9 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
               ? t.typing
               : config?.subtitle || t.subtitle;
   const blockedForever = blockedTill - clock > 30 * 24 * 60 * 60 * 1000;
-  const typingDots = [0, 0.15, 0.3].map((d) => <span key={d} className="mv-dot h-2 w-2 rounded-full bg-[#8f2433]" style={{ animationDelay: `${d}s` }} />);
+  const typingDots = [0, 0.15, 0.3].map((d) => <span key={d} className="mv-dot h-2 w-2 rounded-full bg-[#8B6A3E]" style={{ animationDelay: `${d}s` }} />);
   const botAvatar = (visible: boolean) => (
-    <span className={`flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#fff3df] shadow-[0_4px_10px_-4px_rgba(110,40,20,0.5)] ring-2 ring-[#d9a441]/80 ${visible ? "" : "invisible"}`}>
+    <span className={`flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#fff3df] shadow-[0_4px_10px_-4px_rgba(90,62,43,0.5)] ring-2 ring-[#E5A93E]/80 ${visible ? "" : "invisible"}`}>
       <Image src={avatar} alt="" width={40} height={40} className="h-full w-full object-cover" />
     </span>
   );
@@ -2965,7 +2986,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
           100% { opacity: 1; transform: none; }
         }
         @keyframes mvDot { 0%, 80%, 100% { transform: translateY(0); opacity: .45; } 40% { transform: translateY(-4px); opacity: 1; } }
-        @keyframes mvRing { 0% { box-shadow: 0 0 0 0 rgba(217,164,65,.7); } 100% { box-shadow: 0 0 0 10px rgba(217,164,65,0); } }
+        @keyframes mvRing { 0% { box-shadow: 0 0 0 0 rgba(229,169,62,.7); } 100% { box-shadow: 0 0 0 10px rgba(229,169,62,0); } }
         @keyframes mvRec { 0% { box-shadow: 0 0 0 0 rgba(220,38,38,.55); } 100% { box-shadow: 0 0 0 12px rgba(220,38,38,0); } }
         /* Her intro: the video call's captions and buttons come in once it has opened out of her avatar; when she has
            gone back into it, the avatar bounces, gold rings spread from it and sparks fly off */
@@ -3009,17 +3030,17 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
             data-lenis-prevent
             data-moksha-chatbot="true"
             onKeyDown={(e) => e.key === "Escape" && closeChat()}
-            className={`${closing ? "mv-chat-out" : "mv-chat-in"} fixed z-[1000] flex flex-col overflow-hidden ${panelBg} ${chatFont.className} shadow-[0_24px_60px_-12px_rgba(90,14,25,0.45),0_0_0_1px_rgba(143,36,51,0.14)] inset-x-2 bottom-2 rounded-[24px] sm:inset-x-auto sm:right-5 sm:bottom-[88px] sm:w-[360px] ${isMinimized ? "" : "h-[80dvh] sm:h-[540px] sm:max-h-[calc(100vh-108px)]"
+            className={`${closing ? "mv-chat-out" : "mv-chat-in"} fixed z-[1000] flex flex-col overflow-hidden ${panelBg} ${chatFont.className} shadow-[0_24px_60px_-12px_rgba(44,24,16,0.45),0_0_0_1px_rgba(139,106,62,0.14)] inset-x-2 bottom-2 rounded-[24px] sm:inset-x-auto sm:right-5 sm:bottom-[88px] sm:w-[360px] ${isMinimized ? "" : "h-[80dvh] sm:h-[540px] sm:max-h-[calc(100vh-108px)]"
               }`}
           >
             {/* Header: deep maroon with a lotus, the avatar in a gold ring, and a gold wave into the cream body */}
-            <header className="mv-head-in relative shrink-0 bg-[linear-gradient(135deg,#560d18_0%,#76192a_55%,#8f2433_100%)] px-3.5 pt-4 pb-6 text-white">
-              <LotusMark className="pointer-events-none absolute top-1 left-1/2 h-[14px] w-[24px] -translate-x-1/2 text-[#e8b85a]" />
+            <header className="mv-head-in relative shrink-0 bg-[linear-gradient(135deg,#2C1810_0%,#5A3E2B_55%,#8B6A3E_100%)] px-3.5 pt-4 pb-6 text-white">
+              <LotusMark className="pointer-events-none absolute top-1 left-1/2 h-[14px] w-[24px] -translate-x-1/2 text-[#F4C46A]" />
               <div className="relative flex items-center gap-2.5">
                 <div className="relative shrink-0">
                   <span
                     ref={avatarRef}
-                    className={`relative flex h-[50px] w-[50px] items-center justify-center overflow-hidden rounded-full bg-[#fff3df] ring-[3px] ring-[#e8b85a] ${speaking ? "mv-speaking" : ""} ${avatarLanding ? "mv-land" : ""}`}
+                    className={`relative flex h-[50px] w-[50px] items-center justify-center overflow-hidden rounded-full bg-[#fff3df] ring-[3px] ring-[#F4C46A] ${speaking ? "mv-speaking" : ""} ${avatarLanding ? "mv-land" : ""}`}
                   >
                     <Image src={avatar} alt={botName} width={50} height={50} className="h-full w-full object-cover object-top" />
                   </span>
@@ -3173,13 +3194,13 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
                       <button
                         type="button"
                         onClick={finishIntro}
-                        className="h-11 rounded-full bg-[linear-gradient(135deg,#e8b85a,#c98a2b)] px-5 text-[13px] font-bold text-[#3b0b14] shadow-[0_8px_20px_-8px_rgba(0,0,0,0.6)] transition hover:brightness-105"
+                        className="h-11 rounded-full bg-[linear-gradient(135deg,#F4C46A,#c98a2b)] px-5 text-[13px] font-bold text-[#2C1810] shadow-[0_8px_20px_-8px_rgba(0,0,0,0.6)] transition hover:brightness-105"
                       >
                         {t.introSkip} ›
                       </button>
                     </div>
                     <span className="mt-3 block h-[3px] overflow-hidden rounded-full bg-white/25">
-                      <span className="block h-full rounded-full bg-[#e8b85a] transition-[width] duration-300 ease-linear" style={{ width: `${intro === "listening" ? 100 : Math.round(introProgress * 100)}%` }} />
+                      <span className="block h-full rounded-full bg-[#F4C46A] transition-[width] duration-300 ease-linear" style={{ width: `${intro === "listening" ? 100 : Math.round(introProgress * 100)}%` }} />
                     </span>
                   </div>
                 </div>
@@ -3189,10 +3210,9 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
             {!isMinimized && (
               <>
                 {/* Messages over the ghat artwork (the artwork stays put while the messages scroll) */}
-                <div className={`relative min-h-0 flex-1 ${whiteBg ? "bg-white" : "bg-[linear-gradient(#fdf7ec,#f7ead3)]"}`}>
+                <div className={`relative min-h-0 flex-1 ${whiteBg ? "bg-white" : "bg-[linear-gradient(#fbf5ea,#f3e4c9)]"}`}>
                   <div aria-hidden className={`pointer-events-none absolute inset-0 overflow-hidden ${whiteBg ? "hidden" : ""}`}>
                     <div className="absolute -top-12 -left-16 h-44 w-44 bg-contain bg-no-repeat opacity-35" style={{ backgroundImage: `url(${MANDALA})` }} />
-                    <div className="absolute top-0 right-0 h-[72px] w-[48%] bg-contain bg-right-top bg-no-repeat opacity-75" style={{ backgroundImage: `url(${TEMPLE_TOP})` }} />
                     <span className="absolute top-[30%] left-1/2 -translate-x-1/2 -translate-y-1/2 text-[150px] leading-none text-[#c99a4a] opacity-[0.07] select-none">ॐ</span>
                     <div className="absolute inset-x-0 bottom-0 h-[62%] bg-bottom bg-no-repeat [background-size:100%_auto]" style={{ backgroundImage: `url(${CHAT_BG})` }} />
                   </div>
@@ -3205,13 +3225,13 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
                         <div className="mv-msg-in flex items-start gap-2">
                           {botAvatar(true)}
                           <div className="max-w-[80%] min-w-0">
-                            <div className="relative rounded-[18px] rounded-tl-[6px] border border-[#ecd3a6] bg-[#fffaf1]/95 px-3.5 py-2.5 text-[13px] leading-[1.6] font-medium text-[#4a2a1a] shadow-[0_8px_18px_-12px_rgba(110,40,20,0.4)]">
+                            <div className="relative rounded-[18px] rounded-tl-[6px] border border-[#E7D5B8] bg-[#fffaf1]/95 px-3.5 py-2.5 text-[13px] leading-[1.6] font-medium text-[#4a2a1a] shadow-[0_8px_18px_-12px_rgba(90,62,43,0.4)]">
                               {INTRO_WORDS.filter(([, at]) => at <= introTime).map(([word], k) => (
                                 <span key={k} className="mv-word-in inline-block">
                                   {word}&nbsp;
                                 </span>
                               ))}
-                              {intro === "on" && INTRO_WORDS.some(([, at]) => at > introTime) && <span className="mv-caret ml-0.5 inline-block h-[14px] w-[2px] translate-y-[2px] bg-[#8f2433]" />}
+                              {intro === "on" && INTRO_WORDS.some(([, at]) => at > introTime) && <span className="mv-caret ml-0.5 inline-block h-[14px] w-[2px] translate-y-[2px] bg-[#8B6A3E]" />}
                             </div>
                           </div>
                         </div>
@@ -3226,14 +3246,14 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
                         ) : m.from === "agent" ? (
                           m.event ? (
                             <div key={m.id} className="mv-msg-in flex justify-center">
-                              <span className="flex max-w-[90%] items-center gap-1.5 rounded-full border border-[#d9a441]/50 bg-[#fbecd2] px-3 py-1 text-center text-[11px] font-semibold text-[#7a3b12] shadow-[0_2px_6px_-3px_rgba(110,40,20,0.35)]">
+                              <span className="flex max-w-[90%] items-center gap-1.5 rounded-full border border-[#E5A93E]/50 bg-[#fbecd2] px-3 py-1 text-center text-[11px] font-semibold text-[#7a3b12] shadow-[0_2px_6px_-3px_rgba(90,62,43,0.35)]">
                                 <HeadsetIcon className="h-3 w-3 shrink-0" />
                                 {m.event === "joined" ? t.teamJoined : t.teamLeft(botNameFor(config, lang))}
                               </span>
                             </div>
                           ) : (
                             <div key={m.id} className="mv-msg-in flex items-start gap-2">
-                              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#d9a441,#a86b16)] text-white shadow-[0_4px_10px_-4px_rgba(110,40,20,0.5)] ring-2 ring-[#fff3df]">
+                              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#E5A93E,#a86b16)] text-white shadow-[0_4px_10px_-4px_rgba(90,62,43,0.5)] ring-2 ring-[#fff3df]">
                                 <HeadsetIcon className="h-[18px] w-[18px]" />
                               </span>
                               <div className="max-w-[80%] min-w-0">
@@ -3241,7 +3261,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
                                   {t.teamName}
                                   {m.by ? <span className="font-medium text-[#8d7a66]"> · {m.by}</span> : null}
                                 </p>
-                                <div className="rounded-[18px] rounded-tl-[6px] border border-[#d9a441]/60 bg-[#fff4df] px-3.5 py-2.5 text-[13px] leading-[1.6] font-medium text-[#4a2a1a] shadow-[0_8px_18px_-12px_rgba(110,40,20,0.4)]">
+                                <div className="rounded-[18px] rounded-tl-[6px] border border-[#E5A93E]/60 bg-[#fff4df] px-3.5 py-2.5 text-[13px] leading-[1.6] font-medium text-[#4a2a1a] shadow-[0_8px_18px_-12px_rgba(90,62,43,0.4)]">
                                   {m.files?.map((file) =>
                                     isImageFile(file) ? (
                                       <a key={file.href} href={file.href} target="_blank" rel="noopener noreferrer" className="mb-1.5 block overflow-hidden rounded-[12px]">
@@ -3254,7 +3274,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
                                         href={file.href}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="mb-1.5 flex items-center gap-2 rounded-[12px] border border-[#ecd3a6] bg-white/80 px-2.5 py-2 text-[12px] font-semibold text-[#6b1420] transition hover:bg-white"
+                                        className="mb-1.5 flex items-center gap-2 rounded-[12px] border border-[#E7D5B8] bg-white/80 px-2.5 py-2 text-[12px] font-semibold text-[#5A3E2B] transition hover:bg-white"
                                       >
                                         <FileIcon className="h-4 w-4 shrink-0" />
                                         <span className="min-w-0 flex-1 truncate">{file.label}</span>
@@ -3273,10 +3293,10 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
                             {botAvatar(showAvatar(i))}
                             <div className="max-w-[80%] min-w-0">
                               <div
-                                className={`relative rounded-[18px] border border-[#ecd3a6] bg-[#fffaf1]/95 px-3.5 py-2.5 text-[13px] leading-[1.6] font-medium text-[#4a2a1a] shadow-[0_8px_18px_-12px_rgba(110,40,20,0.4)] ${showAvatar(i) ? "rounded-tl-[6px]" : ""
+                                className={`relative rounded-[18px] border border-[#E7D5B8] bg-[#fffaf1]/95 px-3.5 py-2.5 text-[13px] leading-[1.6] font-medium text-[#4a2a1a] shadow-[0_8px_18px_-12px_rgba(90,62,43,0.4)] ${showAvatar(i) ? "rounded-tl-[6px]" : ""
                                   }`}
                               >
-                                {m.title && <p className="text-[15px] font-bold text-[#6b1420]">{m.title}</p>}
+                                {m.title && <p className="text-[15px] font-bold text-[#5A3E2B]">{m.title}</p>}
                                 {m.text && <RichText text={m.text} onNavigate={onNavigate} />}
                                 {m.live && !m.text && <span className="flex items-center gap-1 py-1">{typingDots}</span>}
                                 {m.link && (
@@ -3315,7 +3335,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
                                       key={chip.label}
                                       type="button"
                                       onClick={() => onChip(chip)}
-                                      className="cursor-pointer rounded-full border border-[#d9a441]/60 bg-[#fffaf1] px-3 py-1.5 text-left text-[12px] leading-tight font-semibold text-[#6b1420] shadow-[0_2px_6px_-3px_rgba(110,40,20,0.35)] transition hover:border-[#d9a441] hover:bg-[#fbecd2]"
+                                      className="cursor-pointer rounded-full border border-[#E5A93E]/60 bg-[#fffaf1] px-3 py-1.5 text-left text-[12px] leading-tight font-semibold text-[#5A3E2B] shadow-[0_2px_6px_-3px_rgba(90,62,43,0.35)] transition hover:border-[#E5A93E] hover:bg-[#fbecd2]"
                                     >
                                       {chip.label}
                                     </button>
@@ -3328,12 +3348,12 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
                           <div key={m.id} className="mv-msg-in mv-mine flex flex-col items-end">
                             {m.live ? (
                               // What the visitor is saying in the call, live
-                              <p className="max-w-[80%] rounded-[18px] rounded-tr-[6px] border border-dashed border-[#8f2433]/60 bg-[#fffaf1] px-3.5 py-2.5 text-[13px] leading-[1.5] font-medium whitespace-pre-line text-[#6b1420] [overflow-wrap:anywhere]">
+                              <p className="max-w-[80%] rounded-[18px] rounded-tr-[6px] border border-dashed border-[#8B6A3E]/60 bg-[#fffaf1] px-3.5 py-2.5 text-[13px] leading-[1.5] font-medium whitespace-pre-line text-[#5A3E2B] [overflow-wrap:anywhere]">
                                 <MicIcon className="-mt-0.5 mr-1.5 inline h-3.5 w-3.5 animate-pulse text-red-500" />
                                 {m.text || <span className="text-[#9c8a74] italic">{t.listeningCall}</span>}
                               </p>
                             ) : (
-                              <p className="max-w-[80%] rounded-[18px] rounded-tr-[6px] bg-[linear-gradient(135deg,#8f2433,#6b1420)] px-3.5 py-2.5 text-[13px] leading-[1.5] font-medium whitespace-pre-line text-white shadow-[0_8px_18px_-10px_rgba(107,20,32,0.7)] [overflow-wrap:anywhere]">
+                              <p className="max-w-[80%] rounded-[18px] rounded-tr-[6px] bg-[linear-gradient(135deg,#8B6A3E,#5A3E2B)] px-3.5 py-2.5 text-[13px] leading-[1.5] font-medium whitespace-pre-line text-white shadow-[0_8px_18px_-10px_rgba(90,62,43,0.7)] [overflow-wrap:anywhere]">
                                 {m.text}
                               </p>
                             )}
@@ -3343,7 +3363,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
                                 <svg
                                   viewBox="0 0 24 24"
                                   fill="none"
-                                  stroke={seen(i) ? "#d9a441" : "#b9a58a"}
+                                  stroke={seen(i) ? "#E5A93E" : "#b9a58a"}
                                   strokeWidth={2.4}
                                   strokeLinecap="round"
                                   strokeLinejoin="round"
@@ -3361,7 +3381,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
                       {isTyping && (
                         <div className="mv-msg-in flex items-center gap-2" aria-label={`${botName} is typing`}>
                           {botAvatar(messages[messages.length - 1]?.from !== "bot")}
-                          <span className="flex items-center gap-1 rounded-[18px] rounded-tl-[6px] border border-[#ecd3a6] bg-[#fffaf1] px-3.5 py-3 shadow-[0_8px_18px_-12px_rgba(110,40,20,0.4)]">{typingDots}</span>
+                          <span className="flex items-center gap-1 rounded-[18px] rounded-tl-[6px] border border-[#E7D5B8] bg-[#fffaf1] px-3.5 py-3 shadow-[0_8px_18px_-12px_rgba(90,62,43,0.4)]">{typingDots}</span>
                         </div>
                       )}
 
@@ -3369,14 +3389,14 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
                       {onHold && inCall && (
                         <div role="status" className="mv-msg-in flex items-center gap-2">
                           {botAvatar(true)}
-                          <div className="flex max-w-[80%] min-w-0 items-center gap-2 rounded-[18px] rounded-tl-[6px] border border-[#d9a441]/70 bg-[#fff4df] py-1.5 pr-1.5 pl-3 shadow-[0_8px_18px_-12px_rgba(110,40,20,0.4)]">
-                            <p className="text-[12.5px] leading-snug font-medium text-[#6b1420]">{t.holdNote}</p>
+                          <div className="flex max-w-[80%] min-w-0 items-center gap-2 rounded-[18px] rounded-tl-[6px] border border-[#E5A93E]/70 bg-[#fff4df] py-1.5 pr-1.5 pl-3 shadow-[0_8px_18px_-12px_rgba(90,62,43,0.4)]">
+                            <p className="text-[12.5px] leading-snug font-medium text-[#5A3E2B]">{t.holdNote}</p>
                             <button
                               type="button"
                               onClick={toggleHold}
                               aria-label={t.holdResume}
                               title={t.holdResume}
-                              className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[linear-gradient(135deg,#8f2433,#6b1420)] text-white shadow-[0_4px_10px_-6px_rgba(107,20,32,0.7)] transition hover:brightness-110"
+                              className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[linear-gradient(135deg,#8B6A3E,#5A3E2B)] text-white shadow-[0_4px_10px_-6px_rgba(90,62,43,0.7)] transition hover:brightness-110"
                             >
                               <PlayIcon className="h-3 w-3" />
                             </button>
@@ -3389,12 +3409,12 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
 
                 {/* Input */}
                 {chatEnded && (
-                  <div className={`flex shrink-0 items-center justify-between gap-3 border-t border-[#ecd3a6] ${panelBg} px-4 py-3`}>
-                    <span className="text-[13px] font-semibold text-[#6b1420]">{t.chatEnded}</span>
+                  <div className={`flex shrink-0 items-center justify-between gap-3 border-t border-[#E7D5B8] ${panelBg} px-4 py-3`}>
+                    <span className="text-[13px] font-semibold text-[#5A3E2B]">{t.chatEnded}</span>
                     <button
                       type="button"
                       onClick={resumeChat}
-                      className="shrink-0 cursor-pointer rounded-full bg-[linear-gradient(135deg,#8f2433,#6b1420)] px-4 py-2 text-[12.5px] font-semibold text-white transition hover:brightness-110"
+                      className="shrink-0 cursor-pointer rounded-full bg-[linear-gradient(135deg,#8B6A3E,#5A3E2B)] px-4 py-2 text-[12.5px] font-semibold text-white transition hover:brightness-110"
                     >
                       {t.resume}
                     </button>
@@ -3415,7 +3435,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
                   )}
                   {inCall && (
                     <div className="mb-1.5 flex items-center justify-between gap-2 px-1">
-                      <span className="flex min-w-0 items-center gap-1.5 text-[11.5px] font-semibold text-[#6b1420]" title={noiseOn ? t.noiseOnHint : t.noiseOffHint}>
+                      <span className="flex min-w-0 items-center gap-1.5 text-[11.5px] font-semibold text-[#5A3E2B]" title={noiseOn ? t.noiseOnHint : t.noiseOffHint}>
                         <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-[#22c55e]" />
                         <span className="truncate">{t.noise}</span>
                       </span>
@@ -3426,7 +3446,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
                         aria-label={t.noise}
                         title={noiseOn ? t.noiseOnHint : t.noiseOffHint}
                         onClick={toggleNoise}
-                        className={`relative flex h-[22px] w-[52px] shrink-0 cursor-pointer items-center rounded-full px-1 text-[9px] font-bold transition ${noiseOn ? "bg-[#8f2433] text-white" : "bg-[#eadcc4] text-[#7a6650]"}`}
+                        className={`relative flex h-[22px] w-[52px] shrink-0 cursor-pointer items-center rounded-full px-1 text-[9px] font-bold transition ${noiseOn ? "bg-[#8B6A3E] text-white" : "bg-[#eadcc4] text-[#7a6650]"}`}
                       >
                         <span className={`absolute top-[3px] h-4 w-4 rounded-full bg-white shadow transition-all ${noiseOn ? "left-[33px]" : "left-[3px]"}`} />
                         <span className={noiseOn ? "pl-0.5" : "ml-auto pr-0.5"}>{noiseOn ? "ON" : "OFF"}</span>
@@ -3434,14 +3454,14 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
                     </div>
                   )}
                   <div
-                    className={`flex items-center gap-1.5 rounded-full border bg-white py-1.5 pr-1.5 pl-3 shadow-[0_10px_24px_-14px_rgba(110,40,20,0.55)] ${inputIsAbusive
+                    className={`flex items-center gap-1.5 rounded-full border bg-white py-1.5 pr-1.5 pl-3 shadow-[0_10px_24px_-14px_rgba(90,62,43,0.55)] ${inputIsAbusive
                         ? "border-red-500 ring-2 ring-red-200"
                         : mic === "recording" || (inCall && !micMuted)
                           ? "border-red-400 ring-2 ring-red-100"
-                          : "border-[#ead6b4] focus-within:border-[#d9a441]"
+                          : "border-[#ead6b4] focus-within:border-[#E5A93E]"
                       } ${blocked ? "opacity-60" : ""}`}
                   >
-                    <LotusMark className="h-[16px] w-[26px] shrink-0 text-[#8f2433]" />
+                    <LotusMark className="h-[16px] w-[26px] shrink-0 text-[#8B6A3E]" />
                     <input
                       ref={inputRef}
                       value={input}
@@ -3464,9 +3484,9 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
                           title={micMuted ? t.callUnmute : t.callMute}
                           aria-label={micMuted ? t.callUnmute : t.callMute}
                           aria-pressed={micMuted}
-                          className={`relative flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full transition ${micMuted ? "bg-[#f1e6d3] text-[#9c8a74]" : "bg-[#fbecd2] text-[#8f2433]"}`}
+                          className={`relative flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full transition ${micMuted ? "bg-[#f1e6d3] text-[#9c8a74]" : "bg-[#fbecd2] text-[#8B6A3E]"}`}
                         >
-                          {!micMuted && <span ref={micRingRef} className="absolute inset-0 rounded-full bg-[#8f2433]/20 transition-transform duration-100" />}
+                          {!micMuted && <span ref={micRingRef} className="absolute inset-0 rounded-full bg-[#8B6A3E]/20 transition-transform duration-100" />}
                           {micMuted ? <MicOffIcon className="h-3.5 w-3.5" /> : <MicIcon className="relative h-3.5 w-3.5" />}
                         </button>
                         {/* Hold / Resume: she stops and the mic goes off; Resume carries on where they left off */}
@@ -3476,7 +3496,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
                           title={onHold ? t.callResume : t.callHold}
                           aria-label={onHold ? t.callResume : t.callHold}
                           aria-pressed={onHold}
-                          className={`flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full transition ${onHold ? "bg-[#8f2433] text-white hover:bg-[#7a1d2b]" : "bg-[#fbecd2] text-[#8f2433] hover:bg-[#f6dfb8]"}`}
+                          className={`flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full transition ${onHold ? "bg-[#8B6A3E] text-white hover:bg-[#5A3E2B]" : "bg-[#fbecd2] text-[#8B6A3E] hover:bg-[#f6dfb8]"}`}
                         >
                           {onHold ? <PlayIcon className="h-3 w-3" /> : <PauseIcon className="h-3 w-3" />}
                         </button>
@@ -3502,7 +3522,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
                           disabled={blocked || (busy && !canTalk) || mic === "transcribing" || callState === "connecting" || chatEnded}
                           aria-label={canTalk ? t.callStart(botNameFor(config, lang)) : mic === "recording" ? t.micStop : t.micStart}
                           title={canTalk ? t.callStart(botNameFor(config, lang)) : mic === "recording" ? t.micStop : t.micStart}
-                          className={`flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full transition disabled:cursor-default disabled:opacity-40 ${mic === "recording" ? "mv-recording bg-red-500 text-white" : "border border-[#8f2433]/25 text-[#8f2433] hover:bg-[#fbecd2]"
+                          className={`flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full transition disabled:cursor-default disabled:opacity-40 ${mic === "recording" ? "mv-recording bg-red-500 text-white" : "border border-[#8B6A3E]/25 text-[#8B6A3E] hover:bg-[#fbecd2]"
                             }`}
                         >
                           {mic === "transcribing" || callState === "connecting" ? <SpinnerIcon className="h-4 w-4 animate-spin" /> : <MicIcon className="h-4 w-4" />}
@@ -3513,7 +3533,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
                       type="submit"
                       disabled={!input.trim() || (busy && !inCall) || blocked}
                       aria-label="Send"
-                      className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[linear-gradient(135deg,#9b2a3a,#6b1420)] text-white shadow-[0_6px_14px_-6px_rgba(107,20,32,0.8)] transition hover:scale-105 hover:brightness-110 disabled:cursor-default disabled:opacity-55 disabled:hover:scale-100"
+                      className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[linear-gradient(135deg,#ED6B13,#B76B16)] text-white shadow-[0_6px_14px_-6px_rgba(90,62,43,0.8)] transition hover:scale-105 hover:brightness-110 disabled:cursor-default disabled:opacity-55 disabled:hover:scale-100"
                     >
                       <SendIcon className="h-4 w-4 -translate-x-px translate-y-px" />
                     </button>
@@ -3526,7 +3546,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
                   <div className="mt-1.5 flex items-center justify-center gap-1.5 text-[10.5px] font-medium text-[#6f5a43]">
                     <ShieldIcon className="h-3.5 w-3.5 shrink-0 text-[#c08a2e]" />
                     <span className="truncate">{t.footer}</span>
-                    <span title={t.privacy} aria-label={t.privacy} className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[#6b1420]">
+                    <span title={t.privacy} aria-label={t.privacy} className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[#5A3E2B]">
                       <InfoIcon className="h-3.5 w-3.5" />
                     </span>
                     {/* Notification chime on/off (remembered in this browser) */}
@@ -3536,7 +3556,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
                       title={muted ? t.soundOff : t.soundOn}
                       aria-label={muted ? t.soundOff : t.soundOn}
                       aria-pressed={!muted}
-                      className="flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#6b1420] transition hover:bg-[#fbecd2]"
+                      className="flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#5A3E2B] transition hover:bg-[#fbecd2]"
                     >
                       <BellIcon off={muted} className="h-3.5 w-3.5" />
                     </button>
@@ -3552,7 +3572,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
             data-moksha-chatbot="true"
             onClick={closeChat}
             aria-label="Close chat"
-            className="mv-chat-in fixed right-6 bottom-5 z-[1000] hidden h-14 w-14 cursor-pointer items-center justify-center rounded-full bg-[linear-gradient(135deg,#8f2433,#560d18)] text-white shadow-[0_8px_20px_rgba(90,14,25,0.4)] ring-2 ring-[#e8b85a]/70 transition hover:scale-105 sm:flex"
+            className="mv-chat-in fixed right-6 bottom-5 z-[1000] hidden h-14 w-14 cursor-pointer items-center justify-center rounded-full bg-[linear-gradient(135deg,#8B6A3E,#2C1810)] text-white shadow-[0_8px_20px_rgba(44,24,16,0.4)] ring-2 ring-[#F4C46A]/70 transition hover:scale-105 sm:flex"
           >
             <CloseIcon className="h-6 w-6" />
           </button>

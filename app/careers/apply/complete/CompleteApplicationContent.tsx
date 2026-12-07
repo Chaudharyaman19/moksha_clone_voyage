@@ -41,6 +41,7 @@ import {
   saveCandidateEdits,
   type ApplyCandidate,
 } from "../candidateView";
+import { careersFetch, rememberCandidateKey } from "@/lib/careersKey";
 
 const heroBg = "/newcarrierimage/apply-hero-exact.png";
 const sideLeafLeft = "/assets/careers/apply-leaf-left-clean-transparent.png";
@@ -265,7 +266,7 @@ export default function CompleteApplicationContent() {
       let targetAppId = candidate.applicationId;
 
       if (!targetAppId) {
-        const createRes = await fetch(`${API_BASE}/careers/applications`, {
+        const createRes = await careersFetch(`${API_BASE}/careers/applications`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -281,10 +282,11 @@ export default function CompleteApplicationContent() {
         if (!createRes.ok || !createJson?.success) {
           throw new Error(createJson?.message || "We could not start your application. Please try again.");
         }
+        rememberCandidateKey(createJson.data.candidateKey);
         targetAppId = createJson.data.applicationId || createJson.data._id;
       }
 
-      const submitRes = await fetch(`${API_BASE}/careers/applications/${targetAppId}/submit`, {
+      const submitRes = await careersFetch(`${API_BASE}/careers/applications/${targetAppId}/submit`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ candidateData, applicationDetails, whyInterested: whyText.trim() }),

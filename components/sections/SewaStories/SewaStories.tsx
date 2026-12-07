@@ -494,7 +494,7 @@ export default function SewaStories() {
                 text-[#9C6D2C]
               "
             >
-              {textOrFallback(websiteSection?.eyebrow, "Sewa Stories", 60)}
+              {textOrFallback(websiteSection?.eyebrow || websiteSection?.title, "Sewa Stories", 60)}
             </span>
 
             <span className="relative h-px w-[54px] bg-[#B88335]">

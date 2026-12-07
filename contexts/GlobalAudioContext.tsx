@@ -2,16 +2,6 @@
 
 import React, { createContext, useContext, useEffect, useRef, useState, useCallback } from "react";
 
-interface MokshaAudioWindow extends Window {
-  __MOKSHA_BG_AUDIO__?: HTMLAudioElement;
-  __MOKSHA_PAUSE_BG_MUSIC__?: () => void;
-  __MOKSHA_RESUME_BG_MUSIC__?: () => void;
-  __MOKSHA_IS_AAROHI_SPEAKING__?: boolean;
-  __MOKSHA_CHAT_OPEN__?: boolean;
-  __MOKSHA_VOICE_ACTIVE__?: boolean;
-  __MOKSHA_INTRO_ACTIVE__?: boolean;
-}
-
 interface AudioContextType {
   isMusicOn: boolean;
   toggleMusic: () => void;
@@ -24,6 +14,34 @@ const AudioContext = createContext<AudioContextType>({
 
 export const useGlobalAudio = () => useContext(AudioContext);
 
+type MokshaWindow = Window & {
+  __MOKSHA_IS_AAROHI_SPEAKING__?: boolean;
+  __MOKSHA_INTRO_ACTIVE__?: boolean;
+  __MOKSHA_CHAT_OPEN__?: boolean;
+  __MOKSHA_VOICE_ACTIVE__?: boolean;
+  __MOKSHA_BG_AUDIO__?: HTMLAudioElement;
+  __MOKSHA_PAUSE_BG_MUSIC__?: () => void;
+  __MOKSHA_RESUME_BG_MUSIC__?: () => void;
+};
+
+/* Garima's intro video (pending or playing), her voice, or the chat window open: the background music waits for them.
+   ChatbotLauncher sets these flags — read here rather than only listened for, since the launcher (a child) announces
+   its intro before this provider's effect has started listening, and the flags survive the effect running again. */
+const chatbotHoldsMusic = () => {
+  if (typeof window === "undefined") return false;
+  const w = window as MokshaWindow;
+  return Boolean(w.__MOKSHA_IS_AAROHI_SPEAKING__ || w.__MOKSHA_INTRO_ACTIVE__ || w.__MOKSHA_CHAT_OPEN__ || w.__MOKSHA_VOICE_ACTIVE__);
+};
+
+/** Another audio, or a video with its sound on (Garima's intro, her video call), playing or starting */
+const isOtherSound = (el: EventTarget | null): el is HTMLMediaElement => {
+  const media = el as HTMLMediaElement | null;
+  if (!media || media.id === "moksha-global-bg-audio") return false;
+  return media.tagName === "AUDIO" || (media.tagName === "VIDEO" && !media.muted);
+};
+
+const UNMUTE_EVENTS = ["pointerdown", "mousedown", "touchstart", "touchend", "click", "scroll", "wheel", "keydown"];
+
 export function GlobalAudioProvider({
   children,
   audioUrl,
@@ -34,39 +52,13 @@ export function GlobalAudioProvider({
   const [isMusicOn, setIsMusicOn] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const explicitlyPausedRef = useRef<boolean>(false);
-  const pausedForVoiceRef = useRef({ chat: false, voice: false, mic: false, intro: false });
 
   const activeSrc = audioUrl?.trim() || "/audio/moksha-bg-audio.mp3";
-
-  const isVoiceActive = useCallback(() => {
-    if (typeof window === "undefined") return false;
-    const w = window as MokshaAudioWindow;
-    if (w.__MOKSHA_IS_AAROHI_SPEAKING__ || w.__MOKSHA_CHAT_OPEN__ || w.__MOKSHA_VOICE_ACTIVE__ || w.__MOKSHA_INTRO_ACTIVE__) {
-      return true;
-    }
-    const holds = pausedForVoiceRef.current;
-    if (holds.chat || holds.voice || holds.mic || holds.intro) return true;
-    if (window.speechSynthesis && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) return true;
-    try {
-      const media = document.querySelectorAll("audio, video");
-      for (let i = 0; i < media.length; i++) {
-        const m = media[i] as HTMLMediaElement;
-        if (m.id === "moksha-global-bg-audio") continue;
-        if (m.tagName === "AUDIO" && !m.paused && !m.ended) {
-          return true;
-        }
-        if (m.tagName === "VIDEO" && !m.paused && !m.ended && !m.muted) {
-          return true;
-        }
-      }
-    } catch {}
-    return false;
-  }, []);
 
   const toggleMusic = useCallback(() => {
     const audio = audioRef.current;
     if (!audio) return;
-    if (isVoiceActive()) {
+    if (chatbotHoldsMusic()) {
       audio.pause();
       setIsMusicOn(false);
       return;
@@ -78,7 +70,8 @@ export function GlobalAudioProvider({
       audio
         .play()
         .then(() => {
-          if (isVoiceActive() || explicitlyPausedRef.current) {
+          // Garima began speaking (or the chat opened) while the play was starting: the music waits for her
+          if (chatbotHoldsMusic()) {
             audio.pause();
             setIsMusicOn(false);
             return;
@@ -91,14 +84,16 @@ export function GlobalAudioProvider({
       audio.pause();
       setIsMusicOn(false);
     }
-  }, [isVoiceActive]);
+  }, []);
 
   useEffect(() => {
     let audio = audioRef.current;
     if (!audio) {
       audio = new Audio();
       audio.id = "moksha-global-bg-audio";
-      audio.preload = "auto";
+      // Nothing is downloaded until the music actually plays (it used to fetch the whole file on every page open,
+      // taking the bandwidth the page's own images needed on mobile data)
+      audio.preload = "none";
       audio.src = activeSrc;
       audio.loop = true;
       audio.volume = 0.35;
@@ -114,76 +109,48 @@ export function GlobalAudioProvider({
       try {
         audio.load();
       } catch {}
-      if (wasPlaying && !explicitlyPausedRef.current && !isVoiceActive()) {
+      if (wasPlaying && !explicitlyPausedRef.current && !chatbotHoldsMusic()) {
         audio.play().catch(() => {});
       }
     }
 
-    const INTERACTION_EVENTS = [
-      "pointerdown",
-      "mousedown",
-      "touchstart",
-      "touchend",
-      "click",
-      "scroll",
-      "wheel",
-      "keydown",
-    ];
-
-    const cleanup = () => {
-      INTERACTION_EVENTS.forEach((ev) => {
-        window.removeEventListener(ev, unmuteOnInteraction, true);
-        document.removeEventListener(ev, unmuteOnInteraction, true);
-      });
-    };
-
-    const attachInteractionListeners = () => {
-      cleanup();
-      INTERACTION_EVENTS.forEach((ev) => {
-        window.addEventListener(ev, unmuteOnInteraction, { capture: true, passive: true });
-        document.addEventListener(ev, unmuteOnInteraction, { capture: true, passive: true });
-      });
-    };
-
-    const tryResumeAudio = () => {
-      const current = audioRef.current || (document.getElementById("moksha-global-bg-audio") as HTMLAudioElement | null);
-      if (!current || explicitlyPausedRef.current || isVoiceActive()) return;
-      current.muted = false;
-      if (current.paused) {
-        current
-          .play()
-          .then(() => {
-            if (explicitlyPausedRef.current || isVoiceActive()) {
-              current.pause();
-              setIsMusicOn(false);
-              return;
-            }
-            setIsMusicOn(true);
-            cleanup();
-          })
-          .catch(() => {
-            attachInteractionListeners();
-          });
-      } else {
-        setIsMusicOn(true);
-        cleanup();
-      }
+    // Coordinate with chatbot intro, voice, chat window & microphone so music pauses for all of them
+    const pausedForVoiceRef = { chat: false, voice: false, mic: false, intro: false };
+    const isVoiceActive = () => {
+      if (typeof window === "undefined") return false;
+      if (chatbotHoldsMusic()) return true;
+      if (pausedForVoiceRef.chat || pausedForVoiceRef.voice || pausedForVoiceRef.mic || pausedForVoiceRef.intro) return true;
+      if (window.speechSynthesis && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) return true;
+      try {
+        const media = document.querySelectorAll("audio, video");
+        for (let i = 0; i < media.length; i++) {
+          const m = media[i] as HTMLMediaElement;
+          if (isOtherSound(m) && !m.paused && m.currentTime > 0) {
+            return true;
+          }
+        }
+      } catch {}
+      return false;
     };
 
     if (typeof window !== "undefined") {
-      const w = window as MokshaAudioWindow;
-      w.__MOKSHA_BG_AUDIO__ = audio;
-      w.__MOKSHA_PAUSE_BG_MUSIC__ = () => {
-        w.__MOKSHA_IS_AAROHI_SPEAKING__ = true;
+      (window as MokshaWindow).__MOKSHA_BG_AUDIO__ = audio;
+      (window as MokshaWindow).__MOKSHA_PAUSE_BG_MUSIC__ = () => {
+        (window as MokshaWindow).__MOKSHA_IS_AAROHI_SPEAKING__ = true;
         const current = audioRef.current || (document.getElementById("moksha-global-bg-audio") as HTMLAudioElement);
         if (current && !current.paused) {
           current.pause();
         }
         setIsMusicOn(false);
       };
-      w.__MOKSHA_RESUME_BG_MUSIC__ = () => {
-        w.__MOKSHA_IS_AAROHI_SPEAKING__ = false;
-        tryResumeAudio();
+      (window as MokshaWindow).__MOKSHA_RESUME_BG_MUSIC__ = () => {
+        (window as MokshaWindow).__MOKSHA_IS_AAROHI_SPEAKING__ = false;
+        if (explicitlyPausedRef.current) return;
+        if (isVoiceActive()) return;
+        const current = audioRef.current || (document.getElementById("moksha-global-bg-audio") as HTMLAudioElement);
+        if (current && current.paused) {
+          current.play().then(() => setIsMusicOn(true)).catch(() => {});
+        }
       };
     }
 
@@ -198,7 +165,7 @@ export function GlobalAudioProvider({
       }
     };
     const onPause = () => {
-      if (explicitlyPausedRef.current || isVoiceActive() || (audioRef.current && (audioRef.current.paused || audioRef.current.muted))) {
+      if (explicitlyPausedRef.current || (audioRef.current && (audioRef.current.paused || audioRef.current.muted))) {
         setIsMusicOn(false);
       }
     };
@@ -206,17 +173,10 @@ export function GlobalAudioProvider({
     audio.addEventListener("play", onPlay);
     audio.addEventListener("pause", onPause);
 
-    // Global listener: whenever ANY non-background audio or unmuted video plays, immediately pause bg music
+    // Global listener: whenever any other audio, or a video with sound (Garima's intro), plays, pause bg music at once
     const onAnyAudioPlay = (e: Event) => {
-      const target = e.target as HTMLMediaElement;
-      if (!target || target.id === "moksha-global-bg-audio") return;
-      if (target.tagName === "AUDIO") {
-        (window as MokshaAudioWindow).__MOKSHA_IS_AAROHI_SPEAKING__ = true;
-        if (audioRef.current && !audioRef.current.paused) {
-          audioRef.current.pause();
-        }
-        setIsMusicOn(false);
-      } else if (target.tagName === "VIDEO" && !target.muted) {
+      if (isOtherSound(e.target)) {
+        (window as MokshaWindow).__MOKSHA_IS_AAROHI_SPEAKING__ = true;
         if (audioRef.current && !audioRef.current.paused) {
           audioRef.current.pause();
         }
@@ -226,41 +186,36 @@ export function GlobalAudioProvider({
 
     const onAnyAudioEnd = (e: Event) => {
       const target = e.target as HTMLMediaElement;
-      if (!target || target.id === "moksha-global-bg-audio") return;
-      if (target.tagName === "AUDIO") {
+      // (a video is muted before it is held still — her namaste — so any video ending or pausing counts here)
+      if (target && target.id !== "moksha-global-bg-audio" && (target.tagName === "AUDIO" || target.tagName === "VIDEO")) {
         setTimeout(() => {
-          if (!isVoiceActive()) {
-            (window as MokshaAudioWindow).__MOKSHA_IS_AAROHI_SPEAKING__ = false;
-            tryResumeAudio();
+          /* The flag goes first: isVoiceActive() reads it too, so checked before it was cleared it never cleared, and the
+             music (and the navbar's music button) stayed off for good after the first sound. A sound still playing is
+             found by isVoiceActive()'s own look at the page's audio and video. */
+          (window as MokshaWindow).__MOKSHA_IS_AAROHI_SPEAKING__ = false;
+          if (!isVoiceActive() && !explicitlyPausedRef.current && audioRef.current && audioRef.current.paused) {
+            audioRef.current.play().then(() => setIsMusicOn(true)).catch(() => {});
           }
         }, 150);
-      } else if (target.tagName === "VIDEO") {
-        setTimeout(() => {
-          if (!isVoiceActive()) {
-            tryResumeAudio();
-          }
-        }, 150);
-      }
-    };
-
-    const onAnyVolumeChange = (e: Event) => {
-      const target = e.target as HTMLMediaElement;
-      if (!target || target.id === "moksha-global-bg-audio") return;
-      if (target.tagName === "VIDEO" && !target.paused && !target.muted) {
-        if (audioRef.current && !audioRef.current.paused) {
-          audioRef.current.pause();
-        }
-        setIsMusicOn(false);
       }
     };
 
     window.addEventListener("play", onAnyAudioPlay, true);
     window.addEventListener("ended", onAnyAudioEnd, true);
     window.addEventListener("pause", onAnyAudioEnd, true);
+
+    // A video already playing muted that gets its sound on (no new "play" event for it): the music pauses as well
+    const onAnyVolumeChange = (e: Event) => {
+      const target = e.target as HTMLMediaElement;
+      if (isOtherSound(target) && target.tagName === "VIDEO" && !target.paused) {
+        if (audioRef.current && !audioRef.current.paused) audioRef.current.pause();
+        setIsMusicOn(false);
+      }
+    };
     window.addEventListener("volumechange", onAnyVolumeChange, true);
 
     const handleVoiceHold = (reason: "chat" | "voice" | "mic" | "intro", on: boolean) => {
-      pausedForVoiceRef.current[reason] = on;
+      pausedForVoiceRef[reason] = on;
       const held = on || isVoiceActive();
       const currentAudio = audioRef.current;
       if (!currentAudio) return;
@@ -270,8 +225,8 @@ export function GlobalAudioProvider({
           currentAudio.pause();
         }
         setIsMusicOn(false);
-      } else if (!explicitlyPausedRef.current && !isVoiceActive()) {
-        tryResumeAudio();
+      } else if (!explicitlyPausedRef.current && currentAudio.paused && !isVoiceActive()) {
+        currentAudio.play().then(() => setIsMusicOn(true)).catch(() => {});
       }
     };
 
@@ -285,12 +240,18 @@ export function GlobalAudioProvider({
     window.addEventListener("moksha:mic", onMic);
     window.addEventListener("moksha:intro", onIntro);
 
-    function unmuteOnInteraction(e: Event) {
+    const cleanup = () => {
+      UNMUTE_EVENTS.forEach((ev) => {
+        window.removeEventListener(ev, unmuteOnInteraction, true);
+        document.removeEventListener(ev, unmuteOnInteraction, true);
+      });
+    };
+
+    const unmuteOnInteraction = (e: Event) => {
       if (explicitlyPausedRef.current || isVoiceActive()) return;
-      const target = e.target as Element | null;
-      if (target?.closest?.(".sv-bot, .mv-actions, .mv-bot, .vb-bot, .vb-actions, [data-moksha-chatbot]")) {
-        return;
-      }
+      /* A tap on Garima or her "Chat here" opens the chat (or starts her intro): the music doesn't start for it — the tap
+         comes before the chat says it is open, so without this the music played until then */
+      if ((e.target as Element | null)?.closest?.("[data-moksha-chatbot]")) return;
       const currentAudio = audioRef.current;
       if (!currentAudio) return;
 
@@ -299,11 +260,6 @@ export function GlobalAudioProvider({
         currentAudio
           .play()
           .then(() => {
-            if (explicitlyPausedRef.current || isVoiceActive()) {
-              currentAudio.pause();
-              setIsMusicOn(false);
-              return;
-            }
             setIsMusicOn(true);
             cleanup();
           })
@@ -312,42 +268,46 @@ export function GlobalAudioProvider({
         setIsMusicOn(true);
         cleanup();
       }
-    }
+    };
 
-    // 1. Immediately attempt unmuted autoplay when website opens (unless chatbot intro/chat is active)
-    if (isVoiceActive()) {
-      if (!audio.paused) {
-        audio.pause();
-      }
-      attachInteractionListeners();
-    } else {
+    const listenForInteraction = () => {
+      UNMUTE_EVENTS.forEach((ev) => {
+        window.addEventListener(ev, unmuteOnInteraction, { capture: true, passive: true });
+        document.addEventListener(ev, unmuteOnInteraction, { capture: true, passive: true });
+      });
+    };
+
+    // 1. Attempt unmuted autoplay once the page has finished loading (so the music never competes with the page's
+    //    own images) — unless Garima's intro (or the chat) is on: then the music waits, and starts once they are over
+    //    (handleVoiceHold), or on the first tap after
+    const attemptAutoplay = () => {
+      if (!audio) return;
       audio.muted = false;
+      if (isVoiceActive() || explicitlyPausedRef.current) {
+        if (!audio.paused) audio.pause();
+        setIsMusicOn(false);
+        listenForInteraction();
+        return;
+      }
       const playPromise = audio.play();
       if (playPromise !== undefined) {
         playPromise
           .then(() => {
-            if (explicitlyPausedRef.current || isVoiceActive()) {
-              audio?.pause();
-              setIsMusicOn(false);
-              return;
-            }
             setIsMusicOn(true);
           })
           .catch(() => {
-            // If browser restricts unmuted autoplay before user interaction:
-            // Pre-buffer muted only when chatbot intro/chat is not active
-            if (!explicitlyPausedRef.current && !isVoiceActive() && audio) {
-              audio.muted = true;
-              audio.play().catch(() => {});
-            }
-
-            // Unmute on the very first user interaction outside the chatbot
-            attachInteractionListeners();
+            // The browser wants a tap before sound: the music starts on the first tap (unmuteOnInteraction). It is not
+            // played muted in the meantime — that streamed the whole file for visitors who never hear it.
+            listenForInteraction();
           });
       }
-    }
+    };
+    const onPageLoaded = () => attemptAutoplay();
+    if (document.readyState === "complete") attemptAutoplay();
+    else window.addEventListener("load", onPageLoaded, { once: true });
 
     return () => {
+      window.removeEventListener("load", onPageLoaded);
       cleanup();
       window.removeEventListener("moksha:chat", onChat);
       window.removeEventListener("moksha:voice", onVoice);
@@ -360,7 +320,7 @@ export function GlobalAudioProvider({
       audio?.removeEventListener("play", onPlay);
       audio?.removeEventListener("pause", onPause);
     };
-  }, [activeSrc, isVoiceActive]);
+  }, [activeSrc]);
 
   return (
     <AudioContext.Provider value={{ isMusicOn, toggleMusic }}>

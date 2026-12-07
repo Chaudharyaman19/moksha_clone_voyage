@@ -1,4 +1,5 @@
 import { cf, LINES, normalizeLandingSection, type ContentField, type LandingSectionContent } from "./landingContent";
+import { donationPageSections } from "./donationPageContent";
 export type ExtraSectionContent = LandingSectionContent;
 export const defaultServicesSections: ExtraSectionContent[] = [
   {
@@ -800,7 +801,7 @@ export function mergeRequestHelpSections(sections?: ExtraSectionContent[]): Extr
 // ============================================================================
 // 7. DONATION PAGE SECTIONS
 // ============================================================================
-export const defaultDonationSections: ExtraSectionContent[] = [
+const legacyDonationSections: ExtraSectionContent[] = [
   {
     key: "donation-hero",
     name: "Donation Hero",
@@ -889,14 +890,31 @@ export const defaultDonationSections: ExtraSectionContent[] = [
   },
 ];
 
+export const defaultDonationSections: ExtraSectionContent[] = [
+  ...donationPageSections,
+  ...legacyDonationSections.filter((section) => ["donation-tax-benefit", "donation-faq"].includes(section.key)),
+];
+
 export function mergeDonationSections(sections?: ExtraSectionContent[]): ExtraSectionContent[] {
   if (!sections?.length) return defaultDonationSections;
   const byKey = new Map(sections.map((s) => [s.key, s]));
   return defaultDonationSections.map((fallback) => {
     const saved = byKey.get(fallback.key);
     if (!saved) return fallback;
-    const items = saved.items !== undefined ? saved.items : fallback.items;
-    return normalizeLandingSection({ ...fallback, ...saved, items, enabled: saved.enabled !== false }, fallback);
+    // Refresh only untouched legacy defaults. Preserve all CMS customizations,
+    // including prices, reordered/removed cards, and explicitly empty item lists.
+    const legacy = legacyDonationSections.find((section) => section.key === saved.key);
+    const upgraded = { ...saved };
+    if (legacy) {
+      for (const key of ["eyebrow", "title", "description", "image", "buttonLabel", "buttonHref"] as const) {
+        if (saved[key] === legacy[key] && fallback[key] !== undefined) upgraded[key] = fallback[key];
+      }
+    }
+    const items = saved.items === undefined || (legacy?.items && JSON.stringify(saved.items) === JSON.stringify(legacy.items))
+      ? fallback.items : saved.items;
+    const savedFields = new Map(saved.fields?.map((field) => [field.key, field.value]));
+    const fields = fallback.fields?.map((field) => ({ ...field, value: savedFields.get(field.key) ?? field.value }));
+    return normalizeLandingSection({ ...fallback, ...upgraded, items, fields, enabled: saved.enabled !== false }, fallback);
   });
 }
 
@@ -1117,8 +1135,8 @@ export const defaultContactSections: ExtraSectionContent[] = [
         subtitle: "Delhi NCR, India",
         orgName: "Namo Gange Trust",
         company: "Namo Gange Trust",
-        description: "Plot No. 12/29, Site II Industrial Area,\nMohan Nagar, Ghaziabad – 201007,\nUttar Pradesh, India.",
-        value: "+91 96549 00525",
+        description: "Plot No. 12/52, Site II Industrial Area,\nMohan Nagar, Ghaziabad – 201007,\nUttar Pradesh, India.",
+        value: "+91 9220147229",
         hours: "Open 24 hours · every day",
         pincode: "201007",
         country: "India",
@@ -1127,22 +1145,22 @@ export const defaultContactSections: ExtraSectionContent[] = [
       {
         title: "Regional Office – Visakhapatnam, India",
         subtitle: "Visakhapatnam, India",
-        orgName: "Namo Gange Trust",
-        company: "Namo Gange Trust",
+        orgName: "Namo Gange Wellness Pvt. Ltd.",
+        company: "Namo Gange Wellness Pvt. Ltd.",
         description: "Door No. 36-46-51, 2nd Floor, Main Road,\nKancharapalem, Visakhapatnam – 530008,\nAndhra Pradesh, India.",
-        value: "+91 96549 00525",
+        value: "+91 6281482342",
         hours: "Mon-Sat · 9:00 am - 6:00 pm IST",
         pincode: "530008",
         country: "India",
         image: "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788165096/moksha-sewa/assets/contact/im.png",
       },
       {
-        title: "Global Office – London, UK",
-        subtitle: "London, UK",
+        title: "Global Office – Luton",
+        subtitle: "Luton",
         orgName: "Namo Gange Wellness Ltd.",
         company: "Namo Gange Wellness Ltd.",
         description: "6 Liddel Close, Luton,\nBedfordshire, LU3 1TW,\nUnited Kingdom.",
-        value: "+44 74248 78417",
+        value: "+44 7429 519276",
         hours: "Mon-Sat · 9:00 am - 6:00 pm GMT",
         pincode: "LU3 1TW",
         country: "UK",

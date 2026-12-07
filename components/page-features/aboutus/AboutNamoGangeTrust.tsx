@@ -5,6 +5,7 @@ import * as LucideIcons from "lucide-react";
 import { FaArrowRight } from "@/lib/icons/fa";
 import { PiFlowerLotus } from "@/lib/icons/pi";
 import { itemOrFallback, textOrFallback, useWebsiteSection } from "@/components/website/WebsiteContentContext";
+import LazyVideo from "@/components/media/LazyVideo";
 
 // ── icon name → custom SVG map (same pattern as other sections) ──────────────
 const customIconMap: Record<string, ReactElement> = {
@@ -104,7 +105,7 @@ export default function AboutNamoGangeTrust() {
     <section className="relative overflow-hidden bg-[#faf4e9] px-6 lg:px-8 2xl:px-0">
       <div className="mx-auto grid min-h-[360px] w-full max-w-7xl lg:grid-cols-2">
         <div className="relative min-h-[330px] overflow-hidden lg:min-h-[360px]">
-          <video
+          <LazyVideo
             src={textOrFallback(section?.image, "/assets/videos/namoGange.mp4", 60)}
             autoPlay
             muted

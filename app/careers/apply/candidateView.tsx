@@ -15,6 +15,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { CandidateProfileData } from "../submit-resume/page";
+import { careersFetch } from "@/lib/careersKey";
 
 /**
  * Everything the /careers/apply screens show about a candidate or a job is read through
@@ -101,7 +102,7 @@ export const saveCandidateEdits = async (
   if (!candidate.candidateId) return { candidate: next, saved: false };
 
   try {
-    const res = await fetch(`${API_BASE}/careers/candidates/${candidate.candidateId}`, {
+    const res = await careersFetch(`${API_BASE}/careers/candidates/${candidate.candidateId}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(toServerEdits(updated)),
@@ -116,7 +117,7 @@ export const saveCandidateEdits = async (
 export const uploadCandidatePhoto = async (candidateId: string, file: File): Promise<string> => {
   const form = new FormData();
   form.append("photo", file);
-  const res = await fetch(`${API_BASE}/careers/candidates/${candidateId}/photo`, {
+  const res = await careersFetch(`${API_BASE}/careers/candidates/${candidateId}/photo`, {
     method: "POST",
     body: form,
   });

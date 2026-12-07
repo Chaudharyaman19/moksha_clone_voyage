@@ -1102,7 +1102,7 @@ export function ConductDeclaration({
 
           {asLink ? (
             <a
-              href="/volunteer/register"
+              href="/volunteer/apply"
               className={
                 compact
                   ? `

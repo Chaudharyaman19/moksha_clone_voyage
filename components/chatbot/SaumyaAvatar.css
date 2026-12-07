@@ -11,8 +11,8 @@
 /* ✕ that hides Saumya until the page is reloaded: by the top right of her box, clear of the bubble on her left */
 .sv-close{--sv-w:160px;--sv-h:195px;position:fixed;width:22px;height:22px;margin:0 6px calc(var(--sv-h) - 26px) 0;padding:0;
         display:grid;place-items:center;border-radius:50%;border:1.5px solid #fff;cursor:pointer;
-        background:#2f5a52;color:#fbe7b0;box-shadow:0 4px 10px rgba(30,60,55,.35);transition:transform .2s ease,background .2s ease}
-.sv-close:hover{background:#3f6a61;transform:scale(1.08)}
+        background:#5A3E2B;color:#fbe7b0;box-shadow:0 4px 10px rgba(44,24,16,.35);transition:transform .2s ease,background .2s ease}
+.sv-close:hover{background:#8B6A3E;transform:scale(1.08)}
 .sv-close:focus-visible{outline:2px solid #e0b54f;outline-offset:2px}
 .sv-close svg{width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 
@@ -25,14 +25,14 @@
 .mv-tilt{display:block;width:100%;height:100%;transform:perspective(900px) rotateY(calc(var(--mx) * 5deg)) rotateX(calc(var(--my) * -3deg));
         transform-origin:50% 100%}
 .mv-figure{display:block;width:100%;height:auto;overflow:visible;transform-origin:50% 100%;
-        filter:drop-shadow(0 6px 16px rgba(20,40,36,.22))}
+        filter:drop-shadow(0 6px 16px rgba(44,24,16,.22))}
 
 
 /* she couldn't load: a round ॐ badge */
 .mv-fallback{display:none}
 .mv-failed .mv-stage{display:none}
 .mv-failed .mv-fallback{display:grid;place-items:center;position:absolute;left:50%;bottom:34px;transform:translateX(-50%);
-        width:64px;height:64px;border-radius:50%;font-size:34px;font-weight:700;color:#7a1500;pointer-events:auto;cursor:pointer;
+        width:64px;height:64px;border-radius:50%;font-size:34px;font-weight:700;color:#5A3E2B;pointer-events:auto;cursor:pointer;
         font-family:"Nirmala UI","Mangal","Kohinoor Devanagari","Noto Sans Devanagari",serif;
         background:radial-gradient(circle at 35% 30%,#fff2b8,#ffbf3a 55%,#e86d00);box-shadow:0 8px 18px rgba(140,50,0,.3)}
 
@@ -98,9 +98,16 @@
 .vb-stage:focus-visible{outline:3px solid rgba(224,181,79,.85);outline-offset:2px;border-radius:18px}
 .vb-video{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 100%;
         -webkit-mask-image:linear-gradient(#000 84%,transparent 100%);mask-image:linear-gradient(#000 84%,transparent 100%)}
+/* Garima's videos are framed from further away than Moksha Voyage's (her whole figure, so in the same box she looked
+   smaller, 4 Dec 2026): she is drawn 1.3× larger — her head kept where Voyage's is, at the top — and what falls outside
+   the box is cut, as Voyage's arms are. The see-through video's fade at the bottom moves to the box, so it stays there */
+.vb-stage{overflow:hidden}
+.vb-video{scale:1.3;transform-origin:50% 1.15%}
+.vb-bot:not(.vb-card) .vb-stage{-webkit-mask-image:linear-gradient(#000 84%,transparent 100%);mask-image:linear-gradient(#000 84%,transparent 100%)}
+.vb-bot:not(.vb-card) .vb-video{-webkit-mask-image:none;mask-image:none}
 /* Safari: in a small card (no see-through video there) */
 .vb-card{--vb-w:126px}
-.vb-card .vb-stage{border-radius:18px;overflow:hidden;background:#efeeec;box-shadow:0 10px 24px -8px rgba(60,20,20,.35),0 0 0 2px #e8b85a}
+.vb-card .vb-stage{border-radius:18px;overflow:hidden;background:#fbf5ea;box-shadow:0 10px 24px -8px rgba(44,24,16,.35),0 0 0 2px #F4C46A}
 .vb-card .vb-video{object-fit:cover;filter:none;-webkit-mask-image:none;mask-image:none}
 /* she rises from below the first time */
 .vb-intro .vb-stage{animation:mv-rise 1.2s cubic-bezier(.2,.9,.25,1) .1s both}
@@ -127,12 +134,12 @@
 /* her voice held back by the browser: one tap and she is heard */
 .vb-sound{position:absolute;top:34%;left:50%;transform:translateX(-50%);z-index:3;pointer-events:auto;white-space:nowrap;
         border:0;border-radius:999px;padding:6px 11px;font-size:11.5px;font-weight:700;color:#fff;cursor:pointer;
-        background:rgba(17,24,39,.72);box-shadow:0 6px 14px rgba(0,0,0,.25);animation:vb-pulse 1.6s ease-in-out infinite}
+        background:rgba(44,24,16,.75);box-shadow:0 6px 14px rgba(0,0,0,.25);animation:vb-pulse 1.6s ease-in-out infinite}
 
 /* what she is saying */
 .vb-sub{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);z-index:2;width:196px;margin:0;pointer-events:none;
         padding:6px 9px;border-radius:11px;text-align:center;font-size:12.5px;line-height:1.5;font-weight:600;
-        color:rgba(255,255,255,.5);background:rgba(17,24,39,.8);box-shadow:0 8px 18px rgba(0,0,0,.25);
+        color:rgba(255,255,255,.5);background:rgba(44,24,16,.82);box-shadow:0 8px 18px rgba(0,0,0,.25);
         -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);animation:vb-sub-in .25s ease-out both}
 .vb-sub .vb-said{color:#fff}
 .vb-sub .vb-said:last-of-type{color:#fcd98a}
@@ -144,11 +151,11 @@
 .vb-btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .vb-btn:hover{transform:translateY(-1px)}
 .vb-btn:focus-visible{outline:2px solid #e0b54f;outline-offset:2px}
-.vb-talk{color:#fff;border:1.5px solid #e8b85a;background:linear-gradient(135deg,#76192a,#8f2433);
-        box-shadow:0 6px 14px -6px rgba(90,14,25,.6);animation:vb-ring 2.2s ease-out infinite}
+.vb-talk{color:#fff;border:1.5px solid #F4C46A;background:linear-gradient(135deg,#5A3E2B,#8B6A3E);
+        box-shadow:0 6px 14px -6px rgba(44,24,16,.6);animation:vb-ring 2.2s ease-out infinite}
 .vb-talk:hover{filter:brightness(1.08)}
 
-@keyframes vb-ring{0%{box-shadow:0 6px 14px -6px rgba(90,14,25,.6),0 0 0 0 rgba(232,184,90,.6)}70%,100%{box-shadow:0 6px 14px -6px rgba(90,14,25,.6),0 0 0 9px rgba(232,184,90,0)}}
+@keyframes vb-ring{0%{box-shadow:0 6px 14px -6px rgba(44,24,16,.6),0 0 0 0 rgba(244,196,106,.6)}70%,100%{box-shadow:0 6px 14px -6px rgba(44,24,16,.6),0 0 0 9px rgba(244,196,106,0)}}
 @keyframes vb-pulse{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.05)}}
 @keyframes vb-sub-in{from{opacity:0;transform:translate(-50%,4px)}to{opacity:1;transform:translate(-50%,0)}}
 

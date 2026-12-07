@@ -110,6 +110,18 @@ export const seoRoutes: RouteSeo[] = [
     changeFrequency: "weekly",
   },
   {
+    path: "/media/social-media-reels",
+    label: "Social Media & Reels",
+    title: "Social Media & Reels | Moksha Sewa",
+    description:
+      "Short videos, social posts, community discussions and news reports about Moksha Sewa, in one place.",
+    ogImage: "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788165059/moksha-sewa/assets/about-reference/story-evening-ghat.png",
+    ogImageAlt: "Moksha Sewa social media posts, reels and news reports",
+    keywords: ["Moksha Sewa reels", "Moksha Sewa videos", "Moksha Sewa news", "Moksha Sewa social media"],
+    priority: 0.6,
+    changeFrequency: "daily",
+  },
+  {
     path: "/services",
     label: "Our Services",
     title: "Moksha Sewa Services – Compassionate Final Journey Support",
@@ -256,6 +268,18 @@ export const seoRoutes: RouteSeo[] = [
   {
     path: "/volunteer/register",
     label: "Volunteer",
+    title: "Volunteer with Moksha Sewa: Help Someone Say Goodbye",
+    description:
+      "Give your time with Moksha Sewa. Help arrange dignified last rites for unclaimed cases and stand beside families facing loss and financial hardship.",
+    ogImage: "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788165076/moksha-sewa/assets/activities/community-outreach.webp",
+    ogImageAlt: "Volunteer with Moksha Sewa",
+    keywords: ["volunteer with Moksha Sewa", "volunteer for last rites", "sewa volunteer"],
+    priority: 0.78,
+    changeFrequency: "monthly",
+  },
+  {
+    path: "/volunteer/apply",
+    label: "Volunteer Registration",
     title: "Become a Volunteer: Serve Last Rites | Moksha Sewa",
     description:
       "Join Moksha Sewa as a volunteer in Delhi, Ghaziabad or Noida. Help families and unclaimed cases with dignified last-rites support. Training provided.",
@@ -382,6 +406,30 @@ export const seoRoutes: RouteSeo[] = [
     ogImage: "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788165264/moksha-sewa/assets/og/logo-moksha-seva-og.png",
     ogImageAlt: "Moksha Sewa donation history",
     keywords: ["donation history"],
+    priority: 0.1,
+    changeFrequency: "yearly",
+    index: false,
+  },
+  {
+    path: "/donation/review",
+    label: "Review Your Donation",
+    title: "Review Your Donation – Moksha Sewa",
+    description: "Review your Moksha Sewa donation details before proceeding to secure payment.",
+    ogImage: "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788165264/moksha-sewa/assets/og/logo-moksha-seva-og.png",
+    ogImageAlt: "Review your Moksha Sewa donation",
+    keywords: ["donation review"],
+    priority: 0.1,
+    changeFrequency: "yearly",
+    index: false,
+  },
+  {
+    path: "/volunteer/application-received",
+    label: "Application Received",
+    title: "Volunteer Application Received | Moksha Sewa",
+    description: "Your Moksha Sewa volunteer application has been received and is pending review.",
+    ogImage: "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788165264/moksha-sewa/assets/og/logo-moksha-seva-og.png",
+    ogImageAlt: "Moksha Sewa volunteer application received",
+    keywords: ["volunteer application"],
     priority: 0.1,
     changeFrequency: "yearly",
     index: false,
@@ -762,6 +810,7 @@ export async function createDynamicMetadata(path: string, pageKey: WebsitePageKe
     mokshaGallery: "mokshaGalleryPage",
     mokshaVideoGallery: "mokshaVideoGalleryPage",
     blog: "blogPage",
+    mediaSocial: "mediaSocialPage",
   };
 
   const pageSettings = settings?.[pageFieldMap[pageKey] as keyof typeof settings];
@@ -1142,6 +1191,7 @@ export const PATH_TO_PAGE_KEY: Record<string, WebsitePageKey> = {
   "/harsevanservices": "harsevan",
   "/unclaimed-body-sewa": "unclaimed-body",
   "/volunteer/register": "volunteer",
+  "/volunteer/apply": "volunteer",
   "/partnership": "partnership",
   "/csr": "csr",
   "/request-help": "request-help",
@@ -1209,6 +1259,7 @@ export async function getPageSchemaMarkup(path: string, pageKey?: WebsitePageKey
       mokshaGallery: "mokshaGalleryPage",
       mokshaVideoGallery: "mokshaVideoGalleryPage",
       blog: "blogPage",
+      mediaSocial: "mediaSocialPage",
     };
 
     const pageSettings = settings?.[pageFieldMap[resolvedKey] as keyof typeof settings];

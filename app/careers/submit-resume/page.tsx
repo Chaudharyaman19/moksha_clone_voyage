@@ -32,6 +32,7 @@ import {
 } from "lucide-react";
 import PhoneVerifyModal from "../PhoneVerifyModal";
 import { lockScroll, unlockScroll } from "@/lib/scrollLock";
+import { careersFetch } from "@/lib/careersKey";
 
 /* =========================================================
    CHANGE ONLY SCORE
@@ -1234,7 +1235,7 @@ async function saveCandidatePhoto(candidateId: string | undefined, file: File): 
     const body = new FormData();
     body.append("photo", file);
 
-    const res = await fetch(`${API_BASE}/careers/candidates/${candidateId}/photo`, {
+    const res = await careersFetch(`${API_BASE}/careers/candidates/${candidateId}/photo`, {
       method: "POST",
       body,
     });
@@ -1432,7 +1433,7 @@ function ProfileCard() {
 
     // Mirror the correction onto the stored candidate record; the popup must not wait on it.
     if (candidate.candidateId) {
-      void fetch(`${API_BASE}/careers/candidates/${candidate.candidateId}`, {
+      void careersFetch(`${API_BASE}/careers/candidates/${candidate.candidateId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -2199,7 +2200,7 @@ export function EligibilityModal({
 
     if (candidate.candidateId) {
       // Best effort: the result must not wait on this write.
-      void fetch(`${API_BASE}/careers/candidates/${candidate.candidateId}`, {
+      void careersFetch(`${API_BASE}/careers/candidates/${candidate.candidateId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ verifiedPhone: primary, phone: primary, phones }),

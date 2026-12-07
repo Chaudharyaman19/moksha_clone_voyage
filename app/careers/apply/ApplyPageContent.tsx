@@ -27,6 +27,7 @@ import { ApplicationFormModal } from "../application-form/page";
 import { storeCandidate } from "./candidateView";
 import { analysisRun, resetAnalysisRun } from "./analysisState";
 import { ReviewSubmitModal } from "../review-submit/page";
+import { careersFetch, rememberCandidateKey } from "@/lib/careersKey";
 
 const heroBg = "/newcarrierimage/apply-hero-exact.png";
 const personAtDesk = "/newcarrierimage/image copy 12.png";
@@ -395,12 +396,13 @@ export default function ApplyPageContent() {
     analysisRun.promise = (async () => {
       const formData = new FormData();
       formData.append("cv", file);
-      const uploadRes = await fetch(`${apiBase}/careers/cv/upload`, { method: "POST", body: formData });
+      const uploadRes = await careersFetch(`${apiBase}/careers/cv/upload`, { method: "POST", body: formData });
       const uploadJson = await uploadRes.json();
       if (!uploadRes.ok || !uploadJson.success) throw new Error(uploadJson.message || "Failed to upload CV");
       const candidateId = uploadJson.data.candidateId;
+      rememberCandidateKey(uploadJson.data.candidateKey);
 
-      const analyzeRes = await fetch(`${apiBase}/careers/cv/analyze`, {
+      const analyzeRes = await careersFetch(`${apiBase}/careers/cv/analyze`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ candidateId, jobId: job._id }),

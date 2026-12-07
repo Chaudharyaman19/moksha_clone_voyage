@@ -9,15 +9,16 @@ function getClientApiUrl(): string {
 }
 
 const API_BASE_URL = getClientApiUrl();
-const SHARE_WINDOW_MS = 3000;
+const SHARE_WINDOW_MS = 60_000;
 
 let shared: Promise<{ data?: any } | null> | null = null;
+let sharedExpires = 0;
 
 // Navbar, Footer, Sideicon and the content provider all need /settings on mount. Share one request among them instead of each downloading the full payload.
 export function fetchSettingsJson(force = false): Promise<{ data?: any } | null> {
-  if (force || !shared) {
-    const timestamp = Date.now();
-    const primaryUrl = `${API_BASE_URL}/settings?_t=${timestamp}`;
+  const now = Date.now();
+  if (force || !shared || now >= sharedExpires) {
+    const primaryUrl = `${API_BASE_URL}/settings`;
 
     const req = fetch(primaryUrl, { cache: "no-store" })
       .then(async (res) => {
@@ -28,9 +29,7 @@ export function fetchSettingsJson(force = false): Promise<{ data?: any } | null>
 
     if (!force) {
       shared = req;
-      window.setTimeout(() => {
-        shared = null;
-      }, SHARE_WINDOW_MS);
+      sharedExpires = now + SHARE_WINDOW_MS;
     }
     return req;
   }

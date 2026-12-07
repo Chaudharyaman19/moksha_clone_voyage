@@ -2,7 +2,10 @@
 
 import { FaChevronDown, FaUser, FaShieldAlt, FaPhoneAlt } from "@/lib/icons/fa";
 import Link from "next/link";
-import { itemOrFallback, textOrFallback, useWebsiteSection } from "@/components/website/WebsiteContentContext";
+import { cmsText, itemOrFallback, textOrFallback, useWebsiteSection } from "@/components/website/WebsiteContentContext";
+
+// Topbar text first seeded in the CMS; the bar has shown the shorter line since, until the admin edits it.
+const SEEDED_TITLE = ["Sewa Available in Delhi • Ghaziabad • Noida | 24×7 Last-Rites Assistance | Unclaimed & Needy Family Support"];
 
 const utilityLink =
   "flex items-center justify-center gap-1.5 rounded-md text-white/90 transition-all hover:bg-white/10 hover:text-white active:scale-95 h-7 w-7 shrink-0 md:h-auto md:w-auto md:px-2.5 md:py-1.5";
@@ -26,7 +29,7 @@ export default function TopInfoBar() {
           here would silently reopen a gap between the two bars otherwise). */}
       <div className="relative z-10 mx-auto flex h-full w-full max-w-7xl items-center px-0">
         <div className="min-w-0 flex-1 truncate text-left pl-2 min-[1296px]:pl-6 pr-4 text-[12px] font-semibold text-white sm:text-[14px] lg:text-[16px] drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)]">
-          Sewa now available in Delhi NCR
+          {cmsText(websiteSection?.title, "Sewa now available in Delhi NCR", SEEDED_TITLE, 160)}
         </div>
 
         {/* Utilities */}
@@ -49,7 +52,7 @@ export default function TopInfoBar() {
             </summary>
 
             <div className="absolute right-0 top-full z-[70] mt-2 w-[180px] overflow-hidden rounded-lg border border-[#F4C46A]/60 bg-[#965510] p-1.5 shadow-[0_12px_30px_rgba(0,0,0,0.35)]">
-              <Link
+              <Link prefetch={false}
                 href={userLoginItem.href || "/login"}
                 target="_blank"
                 rel="noopener noreferrer"

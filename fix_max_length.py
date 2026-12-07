@@ -19,7 +19,7 @@ def process_file(filepath):
     
     # We will look for: textOrFallback( \s* [^,]+ \s* , \s* ("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*') \s* )
     # Let's do it carefully.
-    
+    s
     pattern = re.compile(r'textOrFallback\(\s*([^,]+)\s*,\s*("(?:[^"\\]|\\.)*"|\'(?:[^\'\\]|\\.)*\')\s*\)')
     
     def replacer(match):

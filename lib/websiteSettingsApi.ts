@@ -87,6 +87,7 @@ interface SettingsResponse {
   mokshaGalleryPage?: { enabled?: boolean; seo?: any; sections?: ExtraSectionContent[] };
   mokshaVideoGalleryPage?: { enabled?: boolean; seo?: any; sections?: ExtraSectionContent[] };
   blogPage?: { enabled?: boolean; seo?: any; sections?: ExtraSectionContent[] };
+  mediaSocialPage?: { enabled?: boolean; seo?: any; sections?: ExtraSectionContent[] };
 }
 
 export type WebsitePageKey =
@@ -117,7 +118,8 @@ export type WebsitePageKey =
   | "disclaimer"
   | "mokshaGallery"
   | "mokshaVideoGallery"
-  | "blog";
+  | "blog"
+  | "mediaSocial";
 
 export function getMergedWebsiteSections(page: WebsitePageKey, settings?: SettingsResponse) {
   let pageSections;
@@ -198,6 +200,9 @@ export function getMergedWebsiteSections(page: WebsitePageKey, settings?: Settin
     case "blog":
       pageSections = (settings?.blogPage?.sections as ExtraSectionContent[] | undefined) ?? [];
       break;
+    case "mediaSocial":
+      pageSections = (settings?.mediaSocialPage?.sections as ExtraSectionContent[] | undefined) ?? [];
+      break;
     case "landing":
     default: {
       const landingSections = mergeLandingSections(settings?.landingPage?.sections);
@@ -218,36 +223,89 @@ export function getMergedWebsiteSections(page: WebsitePageKey, settings?: Settin
 }
 
 let settingsMemoryCache: { data: SettingsResponse | undefined; expires: number } | null = null;
-const SETTINGS_CACHE_TTL_MS = process.env.NODE_ENV === "production" ? 2000 : 0;
+let inFlightSettingsPromise: Promise<SettingsResponse | undefined> | null = null;
+const SETTINGS_CACHE_TTL_MS = process.env.NODE_ENV === "production" ? 10_000 : 0;
 
 export const getWebsiteSettings = cache(async (): Promise<SettingsResponse | undefined> => {
   const now = Date.now();
   if (settingsMemoryCache && settingsMemoryCache.expires > now) {
     return settingsMemoryCache.data;
   }
+  if (inFlightSettingsPromise) {
+    return inFlightSettingsPromise;
+  }
 
-  try {
-    let response: Response | null = null;
+  inFlightSettingsPromise = (async () => {
     try {
-      const fetchPromise = fetch(`${API_BASE_URL}/settings`, { cache: "no-store" });
-      const timeoutPromise = new Promise<null>((resolve) => setTimeout(() => resolve(null), 4000));
-      response = (await Promise.race([fetchPromise, timeoutPromise])) as Response | null;
+      let response: Response | null = null;
+      try {
+        const fetchPromise = fetch(`${API_BASE_URL}/settings`, { cache: "no-store" });
+        const timeoutPromise = new Promise<null>((resolve) => setTimeout(() => resolve(null), 4000));
+        response = (await Promise.race([fetchPromise, timeoutPromise])) as Response | null;
+      } catch {
+        response = null;
+      }
+
+      if (response && response.ok) {
+        const body = (await response.json()) as ApiEnvelope<SettingsResponse>;
+        settingsMemoryCache = { data: body.data, expires: Date.now() + SETTINGS_CACHE_TTL_MS };
+        return body.data;
+      }
+
+      if (settingsMemoryCache) return settingsMemoryCache.data;
+      return undefined;
     } catch {
-      response = null;
+      return settingsMemoryCache ? settingsMemoryCache.data : undefined;
+    } finally {
+      inFlightSettingsPromise = null;
     }
+  })();
 
+  return inFlightSettingsPromise;
+});
 
+type MenuItemJson = { label?: string; path?: string; type?: string; openInNewTab?: boolean; order?: number; children?: MenuItemJson[] };
+export type SiteMenuItem = { label: string; path: string; type?: string; openInNewTab?: boolean; children?: SiteMenuItem[] };
 
-    if (response && response.ok) {
-      const body = (await response.json()) as ApiEnvelope<SettingsResponse>;
-      settingsMemoryCache = { data: body.data, expires: now + SETTINGS_CACHE_TTL_MS };
-      return body.data;
+let headerMenuCache: { data: SiteMenuItem[] | null; expires: number } | null = null;
+
+function toMenuItems(items: MenuItemJson[] | undefined): SiteMenuItem[] {
+  return (items ?? [])
+    .filter((it) => it && it.label?.trim() && it.path?.trim())
+    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+    .map((it) => ({
+      label: it.label!.trim(),
+      path: it.path!.trim(),
+      type: it.type,
+      openInNewTab: Boolean(it.openInNewTab),
+      children: toMenuItems(it.children),
+    }));
+}
+
+/**
+ * The active "Header" menu from admin → Navigation Menus, for the site Navbar.
+ * null when the API is down or has no such menu: the Navbar then keeps its built-in links.
+ */
+export const getHeaderMenu = cache(async (): Promise<SiteMenuItem[] | null> => {
+  const now = Date.now();
+  if (headerMenuCache && headerMenuCache.expires > now) return headerMenuCache.data;
+  try {
+    const res = (await Promise.race([
+      fetch(`${API_BASE_URL}/navigation-menus/location/Header`, { cache: "no-store" }),
+      new Promise<null>((resolve) => setTimeout(() => resolve(null), 4000)),
+    ])) as Response | null;
+    if (!res) return headerMenuCache?.data ?? null;
+    if (!res.ok) {
+      headerMenuCache = { data: null, expires: Date.now() + SETTINGS_CACHE_TTL_MS };
+      return null;
     }
-
-    if (settingsMemoryCache) return settingsMemoryCache.data;
-    return undefined;
+    const body = (await res.json()) as ApiEnvelope<{ items?: MenuItemJson[] }>;
+    const items = toMenuItems(body.data?.items);
+    const data = items.length ? items : null;
+    headerMenuCache = { data, expires: Date.now() + SETTINGS_CACHE_TTL_MS };
+    return data;
   } catch {
-    return settingsMemoryCache ? settingsMemoryCache.data : undefined;
+    return headerMenuCache?.data ?? null;
   }
 });
 
@@ -291,6 +349,7 @@ export function isPageDisabled(page: WebsitePageKey, settings?: SettingsResponse
     "mokshaGallery": "mokshaGalleryPage",
     "mokshaVideoGallery": "mokshaVideoGalleryPage",
     "blog": "blogPage",
+    "mediaSocial": "mediaSocialPage",
   };
 
   const key = pageKeyMap[page];

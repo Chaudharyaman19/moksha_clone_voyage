@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import { ComponentType, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   FaChevronLeft,
@@ -178,14 +178,22 @@ export default function Hero() {
     setScheduleReady(true);
   }, []);
 
-  // Re-check schedule status every 2 seconds so date/time switches live on user screens without refresh
+  const hasAnySchedule = useMemo(() => {
+    if (websiteSection?.scheduledBannerEnabled) return true;
+    if (Array.isArray(websiteSection?.scheduledBanners) && websiteSection.scheduledBanners.some((b) => b.enabled !== false)) return true;
+    if (Array.isArray(websiteSection?.slides) && websiteSection.slides.some((s) => s.scheduledEnabled)) return true;
+    return false;
+  }, [websiteSection]);
+
+  // Only poll schedule status (every 30s) when a schedule is actually configured, avoiding needless 2s Hero re-renders.
   const [scheduleTick, setScheduleTick] = useState(0);
   useEffect(() => {
+    if (!hasAnySchedule) return;
     const timer = setInterval(() => {
       setScheduleTick((prev) => prev + 1);
-    }, 2000);
+    }, 30000);
     return () => clearInterval(timer);
-  }, []);
+  }, [hasAnySchedule]);
 
   const isSlideActiveNow = useCallback((slide: any): boolean => {
     if (!slide?.scheduledEnabled) return true;
@@ -354,28 +362,41 @@ export default function Hero() {
 
   // Default primary hero banner (displayed when no schedule is active, or when original is restored)
   const defaultPrimarySlide = useMemo<SlideContent>(() => {
-    const defaultTitle = websiteSection?.title || fallbackSlides[0].heading.join("\n");
+    const rawTitle = websiteSection?.title?.trim();
+    const isLegacyTitle = !rawTitle || rawTitle === "Dignity in Every Final Journey";
+    const heading = isLegacyTitle ? fallbackSlides[0].heading : splitHeading(rawTitle);
+
     const rawSubtitle = websiteSection?.subtitle?.replace(/\s+/g, " ").trim();
     const isLegacySubtitle =
       !rawSubtitle ||
       rawSubtitle === "Supporting weaker families with compassionate last-rites assistance.";
+    const description = isLegacySubtitle ? fallbackSlides[0].description : rawSubtitle;
+
     const rawPrimaryLabel = websiteSection?.buttonLabel?.trim();
     const isLegacyPrimaryLabel = !rawPrimaryLabel || rawPrimaryLabel === "Request Sewa Help";
+    const primaryButton = isLegacyPrimaryLabel
+      ? fallbackSlides[0].primaryButton
+      : { label: rawPrimaryLabel, href: formatBannerHref(websiteSection?.buttonHref) || "/request-help" };
+
     const rawSecondaryLabel = websiteSection?.secondaryButtonLabel?.trim();
     const isLegacySecondaryLabel = !rawSecondaryLabel || rawSecondaryLabel === "Support This Mission";
+    const secondaryButton = isLegacySecondaryLabel
+      ? fallbackSlides[0].secondaryButton
+      : { label: rawSecondaryLabel, href: formatBannerHref(websiteSection?.secondaryButtonHref) || "tel:+919220147229" };
+
     return {
-      heading: fallbackSlides[0].heading,
-      headingHighlight: fallbackSlides[0].headingHighlight,
-      description: fallbackSlides[0].description,
-      alt: fallbackSlides[0].alt,
-      primaryButton: fallbackSlides[0].primaryButton,
-      secondaryButton: fallbackSlides[0].secondaryButton,
+      heading,
+      headingHighlight: isLegacyTitle ? fallbackSlides[0].headingHighlight : undefined,
+      description,
+      alt: websiteSection?.imageAlt?.trim() || websiteSection?.description?.trim() || fallbackSlides[0].alt,
+      primaryButton,
+      secondaryButton,
     };
   }, [websiteSection, fallbackSlides]);
 
   const defaultPrimaryImage = useMemo(() => {
     const img = websiteSection?.image?.trim();
-    if (!img || img.includes("dignity-in-every-final-journey-bg.png") || img.includes("hero-ghat-v2.jpg")) {
+    if (!img || img.includes("dignity-in-every-final-journey-bg.png")) {
       return fallbackImages[0];
     }
     return imageOrFallback(img, fallbackImages[0]);
@@ -387,51 +408,51 @@ export default function Hero() {
     if (!custom.length) return [];
     return custom.map((s, idx) => ({
       heading: splitHeading(s.title),
+      headingHighlight: s.headingHighlight?.trim() || undefined,
       description: s.description || "",
+      descriptionHighlight: s.descriptionHighlight?.trim() || undefined,
       alt: s.alt || s.title || "Hero Slide",
       familySupportLayout: s.variant === "family-support",
       journeyPrayerLayout: s.variant === "journey-prayer",
       volunteerImpactLayout: s.variant === "volunteer-impact",
-      primaryButton: s.buttonLabel
-        ? { label: s.buttonLabel, href: s.buttonHref || "/request-help" }
-        : fallbackSlides[idx % fallbackSlides.length].primaryButton,
-      secondaryButton: s.secondaryButtonLabel
-        ? { label: s.secondaryButtonLabel, href: s.secondaryButtonHref || "/donation" }
-        : fallbackSlides[idx % fallbackSlides.length].secondaryButton,
+      primaryButton: s.buttonLabel?.trim()
+        ? { label: s.buttonLabel.trim(), href: formatBannerHref(s.buttonHref) || "/request-help" }
+        : undefined,
+      secondaryButton: s.secondaryButtonLabel?.trim()
+        ? { label: s.secondaryButtonLabel.trim(), href: formatBannerHref(s.secondaryButtonHref) || "/donation" }
+        : undefined,
       image: imageOrFallback(s.image, fallbackImages[(idx + 1) % fallbackImages.length]),
       isScheduled: Boolean(s.scheduledEnabled),
       imageOnly: s.showContent === false,
     }));
-  }, [websiteSection?.slides, isSlideActiveNow, fallbackSlides, fallbackImages]);
+  }, [websiteSection?.slides, isSlideActiveNow, fallbackImages]);
 
   // Live scheduled slides (festival / event slides) lead the carousel, ahead of the default hero
   // banner; normal custom slides follow it. Each group keeps its saved order.
   const scheduledCustomSlides = useMemo(() => activeCustomSlides.filter((s) => s.isScheduled), [activeCustomSlides]);
   const normalCustomSlides = useMemo(() => activeCustomSlides.filter((s) => !s.isScheduled), [activeCustomSlides]);
 
-  // Original carousel slides: Slide 0 is the default hero banner, followed by custom slides or default slides 1-5
+  // Original carousel slides: when normal custom slides exist in CMS, they define the full normal carousel;
+  // otherwise built-in fallback slides run after any active scheduled slides.
   const slideContent = useMemo<SlideContent[]>(() => {
-    if (activeCustomSlides.length > 0) {
-      // If every custom slide is a scheduled one, the built-in slides keep running after it.
-      return [
-        ...scheduledCustomSlides,
-        defaultPrimarySlide,
-        ...(normalCustomSlides.length > 0 ? normalCustomSlides : fallbackSlides.slice(1)),
-      ];
+    if (normalCustomSlides.length > 0) {
+      return [...scheduledCustomSlides, ...normalCustomSlides];
+    }
+    if (scheduledCustomSlides.length > 0) {
+      return [...scheduledCustomSlides, defaultPrimarySlide, ...fallbackSlides.slice(1)];
     }
     return [defaultPrimarySlide, ...fallbackSlides.slice(1)];
-  }, [defaultPrimarySlide, activeCustomSlides, scheduledCustomSlides, normalCustomSlides, fallbackSlides]);
+  }, [defaultPrimarySlide, scheduledCustomSlides, normalCustomSlides, fallbackSlides]);
 
   const images = useMemo<string[]>(() => {
-    if (activeCustomSlides.length > 0) {
-      return [
-        ...scheduledCustomSlides.map((s) => s.image),
-        defaultPrimaryImage,
-        ...(normalCustomSlides.length > 0 ? normalCustomSlides.map((s) => s.image) : fallbackImages.slice(1)),
-      ];
+    if (normalCustomSlides.length > 0) {
+      return [...scheduledCustomSlides.map((s) => s.image), ...normalCustomSlides.map((s) => s.image)];
+    }
+    if (scheduledCustomSlides.length > 0) {
+      return [...scheduledCustomSlides.map((s) => s.image), defaultPrimaryImage, ...fallbackImages.slice(1)];
     }
     return [defaultPrimaryImage, ...fallbackImages.slice(1)];
-  }, [defaultPrimaryImage, activeCustomSlides, scheduledCustomSlides, normalCustomSlides, fallbackImages]);
+  }, [defaultPrimaryImage, scheduledCustomSlides, normalCustomSlides, fallbackImages]);
 
   const statFallbacks: StatItem[] = [
     { value: "Delhi NCR", label: "", icon: MapPin },
@@ -503,15 +524,55 @@ export default function Hero() {
   }
   const outgoingImage = imgTrack.out;
 
-  // Preload all slide images in background so cross-fades never jerk on decode
+  // Staggered preload & decode of remaining hero slides after page load: starts with the next slide
+  // and queues the rest sequentially so the main thread and bandwidth never stall or get stuck.
+  const preloadedUrlsRef = useRef<Set<string>>(new Set());
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    images.forEach((src) => {
-      if (!src) return;
+    if (typeof window === "undefined" || images.length < 2) return;
+    let cancelled = false;
+    let stepTimer: number | undefined;
+    const queue = images
+      .map((src, idx) => ({ src, idx }))
+      .filter(({ src, idx }) => Boolean(src) && idx !== 0 && !preloadedUrlsRef.current.has(src));
+    if (!queue.length) return;
+
+    const loadNext = (pos: number) => {
+      if (cancelled || pos >= queue.length) return;
+      const { src, idx } = queue[pos];
+      preloadedUrlsRef.current.add(src);
+      const slide = slideContent[idx] ?? slideContent[0];
+      const sizes =
+        slide?.familySupportLayout || slide?.journeyPrayerLayout || slide?.volunteerImpactLayout
+          ? "(min-width: 768px) 64vw, 100vw"
+          : "100vw";
+      const { props } = getImageProps({ src, alt: "", fill: true, sizes, quality: 75 });
       const pre = new window.Image();
-      pre.src = src;
-    });
-  }, [images]);
+      if (props.sizes) pre.sizes = props.sizes;
+      if (props.srcSet) pre.srcset = props.srcSet;
+      pre.decoding = "async";
+      const advance = () => {
+        if (!cancelled) stepTimer = window.setTimeout(() => loadNext(pos + 1), 150);
+      };
+      pre.onload = () => {
+        if (typeof pre.decode === "function") {
+          pre.decode().catch(() => {}).finally(advance);
+        } else {
+          advance();
+        }
+      };
+      pre.onerror = advance;
+      pre.src = props.src;
+    };
+
+    const start = () => loadNext(0);
+    if (document.readyState === "complete") start();
+    else window.addEventListener("load", start, { once: true });
+    return () => {
+      cancelled = true;
+      window.clearTimeout(stepTimer);
+      window.removeEventListener("load", start);
+    };
+  }, [images, slideContent]);
   useEffect(() => {
     if (!outgoingImage) return;
     const t = window.setTimeout(() => setImgTrack((p) => (p.cur === activeImage ? { cur: p.cur, out: null } : p)), 1500);
@@ -521,6 +582,8 @@ export default function Hero() {
   const isJourneyPrayerSlide = activeSlide.journeyPrayerLayout === true;
   const isVolunteerImpactSlide = activeSlide.volunteerImpactLayout === true;
   const isImageOnlySlide = activeSlide.imageOnly === true;
+  // the photo fills the full width only on mobile (and image-only slides); on laptop it sits in the right part
+  const heroImageSizes = isFamilySupportSlide || isJourneyPrayerSlide || isVolunteerImpactSlide ? "(min-width: 768px) 64vw, 100vw" : "100vw";
 
   const nextSlide = useCallback(() => {
     setCurrentIndex((previous) => (previous + 1) % images.length);
@@ -534,6 +597,7 @@ export default function Hero() {
 
   // Rotate only after the page has loaded, so later slide images don't replace the first one as the LCP element on slow loads.
   useEffect(() => {
+    if (images.length <= 1) return;
     let interval: number | undefined;
     let fallback: number | undefined;
     const begin = () => {
@@ -764,8 +828,9 @@ export default function Hero() {
                 alt=""
                 aria-hidden
                 fill
+                loading="eager"
                 quality={75}
-                sizes="100vw"
+                sizes={heroImageSizes}
                 className="object-cover object-right"
               />
             )}
@@ -774,10 +839,10 @@ export default function Hero() {
               src={activeImage}
               alt={activeSlide.alt}
               fill
-              priority={currentIndex === 0}
-              fetchPriority={currentIndex === 0 ? "high" : "auto"}
+              // the hero is always above the fold: the first slide is preloaded, later ones load straight away (never lazy)
+              {...(currentIndex === 0 ? { priority: true, fetchPriority: "high" as const } : { loading: "eager" as const })}
               quality={75}
-              sizes="100vw"
+              sizes={heroImageSizes}
               className={`${outgoingImage ? "hero-img-fade " : ""}${
                 isImageOnlySlide
                   ? "object-contain object-center"
@@ -937,27 +1002,31 @@ export default function Hero() {
               </p>
 
               <div className="mt-3 flex min-h-[54px] flex-col gap-3 sm:flex-row sm:items-center">
-                <a
-                  href={activeSlide.primaryButton?.href ?? "/request-help"}
-                  target={(activeSlide.primaryButton?.href ?? "/request-help").startsWith("tel:") ? undefined : "_blank"}
-                  rel={(activeSlide.primaryButton?.href ?? "/request-help").startsWith("tel:") ? undefined : "noopener noreferrer"}
-                  className="group/cta inline-flex h-[54px] w-full items-center justify-center rounded-[9px] border border-[#F4C46A] bg-gradient-to-r from-[#B76B16] via-[#E5A93E] to-[#B76B16] px-5 text-[16px] font-semibold text-white shadow-[0_0_18px_rgba(229,169,62,0.45)] transition hover:-translate-y-0.5 hover:shadow-[0_0_26px_rgba(229,169,62,0.72)] sm:w-[190px]"
-                >
-                  <span className="whitespace-nowrap">
-                    {activeSlide.primaryButton?.label ?? "Request Free Sewa"}
-                  </span>
-                </a>
+                {activeSlide.primaryButton?.label && (
+                  <a
+                    href={activeSlide.primaryButton.href ?? "/request-help"}
+                    target={(activeSlide.primaryButton.href ?? "/request-help").startsWith("tel:") ? undefined : "_blank"}
+                    rel={(activeSlide.primaryButton.href ?? "/request-help").startsWith("tel:") ? undefined : "noopener noreferrer"}
+                    className="group/cta inline-flex h-[54px] w-full items-center justify-center rounded-[9px] border border-[#F4C46A] bg-gradient-to-r from-[#B76B16] via-[#E5A93E] to-[#B76B16] px-5 text-[16px] font-semibold text-white shadow-[0_0_18px_rgba(229,169,62,0.45)] transition hover:-translate-y-0.5 hover:shadow-[0_0_26px_rgba(229,169,62,0.72)] sm:w-[190px]"
+                  >
+                    <span className="whitespace-nowrap">
+                      {activeSlide.primaryButton.label}
+                    </span>
+                  </a>
+                )}
 
-                <a
-                  href={activeSlide.secondaryButton?.href ?? "tel:+919220147229"}
-                  target={(activeSlide.secondaryButton?.href ?? "tel:+919220147229").startsWith("tel:") ? undefined : "_blank"}
-                  rel={(activeSlide.secondaryButton?.href ?? "tel:+919220147229").startsWith("tel:") ? undefined : "noopener noreferrer"}
-                  className="group/cta inline-flex h-[54px] w-full items-center justify-center whitespace-nowrap rounded-[9px] border border-[#F4C46A] bg-gradient-to-r from-[#B76B16] via-[#E5A93E] to-[#B76B16] px-5 text-[16px] font-semibold text-white shadow-[0_0_18px_rgba(229,169,62,0.45)] backdrop-blur-[2px] transition hover:-translate-y-0.5 hover:shadow-[0_0_26px_rgba(229,169,62,0.72)] sm:w-auto sm:min-w-[190px]"
-                >
-                  <span className="whitespace-nowrap">
-                    {activeSlide.secondaryButton?.label ?? "Call Helpline"}
-                  </span>
-                </a>
+                {activeSlide.secondaryButton?.label && (
+                  <a
+                    href={activeSlide.secondaryButton.href ?? "tel:+919220147229"}
+                    target={(activeSlide.secondaryButton.href ?? "tel:+919220147229").startsWith("tel:") ? undefined : "_blank"}
+                    rel={(activeSlide.secondaryButton.href ?? "tel:+919220147229").startsWith("tel:") ? undefined : "noopener noreferrer"}
+                    className="group/cta inline-flex h-[54px] w-full items-center justify-center whitespace-nowrap rounded-[9px] border border-[#F4C46A] bg-gradient-to-r from-[#B76B16] via-[#E5A93E] to-[#B76B16] px-5 text-[16px] font-semibold text-white shadow-[0_0_18px_rgba(229,169,62,0.45)] backdrop-blur-[2px] transition hover:-translate-y-0.5 hover:shadow-[0_0_26px_rgba(229,169,62,0.72)] sm:w-auto sm:min-w-[190px]"
+                  >
+                    <span className="whitespace-nowrap">
+                      {activeSlide.secondaryButton.label}
+                    </span>
+                  </a>
+                )}
               </div>
 
               {activeSlide.showMissionExtras && (

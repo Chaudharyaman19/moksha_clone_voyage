@@ -85,7 +85,7 @@ function ActionBand({ c }: { c: FooterFields }) {
         <span className="font-medium text-[#1A1612] lg:text-[calc(var(--k)*16.2)]">{c.get("footer.tagline")}</span>
       </div>
       <div className="flex flex-wrap items-center justify-center gap-3 lg:absolute lg:right-[calc(var(--k)*43)] lg:top-[calc(var(--k)*9)] lg:flex-nowrap lg:gap-[calc(var(--k)*12)]">
-        <Link href={c.get("footer.btn1.href")} target="_blank" rel="noopener noreferrer" className={`${btn} h-[38px] px-3.5 text-[13px] lg:text-[calc(var(--k)*13.5)]`}>
+        <Link prefetch={false} href={c.get("footer.btn1.href")} target="_blank" rel="noopener noreferrer" className={`${btn} h-[38px] px-3.5 text-[13px] lg:text-[calc(var(--k)*13.5)]`}>
           <svg viewBox="0 0 24 24" className="h-[22px] w-[22px] shrink-0" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
             <circle cx="12" cy="12" r="9.5" />
             <path d="M15.8 14.8c-.6.6-1.5.8-2.3.4-1.6-.9-3-2.3-3.9-3.9-.4-.8-.2-1.7.4-2.3l.7-.7c.3-.3.3-.9 0-1.2l-1.3-1.3c-.3-.3-.9-.3-1.2 0l-.7.7c-.9.9-1.1 2.3-.4 3.6 1.2 2.3 3.1 4.2 5.4 5.4 1.3.7 2.7.5 3.6-.4l.7-.7c.3-.3.3-.9 0-1.2l-1.3-1.3c-.3-.3-.9-.3-1.2 0l-.8.6z" />
@@ -93,7 +93,7 @@ function ActionBand({ c }: { c: FooterFields }) {
           <span className="whitespace-nowrap">{c.get("footer.btn1.label")}</span>
           {arrow}
         </Link>
-        <Link href={c.get("footer.btn2.href")} target="_blank" rel="noopener noreferrer" className={`${btn} h-[38px] px-3.5 text-[13px] lg:text-[calc(var(--k)*13.5)]`}>
+        <Link prefetch={false} href={c.get("footer.btn2.href")} target="_blank" rel="noopener noreferrer" className={`${btn} h-[38px] px-3.5 text-[13px] lg:text-[calc(var(--k)*13.5)]`}>
           <svg viewBox="0 0 24 24" className="h-[23px] w-[23px] shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M12 4.2c-1.3-1.6-3.3-1.6-4.5 0-1.4 1.5-.5 3.3 4.5 6.4 5-3.1 5.9-4.9 4.5-6.4-1.2-1.6-3.2-1.6-4.5 0z" />
             <rect x="2" y="11" width="3.2" height="7" rx="1" />
@@ -104,7 +104,7 @@ function ActionBand({ c }: { c: FooterFields }) {
           <span className="whitespace-nowrap">{c.get("footer.btn2.label")}</span>
           {arrow}
         </Link>
-        <Link href={c.get("footer.btn3.href")} target="_blank" rel="noopener noreferrer" className={`${btn} h-[38px] px-3.5 text-[13px] lg:text-[calc(var(--k)*13.5)]`}>
+        <Link prefetch={false} href={c.get("footer.btn3.href")} target="_blank" rel="noopener noreferrer" className={`${btn} h-[38px] px-3.5 text-[13px] lg:text-[calc(var(--k)*13.5)]`}>
           <svg viewBox="0 0 24 24" className="h-[23px] w-[23px] shrink-0" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
             <circle cx="12" cy="7" r="2.8" />
             <path d="M8 18.5v-2.2c0-2 1.8-3.5 4-3.5s4 1.5 4 3.5v2.2" />
@@ -168,7 +168,7 @@ export default function ContactFooter() {
         {/* quick links */}
         <ColumnHead cx={432} icon="h-infinity" iw={62} ih={62} title={c.get("footer.quickTitle")} lineHalf={52} />
         {quickLinks.map((l, i) => (
-          <Link key={l.href + l.label.join()} href={l.href} className={`group absolute flex items-center ${txt} transition hover:text-[#E9C46A]`} style={{ left: k(373), top: k(208 + i * 26.5 - 11), height: k(22), fontSize: k(11.8) }}>
+          <Link prefetch={false} key={l.href + l.label.join()} href={l.href} className={`group absolute flex items-center ${txt} transition hover:text-[#E9C46A]`} style={{ left: k(373), top: k(208 + i * 26.5 - 11), height: k(22), fontSize: k(11.8) }}>
             <svg viewBox="0 0 10 10" style={{ width: k(7), height: k(9), marginRight: k(11) }} fill="none" stroke="#E7B84A" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 1.5 6.5 5 3 8.5" /></svg>
             {l.label.join(" ")}
           </Link>
@@ -177,7 +177,7 @@ export default function ContactFooter() {
         {/* services */}
         <ColumnHead cx={622} icon="h-hands" iw={64} ih={64} title={c.get("footer.servicesTitle")} lineHalf={52} />
         {services.map((s, i) => (
-          <Link key={s.href + s.label.join()} href={s.href} className={`absolute ${txt} transition hover:text-[#E9C46A]`} style={{ left: k(518), top: k(s.cy - 18), width: k(190), height: k(36) }}>
+          <Link prefetch={false} key={s.href + s.label.join()} href={s.href} className={`absolute ${txt} transition hover:text-[#E9C46A]`} style={{ left: k(518), top: k(s.cy - 18), width: k(190), height: k(36) }}>
             <Image unoptimized src={`${A}/s${i + 1}.svg`} alt="" width={144} height={144} className="absolute left-0 top-0 h-auto" style={{ width: k(36) }} />
             <span className="absolute flex flex-col justify-center" style={{ left: k(43), top: 0, height: k(36), fontSize: k(11.8), lineHeight: k(14.5) }}>
               {s.label.map((ln) => (<span key={ln} className="whitespace-nowrap">{ln}</span>))}
@@ -188,7 +188,7 @@ export default function ContactFooter() {
         {/* seva initiatives */}
         <ColumnHead cx={861} icon="h-lotus" iw={64} ih={64} title={c.get("footer.initiativesTitle")} lineHalf={52} />
         {initiatives.map((s, i) => (
-          <Link key={s.href + s.label.join()} href={s.href} className={`absolute ${txt} transition hover:text-[#E9C46A]`} style={{ left: k(755), top: k(s.cy - 18), width: k(215), height: k(36) }}>
+          <Link prefetch={false} key={s.href + s.label.join()} href={s.href} className={`absolute ${txt} transition hover:text-[#E9C46A]`} style={{ left: k(755), top: k(s.cy - 18), width: k(215), height: k(36) }}>
             <Image unoptimized src={`${A}/i${i + 1}.svg`} alt="" width={144} height={144} className="absolute left-0 top-0 h-auto" style={{ width: k(36) }} />
             <span className="absolute flex flex-col justify-center" style={{ left: k(46), top: 0, height: k(36), fontSize: k(11.8), lineHeight: k(14.5) }}>
               {s.label.map((ln) => (<span key={ln} className="whitespace-nowrap">{ln}</span>))}
@@ -231,11 +231,11 @@ export default function ContactFooter() {
           <span>{c.get("footer.rights")}</span>
         </div>
         <div className="absolute flex items-center whitespace-nowrap text-white" style={{ left: k(863), top: k(507), height: k(22), fontSize: k(11.9) }}>
-          <Link href={legal[0].href} className="hover:text-[#E9C46A]">{legal[0].label}</Link>
+          <Link prefetch={false} href={legal[0].href} className="hover:text-[#E9C46A]">{legal[0].label}</Link>
           <span style={{ width: 1, height: k(14), background: "#8F7650", margin: `0 ${k(12)}` }} />
-          <Link href={legal[1].href} className="hover:text-[#E9C46A]">{legal[1].label}</Link>
+          <Link prefetch={false} href={legal[1].href} className="hover:text-[#E9C46A]">{legal[1].label}</Link>
           <span style={{ width: 1, height: k(14), background: "#8F7650", margin: `0 ${k(12)}` }} />
-          <Link href={legal[2].href} className="hover:text-[#E9C46A]">{legal[2].label}</Link>
+          <Link prefetch={false} href={legal[2].href} className="hover:text-[#E9C46A]">{legal[2].label}</Link>
           <span style={{ width: 1, height: k(14), background: "#8F7650", margin: `0 ${k(12)}` }} />
           <span>{c.get("footer.designedBy")}</span>
         </div>
@@ -269,7 +269,7 @@ export default function ContactFooter() {
             <h3 className="mb-3 text-[15px] font-bold uppercase text-white">{c.get("footer.quickTitle")}</h3>
             <ul className="space-y-2 text-[13px]">
               {quickLinks.map((l) => (
-                <li key={l.href + l.label.join()}><Link href={l.href} className="text-white">{l.label.join(" ")}</Link></li>
+                <li key={l.href + l.label.join()}><Link prefetch={false} href={l.href} className="text-white">{l.label.join(" ")}</Link></li>
               ))}
             </ul>
           </div>
@@ -278,7 +278,7 @@ export default function ContactFooter() {
             <h3 className="mb-3 text-[15px] font-bold uppercase text-white">{c.get("footer.servicesTitle")}</h3>
             <ul className="space-y-2 text-[13px]">
               {services.map((s) => (
-                <li key={s.href + s.label.join()}><Link href={s.href} className="text-white">{s.label.join(" ")}</Link></li>
+                <li key={s.href + s.label.join()}><Link prefetch={false} href={s.href} className="text-white">{s.label.join(" ")}</Link></li>
               ))}
             </ul>
           </div>
@@ -287,7 +287,7 @@ export default function ContactFooter() {
             <h3 className="mb-3 text-[15px] font-bold uppercase text-white">{c.get("footer.initiativesTitle")}</h3>
             <ul className="space-y-2 text-[13px]">
               {initiatives.map((s) => (
-                <li key={s.href + s.label.join()}><Link href={s.href} className="text-white">{s.label.join(" ")}</Link></li>
+                <li key={s.href + s.label.join()}><Link prefetch={false} href={s.href} className="text-white">{s.label.join(" ")}</Link></li>
               ))}
             </ul>
           </div>
@@ -318,7 +318,7 @@ export default function ContactFooter() {
           <p>{c.get("footer.initiative")} &middot; {c.get("footer.rights")}</p>
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
             {legal.map((l) => (
-              <Link key={l.href} href={l.href}>{l.label}</Link>
+              <Link prefetch={false} key={l.href} href={l.href}>{l.label}</Link>
             ))}
           </div>
           <div className="flex items-center gap-2">

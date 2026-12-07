@@ -22,6 +22,7 @@ import {
   FaFileAlt,
 } from "@/lib/icons/fa";
 import { useGlobalAudio } from "@/contexts/GlobalAudioContext";
+import { useHeaderMenu, type HeaderMenuItem } from "@/components/website/WebsiteContentContext";
 
 type NavItem = {
   name: string;
@@ -29,13 +30,19 @@ type NavItem = {
   icon: ReactNode;
   type: "page" | "dropdown";
   disabled?: boolean;
+  newTab?: boolean;
   dropdown?: NavItem[];
 };
+
+/** Top-level links drawn as buttons: chosen by where they go, so renaming them in the admin keeps the look. */
+const buttonVariant = (item: Pick<NavItem, "path" | "dropdown">): "donate" | "request" | null =>
+  item.dropdown?.length ? null : item.path === "/donation" ? "donate" : item.path === "/request-help" ? "request" : null;
 
 export default function Navbar() {
   const router = useRouter();
   const pathname = usePathname() ?? "/";
   const { isMusicOn, toggleMusic } = useGlobalAudio();
+  const headerMenu = useHeaderMenu();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [hideTopBar, setHideTopBar] = useState(false);
@@ -163,7 +170,8 @@ export default function Navbar() {
     }
   };
 
-  const navItems: NavItem[] = [
+  // Built-in links, used when admin → Navigation Menus has no active Header menu (or the API is down).
+  const defaultNavItems: NavItem[] = [
     {
       name: "Home",
       path: "/",
@@ -222,6 +230,12 @@ export default function Navbar() {
       ],
     },
     {
+      name: "Media",
+      path: "/media",
+      icon: <FaFileAlt />,
+      type: "page",
+    },
+    {
       name: "Careers",
       path: "/careers",
       icon: <FaBriefcase />,
@@ -246,6 +260,47 @@ export default function Navbar() {
       type: "page",
     },
   ];
+
+  const iconByPath = new Map<string, ReactNode>();
+  for (const item of defaultNavItems) {
+    iconByPath.set(item.path, item.icon);
+    item.dropdown?.forEach((child) => iconByPath.set(child.path, child.icon));
+  }
+  const fromMenu = (item: HeaderMenuItem): NavItem => {
+    const children = (item.children ?? []).map(fromMenu);
+    return {
+      name: item.label,
+      path: item.path,
+      icon: iconByPath.get(item.path) ?? <FaStar />,
+      type: children.length ? "dropdown" : "page",
+      newTab: item.openInNewTab,
+      dropdown: children.length ? children : undefined,
+    };
+  };
+  // A link saved twice in the admin menu (e.g. two "Donate" entries) is drawn once, so the bar stays one row.
+  const seenLinks = new Set<string>();
+  const menuNavItems: NavItem[] | null = headerMenu
+    ? headerMenu.map(fromMenu).filter((item) => {
+        const k = item.dropdown ? `menu:${item.name}` : `link:${item.path}`;
+        if (seenLinks.has(k)) return false;
+        seenLinks.add(k);
+        return true;
+      })
+    : null;
+
+  // Fallback: Media and Careers always belong in the header. If the admin Header menu is missing
+  // either one (anywhere, top level or dropdown), add the built-in link just before "Contact Us"
+  // (or at the end). Everything else still comes from the admin menu exactly as saved.
+  const withAlwaysOnLinks = (items: NavItem[]): NavItem[] => {
+    const hasPath = (path: string) => items.some((item) => item.path === path || item.dropdown?.some((child) => child.path === path));
+    const missing = defaultNavItems.filter((item) => (item.path === "/media" || item.path === "/careers") && !hasPath(item.path));
+    if (missing.length === 0) return items;
+    const contactIndex = items.findIndex((item) => item.path === "/contact");
+    const at = contactIndex === -1 ? items.length : contactIndex;
+    return [...items.slice(0, at), ...missing, ...items.slice(at)];
+  };
+
+  const navItems: NavItem[] = menuNavItems ? withAlwaysOnLinks(menuNavItems) : defaultNavItems;
 
   const allNavItems = navItems
     .map(item => {
@@ -279,8 +334,8 @@ export default function Navbar() {
       >
         <div className="max-w-7xl mx-auto px-0">
           <div className="flex items-center h-[68px] relative">
-            <div className="flex-shrink-0 pl-2 min-[1296px]:pl-6 pr-4 py-1">
-              <Link
+            <div className="flex-shrink-0 pl-2 min-[1296px]:pl-6 pr-4 lg:pr-2 xl:pr-4 py-1">
+              <Link prefetch={false}
                 href="/"
                 onClick={() => {
                   setOpen(false);
@@ -302,7 +357,7 @@ export default function Navbar() {
                 </div>
               </Link>
             </div>
-            <div className="hidden lg:flex items-center space-x-0 dropdown-container ml-auto h-full">
+            <div className="hidden lg:flex items-center space-x-0 dropdown-container ml-auto h-full whitespace-nowrap text-[13px] xl:text-[15px] min-[1366px]:text-[16px]">
               {allNavItems.map((item, index) => (
                 <div
                   key={navKey(item, index)}
@@ -311,7 +366,7 @@ export default function Navbar() {
                   {item.dropdown ? (
                     <button
                       onClick={() => toggleDropdown(item.name)}
-                      className={`relative px-2.5 py-2 transition-colors duration-200 flex items-center gap-1 h-full ${isItemActive(item)
+                      className={`relative px-1 xl:px-1.5 min-[1366px]:px-2.5 py-2 transition-colors duration-200 flex items-center gap-1 h-full ${isItemActive(item)
                         ? "text-[#8B6A3E]"
                         : "text-[#5A4030] hover:text-[#8B6A3E]"
                         }`}
@@ -326,28 +381,32 @@ export default function Navbar() {
                           }`}
                       />
                     </button>
-                  ) : item.name === "Donate" ? (
-                    <Link
+                  ) : buttonVariant(item) === "donate" ? (
+                    <Link prefetch={false}
                       href={item.path}
+                      target={item.newTab ? "_blank" : undefined}
+                      rel={item.newTab ? "noopener noreferrer" : undefined}
                       onClick={() => {
                         setOpen(false);
                         setOpenDropdown(null);
                       }}
-                      className="donate-nav-sparkle group relative ml-1 flex items-center gap-1.5 overflow-hidden rounded-full border border-[#F4C46A] bg-gradient-to-r from-[#B76B16] via-[#E5A93E] to-[#B76B16] px-3 py-1.5 text-[16px] font-semibold text-white shadow-[0_0_18px_rgba(229,169,62,0.45)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_0_26px_rgba(229,169,62,0.72)]"
+                      className="donate-nav-sparkle group relative ml-1 flex items-center gap-1.5 overflow-hidden rounded-full border border-[#F4C46A] bg-gradient-to-r from-[#B76B16] via-[#E5A93E] to-[#B76B16] px-2 xl:px-2.5 min-[1366px]:px-3 py-1.5 text-[13px] xl:text-[15px] min-[1366px]:text-[16px] font-semibold text-white shadow-[0_0_18px_rgba(229,169,62,0.45)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_0_26px_rgba(229,169,62,0.72)]"
                     >
                       <span className="donate-nav-shine" aria-hidden />
                       <span className="relative z-10">{item.name}</span>
                       <FaStar className="donate-star donate-star-one" aria-hidden />
                       <FaStar className="donate-star donate-star-two" aria-hidden />
                     </Link>
-                  ) : item.name === "Request Help" ? (
-                    <Link
+                  ) : buttonVariant(item) === "request" ? (
+                    <Link prefetch={false}
                       href={item.path}
+                      target={item.newTab ? "_blank" : undefined}
+                      rel={item.newTab ? "noopener noreferrer" : undefined}
                       onClick={() => {
                         setOpen(false);
                         setOpenDropdown(null);
                       }}
-                      className="ml-1 flex items-center gap-1.5 rounded-full bg-[#8B6A3E] px-3 py-1.5 text-[16px] font-semibold text-white shadow-sm transition-all duration-200 hover:bg-[#73532F] hover:shadow-md"
+                      className="ml-1 flex items-center gap-1.5 rounded-full bg-[#8B6A3E] px-2 xl:px-2.5 min-[1366px]:px-3 py-1.5 text-[13px] xl:text-[15px] min-[1366px]:text-[16px] font-semibold text-white shadow-sm transition-all duration-200 hover:bg-[#73532F] hover:shadow-md"
                     >
                       {item.name}
                     </Link>
@@ -355,7 +414,7 @@ export default function Navbar() {
                     <button
                       onClick={() => handleNavigation(item.path)}
                       aria-current={isItemActive(item) ? "page" : undefined}
-                      className={`relative px-2.5 py-2 transition-colors duration-200 flex items-center gap-1 h-full ${isItemActive(item)
+                      className={`relative px-1 xl:px-1.5 min-[1366px]:px-2.5 py-2 transition-colors duration-200 flex items-center gap-1 h-full ${isItemActive(item)
                         ? "text-[#8B6A3E]"
                         : "text-[#5A4030] hover:text-[#8B6A3E]"
                         }`}
@@ -368,14 +427,16 @@ export default function Navbar() {
                       />
                     </button>
                   ) : (
-                    <Link
+                    <Link prefetch={false}
                       href={item.path}
+                      target={item.newTab ? "_blank" : undefined}
+                      rel={item.newTab ? "noopener noreferrer" : undefined}
                       onClick={() => {
                         setOpen(false);
                         setOpenDropdown(null);
                       }}
                       aria-current={isItemActive(item) ? "page" : undefined}
-                      className={`relative px-2.5 py-2 transition-colors duration-200 flex items-center gap-1 h-full ${isItemActive(item)
+                      className={`relative px-1 xl:px-1.5 min-[1366px]:px-2.5 py-2 transition-colors duration-200 flex items-center gap-1 h-full ${isItemActive(item)
                         ? "text-[#8B6A3E]"
                         : "text-[#5A4030] hover:text-[#8B6A3E]"
                         }`}
@@ -415,9 +476,11 @@ export default function Navbar() {
                               </span>
                             </button>
                           ) : (
-                            <Link
+                            <Link prefetch={false}
                               key={navKey(subItem, subIndex)}
                               href={subItem.path}
+                              target={subItem.newTab ? "_blank" : undefined}
+                              rel={subItem.newTab ? "noopener noreferrer" : undefined}
                               onClick={() => {
                                 setOpen(false);
                                 setOpenDropdown(null);
@@ -554,9 +617,11 @@ export default function Navbar() {
                         }`}
                     />
                   </button>
-                ) : item.name === "Donate" ? (
-                  <Link
+                ) : buttonVariant(item) === "donate" ? (
+                  <Link prefetch={false}
                     href={item.path}
+                    target={item.newTab ? "_blank" : undefined}
+                    rel={item.newTab ? "noopener noreferrer" : undefined}
                     onClick={() => {
                       setOpen(false);
                       setOpenDropdown(null);
@@ -580,8 +645,10 @@ export default function Navbar() {
                     <span className="text-[16px] font-medium">{item.name}</span>
                   </button>
                 ) : (
-                  <Link
+                  <Link prefetch={false}
                     href={item.path}
+                    target={item.newTab ? "_blank" : undefined}
+                    rel={item.newTab ? "noopener noreferrer" : undefined}
                     onClick={() => {
                       setOpen(false);
                       setOpenDropdown(null);
@@ -620,9 +687,11 @@ export default function Navbar() {
                           </span>
                         </button>
                       ) : (
-                        <Link
+                        <Link prefetch={false}
                           key={navKey(subItem, subIndex)}
                           href={subItem.path}
+                          target={subItem.newTab ? "_blank" : undefined}
+                          rel={subItem.newTab ? "noopener noreferrer" : undefined}
                           onClick={() => {
                             setOpen(false);
                             setOpenDropdown(null);

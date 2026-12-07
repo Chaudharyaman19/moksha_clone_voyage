@@ -352,11 +352,11 @@ export default function CallMeCard({
   };
 
   const btn =
-    "cursor-pointer rounded-full border px-3 py-1.5 text-left text-[12px] leading-tight font-semibold shadow-[0_2px_6px_-3px_rgba(110,40,20,0.35)] transition disabled:cursor-default disabled:opacity-50";
-  const primary = `${btn} border-[#8f2433] bg-[linear-gradient(135deg,#8f2433,#6b1420)] text-white hover:brightness-110`;
-  const soft = `${btn} border-[#d9a441]/60 bg-[#fffaf1] text-[#6b1420] hover:border-[#d9a441] hover:bg-[#fbecd2]`;
+    "cursor-pointer rounded-full border px-3 py-1.5 text-left text-[12px] leading-tight font-semibold shadow-[0_2px_6px_-3px_rgba(90,62,43,0.35)] transition disabled:cursor-default disabled:opacity-50";
+  const primary = `${btn} border-[#8B6A3E] bg-[linear-gradient(135deg,#8B6A3E,#5A3E2B)] text-white hover:brightness-110`;
+  const soft = `${btn} border-[#E5A93E]/60 bg-[#fffaf1] text-[#5A3E2B] hover:border-[#E5A93E] hover:bg-[#fbecd2]`;
   const input =
-    "w-full rounded-[12px] border border-[#ecd3a6] bg-white px-3 py-2 text-[13px] font-medium text-[#4a2a1a] outline-none focus:border-[#8f2433]/50 focus:ring-2 focus:ring-[#8f2433]/10";
+    "w-full rounded-[12px] border border-[#E7D5B8] bg-white px-3 py-2 text-[13px] font-medium text-[#4a2a1a] outline-none focus:border-[#8B6A3E]/50 focus:ring-2 focus:ring-[#8B6A3E]/10";
   const clock = (ms: number) => {
     const s = Math.max(0, Math.round(ms / 1000));
     return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
@@ -377,7 +377,7 @@ export default function CallMeCard({
   };
 
   return (
-    <div className="mt-2 rounded-[14px] border border-[#d9a441]/60 bg-[#fffaf1] p-2.5 shadow-[0_6px_14px_-10px_rgba(110,40,20,0.45)]">
+    <div className="mt-2 rounded-[14px] border border-[#E5A93E]/60 bg-[#fffaf1] p-2.5 shadow-[0_6px_14px_-10px_rgba(90,62,43,0.45)]">
       {step === "choose" && (
         <div className="flex flex-wrap gap-1.5">
           <button type="button" disabled={disabled || working} onClick={() => (offer.verified ? setStep("confirm") : setStep("number"))} className={primary}>
@@ -405,7 +405,7 @@ export default function CallMeCard({
 
       {step === "number" && (
         <div className="space-y-2">
-          <label className="block text-[11.5px] font-semibold text-[#6b1420]">{t.numberLabel}</label>
+          <label className="block text-[11.5px] font-semibold text-[#5A3E2B]">{t.numberLabel}</label>
           <input value={phone} onChange={(e) => setPhone(e.target.value)} onKeyDown={(e) => e.key === "Enter" && sendOtp()} inputMode="tel" maxLength={14} placeholder="98XXXXXXXX" className={input} />
           <button type="button" disabled={working} onClick={sendOtp} className={primary}>
             {working ? t.working : t.sendOtp}
@@ -415,7 +415,7 @@ export default function CallMeCard({
 
       {step === "otp" && (
         <div className="space-y-2">
-          <label className="block text-[11.5px] font-semibold text-[#6b1420]">{t.otpLabel(last4)}</label>
+          <label className="block text-[11.5px] font-semibold text-[#5A3E2B]">{t.otpLabel(last4)}</label>
           <input
             value={otp}
             onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
