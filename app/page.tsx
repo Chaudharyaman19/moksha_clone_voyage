@@ -66,7 +66,7 @@ export default async function Page() {
    
 
         <WebsiteSection name="how-sewa-works"><HowSewaWorks /></WebsiteSection>
-        <WebsiteSection name="compassion"><CompassionSection /></WebsiteSection>
+        {/* <WebsiteSection name="compassion"><CompassionSection /></WebsiteSection> */}
         <WebsiteSection name="humanitarian-commitment"><OurHumanitarianCommitment /></WebsiteSection>
         <WebsiteSection name="sewa-stories"><SewaStories /></WebsiteSection>
 
