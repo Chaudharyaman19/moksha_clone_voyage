@@ -1079,9 +1079,7 @@ body:has(.landing-typo) .footer-presence::before {
 #donation-page :is(.dn-main,.dn-contributionDialog) button { cursor:pointer; }
 #donation-page :is(.dn-main,.dn-contributionDialog) button:disabled { cursor:wait; opacity:.65; }
 #donation-page :is(.dn-main,.dn-contributionDialog) a { color:inherit; text-decoration:none; }
-#donation-page :is(.dn-main,.dn-contributionDialog) :is(button,a,input:not(#contribution-custom):not(#contribution-remark)):focus-visible { outline:3px solid #bb8847; outline-offset:4px; }
-#donation-page .dn-contributionDialog :is(#contribution-custom,#contribution-remark):focus,
-#donation-page .dn-contributionDialog :is(#contribution-custom,#contribution-remark):focus-visible { outline:none; border-color:#bb8847; box-shadow:0 0 0 1px #bb8847; }
+#donation-page :is(.dn-main,.dn-contributionDialog) :is(button,a,input[type="checkbox"],input[type="radio"]):focus-visible { outline:2px solid #bb8847; outline-offset:2px; }
 .dn-container { width:min(1480px,89%); margin-inline:auto; }
 .dn-headerContainer { width:min(1480px,88%); margin-inline:auto; }
 .dn-textLink:hover { color:var(--brown); }
@@ -1149,7 +1147,9 @@ body:has(.landing-typo) .footer-presence::before {
 .dn-frequency button.dn-activeFrequency { border-color:#896336; background:linear-gradient(110deg,#977440,#866135); color:white; font-weight:500; box-shadow:0 2px 4px #48331216; }
 .dn-fieldGrid { display:grid; grid-template-columns:1fr 1fr; gap:12px 18px; }
 .dn-fieldGrid label,.dn-customContribution { min-width:0; display:flex; flex-direction:column; gap:4px; font-size:14px; font-weight:500; line-height:1.4; }
-.dn-fieldGrid input,.dn-customContribution input { display:block; width:100%; min-width:0; min-height:44px; padding:9px 15px; border:1px solid #e3ccb0; border-radius:9px; background:#faf5ed; color:#2c1910; font-size:16px; font-weight:400; line-height:1.4; }
+.dn-fieldGrid input,.dn-customContribution input { display:block; width:100%; min-width:0; min-height:44px; padding:9px 15px; border:1px solid #e3ccb0; border-radius:9px; background:#faf5ed; color:#2c1910; font-size:16px; font-weight:400; line-height:1.4; transition:border-color .15s ease,box-shadow .15s ease; }
+.dn-fieldGrid input:hover,.dn-customContribution input:hover { border-color:#bb8847; }
+.dn-fieldGrid input:focus,.dn-fieldGrid input:focus-visible,.dn-customContribution input:focus,.dn-customContribution input:focus-visible { outline:none; border-color:#bb8847; box-shadow:0 0 0 1px #bb8847; }
 .dn-fieldGrid input::placeholder,.dn-customContribution input::placeholder { color:#a3886c; opacity:1; }
 .dn-fieldGrid input[readonly] { background:#faf5ed; }
 .dn-anonymous { display:flex; align-items:flex-start; gap:12px; margin:14px 0; font-size:14px; line-height:1.5; }
