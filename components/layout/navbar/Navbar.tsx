@@ -506,6 +506,8 @@ export default function Navbar() {
 
               {/* Music Toggle Icon with hover effect and larger size */}
               <button
+                type="button"
+                data-moksha-music-toggle="true"
                 onClick={toggleMusic}
                 title={isMusicOn ? "Mute Music" : "Play Music"}
                 aria-label="Toggle Music"
@@ -542,6 +544,8 @@ export default function Navbar() {
 
             <div className="lg:hidden ml-auto flex items-center gap-1.5">
               <button
+                type="button"
+                data-moksha-music-toggle="true"
                 onClick={toggleMusic}
                 title={isMusicOn ? "Mute Music" : "Play Music"}
                 aria-label="Toggle Music"

@@ -64,14 +64,18 @@ export function GlobalAudioProvider({
       return;
     }
 
-    if (audio.paused || audio.muted) {
+    if (isMusicOn || (!audio.paused && !audio.muted)) {
+      explicitlyPausedRef.current = true;
+      audio.pause();
+      setIsMusicOn(false);
+    } else {
       explicitlyPausedRef.current = false;
       audio.muted = false;
       audio
         .play()
         .then(() => {
           // Garima began speaking (or the chat opened) while the play was starting: the music waits for her
-          if (chatbotHoldsMusic()) {
+          if (chatbotHoldsMusic() || explicitlyPausedRef.current) {
             audio.pause();
             setIsMusicOn(false);
             return;
@@ -79,12 +83,8 @@ export function GlobalAudioProvider({
           setIsMusicOn(true);
         })
         .catch((e) => console.log("Audio play error:", e));
-    } else {
-      explicitlyPausedRef.current = true;
-      audio.pause();
-      setIsMusicOn(false);
     }
-  }, []);
+  }, [isMusicOn]);
 
   useEffect(() => {
     let audio = audioRef.current;
@@ -249,9 +249,9 @@ export function GlobalAudioProvider({
 
     const unmuteOnInteraction = (e: Event) => {
       if (explicitlyPausedRef.current || isVoiceActive()) return;
-      /* A tap on Garima or her "Chat here" opens the chat (or starts her intro): the music doesn't start for it — the tap
-         comes before the chat says it is open, so without this the music played until then */
-      if ((e.target as Element | null)?.closest?.("[data-moksha-chatbot]")) return;
+      /* A tap on Garima or her "Chat here" opens the chat (or starts her intro), and a tap on the navbar music
+         button is handled directly by toggleMusic — don't auto-start in capture phase before toggleMusic runs */
+      if ((e.target as Element | null)?.closest?.("[data-moksha-chatbot], [data-moksha-music-toggle]")) return;
       const currentAudio = audioRef.current;
       if (!currentAudio) return;
 
@@ -293,6 +293,7 @@ export function GlobalAudioProvider({
       if (playPromise !== undefined) {
         playPromise
           .then(() => {
+            if (explicitlyPausedRef.current || audio.paused) return;
             setIsMusicOn(true);
           })
           .catch(() => {
