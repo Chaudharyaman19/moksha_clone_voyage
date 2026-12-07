@@ -33,7 +33,7 @@ import { VideoModal } from "@/components/page-features/media-social/VideoModal";
 import { LikeButton } from "@/components/page-features/media-social/LikeButton";
 import { ShareButton } from "@/components/page-features/media-social/ShareButton";
 import { useMediaFeed } from "@/lib/mediaFeed";
-import { formatCount, formatDate, formatDuration, playsHere, type MediaFeed, type MediaItem } from "@/lib/mediaFeed.core";
+import { byPosition, formatCount, formatDate, formatDuration, playsHere, type MediaFeed, type MediaItem } from "@/lib/mediaFeed.core";
 import { MEDIA_FAQS, MEDIA_IMAGES } from "./mediaData";
 import { trackShare } from "@/lib/mediaEngage";
 
@@ -263,11 +263,10 @@ export default function MediaPage({ initialFeed }: { initialFeed: MediaFeed }) {
   }, [feed.social, socialKind, socialPlatform]);
 
   /** Every report (all sections but Social Media): "View All Media Coverage" */
+  // the admin's positions first (Media Feed → Arrange order), then pinned, then newest: the same order as each section's page
   const allCoverage = useMemo(
     () =>
-      [...sections.tv, ...sections.digital, ...sections.newspaper, ...sections.business, ...sections.radio, ...sections.podcast].sort(
-        (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime(),
-      ),
+      [...sections.tv, ...sections.digital, ...sections.newspaper, ...sections.business, ...sections.radio, ...sections.podcast].sort(byPosition),
     [sections],
   );
 
