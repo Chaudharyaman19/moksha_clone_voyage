@@ -25,6 +25,15 @@ import {
 
 export const dynamic = "force-dynamic";
 
+/** A Hindi URL can reach the page still percent-encoded (/blog/%E0%A4%AE...): read it back as the slug it is. */
+function decodeSlug(slug: string): string {
+  try {
+    return decodeURIComponent(slug);
+  } catch {
+    return slug;
+  }
+}
+
 function absoluteUrl(path: string): string {
   return path.startsWith("http") ? path : `https://mokshasewa.org${path.startsWith("/") ? "" : "/"}${path}`;
 }
@@ -38,7 +47,7 @@ function ogImageSize(url: string, seo: BlogPost["seo"]): { width?: number; heigh
 export const revalidate = 0;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
+  const slug = decodeSlug((await params).slug);
   const blog = await blogsApi.getBySlug(slug);
   if (!blog) return { title: { absolute: "Blog Not Found - Moksha Sewa" } };
 
@@ -108,7 +117,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 export default async function BlogPostPage({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
+  const slug = decodeSlug((await params).slug);
   const blog = await blogsApi.getBySlug(slug);
 
   if (!blog) {
