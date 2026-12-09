@@ -14,6 +14,18 @@ import type { LandingSectionContent, LandingSectionItem } from "@/lib/landingCon
 import { clearDonationDraft, loadDonationDraft, saveDonationDraft } from "@/lib/donationDraft";
 
 const money = (amount: number) => `₹${amount.toLocaleString("en-IN")}`;
+type FieldKey = "amount" | "name" | "phone" | "email" | "pincode" | "pan" | "consent";
+const FIELD_ORDER: FieldKey[] = ["amount", "name", "phone", "email", "pincode", "pan", "consent"];
+const FIELD_INPUT_ID: Record<FieldKey, string> = {
+  amount: "donation-custom", name: "donation-name", phone: "donation-phone", email: "donation-email",
+  pincode: "donation-pincode", pan: "donation-pan", consent: "donation-consent",
+};
+const FIELD_LABEL: Record<FieldKey, string> = {
+  amount: "Donation Amount", name: "Full Name", phone: "Mobile Number", email: "Email Address",
+  pincode: "PIN Code", pan: "PAN", consent: "Confirmation checkbox",
+};
+const errorText = { color: "#9c2710", fontSize: 13, fontWeight: 500, lineHeight: 1.4 } as const;
+const errorInput = { borderColor: "#c0391b", boxShadow: "0 0 0 1px #c0391b" } as const;
 const defaults = (key: string) => donationPageSections.find((section) => section.key === key)!;
 const mainIcons = [Utensils, Flame, Truck, HandHeart];
 const ritesIcons = [Amphora, Waves, Flame, PiFlowerLotus];
@@ -39,6 +51,7 @@ function packagesFor(section: LandingSectionContent, fallback: LandingSectionCon
   return (section.items?.length ? section.items : fallback.items ?? []).map((item, index) => ({
     ...item, id: `${fallback.key}-${index}`, title: item.title || fallback.items?.[index]?.title || "",
     image: imageOrFallback(item.image, fallback.items?.[index]?.image || ""), price: Math.max(0, Number(item.value) || 0),
+    features: item.features?.filter((feature) => feature?.trim()),
     code: donationCauseCode(item), Icon: (post ? ritesIcons : mainIcons)[index % 4],
   }));
 }
@@ -79,6 +92,7 @@ export default function Donation() {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<{ type: "success" | "error"; message: string } | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<FieldKey, string>>>({});
   const dialog = useRef<HTMLDialogElement>(null);
   const formCard = useRef<HTMLElement>(null);
   const submitGuard = useRef(false);
@@ -122,8 +136,35 @@ export default function Donation() {
     }
     setSelected(pending); setCustomAmount(amountMode === "custom" ? draftAmount : "");
     setCustomSelected(amountMode === "custom");
-    setPending(null); setShowForm(true); setStatus(null);
+    setPending(null); setShowForm(true); clearFieldError("amount");
     requestAnimationFrame(() => formCard.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  };
+  const clearFieldError = (key: FieldKey) => {
+    setStatus(null);
+    setFieldErrors((previous) => {
+      if (!previous[key]) return previous;
+      const next = { ...previous };
+      delete next[key];
+      return next;
+    });
+  };
+  const validateForm = () => {
+    const errors: Partial<Record<FieldKey, string>> = {};
+    const name = donor.name.trim();
+    const email = donor.email.trim();
+    if (!selected && !customAmount) errors.amount = "Please select a Sewa or enter a donation amount.";
+    else if (!Number.isFinite(amount) || amount < 100) errors.amount = "Please enter a donation amount of at least ₹100.";
+    if (!name) errors.name = "Please enter your full name.";
+    else if (name.length < 2 || !/^[A-Za-z][A-Za-z .'-]*[A-Za-z.]$/.test(name)) errors.name = "Please enter a valid name using letters only.";
+    if (!donor.phone) errors.phone = "Please enter your mobile number.";
+    else if (!/^[6-9]\d{9}$/.test(donor.phone)) errors.phone = "Please enter a valid 10-digit mobile number starting with 6, 7, 8 or 9.";
+    if (!email) errors.email = "Please enter your email address. Your donation receipt is sent to this email.";
+    else if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) errors.email = "Please enter a valid email address, for example you@example.com.";
+    if (donor.pincode && !/^\d{6}$/.test(donor.pincode)) errors.pincode = "Please enter a valid 6-digit PIN code, or leave it empty.";
+    if (panRequired && !donor.pan) errors.pan = "PAN is required for donations above ₹1,100.";
+    else if (donor.pan && !/^[A-Z]{5}\d{4}[A-Z]$/.test(donor.pan)) errors.pan = "Please enter a valid PAN, for example ABCDE1234F.";
+    if (!anonymous) errors.consent = "Please tick the checkbox to continue.";
+    return errors;
   };
   const updateDonor = (name: keyof typeof donor, value: string) => {
     // Naam me sirf letters, space, . ' - (number ya symbol type hi nahi honge)
@@ -137,6 +178,7 @@ export default function Donation() {
       return pan.length < 10 && (wantsLetter ? /[A-Z]/.test(char) : /\d/.test(char)) ? pan + char : pan;
     }, "");
     setDonor((previous) => ({ ...previous, [name]: value }));
+    if (name !== "dedication") clearFieldError(name);
   };
 
   // Sirf "Edit Details" / "Back to Donation Form" (?edit=1) se aane par pichhla draft bharo; normal refresh par draft clear karo
@@ -173,13 +215,15 @@ export default function Donation() {
 
   const submitDonation = (event: FormEvent) => {
     event.preventDefault();
-    if (submitGuard.current || !anonymous) return;
-    if (amount < 100 || !Number.isFinite(amount)) {
-      setStatus({ type: "error", message: c("minimum").replace(/₹\s*50\b/g, "₹100") });
-      return;
-    }
-    if (panRequired && !donor.pan.trim()) {
-      setStatus({ type: "error", message: "PAN is required for donations above ₹1,100." });
+    if (submitGuard.current) return;
+    const errors = validateForm();
+    const invalid = FIELD_ORDER.filter((key) => errors[key]);
+    setFieldErrors(errors);
+    if (invalid.length) {
+      setStatus({ type: "error", message: `Please complete the following before continuing: ${invalid.map((key) => FIELD_LABEL[key]).join(", ")}.` });
+      const first = document.getElementById(FIELD_INPUT_ID[invalid[0]]) ?? (invalid[0] === "amount" ? document.getElementById("donation-amount") : null);
+      first?.scrollIntoView({ behavior: "smooth", block: "center" });
+      first?.focus({ preventScroll: true });
       return;
     }
     const activePackage = selected ?? OTHER_PACKAGE;
@@ -249,29 +293,30 @@ export default function Donation() {
             </div>
             <button type="button" className="dn-changeSewa" onClick={openPackageChooser} aria-haspopup="dialog">Select Sewa</button>
           </div>
-          <form onSubmit={submitDonation}>
+          <form onSubmit={submitDonation} noValidate>
             <fieldset className="dn-frequency"><legend>{f("frequency")}</legend><div>{(["once", "monthly"] as const).map((value) => <button type="button" key={value} aria-pressed={frequency === value} className={frequency === value ? "dn-activeFrequency" : ""} onClick={() => setFrequency(value)}>{f(value)}</button>)}</div></fieldset>
             <div className="dn-fieldGrid">
               {customSelected ? (
-                <label htmlFor="donation-custom">Custom Amount *<input id="donation-custom" inputMode="numeric" value={customAmount} onChange={(event) => { setCustomAmount(event.target.value.replace(/\D/g, "").slice(0, 7)); setStatus(null); }} required placeholder={f("customPlaceholder").replace(/₹\s*50\b/g, "₹100")} /></label>
+                <label htmlFor="donation-custom">Custom Amount *<input id="donation-custom" inputMode="numeric" value={customAmount} onChange={(event) => { setCustomAmount(event.target.value.replace(/\D/g, "").slice(0, 7)); clearFieldError("amount"); }} required aria-invalid={Boolean(fieldErrors.amount)} aria-describedby={fieldErrors.amount ? "donation-amount-error" : undefined} style={fieldErrors.amount ? errorInput : undefined} placeholder={f("customPlaceholder").replace(/₹\s*50\b/g, "₹100")} />{fieldErrors.amount && <span id="donation-amount-error" style={errorText}>{fieldErrors.amount}</span>}</label>
               ) : selected ? (
                 <label htmlFor="donation-amount">Donation Amount<input id="donation-amount" value={money(selected.price)} readOnly /></label>
               ) : (
                 <>
                   <label htmlFor="donation-amount">Donation Amount<input id="donation-amount" value="" readOnly placeholder="Select a Sewa" /></label>
-                  <label htmlFor="donation-custom">Custom Amount *<input id="donation-custom" inputMode="numeric" value={customAmount} onChange={(event) => { setCustomAmount(event.target.value.replace(/\D/g, "").slice(0, 7)); setStatus(null); }} required placeholder={f("customPlaceholder").replace(/₹\s*50\b/g, "₹100")} /></label>
+                  <label htmlFor="donation-custom">Custom Amount *<input id="donation-custom" inputMode="numeric" value={customAmount} onChange={(event) => { setCustomAmount(event.target.value.replace(/\D/g, "").slice(0, 7)); clearFieldError("amount"); }} required aria-invalid={Boolean(fieldErrors.amount)} aria-describedby={fieldErrors.amount ? "donation-amount-error" : undefined} style={fieldErrors.amount ? errorInput : undefined} placeholder={f("customPlaceholder").replace(/₹\s*50\b/g, "₹100")} />{fieldErrors.amount && <span id="donation-amount-error" style={errorText}>{fieldErrors.amount}</span>}</label>
                 </>
               )}
-              <label htmlFor="donation-name">{f("name")}<input id="donation-name" name="name" autoComplete="name" value={donor.name} onChange={(event) => updateDonor("name", event.target.value)} required minLength={2} maxLength={60} pattern="[A-Za-z][A-Za-z .'\-]*[A-Za-z.]" title="Enter your name using letters only" placeholder={f("namePlaceholder")} /></label>
-              <label htmlFor="donation-phone">{f("phone").replace("Phone Number", "Mobile Number")}<input id="donation-phone" name="phone" type="tel" inputMode="numeric" autoComplete="tel-national" value={donor.phone} onChange={(event) => updateDonor("phone", event.target.value)} required pattern="[6-9][0-9]{9}" title="Enter a valid 10-digit Indian mobile number" maxLength={10} placeholder={f("phonePlaceholder").replace("phone number", "mobile number")} /></label>
-              <label htmlFor="donation-email">Email Address (Optional)<input id="donation-email" name="email" type="email" autoComplete="email" value={donor.email} onChange={(event) => updateDonor("email", event.target.value)} maxLength={254} placeholder={f("emailPlaceholder")} /></label>
-              <label htmlFor="donation-pincode">{f("pincode")}<input id="donation-pincode" name="pincode" inputMode="numeric" autoComplete="postal-code" value={donor.pincode} onChange={(event) => updateDonor("pincode", event.target.value)} pattern="[0-9]{6}" title="Enter a valid 6-digit PIN code" maxLength={6} placeholder={f("pincodePlaceholder")} /></label>
-              <label htmlFor="donation-pan">{panRequired ? "PAN *" : f("pan")}<input id="donation-pan" name="pan" value={donor.pan} onChange={(event) => updateDonor("pan", event.target.value)} required={panRequired} pattern="[A-Z]{5}[0-9]{4}[A-Z]" title={panRequired ? "PAN is required for donations above ₹1,100. Enter a valid PAN." : "Enter a valid PAN, for example ABCDE1234F"} maxLength={10} placeholder={f("panPlaceholder")} /></label>
+              <label htmlFor="donation-name">{f("name")}<input id="donation-name" aria-invalid={Boolean(fieldErrors.name)} aria-describedby={fieldErrors.name ? "donation-name-error" : undefined} style={fieldErrors.name ? errorInput : undefined} name="name" autoComplete="name" value={donor.name} onChange={(event) => updateDonor("name", event.target.value)} required minLength={2} maxLength={60} pattern="[A-Za-z][A-Za-z .'\-]*[A-Za-z.]" title="Enter your name using letters only" placeholder={f("namePlaceholder")} />{fieldErrors.name && <span id="donation-name-error" style={errorText}>{fieldErrors.name}</span>}</label>
+              <label htmlFor="donation-phone">{f("phone").replace("Phone Number", "Mobile Number")}<input id="donation-phone" aria-invalid={Boolean(fieldErrors.phone)} aria-describedby={fieldErrors.phone ? "donation-phone-error" : undefined} style={fieldErrors.phone ? errorInput : undefined} name="phone" type="tel" inputMode="numeric" autoComplete="tel-national" value={donor.phone} onChange={(event) => updateDonor("phone", event.target.value)} required pattern="[6-9][0-9]{9}" title="Enter a valid 10-digit Indian mobile number" maxLength={10} placeholder={f("phonePlaceholder").replace("phone number", "mobile number")} />{fieldErrors.phone && <span id="donation-phone-error" style={errorText}>{fieldErrors.phone}</span>}</label>
+              <label htmlFor="donation-email">Email Address *<input id="donation-email" aria-invalid={Boolean(fieldErrors.email)} aria-describedby={fieldErrors.email ? "donation-email-error" : undefined} style={fieldErrors.email ? errorInput : undefined} name="email" type="email" autoComplete="email" value={donor.email} onChange={(event) => updateDonor("email", event.target.value.trim())} required maxLength={254} pattern="[^@\s]+@[^@\s]+\.[^@\s]+" title="Enter a valid email address, for example you@example.com" placeholder={f("emailPlaceholder")} />{fieldErrors.email && <span id="donation-email-error" style={errorText}>{fieldErrors.email}</span>}</label>
+              <label htmlFor="donation-pincode">{f("pincode")}<input id="donation-pincode" aria-invalid={Boolean(fieldErrors.pincode)} aria-describedby={fieldErrors.pincode ? "donation-pincode-error" : undefined} style={fieldErrors.pincode ? errorInput : undefined} name="pincode" inputMode="numeric" autoComplete="postal-code" value={donor.pincode} onChange={(event) => updateDonor("pincode", event.target.value)} pattern="[0-9]{6}" title="Enter a valid 6-digit PIN code" maxLength={6} placeholder={f("pincodePlaceholder")} />{fieldErrors.pincode && <span id="donation-pincode-error" style={errorText}>{fieldErrors.pincode}</span>}</label>
+              <label htmlFor="donation-pan">{panRequired ? "PAN *" : f("pan")}<input id="donation-pan" aria-invalid={Boolean(fieldErrors.pan)} aria-describedby={fieldErrors.pan ? "donation-pan-error" : undefined} style={fieldErrors.pan ? errorInput : undefined} name="pan" value={donor.pan} onChange={(event) => updateDonor("pan", event.target.value)} required={panRequired} pattern="[A-Z]{5}[0-9]{4}[A-Z]" title={panRequired ? "PAN is required for donations above ₹1,100. Enter a valid PAN." : "Enter a valid PAN, for example ABCDE1234F"} maxLength={10} placeholder={f("panPlaceholder")} />{fieldErrors.pan && <span id="donation-pan-error" style={errorText}>{fieldErrors.pan}</span>}</label>
               <label htmlFor="donation-dedication" className={selected || customSelected ? "dn-customFormAmount" : undefined}>{f("dedication")}<input id="donation-dedication" name="dedication" value={donor.dedication} onChange={(event) => updateDonor("dedication", event.target.value)} maxLength={60} placeholder={f("dedicationPlaceholder")} /></label>
             </div>
-            <label className="dn-anonymous"><input type="checkbox" required checked={anonymous} onChange={(event) => setAnonymous(event.target.checked)} />{f("anonymous")}</label>
+            <label className="dn-anonymous" htmlFor="donation-consent"><input id="donation-consent" type="checkbox" required aria-invalid={Boolean(fieldErrors.consent)} aria-describedby={fieldErrors.consent ? "donation-consent-error" : undefined} checked={anonymous} onChange={(event) => { setAnonymous(event.target.checked); if (event.target.checked) clearFieldError("consent"); }} />{f("anonymous")}</label>
+            {fieldErrors.consent && <p id="donation-consent-error" style={{ ...errorText, margin: "-8px 0 12px" }}>{fieldErrors.consent}</p>}
             {status && <p role={status.type === "error" ? "alert" : "status"} className={status.type === "error" ? "dn-error" : "dn-success"}>{status.message}</p>}
-            <button type="submit" className="dn-paymentButton" disabled={busy || !anonymous} aria-busy={busy}>{busy ? f("processing") : f("submit")}<ArrowRight aria-hidden="true" /></button>
+            <button type="submit" className="dn-paymentButton" disabled={busy} aria-busy={busy}>{busy ? f("processing") : f("submit")}<ArrowRight aria-hidden="true" /></button>
           </form>
         </div><div className="dn-impactColumn">
             <div className="dn-impactCard"><div className="dn-impactIcon"><HandHeart aria-hidden="true" /></div><div><div className="dn-impactEyebrow">{f("impactLabel")}</div><h3>{fullCremation ? f("impactTitle") : f("partialTitle")}</h3><p>{impactDescription}{frequency === "monthly" ? ` ${f("monthlySuffix")}` : ""}</p><ul>{(fullCremation ? selected?.features?.slice(0, 2) : selected?.features)?.map((feature, index) => <li key={`impact-${index}`}><Check aria-hidden="true" />{feature}</li>)}</ul></div></div>

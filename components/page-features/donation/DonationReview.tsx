@@ -36,6 +36,16 @@ export default function DonationReview() {
   useEffect(() => {
     const saved = loadDonationDraft();
     if (!saved) { router.replace("/donation#choose-sewa"); return; }
+    // Adhoora/galat form review page par nahi aana chahiye — wapas form par bhejo
+    const { donor, amount } = saved;
+    const complete = Number.isFinite(amount) && amount >= 100
+      && /^[A-Za-z][A-Za-z .'-]*[A-Za-z.]$/.test(donor.name.trim())
+      && /^[6-9]\d{9}$/.test(donor.phone)
+      && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(donor.email.trim())
+      && (!donor.pincode || /^\d{6}$/.test(donor.pincode))
+      && (amount <= 1100 ? !donor.pan || /^[A-Z]{5}\d{4}[A-Z]$/.test(donor.pan) : /^[A-Z]{5}\d{4}[A-Z]$/.test(donor.pan))
+      && saved.anonymous;
+    if (!complete) { router.replace("/donation?edit=1#donate-form"); return; }
     // eslint-disable-next-line react-hooks/set-state-in-effect -- sessionStorage sirf browser me milta hai, isliye mount ke baad hi padh sakte hain
     setDraft(saved); setReady(true);
   }, [router]);

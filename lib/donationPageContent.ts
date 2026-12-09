@@ -128,7 +128,7 @@ export const donationPageSections: LandingSectionContent[] = [
       cf("Donor details", "namePlaceholder", "Name placeholder", "Your full name"),
       cf("Donor details", "phone", "Phone label", "Mobile Number *"),
       cf("Donor details", "phonePlaceholder", "Phone placeholder", "Enter mobile number"),
-      cf("Donor details", "email", "Email label", "Email Address (Optional)"),
+      cf("Donor details", "email", "Email label", "Email Address *"),
       cf("Donor details", "emailPlaceholder", "Email placeholder", "you@example.com"),
       cf("Donor details", "pincode", "PIN code label", "PIN Code (Optional)"),
       cf("Donor details", "pincodePlaceholder", "PIN code placeholder", "Enter PIN code"),
