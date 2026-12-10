@@ -921,7 +921,7 @@ body:not(:has(.landing-typo)) :is(main, section) :is(h1, h2, h3, h4):not(footer 
 body:not(:has(.landing-typo)) :is(main, section) :is(h1, h2) + p:not([data-stage] *) {
   font-family: "Poppins", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif !important;
 }
-body:not(:has(.landing-typo)) :is(main, section) :is(h1, h2):not(footer *):not(nav *):not(form *):not([role="dialog"] *):not([data-stage] *) {
+body:not(:has(.landing-typo)) :is(main, section) :is(h1, h2):not(footer *):not(nav *):not(form *):not([role="dialog"] *):not([data-stage] *):not(.ms-clamp-2) {
   font-weight: 600 !important;
   font-size: clamp(30px, 3.1vw, 44px) !important;
   line-height: 1.16 !important;
@@ -949,14 +949,14 @@ body:not(:has(.landing-typo)) :is(main, section) :is(h1, h2) + p:not([data-stage
 .landing-typo .lt-eyebrow * { color: inherit !important; }
 
 /* heading inside a narrow card/panel: smaller so it never overflows */
-body:not(:has(.landing-typo)) :is(main, section) :is(h1, h2).tt-compact:not(footer *):not(nav *):not(form *):not([role="dialog"] *):not([data-stage] *) {
+body:not(:has(.landing-typo)) :is(main, section) :is(h1, h2).tt-compact:not(footer *):not(nav *):not(form *):not([role="dialog"] *):not([data-stage] *):not(.ms-clamp-2) {
   font-size: clamp(22px, 2vw, 28px) !important;
 }
 
 /* ---- Inner pages (every page EXCEPT Home, About and Contact, which set data-no-inset) ----
    Same section-heading size as the home page (24-30px) and the same content box as home:
    1440px -> content spans 96..1344, 1280-1390px laptops use the narrower 1160px box. */
-body:not(:has([data-no-inset])):not(:has(.landing-typo)) :is(main, section) :is(h2, h2.tt-compact):not(footer *):not(nav *):not(form *):not([role="dialog"] *):not([data-stage] *):not(#a) {
+body:not(:has([data-no-inset])):not(:has(.landing-typo)) :is(main, section) :is(h2, h2.tt-compact):not(footer *):not(nav *):not(form *):not([role="dialog"] *):not([data-stage] *):not(.ms-clamp-2):not(#a) {
   font-size: clamp(24px, 2.1vw, 30px) !important;
   line-height: 1.14 !important;
 }

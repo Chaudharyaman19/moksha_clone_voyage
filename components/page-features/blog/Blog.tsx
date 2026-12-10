@@ -262,7 +262,7 @@ export default function Blog({ initialBlogs }: BlogProps) {
 
                       {/* Title */}
                       <Link href={`/blog/${blog.slug}`} className="block group">
-                        <h2 className="mt-2.5 text-lg sm:text-xl font-semibold leading-[1.45] text-[#2C1810] group-hover:text-[#8B6A3E] transition-colors ms-clamp-2">
+                        <h2 className="mt-2.5 pt-0.5 text-lg sm:text-xl font-semibold leading-[1.55] text-[#2C1810] group-hover:text-[#8B6A3E] transition-colors ms-clamp-2">
                           {blog.title}
                         </h2>
                       </Link>
