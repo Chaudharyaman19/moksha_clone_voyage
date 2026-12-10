@@ -223,7 +223,7 @@ export default function Blog({ initialBlogs }: BlogProps) {
                   {/* LEFT: IMAGE */}
                   <Link
                     href={`/blog/${blog.slug}`}
-                    className="relative sm:w-[42%] min-h-[220px] sm:min-h-[260px] shrink-0 overflow-hidden bg-[#F0E8D5] block"
+                    className="relative sm:w-[42%] min-h-[220px] sm:min-h-[260px] shrink-0 overflow-hidden bg-[#FAF7F2] block"
                   >
                     {blog.coverImage || blog.bannerImage ? (
                       <Image
@@ -231,7 +231,7 @@ export default function Blog({ initialBlogs }: BlogProps) {
                         alt={blog.coverImageAlt || blog.title}
                         fill
                         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 30vw"
-                        className="object-cover group-hover:scale-105 transition-transform duration-500"
+                        className="object-contain object-center group-hover:scale-[1.02] transition-transform duration-500"
                       />
                     ) : (
                       <div className="absolute inset-0 flex flex-col items-center justify-center p-4 text-center bg-[#F4EDE3] text-[#8B6A3E]/60">
@@ -239,18 +239,16 @@ export default function Blog({ initialBlogs }: BlogProps) {
                         <span className="text-[11px] font-medium">Moksha Sewa</span>
                       </div>
                     )}
-
-                    {/* Floating Category Badge */}
-                    <span className="absolute left-3 top-3 z-10 rounded-full bg-[#8B6A3E]/90 backdrop-blur-xs px-2.5 py-0.5 text-[10px] font-semibold tracking-wider uppercase text-white shadow-2xs">
-                      {categoryBadge}
-                    </span>
                   </Link>
 
                   {/* RIGHT: DETAILS */}
                   <div className="flex flex-col justify-between p-5 sm:p-4 w-full">
                     <div>
-                      {/* Meta (Date + Author) */}
-                      <div className="flex items-center gap-2.5 text-xs font-medium text-[#8B6A3E]/85">
+                      {/* Category + Meta (Date + Author) */}
+                      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs font-medium text-[#8B6A3E]/85">
+                        <span className="rounded-full bg-[#8B6A3E]/90 px-2.5 py-0.5 text-[10px] font-semibold tracking-wider uppercase text-white">
+                          {categoryBadge}
+                        </span>
                         <span className="inline-flex items-center gap-1.5">
                           <FiCalendar className="h-3.5 w-3.5 text-[#C9873A]" />
                           {formattedDate}
@@ -264,7 +262,7 @@ export default function Blog({ initialBlogs }: BlogProps) {
 
                       {/* Title */}
                       <Link href={`/blog/${blog.slug}`} className="block group">
-                        <h2 className="mt-2.5 text-lg sm:text-xl font-semibold leading-snug text-[#2C1810] group-hover:text-[#8B6A3E] transition-colors ms-clamp-2">
+                        <h2 className="mt-2.5 text-lg sm:text-xl font-semibold leading-[1.45] text-[#2C1810] group-hover:text-[#8B6A3E] transition-colors ms-clamp-2">
                           {blog.title}
                         </h2>
                       </Link>
