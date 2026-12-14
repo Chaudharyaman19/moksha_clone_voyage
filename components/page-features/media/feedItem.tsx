@@ -1,5 +1,6 @@
 "use client";
 
+import { useState, type ReactNode } from "react";
 import Image from "next/image";
 import { PlatformMark } from "@/components/page-features/media-social/icons";
 import type { MediaItem } from "@/lib/mediaFeed.core";
@@ -35,13 +36,54 @@ export function languagesOf(items: MediaItem[]): string[] {
   return [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([lang]) => lang);
 }
 
-/** The item's picture filling its box, or (when it has none) its platform's mark on navy */
-export function FeedThumb({ item, sizes, className = "object-cover" }: { item: MediaItem; sizes: string; className?: string }) {
-  return item.image ? (
-    <Image src={item.image} alt={item.imageAlt || item.title} fill sizes={sizes} className={className} />
-  ) : (
+/** The item's picture filling its box, or (when missing / failed to load) its platform's mark on navy */
+export function FeedThumb({
+  item,
+  sizes,
+  className = "object-cover",
+  priority = false,
+  platform,
+  markClass = "size-1/4 max-w-16",
+  hasOverlay = false,
+  fallback,
+}: {
+  item: MediaItem;
+  sizes: string;
+  className?: string;
+  priority?: boolean;
+  platform?: MediaItem["platform"];
+  markClass?: string;
+  hasOverlay?: boolean;
+  fallback?: ReactNode;
+}) {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const src = item.image;
+  if (src && failedSrc !== src) {
+    return (
+      <Image
+        key={src}
+        src={src}
+        alt={item.imageAlt || item.title}
+        fill
+        priority={priority}
+        sizes={sizes}
+        className={className}
+        onError={() => setFailedSrc(src)}
+      />
+    );
+  }
+  if (fallback) return <>{fallback}</>;
+  const resolvedPlatform = platform ?? (item.kind === "news" ? "news" : item.platform);
+  if (hasOverlay) {
+    return (
+      <span className="absolute inset-0 bg-[#0A2A5E] text-white/60">
+        <PlatformMark platform={resolvedPlatform} className="absolute bottom-2.5 left-2.5 size-5" />
+      </span>
+    );
+  }
+  return (
     <span className="absolute inset-0 flex items-center justify-center bg-[#0A2A5E] text-white/90">
-      <PlatformMark platform={item.kind === "news" ? "news" : item.platform} className="size-1/4 max-w-16" />
+      <PlatformMark platform={resolvedPlatform} className={markClass} />
     </span>
   );
 }

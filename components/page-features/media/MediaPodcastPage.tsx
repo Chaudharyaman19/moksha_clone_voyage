@@ -86,19 +86,22 @@ export default function MediaPodcastPage({ initialFeed }: { initialFeed: MediaFe
 
                 <div className="overflow-hidden rounded-[14px] bg-[#082348] text-white shadow-[0_14px_30px_rgba(8,36,77,0.16)]">
                   <div className="relative aspect-[992/392] w-full overflow-hidden">
-                    {main.image ? (
-                      <Image src={main.image} alt={main.imageAlt || main.title} fill priority sizes="(min-width: 1024px) 410px, 100vw" className="object-cover" />
-                    ) : (
-                      <Image
-                        src={MEDIA_IMAGES.podcastBriefHero}
-                        alt="Podcast microphone and studio headphones"
-                        fill
-                        priority
-                        quality={95}
-                        sizes="(min-width: 1024px) 410px, 100vw"
-                        className="object-cover"
-                      />
-                    )}
+                    <FeedThumb
+                      item={main}
+                      priority
+                      sizes="(min-width: 1024px) 410px, 100vw"
+                      fallback={
+                        <Image
+                          src={MEDIA_IMAGES.podcastBriefHero}
+                          alt="Podcast microphone and studio headphones"
+                          fill
+                          priority
+                          quality={95}
+                          sizes="(min-width: 1024px) 410px, 100vw"
+                          className="object-cover"
+                        />
+                      }
+                    />
                   </div>
 
                   <div className="px-5 pb-4 pt-3 text-left">

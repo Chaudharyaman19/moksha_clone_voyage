@@ -63,8 +63,7 @@ export default function TvVideoCoveragePage({ initialFeed }: { initialFeed: Medi
   };
 
   const pill = (active: boolean) =>
-    `cursor-pointer rounded-full px-3.5 py-1 text-[12.5px] font-semibold transition ${
-      active ? "bg-[#08244D] text-white" : "border border-slate-300 bg-white text-[#111] hover:bg-slate-50"
+    `cursor-pointer rounded-full px-3.5 py-1 text-[12.5px] font-semibold transition ${active ? "bg-[#08244D] text-white" : "border border-slate-300 bg-white text-[#111] hover:bg-slate-50"
     }`;
 
   return (
@@ -242,7 +241,7 @@ function VideoCard({ item, onPlay }: { item: MediaItem; onPlay: (item: MediaItem
   const card = (
     <article className="flex h-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white text-left shadow-sm transition group-hover:-translate-y-0.5 group-hover:shadow-md">
       <div className="relative aspect-video w-full overflow-hidden bg-[#061D3E]">
-        <FeedThumb item={item} sizes="(min-width: 1024px) 300px, (min-width: 640px) 50vw, 100vw" className="object-cover object-center transition duration-300 group-hover:scale-105" />
+        <FeedThumb item={item} hasOverlay sizes="(min-width: 1024px) 300px, (min-width: 640px) 50vw, 100vw" className="object-cover object-center transition duration-300 group-hover:scale-105" />
         <div className="absolute inset-0 bg-[#061D3E]/20" />
         <div className="absolute inset-0 flex items-center justify-center">
           <span className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-white bg-[#061D3E]/70 text-white shadow-md backdrop-blur-[1px]">

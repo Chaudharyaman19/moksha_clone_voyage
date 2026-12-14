@@ -1,11 +1,11 @@
 "use client";
 
-import Image from "next/image";
 import { useMemo, useState } from "react";
+import { FeedThumb } from "@/components/page-features/media/feedItem";
 import { formatCount, formatDate, formatDuration, playsHere, type MediaItem } from "@/lib/mediaFeed.core";
 import { texts, usePageSection } from "./cms";
 import { MEDIA_SOCIAL_PAGE, POSTS } from "./content";
-import { ArrowRightIcon, PlatformMark, PlayBadge, SearchIcon } from "./icons";
+import { ArrowRightIcon, PlayBadge, SearchIcon } from "./icons";
 import { ShareButton } from "./ShareButton";
 import { VideoModal } from "./VideoModal";
 import { LikeButton } from "./LikeButton";
@@ -177,13 +177,14 @@ function PostCard({ item, c, onPlay }: { item: MediaItem; c: Words; onPlay: (ite
   return (
     <article className="flex h-full flex-col rounded-[10px] border border-[#dfe3f0] bg-white p-1.5 shadow-[0_6px_18px_-14px_rgb(11_26_60/0.35)] xl:rounded-[calc(var(--d)*10)] xl:p-[calc(var(--d)*6)]">
       <a href={item.url} target="_blank" rel="noopener noreferrer" onClick={open} tabIndex={-1} aria-hidden className="group relative block aspect-[1.3/1] overflow-hidden rounded-lg bg-[#002854] xl:rounded-[calc(var(--d)*8)]">
-        {item.image ? (
-          <Image src={item.image} alt={item.imageAlt || item.title} fill sizes="(min-width: 1280px) 18vw, (min-width: 768px) 33vw, (min-width: 480px) 50vw, 100vw" className="object-cover transition duration-500 group-hover:scale-[1.04]" />
-        ) : (
-          <span className="flex size-full items-center justify-center text-white/90">
-            <PlatformMark platform={item.platform} className="size-1/3" />
-          </span>
-        )}
+        <FeedThumb
+          item={item}
+          platform={item.platform}
+          sizes="(min-width: 1280px) 18vw, (min-width: 768px) 33vw, (min-width: 480px) 50vw, 100vw"
+          markClass="size-1/3"
+          hasOverlay={video}
+          className="object-cover transition duration-500 group-hover:scale-[1.04]"
+        />
         {video && <PlayBadge className="absolute top-1/2 left-1/2 size-[27%] max-w-16 -translate-x-1/2 -translate-y-1/2 drop-shadow transition group-hover:scale-110" />}
         {video && duration && (
           <span className="absolute right-2 bottom-2 rounded-md bg-black/65 px-1.5 py-0.5 text-[12px] leading-tight font-normal text-white xl:right-[calc(var(--d)*7)] xl:bottom-[calc(var(--d)*7)] xl:rounded-[calc(var(--d)*5)] xl:px-[calc(var(--d)*6)] xl:text-[calc(var(--t)*12.5)]">

@@ -77,6 +77,30 @@ const isItem = (v: unknown): v is MediaItem => {
   return !!o && typeof o === "object" && typeof o.id === "string" && typeof o.url === "string" && /^https?:\/\//i.test(o.url) && typeof o.title === "string";
 };
 
+const SOCIAL_CDN_HOST = /(^|\.)(cdninstagram\.com|fbcdn\.net|instagram\.com)$/i;
+
+/** Filters out malformed or already-expired signed Instagram/Facebook CDN thumbnail links */
+export function usableMediaImage(src: unknown, nowMs = Date.now()): string | undefined {
+  if (typeof src !== "string") return undefined;
+  const trimmed = src.trim();
+  if (!trimmed) return undefined;
+  if (trimmed.startsWith("/") && !trimmed.startsWith("//")) return trimmed;
+  if (!/^https?:\/\//i.test(trimmed)) return undefined;
+  try {
+    const u = new URL(trimmed);
+    if (SOCIAL_CDN_HOST.test(u.hostname)) {
+      const oe = u.searchParams.get("oe");
+      if (oe && /^[0-9a-f]+$/i.test(oe)) {
+        const expMs = Number.parseInt(oe, 16) * 1000;
+        if (Number.isFinite(expMs) && expMs <= nowMs) return undefined;
+      }
+    }
+    return trimmed;
+  } catch {
+    return undefined;
+  }
+}
+
 /** The API's answer, checked (null when it is not a feed) */
 export function parseFeed(data: unknown): MediaFeed | null {
   const d = data as { social?: unknown; news?: unknown; sections?: Record<string, unknown>; featured?: unknown; stats?: Partial<MediaFeed["stats"]> } | null;
@@ -86,6 +110,7 @@ export function parseFeed(data: unknown): MediaFeed | null {
     ...item,
     originalUrl: item.url,
     url: `${mediaFeedApiBase()}/media-feed/go/${encodeURIComponent(item.id)}`,
+    image: usableMediaImage(item.image),
     ours: { likes: count(item.ours?.likes), shares: count(item.ours?.shares) },
     tabs: Array.isArray(item.tabs) ? item.tabs : [],
     mediaUrl: typeof item.mediaUrl === "string" && /^https:\/\//i.test(item.mediaUrl) ? item.mediaUrl : undefined,

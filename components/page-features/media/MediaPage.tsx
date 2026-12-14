@@ -28,7 +28,8 @@ import {
 import Topbar from "@/components/layout/topbar/Topbar";
 import Navbar from "@/components/layout/navbar/Navbar";
 import Footer from "@/components/layout/Footer/FooterNew";
-import { PlatformMark, PlayBadge } from "@/components/page-features/media-social/icons";
+import { PlayBadge } from "@/components/page-features/media-social/icons";
+import { FeedThumb } from "./feedItem";
 import { VideoModal } from "@/components/page-features/media-social/VideoModal";
 import { LikeButton } from "@/components/page-features/media-social/LikeButton";
 import { ShareButton } from "@/components/page-features/media-social/ShareButton";
@@ -167,14 +168,16 @@ function OpenItem({
   );
 }
 
-/** The item's picture, or (when it has none) its platform's mark on navy */
-function Thumb({ item, sizes, markClass = "size-12" }: { item: MediaItem; sizes: string; markClass?: string }) {
-  return item.image ? (
-    <Image src={item.image} alt={item.imageAlt || item.title} fill sizes={sizes} className="object-cover" />
-  ) : (
-    <span className="flex size-full items-center justify-center bg-[#0A2A5E] text-white/90">
-      <PlatformMark platform={item.section === "social" || item.section === "podcast" ? item.platform : "news"} className={markClass} />
-    </span>
+/** The item's picture, or (when it has none or fails) its platform's mark on navy */
+function Thumb({ item, sizes, markClass = "size-12", hasOverlay = false }: { item: MediaItem; sizes: string; markClass?: string; hasOverlay?: boolean }) {
+  return (
+    <FeedThumb
+      item={item}
+      sizes={sizes}
+      platform={item.section === "social" || item.section === "podcast" ? item.platform : "news"}
+      markClass={markClass}
+      hasOverlay={hasOverlay}
+    />
   );
 }
 
@@ -201,7 +204,7 @@ function CoverageCard({
   return (
     <article className={`flex min-w-0 flex-col overflow-hidden rounded-[10px] text-[#08244D] ${CARD_SHELL[variant]}`}>
       <OpenItem item={item} onPlay={onPlay} label={`${cta}: ${outletOf(item)}, ${item.title}`} tabIndex={-1} className={`group relative block w-full overflow-hidden ${aspect}`}>
-        <Thumb item={item} sizes="(min-width: 1024px) 300px, (min-width: 640px) 50vw, 100vw" />
+        <Thumb item={item} sizes="(min-width: 1024px) 300px, (min-width: 640px) 50vw, 100vw" hasOverlay={playsHere(item)} />
         {playsHere(item) && (
           <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
             <PlayBadge className="size-11 drop-shadow" />
@@ -699,11 +702,11 @@ export default function MediaPage({ initialFeed }: { initialFeed: MediaFeed }) {
 
               <div className="mt-4 grid overflow-hidden rounded-[12px] border border-[#2A4A72] bg-[#0A2342] shadow-[0_14px_32px_rgba(0,0,0,0.3)] lg:grid-cols-[36%_1fr]">
                 <div className="relative aspect-[858/664] w-full lg:aspect-auto lg:min-h-[300px]">
-                  {radio.image ? (
-                    <Image src={radio.image} alt={radio.imageAlt || radio.title} fill sizes="(min-width: 1024px) 36vw, 100vw" className="object-cover" />
-                  ) : (
-                    <Image src={MEDIA_IMAGES.radioStudio} alt="Broadcast microphone in a radio studio" fill quality={95} sizes="(min-width: 1024px) 36vw, 100vw" className="object-cover" />
-                  )}
+                  <FeedThumb
+                    item={radio}
+                    sizes="(min-width: 1024px) 36vw, 100vw"
+                    fallback={<Image src={MEDIA_IMAGES.radioStudio} alt="Broadcast microphone in a radio studio" fill quality={95} sizes="(min-width: 1024px) 36vw, 100vw" className="object-cover" />}
+                  />
                 </div>
 
                 <div className="flex flex-col justify-center px-5 py-5 sm:px-7">
@@ -774,11 +777,11 @@ export default function MediaPage({ initialFeed }: { initialFeed: MediaFeed }) {
 
               <article className="mt-4 grid gap-4 overflow-hidden rounded-[12px] border border-[#E2D9CC] bg-white p-2.5 shadow-[0_8px_22px_rgba(8,36,77,0.07)] sm:grid-cols-[300px_1fr] lg:grid-cols-[340px_1fr]">
                 <div className="relative aspect-[856/452] w-full overflow-hidden rounded-[8px]">
-                  {podcast.image ? (
-                    <Image src={podcast.image} alt={podcast.imageAlt || podcast.title} fill sizes="(min-width: 1024px) 340px, 100vw" className="object-cover" />
-                  ) : (
-                    <Image src={MEDIA_IMAGES.podcastMic} alt="Podcast microphone and headphones" fill quality={95} sizes="(min-width: 1024px) 340px, 100vw" className="object-cover" />
-                  )}
+                  <FeedThumb
+                    item={podcast}
+                    sizes="(min-width: 1024px) 340px, 100vw"
+                    fallback={<Image src={MEDIA_IMAGES.podcastMic} alt="Podcast microphone and headphones" fill quality={95} sizes="(min-width: 1024px) 340px, 100vw" className="object-cover" />}
+                  />
                 </div>
 
                 <div className="flex flex-col justify-between px-2 pb-1 sm:py-1 sm:pr-4">
@@ -894,19 +897,13 @@ export default function MediaPage({ initialFeed }: { initialFeed: MediaFeed }) {
                       className="flex min-w-0 flex-col overflow-hidden rounded-[10px] border border-[#D5DEEA] bg-white shadow-[0_4px_12px_rgba(8,36,77,0.06)]"
                     >
                       <div className="relative aspect-[554/212] w-full bg-[#0A2A5E]">
-                        {post.image ? (
-                          <Image
-                            src={post.image}
-                            alt={post.imageAlt || post.title}
-                            fill
-                            sizes="(min-width: 1024px) 300px, (min-width: 640px) 50vw, 100vw"
-                            className="object-cover"
-                          />
-                        ) : (
-                          <span className="flex size-full items-center justify-center text-white/90">
-                            <PlatformMark platform={post.platform} className="size-12" />
-                          </span>
-                        )}
+                        <FeedThumb
+                          item={post}
+                          platform={post.platform}
+                          sizes="(min-width: 1024px) 300px, (min-width: 640px) 50vw, 100vw"
+                          markClass="size-12"
+                          hasOverlay={video}
+                        />
                         {video && (
                           <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
                             <PlayBadge className="size-12 drop-shadow" />

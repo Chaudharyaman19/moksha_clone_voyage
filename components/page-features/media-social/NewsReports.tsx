@@ -1,12 +1,12 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
+import { FeedThumb } from "@/components/page-features/media/feedItem";
 import { formatDate, type MediaItem } from "@/lib/mediaFeed.core";
 import { texts, usePageSection } from "./cms";
 import { MEDIA_SOCIAL_PAGE, NEWS, POSTS } from "./content";
-import { ArrowRightIcon, ArrowUpRightIcon, PlatformMark } from "./icons";
+import { ArrowRightIcon, ArrowUpRightIcon } from "./icons";
 import { ShareButton } from "./ShareButton";
 import { LikeButton } from "./LikeButton";
 
@@ -42,13 +42,12 @@ export function NewsReports({ items }: { items: MediaItem[] }) {
             <li key={item.id}>
               <article className="flex h-full gap-4 rounded-[10px] border border-[#d4d7e6] bg-white p-2.5 xl:gap-[calc(var(--d)*21)] xl:rounded-[calc(var(--d)*10)] xl:p-[calc(var(--d)*10)]">
                 <a href={item.url} target="_blank" rel="noopener noreferrer" tabIndex={-1} aria-hidden className="relative block aspect-[1.31/1] w-[38%] max-w-[170px] shrink-0 self-start overflow-hidden rounded-[7px] bg-[#002854] xl:w-[calc(var(--d)*138)] xl:max-w-none xl:rounded-[calc(var(--d)*7)]">
-                  {item.image ? (
-                    <Image src={item.image} alt={item.imageAlt || item.title} fill sizes="(min-width: 1280px) 14vw, (min-width: 768px) 18vw, 38vw" className="object-cover" />
-                  ) : (
-                    <span className="flex size-full items-center justify-center text-white/90">
-                      <PlatformMark platform="news" className="size-2/5" />
-                    </span>
-                  )}
+                  <FeedThumb
+                    item={item}
+                    platform="news"
+                    sizes="(min-width: 1280px) 14vw, (min-width: 768px) 18vw, 38vw"
+                    markClass="size-2/5"
+                  />
                 </a>
                 <div className="flex min-w-0 flex-1 flex-col py-0.5 xl:py-[calc(var(--d)*1)]">
                   <p className="truncate text-[13.5px] leading-snug xl:text-[calc(var(--t)*14)]">

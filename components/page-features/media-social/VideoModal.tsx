@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { isAudio, socialEmbed, type MediaItem } from "@/lib/mediaFeed.core";
 import { CloseIcon } from "./icons";
@@ -13,10 +13,12 @@ import { cldBg } from "@/lib/cloudinary";
 
 export function VideoModal({ item, onClose }: { item: MediaItem; onClose: () => void }) {
   const closeRef = useRef<HTMLButtonElement>(null);
+  const [failedImg, setFailedImg] = useState<string | null>(null);
   const audio = isAudio(item);
   // an uploaded video / recording wins; else an Instagram / Facebook post plays in their own embed
   const embed = item.mediaUrl ? null : socialEmbed(item);
   const tall = item.format === "short" && !audio && !embed;
+  const thumbSrc = item.image && failedImg !== item.image ? cldBg(item.image, 1280) : undefined;
 
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;
@@ -54,9 +56,9 @@ export function VideoModal({ item, onClose }: { item: MediaItem; onClose: () => 
           </div>
         ) : audio ? (
           <div className="overflow-hidden rounded-xl bg-[#111]">
-            {item.image && (
+            {thumbSrc && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={cldBg(item.image, 1280)} alt={item.imageAlt || ""} className="aspect-video w-full object-cover" />
+              <img key={item.image} src={thumbSrc} alt={item.imageAlt || ""} className="aspect-video w-full object-cover" onError={() => setFailedImg(item.image!)} />
             )}
             <div className="p-4">
               {item.sourceName && <p className="mb-2 text-[13px] text-white/75">{item.sourceName}</p>}
@@ -68,7 +70,7 @@ export function VideoModal({ item, onClose }: { item: MediaItem; onClose: () => 
         ) : (
           <div className={`overflow-hidden rounded-xl bg-black ${tall ? "aspect-[9/16]" : "aspect-video"}`}>
             {item.mediaUrl ? (
-              <video src={item.mediaUrl} poster={cldBg(item.image, 1280)} controls autoPlay playsInline preload="metadata" className="size-full bg-black object-contain">
+              <video src={item.mediaUrl} poster={thumbSrc} controls autoPlay playsInline preload="metadata" className="size-full bg-black object-contain">
                 Your browser cannot play this video.
               </video>
             ) : (
