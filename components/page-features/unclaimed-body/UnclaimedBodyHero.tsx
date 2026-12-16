@@ -47,7 +47,7 @@ export default function UnclaimedBodyHero() {
 
 
         <div
-          className="pointer-events-none absolute inset-0 z-0 bg-no-repeat max-md:relative! max-md:aspect-[2/1] max-md:bg-cover! max-md:bg-right! lg:hidden"
+          className="pointer-events-none absolute inset-0 z-0 bg-no-repeat max-md:relative! max-md:aspect-[3/2] max-md:bg-cover! max-md:bg-right! lg:hidden"
           style={{
             backgroundImage: `url('${cldBg(heroImage)}')`,
             backgroundSize: "cover",

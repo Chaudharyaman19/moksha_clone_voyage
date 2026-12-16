@@ -20,7 +20,7 @@ export default function FinalJourneySupport() {
   return (
     <section className="relative overflow-hidden bg-[#fbf7ef] px-5 py-7">
       <div
-        className="pointer-events-none absolute right-0 top-0 h-full w-[44%] bg-no-repeat opacity-45"
+        className="pointer-events-none absolute right-0 top-0 h-full w-[44%] bg-no-repeat opacity-45 max-md:bg-cover!"
         style={{
           backgroundImage: `url('${cldBg(section?.image || 'https://res.cloudinary.com/dr8mld4i0/image/upload/v1788165470/moksha-sewa/assets/unclaimed-body/ghat-background.png')}')`,
           backgroundSize: "100% 100%",

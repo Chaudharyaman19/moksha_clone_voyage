@@ -48,7 +48,7 @@ export default function FamilySupport({ pills }: { pills?: React.ReactNode }) {
               priority
               quality={100}
               sizes="100vw"
-              className="object-cover object-center"
+              className="object-cover object-center max-md:aspect-[2/1]! max-md:object-cover! max-md:object-right!"
             />
           </div>
 

@@ -206,6 +206,8 @@
   .career-panels :is(input:not([type="checkbox"],[type="radio"]),select,textarea) { font-size: 16px; min-width: 0; }
   .career-panels :is(p,li,label) { font-size: 14px; line-height: 1.45; }
   .career-panels .boe-modal-scroll h2 { font-size: 22px; }
-  .dn-packageImage img, .dn-closingPhoto img { object-fit: contain; }
+  .dn-packageImage img { object-fit: contain; }
+  /* Closing photo: frame takes the photo's shape, so it fills without bands. */
+  #donation-page .dn-closingPhoto > div { min-height: 0; aspect-ratio: 16 / 9; }
   .career-success > div:first-child > .flex { flex-wrap: wrap; gap: 10px; }
 }

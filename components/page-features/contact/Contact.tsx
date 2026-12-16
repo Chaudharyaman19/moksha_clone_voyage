@@ -345,8 +345,8 @@ function Contact() {
             </div>
           </div>
 
-          <div className="relative z-10 mx-auto my-6 aspect-[468/642] max-md:aspect-[1084/642] w-full max-w-[320px] overflow-hidden rounded-3xl lg:hidden">
-            <Image src={support.image("support.mobileImage")} alt={support.get("support.sceneAlt")} width={1084} height={642} className="absolute left-0 top-0 h-full w-auto max-w-none max-md:w-full max-md:object-contain" />
+          <div className="relative z-10 mx-auto my-6 aspect-[468/642] w-full max-w-[320px] overflow-hidden rounded-3xl lg:hidden">
+            <Image src={support.image("support.mobileImage")} alt={support.get("support.sceneAlt")} width={1084} height={642} className="absolute left-0 top-0 h-full w-auto max-w-none" />
           </div>
 
           <form

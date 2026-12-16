@@ -441,7 +441,7 @@ export default function CareersClientContent() {
                 alt="Moksha Sewa at the Ghat"
                 fill
                 sizes="100vw"
-                className="-z-10 object-fill"
+                className="-z-10 object-fill max-md:object-cover"
               />
             ) : null}
 

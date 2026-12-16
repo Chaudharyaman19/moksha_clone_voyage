@@ -527,6 +527,13 @@ export default function SupportInAction() {
                     text-[#D5A52D]
 
                     shadow-[0_4px_10px_rgba(0,67,46,0.20)]
+                    max-md:relative
+                    max-md:top-auto
+                    max-md:left-auto
+                    max-md:mx-auto
+                    max-md:-mt-[29px]
+                    max-md:translate-x-0
+                    max-md:shrink-0
                   "
                 >
                   <CustomIcon
@@ -552,6 +559,7 @@ export default function SupportInAction() {
                     px-[14px]
                     pb-[14px]
                     pt-[38px]
+                    max-md:pt-[8px]
 
                     text-center
                   "

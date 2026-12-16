@@ -67,7 +67,7 @@ export default function PriestSupport({ pills }: { pills?: ReactNode }) {
               priority
               quality={100}
               sizes="100vw"
-              className="object-cover object-[67%_center] sm:object-[70%_center] lg:object-right"
+              className="object-cover object-[67%_center] sm:object-[70%_center] lg:object-right max-md:aspect-[2/1]! max-md:object-cover! max-md:object-right!"
             />
           </div>
 
