@@ -17,7 +17,7 @@ export default function WhyYourSupportMatters() {
           alt="A volunteer sitting beside an elderly woman, watching the sunset over a river ghat"
           fill
           sizes="100vw"
-          className="phone-photo object-cover object-center"
+          className="phone-photo phone-crop [--crop:6/5] object-cover object-center"
         />
 
         {/* Mobile wash */}

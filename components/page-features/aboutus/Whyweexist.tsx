@@ -502,6 +502,7 @@ export default function WhyWeExist() {
                 leading-[1.2]
                 text-[#263235]
                 sm:text-[28px]
+                max-[359px]:text-[22px]
               "
               style={{
                 fontFamily: "Georgia, 'Times New Roman', serif",

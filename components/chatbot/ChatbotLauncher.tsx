@@ -2,8 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { usePathname } from "next/navigation";
-import { createPortal } from "react-dom";
 
 import { chatFont } from "./chatFont";
 import type { OpenMode } from "./Chatbot";
@@ -269,10 +267,10 @@ function VideoBot({
   const line = phase === "speaking" ? LINES.find((l) => time < l.end && time >= l.words[0][1] - 0.15) : undefined;
 
   return (
-    // Phones: above the bottom tab bar. Tablets and up: in the corner, left of the social buttons on the right edge.
+    // In the bottom-right corner on every screen; tablets and up: left of the social buttons on the right edge.
     <div
       data-moksha-chatbot="true"
-      className={`sv-bot vb-bot ${ready ? "vb-ready" : ""} ${failed ? "mv-failed" : ""} ${rising && !leaving ? "vb-intro" : ""} ${leaving ? "vb-leaving" : ""} ${phase === "done" ? "vb-rest" : ""} ${hidden ? "sv-hidden" : ""} ${card ? "vb-card" : ""} ${chatFont.className} right-1 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-[45] md:right-2 md:bottom-0`}
+      className={`sv-bot vb-bot ${ready ? "vb-ready" : ""} ${failed ? "mv-failed" : ""} ${rising && !leaving ? "vb-intro" : ""} ${leaving ? "vb-leaving" : ""} ${phase === "done" ? "vb-rest" : ""} ${hidden ? "sv-hidden" : ""} ${card ? "vb-card" : ""} ${chatFont.className} right-1 bottom-[calc(0.5rem+env(safe-area-inset-bottom))] z-[45] md:right-2 md:bottom-0`}
       aria-hidden={hidden || undefined}
     >
       <button type="button" className="vb-stage" onClick={() => open("auto")} tabIndex={hidden ? -1 : 0} aria-label="Talk to Garima">
@@ -431,7 +429,7 @@ function SaumyaButton({
   }, [hidden, waiting, ready]);
 
   return (
-    // Phones: above the bottom tab bar. Tablets and up: in the corner, left of the social buttons on the right edge.
+    // In the bottom-right corner on every screen; tablets and up: left of the social buttons on the right edge.
     <button
       ref={rootRef}
       type="button"
@@ -442,7 +440,7 @@ function SaumyaButton({
       }}
       tabIndex={hidden || waiting ? -1 : 0}
       aria-hidden={hidden || waiting || undefined}
-      className={`sv-bot mv-bot ${ready ? "mv-ready" : ""} ${failed ? "mv-failed" : ""} ${rising ? "mv-intro" : ""} ${arriving ? "mv-arriving" : ""} ${hidden || waiting ? "sv-hidden" : ""} ${chatFont.className} right-1 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-[45] md:right-2 md:bottom-0`}
+      className={`sv-bot mv-bot ${ready ? "mv-ready" : ""} ${failed ? "mv-failed" : ""} ${rising ? "mv-intro" : ""} ${arriving ? "mv-arriving" : ""} ${hidden || waiting ? "sv-hidden" : ""} ${chatFont.className} right-1 bottom-[calc(0.5rem+env(safe-area-inset-bottom))] z-[45] md:right-2 md:bottom-0`}
       aria-label="Open chat with Garima"
     >
       <span className="mv-stage" aria-hidden>
@@ -463,20 +461,6 @@ export const CHAT_EVENT = "moksha:chat";
 
 export function ChatbotLauncher() {
   const [isOpen, setIsOpen] = useState(false);
-  const pathname = usePathname();
-  const [chatHost, setChatHost] = useState<HTMLElement | null>(null);
-
-  // Keep the page content and footer clear on phones. Use the existing chat window.
-  useEffect(() => {
-    const phone = window.matchMedia("(width < 768px)");
-    const placeLauncher = () => {
-      setChatHost(phone.matches ? document.querySelector<HTMLElement>("[data-navbar-row]") : null);
-    };
-    placeLauncher();
-    phone.addEventListener("change", placeLauncher);
-    return () => phone.removeEventListener("change", placeLauncher);
-  }, [pathname]);
-
   // ✕ pressed: gone for this visit only (back when the page is reloaded)
   const [dismissed, setDismissed] = useState(false);
   const [loadChat, setLoadChat] = useState(false);
@@ -543,22 +527,15 @@ export function ChatbotLauncher() {
 
   return (
     <>
-      {chatHost && !isOpen && createPortal(
-        <button type="button" data-moksha-chatbot="true" onClick={() => onOpen("auto")}
-          className="absolute left-1/2 -translate-x-1/2 rounded-full bg-[#79532e] px-4 py-2.5 text-sm font-semibold text-white">
-          Chat here
-        </button>,
-        chatHost,
-      )}
-      {!chatHost && stage !== "drawn" && (
+      {stage !== "drawn" && (
         <VideoBot hidden={isOpen} leaving={stage === "handover"} onOpen={onOpen} onDismiss={() => setDismissed(true)} onDone={handOver} />
       )}
-      {!chatHost && DRAWN_AVATAR && <SaumyaButton onClick={() => onOpen("auto")} hidden={isOpen} waiting={stage === "video"} arriving={stage === "handover"} />}
-      {!chatHost && stage !== "video" && (
+      {DRAWN_AVATAR && <SaumyaButton onClick={() => onOpen("auto")} hidden={isOpen} waiting={stage === "video"} arriving={stage === "handover"} />}
+      {stage !== "video" && (
         <>
           {/* "Chat here" stays under her, as under the video */}
           {!isOpen && (
-            <div data-moksha-chatbot="true" className="mv-actions right-1 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-[46] md:right-2 md:bottom-0">
+            <div data-moksha-chatbot="true" className="mv-actions right-1 bottom-[calc(0.5rem+env(safe-area-inset-bottom))] z-[46] md:right-2 md:bottom-0">
               <button type="button" className={`vb-btn vb-talk ${chatFont.className}`} onClick={() => onOpen("auto")}>
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.5-4.6A8 8 0 1 1 21 12Z" />
@@ -574,7 +551,7 @@ export function ChatbotLauncher() {
               onClick={() => setDismissed(true)}
               aria-label="Hide Garima (she comes back when the page is reloaded)"
               title="Hide"
-              className="sv-close right-1 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-[46] md:right-2 md:bottom-0"
+              className="sv-close right-1 bottom-[calc(0.5rem+env(safe-area-inset-bottom))] z-[46] md:right-2 md:bottom-0"
             >
               <svg viewBox="0 0 12 12" aria-hidden="true">
                 <path d="M3 3l6 6M9 3l-6 6" />

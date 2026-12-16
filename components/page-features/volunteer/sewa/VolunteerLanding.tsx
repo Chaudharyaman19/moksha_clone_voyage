@@ -176,7 +176,7 @@ export default function VolunteerLanding() {
         {/* ── Hero ─────────────────────────────────────────────── */}
         <section className="relative overflow-hidden bg-[#FBF5EA]">
           {/* Photo: stacked on mobile, clean right-anchored frame on desktop with narrow edge blend */}
-          <div className="relative h-[270px] w-full sm:h-[340px] lg:absolute lg:inset-y-0 lg:right-0 lg:h-auto lg:w-[56%]">
+          <div className="relative h-[270px] w-full sm:h-[340px] max-md:h-auto max-md:aspect-[1376/768] lg:absolute lg:inset-y-0 lg:right-0 lg:h-auto lg:w-[56%]">
             <Image
               src={VOLUNTEER_IMAGES.landingHero}
               alt="Moksha Sewa volunteer holding the hands of an elderly woman and listening to her"

@@ -195,7 +195,7 @@ export default function PartnershipResponsibility() {
               gap-[14px]
             "
           >
-            <span className="h-px w-[44px] bg-[#D2A056]" />
+            <span className="h-px w-[44px] bg-[#D2A056] max-sm:hidden" />
 
             <p
               className="
@@ -204,12 +204,13 @@ export default function PartnershipResponsibility() {
                 uppercase
                 tracking-[0.08em]
                 text-[#B67A1D]
+                max-md:text-center
               "
             >
               {eyebrow}
             </p>
 
-            <span className="h-px w-[44px] bg-[#D2A056]" />
+            <span className="h-px w-[44px] bg-[#D2A056] max-sm:hidden" />
           </div>
 
           {/* SMALL DOT DIVIDER */}
@@ -357,6 +358,7 @@ export default function PartnershipResponsibility() {
                       h-[2px]
                       w-[28px]
                       bg-[#D29C3C]
+                      max-md:mx-auto
                     "
                   />
 
@@ -515,6 +517,7 @@ export default function PartnershipResponsibility() {
               className="
                 flex
                 min-h-[200px]
+                max-md:min-h-0
                 flex-col
                 items-center
                 justify-center
@@ -539,6 +542,7 @@ export default function PartnershipResponsibility() {
 
               <h3
                 className="
+                  max-md:hidden
                   mt-[8px]
                   text-[23px]
                   font-semibold
@@ -555,6 +559,7 @@ export default function PartnershipResponsibility() {
 
               <div
                 className="
+                  max-md:hidden
                   mt-[5px]
                   flex
                   items-center
@@ -695,6 +700,7 @@ export default function PartnershipResponsibility() {
                       className="
                         flex
                         w-[94px]
+                        max-md:w-[200px]
                         shrink-0
                         flex-col
                         items-center
@@ -769,7 +775,7 @@ export default function PartnershipResponsibility() {
                     group
                     inline-flex
                     h-[46px]
-                    min-w-[310px] max-md:min-w-0 max-md:w-full max-md:h-auto max-md:py-3 max-md:text-center max-md:gap-2 max-md:px-3
+                    min-w-[310px] max-md:min-w-0 max-md:w-full max-md:h-auto max-md:py-3 max-md:text-center max-md:gap-2 max-md:px-3 max-md:text-[14px] max-md:justify-center
                     items-center
                     justify-between
                     rounded-[5px]
@@ -818,6 +824,9 @@ export default function PartnershipResponsibility() {
               className="
                 flex
                 min-h-[250px]
+                max-md:min-h-0
+                max-md:pb-2
+                max-md:pt-8
                 flex-col
                 items-center
                 justify-center

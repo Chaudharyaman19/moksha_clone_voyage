@@ -557,7 +557,7 @@ export default function ApplyPageContent() {
               </Link>
 
               {/* 5. Highlights row: 4 solid filled amber icons + labels with comfortable bottom spacing */}
-              <div className="mt-6 grid max-w-[490px] grid-cols-4 max-md:grid-cols-2 max-md:gap-y-3 divide-x divide-[#e2cfb7]">
+              <div className="mt-6 grid max-w-[490px] grid-cols-4 max-md:w-full max-md:grid-cols-2 max-md:gap-y-4 divide-x divide-[#e2cfb7] max-md:[&>div:nth-child(2)]:border-r-0 max-md:[&>div]:px-2">
                 {highlights.map(({ label, icon: Icon }) => (
                   <div key={label} className="flex flex-col items-center px-1 text-center first:pl-0 last:pr-0">
                     <span className="grid h-[52px] w-[52px] place-items-center rounded-full border-[1.6px] border-[#cb7502] bg-[#fff8eb]/95 text-[#cb7502] shadow-xs sm:h-[56px] sm:w-[56px]">
@@ -590,7 +590,7 @@ export default function ApplyPageContent() {
 
           <div
             style={{ top: "-185px", marginBottom: "-170px" }}
-            className="relative z-20 mx-auto w-full max-w-[1440px] px-4 sm:px-8 lg:px-12 xl:px-14"
+            className="relative z-20 mx-auto w-full max-w-[1440px] px-4 sm:px-8 lg:px-12 xl:px-14 max-md:top-0! max-md:mb-0!"
           >
             {/* Left Side Vine Leaves - anchored tightly to the cards wrapper so it is always visible */}
             <div className="pointer-events-none absolute -left-2 sm:-left-6 lg:-left-12 xl:-left-16 top-1/2 -translate-y-1/2 z-30 h-[640px] w-[110px] sm:w-[130px] lg:w-[150px] xl:w-[170px]">

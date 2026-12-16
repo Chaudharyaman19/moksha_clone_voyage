@@ -173,7 +173,7 @@ const PolicyHero = ({
             fill
             priority
             sizes="100vw"
-            className={`phone-photo object-cover object-center transition-transform duration-[900ms] ease-out ${mounted ? "scale-100" : "scale-[1.12]"
+            className={`phone-photo phone-crop [--crop:6/5] object-cover object-center transition-transform duration-[900ms] ease-out ${mounted ? "scale-100" : "scale-[1.12]"
               }`}
           />
 

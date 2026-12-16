@@ -798,7 +798,7 @@ export default function RequestHelp() {
 
                               <Icon className="h-5 w-5 text-[#E87520]" />
 
-                              <span className="mt-1.5 font-sans text-[16px] leading-[1.12] text-[#39251C]">
+                              <span className="mt-1.5 font-sans text-[16px] leading-[1.12] text-[#39251C] max-[389px]:text-[14px]">
                                 {
                                   option.title
                                 }

@@ -70,15 +70,15 @@ export default function PartnershipModels() {
               <div className="relative h-[220px] max-md:h-auto">
                 <Image src={image} alt={title} fill className="phone-photo object-cover" sizes="33vw" />
               </div>
-              <div className="relative min-h-[165px] px-6 pb-7 pt-5">
-                <div className="flex gap-4">
-                  <span className="grid h-[72px] w-[72px] shrink-0 place-items-center rounded-full border-[3px] border-[#c58c2b] bg-[#00503e] text-white">
-                    <CSRIcon name={icon} className="h-11 w-11" />
+              <div className="relative min-h-[165px] px-6 pb-7 pt-5 max-[389px]:px-4">
+                <div className="flex gap-4 max-[389px]:gap-3">
+                  <span className="grid h-[72px] w-[72px] shrink-0 place-items-center rounded-full border-[3px] border-[#c58c2b] bg-[#00503e] text-white max-[389px]:h-[58px] max-[389px]:w-[58px]">
+                    <CSRIcon name={icon} className="h-11 w-11 max-[389px]:h-9 max-[389px]:w-9" />
                   </span>
                   <span className="mt-1 h-[76px] w-px bg-[#d5b775]" />
                   <div>
                     <h3
-                      className="text-[22px] font-semibold leading-[1.1] text-[#064536]"
+                      className="text-[22px] font-semibold leading-[1.1] text-[#064536] max-[389px]:text-[20px]"
                       style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}
                     >
                       {title}

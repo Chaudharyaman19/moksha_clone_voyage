@@ -208,7 +208,7 @@ const AboutMokshaSewa: React.FC = () => {
             fill
             priority
             sizes="100vw"
-            className="phone-photo object-cover object-[68%_center] transition-transform duration-[6000ms] ease-out sm:object-[72%_center] md:object-[76%_center]"
+            className="phone-photo phone-crop [--crop:3/2] object-cover object-[68%_center] transition-transform duration-[6000ms] ease-out sm:object-[72%_center] md:object-[76%_center]"
           />
         </div>
 

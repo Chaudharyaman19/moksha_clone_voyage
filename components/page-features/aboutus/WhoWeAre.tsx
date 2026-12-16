@@ -120,7 +120,7 @@ export default function WhoWeAre() {
               alt="cremation services in ghaziabad"
               fill
               sizes="(max-width: 640px) calc(100vw - 40px), 576px"
-              className="phone-photo object-cover object-[68%_center]"
+              className="phone-photo phone-crop [--crop:9/8] object-cover object-[68%_center]"
             />
           </div>
           <div className="mt-5 space-y-4 text-left text-[16px] leading-7 text-[#263830]">

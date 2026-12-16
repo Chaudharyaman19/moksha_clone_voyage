@@ -67,7 +67,7 @@ export default function PrayerHallServices({ pills }: { pills?: ReactNode }) {
               priority
               quality={100}
               sizes="100vw"
-              className="object-cover object-right"
+              className="object-cover object-right max-md:aspect-[2/1]! max-md:object-cover! max-md:object-right!"
             />
           </div>
 

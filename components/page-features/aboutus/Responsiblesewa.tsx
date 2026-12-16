@@ -611,6 +611,8 @@ export default function ResponsibleSewa() {
             w-full
             overflow-hidden
             bg-[#ECE3D6]
+            max-lg:bg-cover!
+            max-lg:bg-right!
             lg:hidden
           "
           style={{

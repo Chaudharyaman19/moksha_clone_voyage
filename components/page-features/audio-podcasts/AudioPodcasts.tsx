@@ -245,7 +245,7 @@ export default function AudioPodcasts({ initialFeed }: { initialFeed: MediaFeed 
                 priority
                 unoptimized
                 sizes="100vw"
-                className="object-cover max-md:object-contain object-right"
+                className="object-cover object-right"
               />
             </div>
           </div>

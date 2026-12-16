@@ -238,6 +238,8 @@ const CardIcon = ({
       items-center
       justify-center
       rounded-full
+      max-sm:h-[56px]
+      max-sm:w-[56px]
 
       ${variant === "gold"
         ? "bg-[#f6ead8] text-[#bd7c1e]"
@@ -297,6 +299,17 @@ const JoinCard = ({ card }: { card: JoinCard }) => {
         }}
       />
 
+      {/* Mobile-only: fade so text stays readable over the photo */}
+
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 sm:hidden"
+        style={{
+          background:
+            "linear-gradient(90deg, #faf8f2 0%, #faf8f2 58%, rgba(250,248,242,0.9) 68%, rgba(250,248,242,0.45) 82%, rgba(250,248,242,0) 100%)",
+        }}
+      />
+
       {/* CARD CONTENT */}
 
       <div
@@ -331,6 +344,7 @@ const JoinCard = ({ card }: { card: JoinCard }) => {
                 text-[#10423c]
 
                 sm:text-[21px]
+                max-sm:text-[18px]
               "
             >
               {card.title}
@@ -346,6 +360,9 @@ const JoinCard = ({ card }: { card: JoinCard }) => {
             text-base
             leading-[1.5]
             text-[#343735]
+            max-sm:max-w-[72%]
+            max-sm:whitespace-normal
+            max-sm:text-[15px]
             ${card.variant === "gold" ? "whitespace-nowrap text-[15px] [text-shadow:0_0_6px_rgba(255,250,240,0.95),0_0_12px_rgba(255,250,240,0.8)]" : ""}
           `}
         >
@@ -458,6 +475,8 @@ const JoinSewa: React.FC = () => {
               object-cover
               object-center
               phone-photo
+              phone-crop
+              [--crop:3/2]
             "
           />
         </div>

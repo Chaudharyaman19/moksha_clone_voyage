@@ -777,8 +777,8 @@ export default function UploadCvModal({
                                 </h2>
                                 <p className="mt-[8px] text-[17px] leading-[1.3] text-[#354b63]">
                                     Upload your CV and get an instant analysis
-                                    <br />
-                                    of how well your profile matches this position.
+                                    <br className="max-md:hidden" />
+                                    {" "}of how well your profile matches this position.
                                 </p>
 
                                 <div className="mt-[10px]">

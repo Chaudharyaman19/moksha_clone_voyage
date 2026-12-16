@@ -2,17 +2,15 @@
 @media (width < 768px) {
   html { scroll-padding-top: 7.5rem; }
 
-  /* During hydration, keep the floating video clear of mobile content. */
-  body:has([data-navbar-row]) .sv-bot[data-moksha-chatbot] { display: none; }
-
   #topbar {
     overflow: visible;
   }
+  /* One row on phones: the line stays on a single line (ellipsis if the CMS text is long). */
   #topbar .truncate {
-    white-space: normal;
-    font-size: 11px;
-    line-height: 1.15;
-    padding-right: 0;
+    white-space: nowrap;
+    font-size: clamp(10.5px, 3.1vw, 12.5px);
+    line-height: 1.2;
+    padding-right: 6px;
   }
   #topbar a[href^="tel"] {
     padding-inline: 4px;
@@ -79,6 +77,8 @@
     object-fit: contain;
     scale: none;
   }
+  /* Wide desktop art whose left part is only a soft fade: show the picture side (ratio set per image with --crop). */
+  .phone-photo.phone-crop { aspect-ratio: var(--crop); object-fit: cover; object-position: right center; }
   .hero-section-1366, .hero-section-1366 > div { min-height: 0; }
   .hero-section-1366 .hero-content-row-1366 { padding-block: 20px 24px; }
   .hero-section-1366 .hero-heading-1366 { font-size: clamp(26px,7.5vw,34px); line-height: 1.1; }
@@ -86,9 +86,10 @@
   .hero-section-1366 .hero-content-col-1366 a { min-height: 48px; padding-inline: 12px; }
   .hero-section-1366 .hero-photos {
     position: relative;
-    aspect-ratio: 16 / 9;
+    aspect-ratio: 4 / 3;
   }
-  .hero-section-1366 .hero-photos img { object-fit: contain; object-position: center; }
+  /* Fill the 16:9 frame (wide slides would leave empty bands above and below); their left side is only a fade. */
+  .hero-section-1366 .hero-photos img { object-fit: cover; object-position: right center; }
   .hero-section-1366 .hero-photos > div { inset: 0; width: 100%; }
   .hero-section-1366 .scheduled-copy { position: relative; padding-block: 20px 56px; }
   .hero-section-1366 .scheduled-copy > div { min-width: 0; }

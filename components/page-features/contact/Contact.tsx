@@ -610,7 +610,7 @@ function Contact() {
               <div className="flex items-center gap-[calc(var(--u)*1.4)] lg:contents">
                 <Image unoptimized src="/assets/contact/presence-globe.svg" alt="" width={336} height={320} className="h-auto w-[calc(var(--u)*5.3)] lg:absolute lg:left-[calc(var(--u)*2.15)] lg:top-[calc(var(--u)*2.7)]" />
                 <span className="h-[calc(var(--u)*4.5)] w-px bg-[#C9824F] lg:absolute lg:left-[calc(var(--u)*8.7)] lg:top-[calc(var(--u)*3)]" />
-                <h3 className="font-sans text-[calc(var(--u)*2.4)] font-bold leading-[calc(var(--u)*2.5)] text-[#2A0A02] lg:absolute lg:left-[calc(var(--u)*10.4)] lg:top-[calc(var(--u)*2.66)]">
+                <h3 className="font-sans text-[calc(var(--u)*2.4)] font-bold leading-[calc(var(--u)*2.5)] text-[#2A0A02] max-sm:text-[22px] max-sm:leading-[1.15] lg:absolute lg:left-[calc(var(--u)*10.4)] lg:top-[calc(var(--u)*2.66)]">
                   {offices.lines("presence.title").map((l, li) => (<React.Fragment key={l}>{li > 0 && <br />}{l}</React.Fragment>))}
                 </h3>
               </div>

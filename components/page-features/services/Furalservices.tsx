@@ -112,7 +112,7 @@ function HeroSection({ image, title, subtitle, description, buttonLabel, buttonH
           priority
           quality={100}
           sizes="(min-width: 1024px) 58vw, 100vw"
-          className="object-cover object-center"
+          className="object-cover object-center max-md:aspect-[4/3]! max-md:object-cover! max-md:object-right!"
         />
       </div>
 

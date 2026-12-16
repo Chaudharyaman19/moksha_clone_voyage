@@ -137,6 +137,11 @@ export default function NewsReportsPage({ initialFeed, copy }: { initialFeed: Me
         >
           <Image src={copy.heroImage} alt={copy.heroAlt} fill priority sizes="(max-width: 1024px) 100vw, 62vw" className="object-cover object-left" />
         </div>
+        {/* Phones and tablets: the photo sits under the text, so darken it for readable copy. */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(5,34,70,0.9)_0%,rgba(5,34,70,0.72)_62%,rgba(5,34,70,0.4)_100%)] lg:hidden"
+        />
 
         <div className="relative z-10 mx-auto max-w-[1260px] px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-[72px]">
           <div className="max-w-[580px]">

@@ -39,7 +39,7 @@ export default function TopInfoBar() {
             className="flex items-center gap-1.5 rounded-md px-2 py-1 text-[12px] font-medium text-white/95 transition-all hover:bg-white/10 hover:text-white sm:text-[14px] lg:text-[15px]"
           >
             <FaPhoneAlt className="h-3 w-3 shrink-0" />
-            <span className="whitespace-nowrap">24×7 Helpline · 92201 47229</span>
+            <span className="whitespace-nowrap"><span className="max-sm:hidden">24×7 Helpline · </span>92201 47229</span>
           </a>
 
           <span aria-hidden className="hidden h-4 w-px bg-white/30 md:block" />

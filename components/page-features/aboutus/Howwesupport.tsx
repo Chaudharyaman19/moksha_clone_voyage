@@ -393,6 +393,16 @@ export default function Howwesupport() {
                 }}
               />
 
+              {/* Mobile-only: stronger fade so text stays off the photo */}
+
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 sm:hidden"
+                style={{
+                  background: `linear-gradient(90deg, ${card.tint} 0%, ${card.tint} 60%, ${card.tint}E6 70%, ${card.tint}80 84%, transparent 100%)`,
+                }}
+              />
+
               {/* ===============================================
                   CONTENT
               =============================================== */}
@@ -426,6 +436,8 @@ export default function Howwesupport() {
                       h-[88px]
                       w-[88px]
                       shrink-0
+                      max-sm:h-[64px]
+                      max-sm:w-[64px]
 
                       items-center
                       justify-center
@@ -446,6 +458,8 @@ export default function Howwesupport() {
                         h-[54px]
                         w-[54px]
                         text-white
+                        max-sm:h-[38px]
+                        max-sm:w-[38px]
                       "
                     />
                   </div>
@@ -455,6 +469,8 @@ export default function Howwesupport() {
                   <div
                     className="
                       ml-[24px]
+                      max-sm:ml-[14px]
+                      max-sm:max-w-[200px]
 
                       min-w-0
                       flex-1
@@ -467,6 +483,7 @@ export default function Howwesupport() {
                         text-[23px]
                         font-bold
                         leading-none
+                        max-sm:text-[19px]
 
                         text-[#B67613]
                       "
@@ -491,6 +508,8 @@ export default function Howwesupport() {
                         text-[#004E3A]
 
                         lg:text-[21px]
+                        max-sm:text-[16px]
+                        max-sm:leading-[1.22]
                       "
                     >
                       {card.title}
@@ -535,6 +554,9 @@ export default function Howwesupport() {
 
                     text-[#343B3C]
                     sm:text-[19px]
+                    max-sm:max-w-[68%]
+                    max-sm:text-[15px]
+                    max-sm:leading-[1.5]
                   "
                 >
                   {card.description}

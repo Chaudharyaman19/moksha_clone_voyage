@@ -67,7 +67,7 @@ function Login() {
       <Topbar />
       <Navbar />
 
-      <main className="relative flex min-h-[calc(100vh-160px)] items-center justify-center overflow-hidden px-4 py-12 sm:px-6">
+      <main className="relative flex min-h-[calc(100vh-160px)] items-center justify-center overflow-hidden px-4 py-12 sm:px-6 max-md:items-start max-md:pb-10 max-md:pt-[136px]">
         <div className="pointer-events-none absolute -left-10 top-1/3 hidden select-none font-sans text-[220px] leading-none text-[#8B6A3E]/[0.05] lg:block">
           स्वागत
         </div>

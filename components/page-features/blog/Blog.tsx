@@ -112,27 +112,27 @@ export default function Blog({ initialBlogs }: BlogProps) {
             a dignified farewell and spiritual solace — written with compassion and reverence.
           </p>
 
-          <dl className="mt-2 flex flex-wrap items-center justify-center gap-x-8 sm:gap-x-12 gap-y-4 border-t border-[#E7D5C2] pt-4">
+          <dl className="mt-2 flex flex-wrap items-center justify-center gap-x-8 sm:gap-x-12 gap-y-4 border-t border-[#E7D5C2] pt-4 max-sm:grid max-sm:grid-cols-3 max-sm:items-start max-sm:gap-x-0 max-sm:divide-x max-sm:divide-[#E7D5C2] max-sm:[&>div]:px-1.5">
             <div>
-              <dt className="text-xs font-semibold uppercase tracking-[0.18em] text-[#8B6A3E]/80">
+              <dt className="text-xs font-semibold uppercase tracking-[0.18em] text-[#8B6A3E]/80 max-sm:min-h-[2.75em] max-sm:text-[10px] max-sm:leading-snug max-sm:tracking-[0.1em]">
                 Published Articles
               </dt>
               <dd className="mt-1 text-2xl sm:text-3xl font-bold tabular-nums text-[#2C1810]">
                 {blogs.length}
               </dd>
             </div>
-            <div className="h-9 w-px bg-[#E7D5C2]" aria-hidden="true" />
+            <div className="h-9 w-px bg-[#E7D5C2] max-sm:hidden" aria-hidden="true" />
             <div>
-              <dt className="text-xs font-semibold uppercase tracking-[0.18em] text-[#8B6A3E]/80">
+              <dt className="text-xs font-semibold uppercase tracking-[0.18em] text-[#8B6A3E]/80 max-sm:min-h-[2.75em] max-sm:text-[10px] max-sm:leading-snug max-sm:tracking-[0.1em]">
                 Topics &amp; Guidance
               </dt>
               <dd className="mt-1 text-2xl sm:text-3xl font-bold tabular-nums text-[#2C1810]">
                 {categories.length > 1 ? categories.length - 1 : categories.length}
               </dd>
             </div>
-            <div className="h-9 w-px bg-[#E7D5C2]" aria-hidden="true" />
+            <div className="h-9 w-px bg-[#E7D5C2] max-sm:hidden" aria-hidden="true" />
             <div>
-              <dt className="text-xs font-semibold uppercase tracking-[0.18em] text-[#8B6A3E]/80">
+              <dt className="text-xs font-semibold uppercase tracking-[0.18em] text-[#8B6A3E]/80 max-sm:min-h-[2.75em] max-sm:text-[10px] max-sm:leading-snug max-sm:tracking-[0.1em]">
                 Sewa Support
               </dt>
               <dd className="mt-1 text-2xl sm:text-3xl font-bold text-[#2C1810]">24×7</dd>

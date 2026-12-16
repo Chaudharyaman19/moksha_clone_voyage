@@ -251,7 +251,7 @@ export default function PracticalSewaSupport() {
 
           <div
             ref={bgRef}
-            className="max-md:relative! max-md:aspect-video max-md:bg-contain! max-md:bg-center!
+            className="max-md:relative! max-md:aspect-[6/5] max-md:bg-cover! max-md:bg-right!
               pointer-events-none
               absolute
               inset-0
@@ -710,6 +710,8 @@ export default function PracticalSewaSupport() {
                 gap-[23px]
                 px-[44px]
                 py-[10px]
+                max-[359px]:gap-3
+                max-[359px]:px-4
               "
             >
               <div

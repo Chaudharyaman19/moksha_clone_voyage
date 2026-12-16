@@ -453,7 +453,7 @@ export default function FooterNew() {
               <span className="font-medium text-[#1A1612] sm:whitespace-nowrap">{f.get("band.tagline") || actionTitle}</span>
             </div>
 
-            <div className="flex w-full shrink-0 flex-wrap items-center justify-center gap-3 sm:w-auto sm:flex-nowrap sm:justify-end">
+            <div className="flex w-full shrink-0 flex-wrap items-center justify-center gap-3 max-sm:max-w-[300px] max-sm:flex-col max-sm:items-stretch max-sm:gap-2.5 sm:w-auto sm:flex-nowrap sm:justify-end">
               {pathname !== "/request-help" && (
                 <Link prefetch={false}
                   href={f.get("band.btn1.href") || websiteSection?.secondaryButtonHref || "/request-help"}
@@ -607,7 +607,7 @@ export default function FooterNew() {
 
               {/* QUICK LINKS */}
               <FloatingCard iconImg="/footer/Glowing Golden Infinity Badge.png" title={f.get("quick.title") || textOrFallback(websiteSection?.quickLinksTitle, "Quick Links", 50)}>
-                <ul className="space-y-[2px]">
+                <ul className="space-y-[2px] max-sm:mx-auto max-sm:grid max-sm:w-fit max-sm:grid-cols-2 max-sm:gap-x-7 max-sm:space-y-0">
                   {managedQuickLinks.map((item) => (
                     <li key={item.label}>
                       <Link prefetch={false}
@@ -626,7 +626,7 @@ export default function FooterNew() {
 
               {/* SERVICES - MOKSHA SEWA */}
               <FloatingCard iconImg="/footer/Glowing Golden Praying Hands Emblem.png" title={f.get("services.title") || textOrFallback(websiteSection?.servicesTitle, "Our Services – Moksha Sewa", 50)}>
-                <ul className="space-y-0">
+                <ul className="space-y-0 max-sm:mx-auto max-sm:w-fit">
                   {managedServices.map((item, idx) => {
                     const iconImg = (item as any).iconImg || services[idx]?.iconImg;
                     return (
@@ -658,7 +658,7 @@ export default function FooterNew() {
 
               {/* INITIATIVES */}
               <FloatingCard iconImg="/footer/Glowing Golden Lotus Emblem.png" title={f.get("initiatives.title")}>
-                <ul className="space-y-0">
+                <ul className="space-y-0 max-sm:mx-auto max-sm:w-fit">
                   {managedInitiatives.map((item, idx) => {
                     const iconImg = (item as any).iconImg || initiatives[idx]?.iconImg;
                     return (
@@ -698,6 +698,9 @@ export default function FooterNew() {
                     backgroundColor: "#060908",
                   }}
                 >
+                  {/* Phones: darken the photo so the office details stay readable. */}
+                  <div aria-hidden className="pointer-events-none absolute inset-0 z-0 bg-black/60 sm:hidden" />
+
                   {/* Header: Golden Teardrop Pin + Our Global Presence + Centered Lotus Divider matching image */}
                   <div className="relative z-10 pb-1 flex flex-col items-start">
                     <div className="flex items-center gap-2.5">
@@ -742,23 +745,23 @@ export default function FooterNew() {
                     {footerOffices.map((office) => (
                       <div
                         key={office.title}
-                        className="pb-1.5"
+                        className="pb-1.5 max-sm:pb-2.5"
                       >
-                        <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-3 max-sm:gap-2.5">
                           {/* Gold Building Icon with right vertical golden line divider */}
-                          <div className="relative shrink-0 flex items-center justify-center pr-3 border-r border-[#D9A33A]/70">
+                          <div className="relative shrink-0 flex items-center justify-center pr-3 border-r border-[#D9A33A]/70 max-sm:pr-2.5">
                             <Image
                               src="/footer/Glossy Gold Building Icon.png"
                               alt="Office Location Building Icon"
                               width={36}
                               height={48}
-                              className="h-[40px] w-auto object-contain drop-shadow-[0_2px_8px_rgba(226,172,61,0.6)]"
+                              className="h-[40px] w-auto object-contain drop-shadow-[0_2px_8px_rgba(226,172,61,0.6)] max-sm:h-[34px]"
                             />
                           </div>
 
                           {/* Office Details */}
                           <div className="min-w-0 flex-1">
-                            <h4 className="text-[11px] sm:text-[11.5px] font-semibold text-white tracking-[0.01em] leading-tight">
+                            <h4 className="text-[11px] sm:text-[11.5px] font-semibold text-white tracking-[0.01em] leading-tight max-sm:text-[12.5px]">
                               {office.highlight && office.title.includes(office.highlight) ? (
                                 <>
                                   {office.title.replace(office.highlight, "")}
@@ -768,15 +771,15 @@ export default function FooterNew() {
                                 office.title
                               )}
                             </h4>
-                            <p className="text-[10px] sm:text-[10.5px] font-normal text-white/95 leading-tight mt-0.5">
+                            <p className="text-[10px] sm:text-[10.5px] font-normal text-white/95 leading-tight mt-0.5 max-sm:text-[11.5px]">
                               {office.company}
                             </p>
 
                             {/* Address and Phone close together as in reference image */}
-                            <div className="mt-1 flex flex-wrap items-end justify-start gap-x-3 gap-y-1">
+                            <div className="mt-1 flex flex-wrap items-end justify-start gap-x-3 gap-y-1 max-sm:flex-col max-sm:items-start max-sm:gap-y-1.5">
                               {/* Left address block with its own bottom gradient underline */}
-                              <div className="shrink-0 pb-0.5 border-b border-transparent [border-image:linear-gradient(90deg,#F3D481_0%,#8E631F_70%,transparent_100%)_1]">
-                                <p className="text-[9px] sm:text-[9.5px] font-normal leading-[1.3] text-[#ECE7DF] whitespace-pre-line">
+                              <div className="shrink-0 pb-0.5 border-b border-transparent [border-image:linear-gradient(90deg,#F3D481_0%,#8E631F_70%,transparent_100%)_1] max-sm:min-w-0 max-sm:shrink">
+                                <p className="text-[9px] sm:text-[9.5px] font-normal leading-[1.3] text-[#ECE7DF] whitespace-pre-line max-sm:text-[11px] max-sm:leading-[1.4]">
                                   {office.address}
                                 </p>
                               </div>
@@ -785,7 +788,7 @@ export default function FooterNew() {
                               <div className="shrink-0 pb-0.5 border-b border-transparent [border-image:linear-gradient(90deg,#F3D481_0%,#8E631F_80%,transparent_100%)_1]">
                                 <a
                                   href={office.tel}
-                                  className="inline-flex items-center gap-1.5 text-[10px] sm:text-[10.5px] font-semibold text-white hover:text-[#FFEB60] transition-colors whitespace-nowrap bg-[#0A0C0B]/85 backdrop-blur-sm rounded-md px-2 py-1 border border-[#D9A33A]/50"
+                                  className="inline-flex items-center gap-1.5 text-[10px] sm:text-[10.5px] font-semibold text-white hover:text-[#FFEB60] transition-colors whitespace-nowrap bg-[#0A0C0B]/85 backdrop-blur-sm rounded-md px-2 py-1 border border-[#D9A33A]/50 max-sm:px-2.5 max-sm:py-1.5 max-sm:text-[12px]"
                                 >
                                   <Image
                                     src="/footer/Glossy Golden Telephone Handset Icon.png"
@@ -858,9 +861,9 @@ export default function FooterNew() {
               {/* Left: Exact Image Pattern */}
               <div className="footer-bottom-left flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[12px] text-white/90">
                 <span>© {new Date().getFullYear()} {f.get("bottom.copyright")}</span>
-                <span className="h-3.5 w-px bg-white/25" />
+                <span className="h-3.5 w-px bg-white/25 max-sm:hidden" />
                 <span>{f.get("bottom.initiative")}</span>
-                <span className="h-3.5 w-px bg-white/25" />
+                <span className="h-3.5 w-px bg-white/25 max-sm:hidden" />
                 <span>{f.get("bottom.rights")}</span>
               </div>
 
@@ -874,7 +877,7 @@ export default function FooterNew() {
                 >
                   {legalFromFields[0].label}
                 </Link>
-                <span className="h-3.5 w-px bg-white/20" />
+                <span className="h-3.5 w-px bg-white/20 max-sm:hidden" />
 
                 <Link prefetch={false}
                   href={legalFromFields[1].href}
@@ -884,7 +887,7 @@ export default function FooterNew() {
                 >
                   {legalFromFields[1].label}
                 </Link>
-                <span className="h-3.5 w-px bg-white/20" />
+                <span className="h-3.5 w-px bg-white/20 max-sm:hidden" />
 
                 <Link prefetch={false}
                   href={legalFromFields[2].href}
@@ -894,7 +897,7 @@ export default function FooterNew() {
                 >
                   {legalFromFields[2].label}
                 </Link>
-                <span className="h-3.5 w-px bg-white/20" />
+                <span className="h-3.5 w-px bg-white/20 max-sm:hidden" />
 
                 <div className="flex items-center gap-1.5">
                   <span className="font-normal text-white/85">

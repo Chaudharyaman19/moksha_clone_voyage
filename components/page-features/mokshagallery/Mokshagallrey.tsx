@@ -650,7 +650,7 @@ function MokshaGallery() {
           aria-hidden="true"
         />
 
-        <div className="relative mx-auto max-w-6xl px-5 pb-6 pt-24 sm:px-8 sm:pb-8 sm:pt-28 lg:pb-10 lg:pt-32 flex flex-col items-center text-center">
+        <div className="relative mx-auto max-w-6xl px-5 pb-6 pt-[140px] sm:px-8 sm:pb-8 md:pt-28 lg:pb-10 lg:pt-32 flex flex-col items-center text-center">
           <div className="inline-flex items-center gap-2 rounded-full border border-[#8B6A3E]/15 bg-white/70 px-3 py-1.5 backdrop-blur-sm">
             <PiFlowerLotus
               className="h-3.5 w-3.5 text-[#C9873A]"
@@ -673,27 +673,27 @@ function MokshaGallery() {
             families through a dignified farewell — photographed as it happened.
           </p>
 
-          <dl className="mt-6 flex flex-wrap items-center justify-center gap-x-8 gap-y-4 border-t border-[#E7D5C2] pt-6">
+          <dl className="mt-6 flex flex-wrap items-center justify-center gap-x-8 gap-y-4 border-t border-[#E7D5C2] pt-6 max-sm:grid max-sm:grid-cols-3 max-sm:items-start max-sm:gap-x-0 max-sm:divide-x max-sm:divide-[#E7D5C2] max-sm:[&>div]:px-1.5">
             <div>
-              <dt className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#8B6A3E]/70">
+              <dt className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#8B6A3E]/70 max-sm:min-h-[2.75em] max-sm:text-[10px] max-sm:leading-snug max-sm:tracking-[0.1em]">
                 Photographs
               </dt>
               <dd className="mt-1 font-sans text-2xl tabular-nums text-[#2C1810]">
                 {images.length}
               </dd>
             </div>
-            <div className="h-9 w-px bg-[#E7D5C2]" aria-hidden="true" />
+            <div className="h-9 w-px bg-[#E7D5C2] max-sm:hidden" aria-hidden="true" />
             <div>
-              <dt className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#8B6A3E]/70">
+              <dt className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#8B6A3E]/70 max-sm:min-h-[2.75em] max-sm:text-[10px] max-sm:leading-snug max-sm:tracking-[0.1em]">
                 Collections
               </dt>
               <dd className="mt-1 font-sans text-2xl tabular-nums text-[#2C1810]">
                 {categories.length - 1}
               </dd>
             </div>
-            <div className="h-9 w-px bg-[#E7D5C2]" aria-hidden="true" />
+            <div className="h-9 w-px bg-[#E7D5C2] max-sm:hidden" aria-hidden="true" />
             <div>
-              <dt className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#8B6A3E]/70">
+              <dt className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#8B6A3E]/70 max-sm:min-h-[2.75em] max-sm:text-[10px] max-sm:leading-snug max-sm:tracking-[0.1em]">
                 Availability
               </dt>
               <dd className="mt-1 font-sans text-2xl text-[#2C1810]">24×7</dd>

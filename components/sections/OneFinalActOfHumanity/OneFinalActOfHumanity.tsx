@@ -17,7 +17,7 @@ export default function OneFinalActOfHumanity() {
           alt="Two Moksha Sewa volunteers carrying a body along a river ghat at sunset"
           fill
           sizes="100vw"
-          className="phone-photo object-cover object-center"
+          className="phone-photo phone-crop [--crop:5/4] object-cover object-center"
         />
 
         {/* Mobile cream wash */}
