@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
+import { usePathname } from "next/navigation";
+import { createPortal } from "react-dom";
 
 import { chatFont } from "./chatFont";
 import type { OpenMode } from "./Chatbot";
@@ -461,6 +463,20 @@ export const CHAT_EVENT = "moksha:chat";
 
 export function ChatbotLauncher() {
   const [isOpen, setIsOpen] = useState(false);
+  const pathname = usePathname();
+  const [chatHost, setChatHost] = useState<HTMLElement | null>(null);
+
+  // Keep the page content and footer clear on phones. Use the existing chat window.
+  useEffect(() => {
+    const phone = window.matchMedia("(width < 768px)");
+    const placeLauncher = () => {
+      setChatHost(phone.matches ? document.querySelector<HTMLElement>("[data-navbar-row]") : null);
+    };
+    placeLauncher();
+    phone.addEventListener("change", placeLauncher);
+    return () => phone.removeEventListener("change", placeLauncher);
+  }, [pathname]);
+
   // ✕ pressed: gone for this visit only (back when the page is reloaded)
   const [dismissed, setDismissed] = useState(false);
   const [loadChat, setLoadChat] = useState(false);
@@ -527,11 +543,18 @@ export function ChatbotLauncher() {
 
   return (
     <>
-      {stage !== "drawn" && (
+      {chatHost && !isOpen && createPortal(
+        <button type="button" data-moksha-chatbot="true" onClick={() => onOpen("auto")}
+          className="absolute left-1/2 -translate-x-1/2 rounded-full bg-[#79532e] px-4 py-2.5 text-sm font-semibold text-white">
+          Chat here
+        </button>,
+        chatHost,
+      )}
+      {!chatHost && stage !== "drawn" && (
         <VideoBot hidden={isOpen} leaving={stage === "handover"} onOpen={onOpen} onDismiss={() => setDismissed(true)} onDone={handOver} />
       )}
-      {DRAWN_AVATAR && <SaumyaButton onClick={() => onOpen("auto")} hidden={isOpen} waiting={stage === "video"} arriving={stage === "handover"} />}
-      {stage !== "video" && (
+      {!chatHost && DRAWN_AVATAR && <SaumyaButton onClick={() => onOpen("auto")} hidden={isOpen} waiting={stage === "video"} arriving={stage === "handover"} />}
+      {!chatHost && stage !== "video" && (
         <>
           {/* "Chat here" stays under her, as under the video */}
           {!isOpen && (

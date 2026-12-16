@@ -164,7 +164,7 @@ export default function AudioPodcasts({ initialFeed }: { initialFeed: MediaFeed 
         <FeedThumb
           item={item}
           sizes="(min-width: 1024px) 24vw, (min-width: 640px) 46vw, 94vw"
-          className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+          className="object-cover max-md:object-contain transition-transform duration-300 ease-out group-hover:scale-[1.03]"
         />
         <span className="absolute bottom-2 left-2 rounded-[5px] bg-[#f3c452] px-2.5 py-0.5 text-[10.5px] font-semibold text-[#141c2f] shadow-xs">
           {BADGES[item.section]}
@@ -245,7 +245,7 @@ export default function AudioPodcasts({ initialFeed }: { initialFeed: MediaFeed 
                 priority
                 unoptimized
                 sizes="100vw"
-                className="object-cover object-right"
+                className="object-cover max-md:object-contain object-right"
               />
             </div>
           </div>
@@ -267,7 +267,7 @@ export default function AudioPodcasts({ initialFeed }: { initialFeed: MediaFeed 
               <div className="grid grid-cols-1 gap-5 md:grid-cols-[310px_1fr] md:items-center lg:grid-cols-[350px_1fr] lg:gap-7 xl:grid-cols-[380px_1fr]">
                 <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-[#0e1f3a]">
                   {featured.image ? (
-                    <FeedThumb item={featured} sizes="(min-width: 1280px) 380px, (min-width: 768px) 350px, 100vw" className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]" />
+                    <FeedThumb item={featured} sizes="(min-width: 1280px) 380px, (min-width: 768px) 350px, 100vw" className="object-cover max-md:object-contain transition-transform duration-300 ease-out group-hover:scale-[1.02]" />
                   ) : (
                     <Image src="/images/audio-podcasts/featured-audio.jpg?v=2" alt="Studio microphone and headphones" fill unoptimized sizes="(min-width: 1280px) 380px, (min-width: 768px) 350px, 100vw" className="object-cover" />
                   )}

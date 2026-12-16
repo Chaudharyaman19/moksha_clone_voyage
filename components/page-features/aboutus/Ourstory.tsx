@@ -515,8 +515,7 @@ export default function OurStory() {
                 relative
                 mx-auto
 
-                h-[350px]
-                sm:h-[420px]
+                md:h-[420px]
                 lg:h-[390px]
                 w-full
 
@@ -536,7 +535,7 @@ export default function OurStory() {
                 quality={100}
                 sizes="(max-width:1024px) 100vw, 46vw"
                 className="
-                  object-cover
+                  phone-photo object-cover
                   object-[50%_20%]
                 "
               />
@@ -865,7 +864,7 @@ export default function OurStory() {
         <div
           className="
             relative
-            h-[360px]
+            md:h-[360px]
             w-full
             overflow-hidden
             lg:hidden
@@ -877,7 +876,7 @@ export default function OurStory() {
             fill
             sizes="100vw"
             className="
-              object-cover
+              phone-photo object-cover
               object-center
             "
           />

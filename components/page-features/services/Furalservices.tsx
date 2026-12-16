@@ -120,7 +120,7 @@ function HeroSection({ image, title, subtitle, description, buttonLabel, buttonH
 
       <div className="relative mx-auto flex min-h-[470px] w-full max-w-7xl items-center px-5 pb-6 pt-4 sm:px-7 lg:min-h-[500px] lg:px-0 lg:pt-4">
         <div className="w-full max-w-[575px]">
-          <div className="mb-1 mt-10 flex flex-wrap items-center gap-2 text-[18px] text-[#351D12]/85">
+          <div className="service-crumbs mb-1 mt-10 flex flex-wrap items-center gap-2 text-[18px] text-[#351D12]/85">
             <span>Moksha Sewa</span>
             <span className="text-[#B67824]">›</span>
             <span>Our Services</span>
@@ -253,8 +253,8 @@ function ArrangeCard({
   description: string;
 }) {
   return (
-    <article className="grid h-full min-h-[220px] grid-cols-[43%_57%] overflow-hidden rounded-[12px] border border-[#D9BD91] bg-[#FFFEFB]/95 shadow-[0_5px_16px_rgba(83,48,15,0.04)]">
-      <div className="relative min-h-[220px]">
+    <article className="grid h-full min-h-[220px] grid-cols-[43%_57%] max-md:grid-cols-1 overflow-hidden rounded-[12px] border border-[#D9BD91] bg-[#FFFEFB]/95 shadow-[0_5px_16px_rgba(83,48,15,0.04)]">
+      <div className="relative min-h-[220px] max-md:min-h-0">
         <Image
           src={image}
           alt={title}

@@ -229,69 +229,71 @@ function VideoCard({ video, aspect, eager, onOpen }: VideoCardProps) {
       onFocus={startPreview}
       onBlur={stopPreview}
       aria-label={`Watch ${video.title}`}
-      className="ms-card group relative block w-full overflow-hidden rounded-[18px] bg-[#151011] text-left ring-1 ring-black/5 outline-none transition-[transform,box-shadow] duration-500 ease-out hover:-translate-y-[3px] hover:shadow-[0_22px_45px_-24px_rgba(44,24,16,0.65)] focus-visible:ring-2 focus-visible:ring-[#C9873A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF7F2] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+      className="ms-card group relative max-md:aspect-auto! block w-full overflow-hidden rounded-[18px] bg-[#151011] text-left ring-1 ring-black/5 outline-none transition-[transform,box-shadow] duration-500 ease-out hover:-translate-y-[3px] hover:shadow-[0_22px_45px_-24px_rgba(44,24,16,0.65)] focus-visible:ring-2 focus-visible:ring-[#C9873A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF7F2] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
       style={{ aspectRatio: aspect }}
     >
-      <video
-        ref={videoRef}
-        src={video.src}
-        poster={cldBg(video.poster, 1280)}
-        preload={eager ? "metadata" : "none"}
-        muted
-        loop
-        playsInline
-        tabIndex={-1}
-        aria-hidden="true"
-        onLoadedMetadata={(event) => {
-          if (video.duration) return;
-          setDuration(formatDuration(event.currentTarget.duration));
-        }}
-        className="absolute inset-0 h-full w-full object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-      />
+      <span className="relative block overflow-hidden md:contents" style={{ aspectRatio: aspect }}>
+        <video
+          ref={videoRef}
+          src={video.src}
+          poster={cldBg(video.poster, 1280)}
+          preload={eager ? "metadata" : "none"}
+          muted
+          loop
+          playsInline
+          tabIndex={-1}
+          aria-hidden="true"
+          onLoadedMetadata={(event) => {
+            if (video.duration) return;
+            setDuration(formatDuration(event.currentTarget.duration));
+          }}
+          className="absolute inset-0 h-full w-full max-md:object-contain object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+        />
 
-      {/* Legibility scrim — always on, deepens on hover */}
-      <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#150D08]/90 via-[#150D08]/25 to-[#150D08]/10 transition-opacity duration-500 group-hover:from-[#150D08]/95" />
+        {/* Legibility scrim — always on, deepens on hover */}
+        <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#150D08]/90 via-[#150D08]/25 to-[#150D08]/10 transition-opacity duration-500 group-hover:from-[#150D08]/95" />
 
-      {/* Top rail: category + duration */}
-      <span className="pointer-events-none absolute inset-x-3 top-3 flex items-start justify-between gap-2">
-        <span className="rounded-full border border-white/20 bg-white/12 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/90 backdrop-blur-md">
-          {titleCase(video.category)}
-        </span>
-        {duration && (
-          <span className="flex items-center gap-1 rounded-full bg-[#150D08]/65 px-2 py-1 text-[11px] font-medium tabular-nums text-white/90 backdrop-blur-md">
-            <FiClock className="h-3 w-3 text-[#C9873A]" aria-hidden="true" />
-            {duration}
+        {/* Top rail: category + duration */}
+        <span className="pointer-events-none absolute inset-x-3 top-3 flex items-start justify-between gap-2">
+          <span className="rounded-full border border-white/20 bg-white/12 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/90 backdrop-blur-md">
+            {titleCase(video.category)}
           </span>
-        )}
-      </span>
+          {duration && (
+            <span className="flex items-center gap-1 rounded-full bg-[#150D08]/65 px-2 py-1 text-[11px] font-medium tabular-nums text-white/90 backdrop-blur-md">
+              <FiClock className="h-3 w-3 text-[#C9873A]" aria-hidden="true" />
+              {duration}
+            </span>
+          )}
+        </span>
 
-      {/* Signature: the lotus ring — a lotus at rest, a play mark on intent */}
-      <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
-        <span
-          className={`ms-ring relative grid h-14 w-14 place-items-center rounded-full border border-white/45 bg-white/10 backdrop-blur-md transition-all duration-500 ease-out sm:h-16 sm:w-16 ${previewing
-              ? "scale-90 opacity-0"
-              : "opacity-100 group-hover:scale-105 group-hover:border-[#C9873A]/80 group-hover:bg-[#8B6A3E]/60"
-            } motion-reduce:transition-none`}
-        >
-          <PiFlowerLotus className="absolute h-6 w-6 text-white/85 transition-all duration-300 group-hover:scale-50 group-hover:opacity-0 sm:h-7 sm:w-7 motion-reduce:transition-none" />
-          <FiPlay className="absolute ml-0.5 h-5 w-5 scale-50 text-white opacity-0 transition-all duration-300 group-hover:scale-100 group-hover:opacity-100 sm:h-6 sm:w-6 motion-reduce:transition-none" />
+        {/* Signature: the lotus ring — a lotus at rest, a play mark on intent */}
+        <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
+          <span
+            className={`ms-ring relative grid h-14 w-14 place-items-center rounded-full border border-white/45 bg-white/10 backdrop-blur-md transition-all duration-500 ease-out sm:h-16 sm:w-16 ${previewing
+                ? "scale-90 opacity-0"
+                : "opacity-100 group-hover:scale-105 group-hover:border-[#C9873A]/80 group-hover:bg-[#8B6A3E]/60"
+              } motion-reduce:transition-none`}
+          >
+            <PiFlowerLotus className="absolute h-6 w-6 text-white/85 transition-all duration-300 group-hover:scale-50 group-hover:opacity-0 sm:h-7 sm:w-7 motion-reduce:transition-none" />
+            <FiPlay className="absolute ml-0.5 h-5 w-5 scale-50 text-white opacity-0 transition-all duration-300 group-hover:scale-100 group-hover:opacity-100 sm:h-6 sm:w-6 motion-reduce:transition-none" />
+          </span>
         </span>
       </span>
 
       {/* Caption block */}
-      <span className="absolute inset-x-0 bottom-0 block p-3 sm:p-4">
+      <span className="relative bg-[#211812] md:bg-transparent md:absolute md:inset-x-0 md:bottom-0 block p-3 sm:p-4">
         <span className="block font-sans text-[15px] leading-snug text-white sm:text-base">
           <span className="ms-clamp-2 block">{video.title}</span>
         </span>
 
-        <span className="mt-1.5 hidden text-[13px] leading-relaxed text-white/70 sm:block">
+        <span className="mt-1.5 block text-[13px] leading-relaxed text-white/70">
           <span className="ms-clamp-2 block">{video.description}</span>
         </span>
 
-        <span className="mt-2.5 flex items-center gap-3 border-t border-white/15 pt-2.5 text-[11px] tracking-wide text-white/65">
+        <span className="mt-2.5 flex max-md:flex-wrap items-center gap-3 border-t border-white/15 pt-2.5 text-[11px] tracking-wide text-white/65">
           <span className="flex min-w-0 items-center gap-1.5">
             <FiUser className="h-3 w-3 shrink-0" aria-hidden="true" />
-            <span className="truncate">{video.videographer}</span>
+            <span className="md:truncate">{video.videographer}</span>
           </span>
           <span className="ml-auto flex shrink-0 items-center gap-1.5 tabular-nums">
             <FiCalendar className="h-3 w-3" aria-hidden="true" />

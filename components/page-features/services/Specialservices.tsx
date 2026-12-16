@@ -394,7 +394,7 @@ function FeatureCard({
   desc: string;
 }) {
   return (
-    <div className="group relative flex h-[260px] flex-col justify-end overflow-hidden rounded-none shadow-sm cursor-pointer">
+    <div className="service-feature group relative flex h-[260px] flex-col justify-end overflow-hidden rounded-none shadow-sm cursor-pointer">
       <Image
         src={imageSrc}
         alt={title}

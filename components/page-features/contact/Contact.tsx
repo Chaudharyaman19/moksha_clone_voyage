@@ -195,7 +195,7 @@ function Contact() {
         {/* ============================= HERO ============================= */}
         <section className="relative w-full overflow-hidden lg:hidden bg-[linear-gradient(180deg,transparent_84%,#FCEAD4_100%),linear-gradient(90deg,#FEF5EC_0%,#FCEADC_38%)] pt-[113px] [--u:11px] sm:[--u:13px] lg:h-[calc(var(--u)*41+113px)] lg:[--u:min(1vw,16px)]">
           <div
-            className="absolute inset-0 lg:inset-x-auto lg:right-0 lg:top-[113px] lg:h-[calc(var(--u)*31.3)] lg:w-[calc(var(--u)*61.7)]"
+            className="absolute max-md:relative max-md:[mask-image:none]! inset-0 lg:inset-x-auto lg:right-0 lg:top-[113px] lg:h-[calc(var(--u)*31.3)] lg:w-[calc(var(--u)*61.7)]"
             style={{ maskImage: "linear-gradient(to right, transparent 0%, #000 22%)", WebkitMaskImage: "linear-gradient(to right, transparent 0%, #000 22%)" }}
           >
             <Image
@@ -205,10 +205,10 @@ function Contact() {
               priority
               fetchPriority="high"
               sizes="(min-width: 1024px) 62vw, 100vw"
-              className="object-cover object-right"
+              className="phone-photo object-cover object-right"
             />
           </div>
-          <div className="absolute inset-0 bg-gradient-to-r from-[#FDF4EB]/95 via-[#FDF4EB]/80 to-[#FDF4EB]/35 lg:hidden" />
+          <div className="absolute inset-0 max-md:hidden bg-gradient-to-r from-[#FDF4EB]/95 via-[#FDF4EB]/80 to-[#FDF4EB]/35 lg:hidden" />
 
           <div
             className="pointer-events-none absolute inset-x-0 bottom-0 h-[calc(var(--u)*8.02)] bg-[url('/assets/contact/hero-wave-bottom-10.png')] bg-[length:100%_100%]"
@@ -345,8 +345,8 @@ function Contact() {
             </div>
           </div>
 
-          <div className="relative z-10 mx-auto my-6 aspect-[468/642] w-full max-w-[320px] overflow-hidden rounded-3xl lg:hidden">
-            <Image src={support.image("support.mobileImage")} alt={support.get("support.sceneAlt")} width={1084} height={642} className="absolute left-0 top-0 h-full w-auto max-w-none" />
+          <div className="relative z-10 mx-auto my-6 aspect-[468/642] max-md:aspect-[1084/642] w-full max-w-[320px] overflow-hidden rounded-3xl lg:hidden">
+            <Image src={support.image("support.mobileImage")} alt={support.get("support.sceneAlt")} width={1084} height={642} className="absolute left-0 top-0 h-full w-auto max-w-none max-md:w-full max-md:object-contain" />
           </div>
 
           <form

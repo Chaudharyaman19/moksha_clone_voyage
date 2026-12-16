@@ -114,13 +114,13 @@ export default function WhoWeAre() {
           <h2 id="who-we-are-title" className="mt-4 text-[26px] font-semibold leading-tight sm:text-[30px]">
             {textOrFallback(section?.title, "Moksha Sewa Is a Namo Gange Trust Initiative.", 150)}
           </h2>
-          <div className="relative mt-5 aspect-[4/3] overflow-hidden rounded-[18px] border border-[#e1d0b6]">
+          <div className="relative mt-5 md:aspect-[4/3] overflow-hidden rounded-[18px] border border-[#e1d0b6]">
             <Image
               src={imageOrFallback(section?.image, "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788165070/moksha-sewa/assets/about-reference/who-we-are-background-v2.png")}
               alt="cremation services in ghaziabad"
               fill
               sizes="(max-width: 640px) calc(100vw - 40px), 576px"
-              className="object-cover object-[68%_center]"
+              className="phone-photo object-cover object-[68%_center]"
             />
           </div>
           <div className="mt-5 space-y-4 text-left text-[16px] leading-7 text-[#263830]">

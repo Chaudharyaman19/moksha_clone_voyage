@@ -49,6 +49,7 @@ export default function PriestSupport({ pills }: { pills?: ReactNode }) {
   const primaryHref = section?.buttonHref || "/request-help";
   const secondaryLabel = textOrFallback(section?.secondaryButtonLabel, "Donate for Ritual Support", 60);
   const secondaryHref = section?.secondaryButtonHref || "/donation";
+  const stories = useWebsiteSection("pandit-stories")?.items || ritualCards;
   return (
     <div className="service-page min-h-screen bg-[#FAF8F4] font-sans text-[#321A10]">
       <Topbar />
@@ -92,7 +93,7 @@ export default function PriestSupport({ pills }: { pills?: ReactNode }) {
           <div className="relative z-10 mx-auto flex min-h-[500px] w-full max-w-7xl items-center px-4 py-[20px] lg:px-0">
             <div className="w-full max-w-[650px]">
               {/* Breadcrumb */}
-              <div className="mb-3 flex flex-wrap items-center gap-2 text-[18px] font-medium tracking-wide text-[#321A10]">
+              <div className="service-crumbs mb-3 flex flex-wrap items-center gap-2 text-[18px] font-medium tracking-wide text-[#321A10]">
                 <span className="opacity-70">Moksha Sewa</span>
                 <span className="opacity-50">›</span>
                 <span className="opacity-70">Our Services</span>
@@ -247,9 +248,10 @@ export default function PriestSupport({ pills }: { pills?: ReactNode }) {
 
           <div className="relative mt-8 w-full overflow-hidden">
             <div className="marquee-track gap-4 lg:gap-5">
-              {[...(useWebsiteSection("pandit-stories")?.items || ritualCards), ...(useWebsiteSection("pandit-stories")?.items || ritualCards)].map((card, idx) => (
+              {[...stories, ...stories].map((card, idx) => (
                 <div
                   key={idx}
+                  data-repeat={idx >= stories.length || undefined}
                   className="w-[180px] shrink-0 sm:w-[220px]"
                 >
                   <SquareImageCard src={imageOrFallback((card as any).image || (card as any).src, "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788165285/moksha-sewa/assets/panditservices/ritual-1.png")} title={card.title || ""} />
@@ -395,7 +397,7 @@ function FeatureCard({
   desc: string;
 }) {
   return (
-    <div className="group relative aspect-[5/4] h-full min-h-[260px] w-full cursor-pointer overflow-hidden rounded-sm border border-black/10">
+    <div className="service-feature group relative aspect-[5/4] h-full min-h-[260px] w-full cursor-pointer overflow-hidden rounded-sm border border-black/10">
       <Image
         src={imageSrc}
         alt={title}

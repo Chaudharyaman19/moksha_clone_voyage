@@ -108,7 +108,7 @@ function ProgressSteps() {
   ];
 
   return (
-    <div className="relative mx-auto w-full">
+    <div className="career-steps relative mx-auto w-full">
       <div className="absolute left-[12.5%] right-[12.5%] top-[14px] h-[2px] bg-[#d9e0e7]" />
       <div className="absolute left-[12.5%] right-[12.5%] top-[14px] h-[2px] bg-[#8b6a3e]" />
 
@@ -154,7 +154,7 @@ function SectionTitle({
   onEdit?: () => void;
 }) {
   return (
-    <div className="flex h-[38px] items-center justify-between rounded-t-[8px] border border-b-0 border-[#eadcc8] bg-[linear-gradient(90deg,#fffaf2,#fff8ed)] px-[14px]">
+    <div className="flex md:h-[38px] max-md:min-h-11 max-md:py-2 items-center justify-between rounded-t-[8px] border border-b-0 border-[#eadcc8] bg-[linear-gradient(90deg,#fffaf2,#fff8ed)] px-[14px]">
       <div className="flex items-center gap-[8px]">
         <Icon className="h-[20px] w-[20px] text-[#8b6a3e]" strokeWidth={2.4} />
         <h2 className="text-[17px] font-semibold text-[#8b6a3e]">{title}</h2>
@@ -193,7 +193,7 @@ function CandidateProfile({ candidateData }: { candidateData?: any }) {
     <div className="rounded-[8px] border border-[#dce8e0] bg-white flex flex-col justify-between">
       <SectionTitle icon={User} title="Candidate Profile" />
 
-      <div className="grid grid-cols-[105px_1fr] gap-[12px] px-[14px] py-[8px]">
+      <div className="grid grid-cols-[105px_1fr] max-md:grid-cols-1 gap-[12px] px-[14px] py-[8px]">
         <div className="relative h-[122px] overflow-hidden rounded-[6px] border border-[#d8e3dc] bg-[#8d97a5]">
           {photoSrc ? (
             <Image
@@ -287,7 +287,7 @@ function AddressAvailability({ candidateData }: { candidateData?: any }) {
       <div className="px-[14px] py-[6px]">
         <div className="space-y-[3px]">
           {rows.map(({ icon: Icon, label, value }) => (
-            <div key={label} className="grid grid-cols-[165px_1fr] items-center gap-[6px] py-[3px] border-b border-[#e8efeb] last:border-b-0">
+            <div key={label} className="grid grid-cols-[165px_1fr] max-md:grid-cols-1 items-center gap-[6px] py-[3px] border-b border-[#e8efeb] last:border-b-0">
               <div className="flex items-center gap-[6px] text-[12.5px] font-semibold text-[#17395f]">
                 <Icon className="h-[14px] w-[14px] text-[#8b6a3e]" />
                 {label}
@@ -698,7 +698,7 @@ function ReviewSubmitContent({
 }) {
   return (
     <div
-      className="relative grid h-full w-full overflow-hidden bg-white text-[#10243f]"
+      className="career-panels relative grid h-full w-full overflow-hidden bg-white text-[#10243f]"
       style={{
         width: `${DESIGN_WIDTH}px`,
         gridTemplateColumns: "64% 36%",
@@ -769,7 +769,7 @@ function ReviewSubmitContent({
             <ProgressSteps />
           </div>
 
-          <div className="relative h-[95px] w-[320px] shrink-0 -mt-[20px] mr-0">
+          <div className="relative h-[95px] w-[320px] max-md:hidden shrink-0 -mt-[20px] mr-0">
             <Image
               src={assets.headerBanner}
               alt="Header Banner"
@@ -981,7 +981,7 @@ export function ReviewSubmitModal({
         <div className="absolute inset-0 bg-slate-950/45 backdrop-blur-[5px]" />
 
         <div
-          className="relative max-h-[96vh] overflow-hidden rounded-[16px] bg-[#fbfcf9] shadow-[0_30px_90px_rgba(0,0,0,0.28)]"
+          className="career-sheet relative max-h-[96vh] overflow-hidden rounded-[16px] bg-[#fbfcf9] shadow-[0_30px_90px_rgba(0,0,0,0.28)]"
           style={{
             width: "min(96vw, 1440px, calc(96vh * 1500 / 900))",
             aspectRatio: "1500 / 900",

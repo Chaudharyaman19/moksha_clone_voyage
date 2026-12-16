@@ -513,19 +513,19 @@ export default function ApplyPageContent() {
       <Topbar />
       <Navbar />
 
-      <main className="bg-[#fdf6ea] overflow-x-hidden">
+      <main className="career-application bg-[#fdf6ea] overflow-x-hidden">
         {/* ── Hero ── */}
-        <section className="relative isolate overflow-hidden bg-[#faf4e9]">
+        <section className="relative isolate overflow-hidden bg-[#faf4e9] max-md:pt-[113px]">
           <Image
             src={heroBg}
             alt="Moksha Sewa Career Team"
             fill
             priority
             sizes="100vw"
-            className="-z-10 object-fill object-top"
+            className="phone-photo -z-10 object-fill object-top"
           />
 
-          <div className="mx-auto w-full max-w-[1720px] px-6 pb-28 pt-28 sm:px-10 sm:pb-32 sm:pt-32 lg:px-14 lg:pb-40 lg:pt-36 xl:px-16 xl:pb-48 xl:pt-40">
+          <div className="mx-auto w-full max-w-[1720px] px-6 pb-28 pt-28 max-md:pt-0 max-md:pb-6 sm:px-10 sm:pb-32 sm:pt-32 lg:px-14 lg:pb-40 lg:pt-36 xl:px-16 xl:pb-48 xl:pt-40">
             <div className="flex flex-col items-start text-left max-w-[500px] sm:max-w-[520px] lg:max-w-[540px]">
               {/* 1. Subtitle */}
               <div className="flex items-center gap-2">
@@ -557,7 +557,7 @@ export default function ApplyPageContent() {
               </Link>
 
               {/* 5. Highlights row: 4 solid filled amber icons + labels with comfortable bottom spacing */}
-              <div className="mt-6 grid max-w-[490px] grid-cols-4 divide-x divide-[#e2cfb7]">
+              <div className="mt-6 grid max-w-[490px] grid-cols-4 max-md:grid-cols-2 max-md:gap-y-3 divide-x divide-[#e2cfb7]">
                 {highlights.map(({ label, icon: Icon }) => (
                   <div key={label} className="flex flex-col items-center px-1 text-center first:pl-0 last:pr-0">
                     <span className="grid h-[52px] w-[52px] place-items-center rounded-full border-[1.6px] border-[#cb7502] bg-[#fff8eb]/95 text-[#cb7502] shadow-xs sm:h-[56px] sm:w-[56px]">
@@ -718,14 +718,14 @@ export default function ApplyPageContent() {
 
                   {/* Right side of the same card: Photo & Badges */}
                   <div className="flex flex-col h-full justify-between gap-3">
-                    <div className="relative min-h-[350px] w-full flex-1 overflow-hidden rounded-2xl shadow-sm sm:min-h-[380px] lg:min-h-[400px]">
+                    <div className="relative min-h-[350px] max-md:min-h-0 w-full flex-1 overflow-hidden rounded-2xl shadow-sm sm:min-h-[380px] lg:min-h-[400px]">
                       <Image
                         src={personAtDesk}
                         alt="Moksha Sewa team member"
                         fill
                         priority
                         sizes="(max-width:1024px) 100vw, 340px"
-                        className="object-cover object-center"
+                        className="phone-photo object-cover object-center"
                       />
                     </div>
 
@@ -773,7 +773,7 @@ export default function ApplyPageContent() {
                     </h2>
                   </div>
                   <div className="flex items-start gap-1 shrink-0">
-                    <div className="relative h-[95px] w-[95px] shrink-0 -mt-2 sm:h-[105px] sm:w-[105px] sm:-mt-3">
+                    <div className="relative h-[95px] w-[95px] max-md:w-[64px] shrink-0 -mt-2 sm:h-[105px] sm:w-[105px] sm:-mt-3">
                       <Image
                         src={aiRobot}
                         alt="AI Assistant"

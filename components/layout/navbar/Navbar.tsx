@@ -34,6 +34,10 @@ type NavItem = {
   dropdown?: NavItem[];
 };
 
+const isServicesMenu = (item: NavItem) =>
+  item.path === "#services" || item.path === "/services" ||
+  item.dropdown?.some((child) => child.path === "/prayerhallservices");
+
 /** Top-level links drawn as buttons: chosen by where they go, so renaming them in the admin keeps the look. */
 const buttonVariant = (item: Pick<NavItem, "path" | "dropdown">): "donate" | "request" | null =>
   item.dropdown?.length ? null : item.path === "/donation" ? "donate" : item.path === "/request-help" ? "request" : null;
@@ -333,7 +337,7 @@ export default function Navbar() {
         } font-sans`}
       >
         <div className="max-w-7xl mx-auto px-0">
-          <div className="flex items-center h-[68px] relative">
+          <div data-navbar-row className="flex items-center h-[68px] relative">
             <div className="flex-shrink-0 pl-2 min-[1296px]:pl-6 pr-4 lg:pr-2 xl:pr-4 py-1">
               <Link prefetch={false}
                 href="/"
@@ -377,7 +381,7 @@ export default function Navbar() {
                       />
                       <span
                         aria-hidden
-                        className={`absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-[#8B6A3E] transition-opacity ${isItemActive(item) ? "opacity-100" : "opacity-0"
+                        className={`absolute inset-x-3 bottom-0 ${isServicesMenu(item) ? "lg:max-[1600px]:bottom-3" : ""} h-0.5 rounded-full bg-[#8B6A3E] transition-opacity ${isItemActive(item) ? "opacity-100" : "opacity-0"
                           }`}
                       />
                     </button>
@@ -598,7 +602,8 @@ export default function Navbar() {
 
       {open && (
         <div
-          className={`lg:hidden fixed left-0 ${hideTopBar ? "top-12" : "top-24"
+          data-lenis-prevent
+          className={`phone-menu lg:hidden fixed left-0 ${hideTopBar ? "top-12 max-md:top-[69px]" : "top-24 max-md:top-[113px]"
             } w-full max-h-[calc(100vh-48px)] overflow-y-auto bg-white/95 backdrop-blur-xl shadow-lg z-40 font-sans`}
         >
           <div className="px-3 py-3 space-y-0.5">

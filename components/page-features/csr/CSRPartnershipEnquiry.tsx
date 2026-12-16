@@ -153,7 +153,7 @@ export default function CSRPartnershipEnquiry() {
               priority
               sizes="(min-width: 1024px) 50vw, 100vw"
               unoptimized={!isOptimizableSrc(bgImage)}
-              className="absolute inset-0 h-full w-full object-cover object-top"
+              className="absolute inset-0 h-full w-full object-cover max-md:object-contain object-top"
             />
           </div>
 
@@ -170,7 +170,7 @@ export default function CSRPartnershipEnquiry() {
 
               bg-white
 
-              px-[30px]
+              px-[30px] max-md:px-4
               pb-[22px]
               pt-[22px]
 
@@ -222,7 +222,7 @@ export default function CSRPartnershipEnquiry() {
 
               <h3
                 className="
-                  whitespace-nowrap
+                  md:whitespace-nowrap max-md:text-base
 
                   text-[18px]
                   font-bold

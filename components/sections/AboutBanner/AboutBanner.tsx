@@ -194,21 +194,21 @@ const AboutMokshaSewa: React.FC = () => {
   return (
     <section
       aria-labelledby="about-moksha-title"
-      className="relative overflow-hidden bg-[#fffdf9] text-[#14263a]"
+      className="relative overflow-hidden bg-[#fffdf9] text-[#14263a] max-md:pt-[113px]"
     >
       {/* =====================================================
           HERO — full-width background
       ====================================================== */}
       <div className="relative">
         {/* Full-width background image */}
-        <div className="absolute inset-0 min-h-[320px] sm:min-h-[380px] md:min-h-[440px] lg:min-h-[540px]">
+        <div className="relative md:absolute md:inset-0 md:min-h-[440px] lg:min-h-[540px]">
           <Image
             src={imageOrFallback(section?.image, "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788164944/moksha-sewa/hero-images/dignity-in-every-final-journey-bg.png")}
             alt="Moksha Sewa volunteer supporting an elderly person"
             fill
             priority
             sizes="100vw"
-            className="object-cover object-[68%_center] transition-transform duration-[6000ms] ease-out sm:object-[72%_center] md:object-[76%_center]"
+            className="phone-photo object-cover object-[68%_center] transition-transform duration-[6000ms] ease-out sm:object-[72%_center] md:object-[76%_center]"
           />
         </div>
 
@@ -221,23 +221,18 @@ const AboutMokshaSewa: React.FC = () => {
           }}
         />
 
-        {/* Mobile content readability */}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#fffdf9]/92 via-[#fffdf9]/68 to-[#fffdf9]/16 md:hidden" />
-
         <div
           className="
             relative
             z-10
             mx-auto
             grid
-            min-h-[360px]
             max-w-7xl
             grid-cols-1
-            pt-36
+            pt-5
             pb-6
-            sm:min-h-[380px]
             sm:pb-8
-            sm:pt-40
+            md:pt-40
             md:min-h-[440px]
             lg:min-h-[540px]
             lg:pb-10

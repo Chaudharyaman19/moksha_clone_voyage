@@ -251,7 +251,7 @@ export default function PracticalSewaSupport() {
 
           <div
             ref={bgRef}
-            className="
+            className="max-md:relative! max-md:aspect-video max-md:bg-contain! max-md:bg-center!
               pointer-events-none
               absolute
               inset-0
@@ -278,7 +278,7 @@ export default function PracticalSewaSupport() {
               inset-y-0
               left-0
               z-[1]
-              w-[61%]
+              w-[61%] max-md:hidden
               bg-gradient-to-r
               from-[#FCF7EF]
               from-[0%]
@@ -331,7 +331,7 @@ export default function PracticalSewaSupport() {
                 flex-col
                 px-6
                 pb-[24px]
-                pt-[44px]
+                pt-[44px] max-md:p-4 max-md:min-w-0
                 sm:px-8
                 lg:px-[42px]
               "
@@ -536,7 +536,7 @@ export default function PracticalSewaSupport() {
                 className="
                   mt-[16px]
                   flex
-                  min-h-[56px]
+                  min-h-[56px] max-md:flex-col max-md:gap-3
                   items-center
                 "
               >
@@ -551,7 +551,7 @@ export default function PracticalSewaSupport() {
                     inline-flex
                     h-[50px]
                     w-[270px]
-                    max-[1439px]:w-[250px]
+                    max-[1439px]:w-[250px] max-md:w-full! max-md:gap-2
                     shrink-0
                     items-center
                     justify-between
@@ -604,7 +604,7 @@ export default function PracticalSewaSupport() {
 
                 <span
                   className="
-                    mx-[12px]
+                    mx-[12px] max-md:hidden
                     h-[48px]
                     w-px
                     shrink-0

@@ -124,7 +124,7 @@ function Field({
         )}
       </div>
 
-      <div className={`flex h-[32px] items-center rounded-[5px] border border-[#cbd8e4] px-[9px] shadow-[inset_0_1px_2px_rgba(0,0,0,.02)] ${disabled ? 'bg-[#f4f7f5] opacity-85' : 'bg-white focus-within:border-[#4e91c9] focus-within:ring-1 focus-within:ring-[#4e91c9]/20'}`}>
+      <div className={`flex h-10 md:h-[32px] items-center rounded-[5px] border border-[#cbd8e4] px-[9px] shadow-[inset_0_1px_2px_rgba(0,0,0,.02)] ${disabled ? 'bg-[#f4f7f5] opacity-85' : 'bg-white focus-within:border-[#4e91c9] focus-within:ring-1 focus-within:ring-[#4e91c9]/20'}`}>
         {Icon && (
           <Icon className="mr-[7px] h-[15px] w-[15px] shrink-0 text-[#58749a]" />
         )}
@@ -174,7 +174,7 @@ function SelectField({
         )}
       </div>
 
-      <div className={`relative flex h-[32px] items-center rounded-[5px] border border-[#cbd8e4] px-[9px] ${disabled ? 'bg-[#f4f7f5] opacity-85' : 'bg-white focus-within:border-[#4e91c9] focus-within:ring-1 focus-within:ring-[#4e91c9]/20'}`}>
+      <div className={`relative flex h-10 md:h-[32px] items-center rounded-[5px] border border-[#cbd8e4] px-[9px] ${disabled ? 'bg-[#f4f7f5] opacity-85' : 'bg-white focus-within:border-[#4e91c9] focus-within:ring-1 focus-within:ring-[#4e91c9]/20'}`}>
         {Icon && (
           <Icon className="mr-[7px] h-[15px] w-[15px] shrink-0 text-[#58749a]" />
         )}
@@ -206,7 +206,7 @@ function SectionTitle({
   title: string;
 }) {
   return (
-    <div className="flex h-[36px] items-center gap-[11px] rounded-t-[8px] border border-b-0 border-[#eadcc8] bg-[linear-gradient(90deg,#fffaf2,#fff8ed)] px-[16px]">
+    <div className="flex md:h-[36px] max-md:min-h-11 max-md:py-2 items-center gap-[11px] rounded-t-[8px] border border-b-0 border-[#eadcc8] bg-[linear-gradient(90deg,#fffaf2,#fff8ed)] px-[16px]">
       <Icon className="h-[18px] w-[18px] text-[#8b6a3e]" strokeWidth={2.4} />
       <h2 className="text-[15px] font-semibold text-[#8b6a3e]">{title}</h2>
     </div>
@@ -254,7 +254,7 @@ function ProgressSteps() {
   ];
 
   return (
-    <div className="relative mx-auto h-full w-[82%]">
+    <div className="career-steps relative mx-auto h-full w-[82%]">
       <div className="absolute left-[12.5%] right-[12.5%] top-[14px] h-[2px] bg-[#d9e0e7]" />
       <div className="absolute left-[12.5%] top-[14px] h-[2px] w-[50%] bg-[#8b6a3e]" />
 
@@ -444,7 +444,7 @@ function PersonalInformation({
     <div className="overflow-hidden rounded-[8px] border border-[#dce8e0] bg-white">
       <SectionTitle icon={User} title="Personal Information" />
 
-      <div className="grid grid-cols-[310px_1fr] gap-[14px] px-[14px] py-[12px]">
+      <div className="grid grid-cols-[310px_1fr] max-md:grid-cols-1 gap-[14px] px-[14px] py-[12px]">
         <input
           ref={fileInputRef}
           type="file"
@@ -459,10 +459,10 @@ function PersonalInformation({
         />
 
         {/* PHOTO + UPLOAD & AI STATUS */}
-        <div className="grid grid-cols-[100px_1fr] gap-[10px]">
+        <div className="grid grid-cols-[100px_1fr] max-[420px]:grid-cols-1 gap-[10px]">
           <div
             onClick={() => !isVerifying && fileInputRef.current?.click()}
-            className={`relative h-[110px] cursor-pointer overflow-hidden rounded-[6px] border ${
+            className={`relative h-[110px] max-[420px]:w-[100px] max-[420px]:justify-self-center cursor-pointer overflow-hidden rounded-[6px] border ${
               isPhotoVerified
                 ? "border-[#8b6a3e] ring-2 ring-[#8b6a3e]/20"
                 : verificationError
@@ -477,7 +477,7 @@ function PersonalInformation({
                 fill
                 sizes="100px"
                 unoptimized={!isOptimizableSrc(photoSrc)}
-                className="h-full w-full object-cover object-center"
+                className="h-full w-full object-cover max-md:object-contain object-center"
               />
             ) : (
               <div className="flex h-full w-full flex-col items-center justify-center bg-[#fff8ed] text-[#8b6a3e]">
@@ -595,7 +595,7 @@ function PersonalInformation({
               Willing to Relocate? <span className="text-[#d92027]">*</span>
             </div>
 
-            <div className="flex h-[28px] items-center gap-[20px]">
+            <div className="flex md:h-[28px] max-md:flex-wrap items-center gap-[20px]">
               <RadioRow
                 name="relocate"
                 value="Yes"
@@ -750,7 +750,7 @@ function ProfessionalDetails({
     <div className="overflow-hidden rounded-[8px] border border-[#dce8e0] bg-white">
       <SectionTitle icon={BriefcaseBusiness} title="Professional Details" />
 
-      <div className="grid grid-cols-[250px_1fr] gap-[10px] px-[14px] py-[10px]">
+      <div className="grid grid-cols-[250px_1fr] max-md:grid-cols-1 gap-[10px] px-[14px] py-[10px]">
         {/* EMPLOYMENT STATUS */}
         <div className="border-r border-[#e3e8eb] pr-[10px]">
           <div className="mb-[6px] text-[13px] font-semibold text-[#163a67]">
@@ -913,7 +913,7 @@ function ProfessionalDetails({
               Expected CTC is Flexible?
             </div>
 
-            <div className="flex h-[28px] items-center gap-[20px]">
+            <div className="flex md:h-[28px] max-md:flex-wrap items-center gap-[20px]">
               <RadioRow
                 name="ctcFlexible"
                 value="Yes"
@@ -990,7 +990,7 @@ function TellUsMore({
           </span>
         </div>
 
-        <div className="mt-[8px] flex items-center justify-between">
+        <div className="mt-[8px] flex items-center justify-between max-md:flex-col max-md:gap-3">
           <label className="flex cursor-pointer items-center gap-[7px] text-[13.5px] font-semibold text-[#355979]">
             <input
               type="checkbox"
@@ -1273,7 +1273,7 @@ function ApplicationFormContent({
 
   return (
     <div
-      className="relative grid h-full w-full overflow-hidden bg-white text-[#10243f]"
+      className="career-panels relative grid h-full w-full overflow-hidden bg-white text-[#10243f]"
       style={{
         width: `${DESIGN_WIDTH}px`,
         gridTemplateColumns: "64% 36%",
@@ -1391,7 +1391,7 @@ export function ApplicationFormModal({
 
       <div
         ref={scrollRef}
-        className="relative max-h-[96vh] overflow-hidden rounded-[16px] bg-[#fbfcf9] shadow-[0_30px_90px_rgba(0,0,0,0.28)]"
+        className="career-sheet relative max-h-[96vh] overflow-hidden rounded-[16px] bg-[#fbfcf9] shadow-[0_30px_90px_rgba(0,0,0,0.28)]"
         style={{
           width: MODAL_WIDTH,
           aspectRatio: "1500 / 900",

@@ -347,14 +347,14 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           <div className="lg:col-span-8 min-w-0">
             {/* Detail Banner Image */}
             {(blog.bannerImage || blog.coverImage) && (
-              <div className="relative aspect-[16/5] w-full overflow-hidden rounded-xl border border-[#E7D5C2] bg-[#F0E8D5] shadow-xs mb-3">
+              <div className="relative max-md:aspect-auto aspect-[16/5] w-full overflow-hidden rounded-xl border border-[#E7D5C2] bg-[#F0E8D5] shadow-xs mb-3">
                 <Image
                   src={blog.bannerImage || blog.coverImage!}
                   alt={blog.bannerImageAlt || blog.coverImageAlt || blog.title}
                   fill
                   priority
                   sizes="(max-width: 1024px) 100vw, 850px"
-                  className="object-cover"
+                  className="phone-photo object-cover"
                 />
               </div>
             )}
@@ -530,7 +530,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                         alt={item.title}
                         fill
                         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 30vw"
-                        className="object-cover group-hover:scale-105 transition-transform duration-500"
+                        className="object-cover max-md:object-contain group-hover:scale-105 transition-transform duration-500"
                       />
                     ) : (
                       <div className="absolute inset-0 grid place-items-center bg-[#F4EDE3] text-[#8B6A3E]/60">

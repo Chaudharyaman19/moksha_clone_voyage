@@ -17,13 +17,13 @@ export default function WhyYourSupportMatters() {
           alt="A volunteer sitting beside an elderly woman, watching the sunset over a river ghat"
           fill
           sizes="100vw"
-          className="object-cover object-center"
+          className="phone-photo object-cover object-center"
         />
 
         {/* Mobile wash */}
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-b from-[#FAF7F1]/96 via-[#FAF7F1]/90 to-[#FAF7F1]/70 md:hidden"
+          className="pointer-events-none absolute inset-0 z-[1] max-md:hidden bg-gradient-to-b from-[#FAF7F1]/96 via-[#FAF7F1]/90 to-[#FAF7F1]/70 md:hidden"
         />
 
         {/* Left-side soft cream wash so content matches the reference */}

@@ -1,0 +1,210 @@
+/* Phone-only layout. Keep fixed navigation clear of content and open menus. */
+@media (width < 768px) {
+  html { scroll-padding-top: 7.5rem; }
+
+  /* During hydration, keep the floating video clear of mobile content. */
+  body:has([data-navbar-row]) .sv-bot[data-moksha-chatbot] { display: none; }
+
+  #topbar {
+    overflow: visible;
+  }
+  #topbar .truncate {
+    white-space: normal;
+    font-size: 11px;
+    line-height: 1.15;
+    padding-right: 0;
+  }
+  #topbar a[href^="tel"] {
+    padding-inline: 4px;
+    font-size: clamp(10px, 3vw, 12px);
+  }
+
+  .phone-menu {
+    bottom: 0;
+    max-height: none;
+    overscroll-behavior: contain;
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+  .phone-menu :is(button, a) {
+    min-height: 44px;
+    overflow-wrap: anywhere;
+  }
+  .phone-menu svg { flex-shrink: 0; }
+
+  /* Keep fields readable at focus zoom and let native file/date controls shrink. */
+  :where(form, fieldset, main, [role="dialog"]) :is(input, textarea, select):not([type="checkbox"], [type="radio"], [type="range"], [type="hidden"]) {
+    min-width: 0;
+    max-width: 100%;
+    font-size: 16px;
+  }
+  :where(main, article, section, footer, form) :is(h1,h2,h3,h4,p,li,label,button,a) {
+    overflow-wrap: anywhere;
+  }
+  :is(a,button) > svg:only-of-type { flex-shrink: 0; }
+  .blog-content, .lp-content { min-width: 0; overflow-wrap: anywhere; }
+  :is(.blog-content, .lp-content) :is(table, pre) {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  :is(.blog-content, .lp-content) :is(video, iframe, img) { max-width: 100%; }
+  :is(.blog-content, .lp-content) img { height: auto; }
+
+  /* Shared home sections and calls to action. */
+  .landing-typo .wwh-outer {
+    max-width: 100%;
+    padding-inline: 16px;
+  }
+  .landing-typo :is(.lt-eyebrow, h3, .truncate) {
+    white-space: normal;
+    text-overflow: clip;
+  }
+  .landing-typo .lt-eyebrow { text-align: center; }
+  .landing-typo a.inline-flex:not(.absolute) {
+    min-width: 0;
+    max-width: 100%;
+    height: auto;
+    white-space: normal;
+    text-align: center;
+    padding-block: 10px;
+  }
+  .landing-typo a.inline-flex span.whitespace-nowrap { white-space: normal; }
+
+  /* The photo and the text occupy separate rows on phones. */
+  .phone-photo, .landing-typo .hero-section-1366 > div > img.object-cover {
+    position: static !important;
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: auto 16 / 9;
+    object-fit: contain;
+    scale: none;
+  }
+  .hero-section-1366, .hero-section-1366 > div { min-height: 0; }
+  .hero-section-1366 .hero-content-row-1366 { padding-block: 20px 24px; }
+  .hero-section-1366 .hero-heading-1366 { font-size: clamp(26px,7.5vw,34px); line-height: 1.1; }
+  .hero-section-1366 .hero-desc-1366 { font-size: 16px; line-height: 1.5; }
+  .hero-section-1366 .hero-content-col-1366 a { min-height: 48px; padding-inline: 12px; }
+  .hero-section-1366 .hero-photos {
+    position: relative;
+    aspect-ratio: 16 / 9;
+  }
+  .hero-section-1366 .hero-photos img { object-fit: contain; object-position: center; }
+  .hero-section-1366 .hero-photos > div { inset: 0; width: 100%; }
+  .hero-section-1366 .scheduled-copy { position: relative; padding-block: 20px 56px; }
+  .hero-section-1366 .scheduled-copy > div { min-width: 0; }
+  .hero-section-1366 .scheduled-copy > div > div { flex-wrap: wrap; }
+
+  .about-page :is(.whitespace-nowrap, .truncate) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .ms-rail {
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+  .ms-rail button { max-width: 100%; white-space: normal; min-height: 40px; }
+
+  footer :is(.footer-link,.footer-value-desc,.footer-brand-tagline,.footer-card-title) {
+    white-space: normal;
+    line-height: 1.4;
+  }
+  footer :is(.footer-link,.footer-value-desc,.footer-brand-tagline) { font-size: 13px; }
+  footer .footer-link { min-height: 32px; }
+
+  /* Articles and media reports can grow to the length of their titles. */
+  .ms-card .ms-clamp-2,
+  body :is(h2,h3,p):is([class*="line-clamp-"],.ms-clamp-2,.ms-clamp-3) {
+    display: block;
+    -webkit-line-clamp: unset;
+    max-height: none;
+    overflow: visible;
+  }
+  main[data-stage] img.object-cover:not([aria-hidden]) {
+    object-fit: contain;
+    object-position: center;
+    scale: none;
+  }
+
+  /* Let narrow job summaries, result cards and education tables fit the page. */
+  .career-application :is(.grid, .flex) > * { min-width: 0; }
+  .career-application :is(.whitespace-nowrap,.truncate), .career-sheet :is(.whitespace-nowrap,.truncate) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .career-application .pointer-events-none:is([class*="-left-"], [class*="-right-"]) { display: none; }
+  .career-application img[class*="scale-"]:not(.blur-sm) { scale: none; object-fit: contain; }
+  .career-application .match-score {
+    display: grid;
+    grid-template-columns: 20px minmax(0,1fr) auto;
+    gap: 6px 10px;
+  }
+  .match-score > div:nth-of-type(2) { grid-area: 2 / 2 / 3 / 4; width: 100%; }
+  .career-application table { font-size: 13px; }
+  .career-application :is(th,td) { overflow-wrap: normal; padding: 8px; }
+  .career-application .overflow-x-auto { max-width: 100%; }
+
+  /* The upload, screening and review dialogs use a scaled desktop canvas.
+     On phones the outer panel scrolls and the content flows at native size. */
+  .career-sheet, .career-success {
+    width: 100% !important;
+    max-height: 94dvh;
+    aspect-ratio: auto !important;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    overflow-wrap: anywhere;
+  }
+  .career-sheet > div:first-child,
+  .career-sheet > div:first-child > div:first-child,
+  .career-sheet .career-panels {
+    position: relative;
+    width: 100% !important;
+    height: auto !important;
+    transform: none !important;
+    overflow: visible;
+    grid-template-columns: minmax(0,1fr) !important;
+    grid-template-rows: auto !important;
+  }
+  .career-panels > :is(section,aside), .career-success > div:first-child {
+    width: 100%;
+    height: auto;
+    padding: 16px;
+    grid-template-rows: auto;
+    min-width: 0;
+    overflow: visible;
+  }
+  .career-panels > section > .pointer-events-none,
+  .career-panels > aside > .pointer-events-none { display: none; }
+  .career-panels .boe-modal-scroll { padding-right: 0; }
+  .career-panels :is(input[type="checkbox"], input[type="radio"], svg) { flex-shrink: 0; }
+  .career-panels .overflow-y-auto { overflow: visible; flex: none; }
+  .career-panels :is(.grid,.flex) > * { min-width: 0; }
+  .career-panels .grid-cols-4 { text-align: center; gap: 4px; margin-block: 14px; }
+  .career-panels .grid-cols-4 span { font-size: 12px; white-space: normal; }
+  .career-steps .grid-cols-4 .tt-eyebrow {
+    font-size: 12px !important;
+    text-transform: none !important;
+    letter-spacing: normal !important;
+  }
+  .career-panels .career-steps { width: 100%; }
+  @media (width < 390px) {
+    .career-steps > .absolute { display: none; }
+    .career-panels .career-steps .grid-cols-4 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: 12px;
+    }
+  }
+  .career-panels :is(.grid-cols-2,.grid-cols-3), .career-success .grid:not(.place-items-center) {
+    grid-template-columns: minmax(0,1fr);
+    grid-template-rows: auto;
+  }
+  .career-panels .col-span-2 { grid-column: auto; }
+  .career-panels :is(button, a) { max-width: 100%; min-height: 40px; white-space: normal; }
+  .career-panels button[aria-label="Close"] { right: 4px; top: 4px; }
+  .career-panels :is(input:not([type="checkbox"],[type="radio"]),select,textarea) { font-size: 16px; min-width: 0; }
+  .career-panels :is(p,li,label) { font-size: 14px; line-height: 1.45; }
+  .career-panels .boe-modal-scroll h2 { font-size: 22px; }
+  .dn-packageImage img, .dn-closingPhoto img { object-fit: contain; }
+  .career-success > div:first-child > .flex { flex-wrap: wrap; gap: 10px; }
+}

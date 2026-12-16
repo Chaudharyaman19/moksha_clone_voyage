@@ -26,7 +26,7 @@ export default function UnclaimedBodyHero() {
 
   return (
     <section className="relative overflow-hidden bg-[#fbf6ec]">
-      <div className="relative min-h-[600px] w-full overflow-hidden">
+      <div className="relative min-h-[600px] max-md:min-h-0 w-full overflow-hidden">
 
         <div
           className="pointer-events-none absolute inset-y-0 right-0 hidden w-[55%] bg-no-repeat lg:block"
@@ -47,7 +47,7 @@ export default function UnclaimedBodyHero() {
 
 
         <div
-          className="pointer-events-none absolute inset-0 z-0 bg-no-repeat lg:hidden"
+          className="pointer-events-none absolute inset-0 z-0 bg-no-repeat max-md:relative! max-md:aspect-video max-md:bg-contain! max-md:bg-center! lg:hidden"
           style={{
             backgroundImage: `url('${cldBg(heroImage)}')`,
             backgroundSize: "cover",
@@ -57,7 +57,7 @@ export default function UnclaimedBodyHero() {
 
 
         <div
-          className="pointer-events-none absolute inset-0 z-[1] lg:hidden"
+          className="pointer-events-none absolute inset-0 z-[1] max-md:hidden lg:hidden"
           style={{
             background:
               "linear-gradient(180deg, #fbf6ec 0%, rgba(251,246,236,.98) 38%, rgba(251,246,236,.88) 58%, rgba(251,246,236,.35) 78%, rgba(251,246,236,.06) 100%)",
@@ -65,7 +65,7 @@ export default function UnclaimedBodyHero() {
         />
 
 
-        <div className="relative z-10 mx-auto w-full max-w-7xl px-5 pb-6 pt-16 lg:px-4 lg:pt-28">
+        <div className="relative z-10 mx-auto w-full max-w-7xl px-5 pb-6 pt-16 max-md:pt-5 lg:px-4 lg:pt-28">
           <div className="flex items-center gap-3 text-[16px] font-bold uppercase tracking-[0.1em] text-[#0b4b3b]">
             <UBSIcon
               name="Lotus"
@@ -136,7 +136,7 @@ export default function UnclaimedBodyHero() {
           </div>
 
           {/* PROOF ITEMS */}
-          <div className="mt-3 grid max-w-[760px] grid-cols-2 gap-2 sm:grid-cols-4">
+          <div className="mt-3 grid max-w-[760px] grid-cols-2 max-[380px]:grid-cols-1 gap-2 sm:grid-cols-4">
             {proof.map(([icon, label]) => (
               <div
                 key={label}
@@ -155,7 +155,7 @@ export default function UnclaimedBodyHero() {
           </div>
 
           {/* MOBILE IMAGE VISIBILITY SPACE */}
-          <div className="h-[260px] lg:hidden" />
+          <div className="h-[260px] max-md:hidden lg:hidden" />
         </div>
       </div>
     </section>

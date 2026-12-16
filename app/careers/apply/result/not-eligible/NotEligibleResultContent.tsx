@@ -198,7 +198,7 @@ export default function NotEligibleResultContent() {
     <div className="result-screen bg-[#fdf6ea] overflow-x-hidden">
       <Topbar />
       <Navbar />
-      <main className="bg-[#fdf6ea] overflow-x-hidden">
+      <main className="career-application bg-[#fdf6ea] overflow-x-hidden">
         {/* ── Hero ── */}
         <section className="relative isolate pt-40 sm:pt-44 lg:min-h-[440px] lg:pt-48 pb-10 lg:pb-14 overflow-hidden">
           <div className="absolute inset-0 -z-10">
@@ -258,14 +258,14 @@ export default function NotEligibleResultContent() {
                 {/* Banner Card */}
                 <div className="overflow-hidden rounded-2xl border border-[#f3c6c8] bg-[linear-gradient(135deg,#fde8e8_0%,#fdf1f1_50%,#fef6f6_100%)] shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
                   <div className="flex flex-col md:flex-row">
-                    <div className="relative h-[180px] w-full md:h-auto md:w-[235px] lg:w-[265px] xl:w-[280px] shrink-0">
+                    <div className="relative max-md:h-auto h-[180px] w-full md:h-auto md:w-[235px] lg:w-[265px] xl:w-[280px] shrink-0">
                       <Image
                         src={personImage}
                         alt="Candidate"
                         fill
                         priority
                         sizes="(max-width: 768px) 100vw, 280px"
-                        className="object-cover object-center"
+                        className="phone-photo object-cover object-center"
                       />
                     </div>
 
@@ -318,7 +318,7 @@ export default function NotEligibleResultContent() {
                       </span>
                       <h3 className="text-[17px] font-bold text-[#0c3d30]">Your Profile Match</h3>
                     </div>
-                    <div className="flex items-center gap-4">
+                    <div className="flex items-center gap-4 max-md:flex-col">
                       <ScoreRing score={score} />
                       <div className="space-y-1.5">
                         {matchLegend(candidate).map((l) => (
@@ -367,7 +367,7 @@ export default function NotEligibleResultContent() {
 
                   <div className="grid gap-x-5 gap-y-2.5 md:grid-cols-2 pt-1">
                     {breakdownRows(candidate).map((item) => (
-                      <div key={item.label} className="flex items-center gap-2.5">
+                      <div key={item.label} className="match-score flex items-center gap-2.5">
                         <item.icon className="h-5 w-5 shrink-0 text-[#0d5c46]" />
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-[14.5px] font-bold text-[#0c3d30]">{item.label}</p>

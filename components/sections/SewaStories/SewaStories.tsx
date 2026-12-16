@@ -288,7 +288,7 @@ function StoryImage({
             33vw
           "
           className={`
-            object-cover
+            max-md:object-contain object-cover
             object-center
             transition-opacity
             duration-700
@@ -366,7 +366,7 @@ export default function SewaStories() {
           right-0
           top-0
           h-[260px]
-          w-[610px]
+          w-[610px] max-md:max-w-full
           overflow-hidden
         "
       >
@@ -680,8 +680,8 @@ export default function SewaStories() {
                         uppercase
                         leading-tight
                         text-[#285E42]
-                        whitespace-nowrap
-                        truncate
+                        md:whitespace-nowrap
+                        md:truncate
                       "
                     >
                       {story.title}
@@ -706,8 +706,8 @@ export default function SewaStories() {
                         text-[13px]
                         leading-none
                         text-[#514A42]
-                        whitespace-nowrap
-                        truncate
+                        md:whitespace-nowrap
+                        md:truncate
                       "
                     >
                       <CustomIcon

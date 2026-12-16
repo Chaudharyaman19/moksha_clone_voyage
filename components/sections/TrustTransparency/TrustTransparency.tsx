@@ -350,8 +350,8 @@ export default function TrustTransparency() {
         </div>
 
         {/* Mobile photo strip */}
-        <div className="relative mt-8 h-52 w-full overflow-hidden rounded-2xl lg:hidden">
-          <Image src="/assets/trust/trust-ghat.jpg" alt="Sunrise over the ghats of the Ganga" fill sizes="100vw" unoptimized className="object-cover object-center" />
+        <div className="relative mt-8 md:h-52 w-full overflow-hidden rounded-2xl lg:hidden">
+          <Image src="/assets/trust/trust-ghat.jpg" alt="Sunrise over the ghats of the Ganga" fill sizes="100vw" unoptimized className="phone-photo object-cover object-center" />
         </div>
 
         {/* Four trust pillars */}
@@ -373,7 +373,7 @@ export default function TrustTransparency() {
           <span className="h-px flex-1 bg-[#d8ad50]" />
           <a
             href={websiteSection?.buttonHref || "/about"}
-            className="group inline-flex min-h-[56px] shrink-0 items-center gap-6 rounded-full bg-[#0a4a30] py-1.5 pl-9 pr-2 text-lg font-medium text-white shadow-[0_6px_14px_rgba(0,48,31,.25)] transition hover:bg-[#073824]"
+            className="group inline-flex min-h-[56px] shrink-0 items-center gap-6 max-md:gap-2 max-md:pl-4 max-md:text-base rounded-full bg-[#0a4a30] py-1.5 pl-9 pr-2 text-lg font-medium text-white shadow-[0_6px_14px_rgba(0,48,31,.25)] transition hover:bg-[#073824]"
           >
             {textOrFallback(websiteSection?.buttonLabel, "Know About the Trust", 50)}
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#f2c01c] text-[#0b4a2f]">

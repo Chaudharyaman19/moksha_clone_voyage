@@ -190,7 +190,7 @@ export default function SpiritualBlessings({ blessings = null }: { blessings?: P
       {/* Soft cream top wash behind heading */}
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[118px] bg-gradient-to-b from-[#FCF8EE] via-[#FEFDF9] to-white sm:h-[130px]" />
 
-      <div className="relative z-10 mx-auto w-full max-w-[min(1280px,calc(100vw-56px))] px-[16px] pb-7 pt-1.5 sm:px-[20px] sm:pb-9 lg:px-[16px]">
+      <div className="relative z-10 mx-auto w-full max-md:max-w-full max-w-[min(1280px,calc(100vw-56px))] px-[16px] pb-7 pt-1.5 sm:px-[20px] sm:pb-9 lg:px-[16px]">
         {/* Heading + anchored corner art whose bottom meets the top edge of both cards cleanly */}
         <div className="relative pb-2.5 sm:pb-3">
           <div aria-hidden className="pointer-events-none absolute inset-y-0 left-1/2 hidden w-screen -translate-x-1/2 sm:block">
@@ -318,7 +318,7 @@ function BlessingCards({ blessing, section, onPlayingChange }: { blessing: Bless
             quality={95}
             onLoad={onPosterLoad}
             sizes={isPortrait ? "(min-width: 1024px) 220px, 45vw" : "(min-width: 1024px) 50vw, 100vw"}
-            className={`object-cover transition-opacity duration-300 ${showPoster ? "opacity-100" : "opacity-0"}`}
+            className={`max-md:object-contain object-cover transition-opacity duration-300 ${showPoster ? "opacity-100" : "opacity-0"}`}
           />
         ) : (
           // YouTube's own thumbnail (not a site image, so not run through the image loader)
@@ -326,7 +326,7 @@ function BlessingCards({ blessing, section, onPlayingChange }: { blessing: Bless
           <img
             src={poster}
             alt={`${leaderName} sharing blessings for Moksha Sewa`}
-            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${showPoster ? "opacity-100" : "opacity-0"}`}
+            className={`absolute inset-0 h-full w-full max-md:object-contain object-cover transition-opacity duration-300 ${showPoster ? "opacity-100" : "opacity-0"}`}
           />
         ))}
       {videoUrl && (
@@ -471,19 +471,11 @@ function BlessingPicker({
   panelId: string;
 }) {
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
-  const userChanged = useRef(false);
-
-  // keep the chosen leader visible in the row (only after a visitor's choice, never on page load)
-  useEffect(() => {
-    if (!userChanged.current) return;
-    tabs.current[index]?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
-  }, [index]);
 
   const go = (next: number, focus = false) => {
     const target = (next + list.length) % list.length;
-    userChanged.current = true;
     onSelect(target);
-    if (focus) tabs.current[target]?.focus();
+    if (focus) tabs.current[target]?.focus({ preventScroll: true });
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {

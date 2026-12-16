@@ -86,7 +86,7 @@ function DonationHistory() {
         ) : (
           <div className="space-y-3">
             {donations.map((d) => (
-              <div key={d._id} className="flex items-center justify-between rounded-2xl border border-[#E6D6BF] bg-white p-4 shadow-sm">
+              <div key={d._id} className="flex items-center max-md:flex-col max-md:items-start max-md:gap-3 justify-between rounded-2xl border border-[#E6D6BF] bg-white p-4 shadow-sm">
                 <div>
                   <p className="font-sans text-lg text-[#2C1810]">
                     ₹{d.amount.toLocaleString("en-IN")}

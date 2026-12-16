@@ -664,7 +664,7 @@ export default function ResponsibleSewa() {
               grid
               grid-cols-1
 
-              sm:grid-cols-2
+              md:grid-cols-2
               xl:grid-cols-4
             "
           >
@@ -675,7 +675,7 @@ export default function ResponsibleSewa() {
                   relative
 
                   flex
-                  min-h-[138px]
+                  min-h-[138px] max-md:flex-col max-md:gap-3 max-md:px-3 max-md:text-center
 
                   items-center
 

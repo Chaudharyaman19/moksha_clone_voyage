@@ -17,13 +17,13 @@ export function MediaSocialHero() {
 
   return (
     <section className="relative isolate overflow-hidden bg-[#002854] text-white">
-      {/* phone: the photo behind the words, under a navy wash; laptop: the right ~57%, fading into the navy */}
-      <div className="absolute inset-0 -z-10 xl:left-[calc(var(--d)*440)]">
-        <Image src={photo} alt={c.imageAlt} fill priority quality={90} sizes="(min-width: 1280px) 57vw, 100vw" className="object-cover object-[62%_center]" />
-        <div aria-hidden className="absolute inset-0 bg-[#002854]/80 xl:bg-transparent xl:bg-[linear-gradient(90deg,#002854_0%,rgb(0_40_84/0.85)_10%,rgb(0_40_84/0.35)_24%,transparent_38%)]" />
+      {/* phone: full photo above the words; laptop: the right ~57%, fading into the navy */}
+      <div className="relative md:absolute md:inset-0 -z-10 xl:left-[calc(var(--d)*440)]">
+        <Image src={photo} alt={c.imageAlt} fill priority quality={90} sizes="(min-width: 1280px) 57vw, 100vw" className="phone-photo object-cover object-[62%_center]" />
+        <div aria-hidden className="absolute max-md:hidden inset-0 bg-[#002854]/80 xl:bg-transparent xl:bg-[linear-gradient(90deg,#002854_0%,rgb(0_40_84/0.85)_10%,rgb(0_40_84/0.35)_24%,transparent_38%)]" />
       </div>
 
-      <div className="mx-auto flex w-full max-w-7xl flex-col px-5 sm:px-8 justify-center py-12 sm:py-14 xl:h-[calc(var(--d)*263)] xl:py-0">
+      <div className="mx-auto flex w-full max-w-7xl flex-col px-5 sm:px-8 justify-center py-6 md:py-14 xl:h-[calc(var(--d)*263)] xl:py-0">
         <p className="text-[14px] leading-none font-normal tracking-[0.02em] text-[#f5c62e] uppercase xl:text-[calc(var(--d)*17)]">{c.eyebrow}</p>
         <h1 className="mt-3 text-[32px] leading-[1.15] font-normal [font-size-adjust:none] sm:text-[38px] xl:mt-[calc(var(--d)*12)] xl:text-[calc(var(--d)*36)] xl:leading-[calc(var(--d)*42)]">
           {c.title}

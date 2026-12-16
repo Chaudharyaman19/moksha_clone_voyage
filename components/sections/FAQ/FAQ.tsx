@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useState, useSyncExternalStore, type ReactElement } from "react";
 import JsonLd from "@/components/seo/JsonLd";
 
 import AccentTitle from "../shared/AccentTitle";
@@ -79,6 +79,34 @@ const GOLD_LINE = "bg-gradient-to-r from-transparent via-[#E9A92E] to-[#E9A92E]"
 
 const squash = (v?: string) => (v ?? "").replace(/\s+/g, " ").trim().toLowerCase();
 
+const laptopQuery = "(min-width: 1024px) and (width < 1600px)";
+
+function subscribeToLaptopWidth(onChange: () => void) {
+  const media = window.matchMedia(laptopQuery);
+  media.addEventListener("change", onChange);
+  return () => media.removeEventListener("change", onChange);
+}
+
+// Separate stacks let an answer grow without pushing down the opposite column.
+// Keep the original reading and keyboard order outside the laptop layout.
+function FAQColumns({ children }: { children: ReactElement[] }) {
+  const laptop = useSyncExternalStore(
+    subscribeToLaptopWidth,
+    () => window.matchMedia(laptopQuery).matches,
+    () => false,
+  );
+
+  return (
+    <div className="mx-auto mt-[calc(var(--u)*2.06)] grid max-w-[640px] grid-cols-1 items-start gap-[calc(var(--u)*0.62)] lg:ml-[calc(var(--u)*29.6)] lg:mr-0 lg:max-w-none lg:w-[calc(min(50vw_+_592px,100vw_-_76px)_-_var(--u)*29.6)] lg:grid-cols-[31.75fr_34.4fr] lg:gap-x-[calc(var(--u)*2.2)]">
+      {laptop ? [0, 1].map((column) => (
+        <div key={column} className="grid min-w-0 gap-[calc(var(--u)*0.62)]">
+          {children.filter((_, index) => index % 2 === column)}
+        </div>
+      )) : children}
+    </div>
+  );
+}
+
 export default function FAQSection() {
   const [openId, setOpenId] = useState<number | null>(null);
   const section = useWebsiteSection("faq");
@@ -96,7 +124,7 @@ export default function FAQSection() {
   });
 
   return (
-    <section className="relative w-full overflow-hidden bg-[linear-gradient(180deg,#FCEEE1_0%,#FDF1E5_45%,#FBEAD6_100%)] font-sans pb-[calc(var(--u)*8)] pt-8 [--u:12px] sm:[--u:14px] lg:h-[calc(var(--u)*50)] lg:pt-0 lg:[--u:min(calc((100vw-64px)/100),16px)]">
+    <section className="relative w-full overflow-hidden bg-[linear-gradient(180deg,#FCEEE1_0%,#FDF1E5_45%,#FBEAD6_100%)] font-sans pb-[calc(var(--u)*8)] pt-8 [--u:12px] sm:[--u:14px] lg:max-[1600px]:pb-[calc(var(--u)*4)] lg:max-[1600px]:min-h-[calc(var(--u)*50)] min-[1600px]:h-[calc(var(--u)*50)] lg:pt-0 lg:[--u:min(calc((100vw-64px)/100),16px)]">
       <JsonLd
         id="schema-faq"
         data={{
@@ -111,7 +139,7 @@ export default function FAQSection() {
       />
 
       <div
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-[calc(var(--u)*7.2)] bg-[url('/assets/faq/faq-wave-bottom.png')] bg-[length:100%_100%]"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[calc(var(--u)*7.2)] lg:max-[1600px]:top-[calc(var(--u)*42.8)] lg:max-[1600px]:h-auto bg-[url('/assets/faq/faq-wave-bottom.png')] bg-[length:100%_100%]"
         aria-hidden="true"
       />
       <div className="pointer-events-none absolute left-0 top-0 hidden h-[calc(var(--u)*42.8)] w-[calc(var(--u)*29.4)] lg:block">
@@ -157,7 +185,7 @@ export default function FAQSection() {
         </div>
 
         {/* FAQ grid */}
-        <div className="mx-auto mt-[calc(var(--u)*2.06)] grid max-w-[640px] grid-cols-1 items-start gap-[calc(var(--u)*0.62)] lg:ml-[calc(var(--u)*29.6)] lg:mr-0 lg:max-w-none lg:w-[calc(min(50vw_+_592px,100vw_-_76px)_-_var(--u)*29.6)] lg:grid-cols-[31.75fr_34.4fr] lg:gap-x-[calc(var(--u)*2.2)]">
+        <FAQColumns>
           {faqs.map((faq) => {
             const isOpen = openId === faq.id;
             return (
@@ -198,7 +226,7 @@ export default function FAQSection() {
               </div>
             );
           })}
-        </div>
+        </FAQColumns>
       </div>
     </section>
   );

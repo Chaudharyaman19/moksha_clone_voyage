@@ -310,7 +310,7 @@ export default function ApplicationProgressContent() {
     <div className="result-screen bg-[#fdf6ea] overflow-x-hidden">
       <Topbar />
       <Navbar />
-      <main className="bg-[#fdf6ea] overflow-x-hidden">
+      <main className="career-application bg-[#fdf6ea] overflow-x-hidden">
         {/* ── Hero ── */}
         <section className="relative isolate pt-40 sm:pt-44 lg:min-h-[340px] lg:pt-48 pb-8 lg:pb-10 overflow-hidden">
           <div className="absolute inset-0 -z-10">
@@ -344,7 +344,7 @@ export default function ApplicationProgressContent() {
             <Image src={sideLeafRight} alt="" fill priority className="object-contain object-right" />
           </div>
 
-          <div className="relative z-10 -mt-2 sm:-mt-3 lg:-mt-3.5 mb-2">
+          <div className="relative z-10 md:-mt-3 lg:-mt-3.5 mb-2">
             <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_340px] lg:items-stretch">
               {/* Left */}
               <div className="rounded-2xl border border-[#ebdcc4] bg-[#fdfaf1] p-4 sm:p-5 shadow-[0_2px_8px_rgba(0,0,0,0.04)] order-2 lg:order-1 min-w-0 max-w-full">
@@ -499,10 +499,10 @@ export default function ApplicationProgressContent() {
               </div>
 
               {/* Right: Sidebar */}
-              <div className="flex flex-col gap-2.5 order-1 lg:order-2 relative z-20 h-full">
+              <div className="flex flex-col gap-2.5 order-1 lg:order-2 relative z-20 md:h-full">
                 {/* Banner */}
-                <div className="relative h-[130px] overflow-hidden rounded-2xl border border-[#ebdcc4]">
-                  <Image src={sideBanner} alt="Service Beyond Goodbye" fill priority className="object-cover object-center" />
+                <div className="relative max-md:aspect-[950/240] max-md:shrink-0 md:h-[130px] overflow-hidden rounded-2xl border border-[#ebdcc4]">
+                  <Image src={sideBanner} alt="Service Beyond Goodbye" fill priority className="max-md:object-contain object-cover object-center" />
                 </div>
 
                 {/* Position */}

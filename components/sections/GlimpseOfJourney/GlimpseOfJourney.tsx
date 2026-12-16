@@ -156,7 +156,7 @@ export default function GlimpseOfJourney() {
                     alt={card.title}
                     fill
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                    className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.045]"
+                    className="max-md:object-contain object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.045]"
                   />
 
                   {/* Gold image bottom border */}
@@ -186,7 +186,7 @@ export default function GlimpseOfJourney() {
                   alt={`${card.title} icon`}
                   width={74}
                   height={74}
-                  className="h-[74px] w-[74px] shrink-0 object-cover"
+                  className="h-[74px] w-[74px] shrink-0 max-md:object-contain object-cover"
                 />
               </div>
 

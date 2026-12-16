@@ -1,0 +1,146 @@
+/* Keep the trail on one line without widening the rest of the hero copy. */
+@media (min-width: 1024px) {
+  .service-banner .service-crumbs {
+    width: max-content;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+}
+
+@media (width < 768px) {
+  /* The fixed utility bar and navigation together occupy 112px. */
+  .service-page main, .service-index, .unclaimed-service {
+    padding-top: 7rem;
+  }
+
+  .service-page main {
+    overflow-wrap: anywhere;
+  }
+  .service-page main :is(h3, h4) {
+    min-height: 0;
+    font-size: 18px;
+    line-height: 1.3;
+  }
+  .service-page main p {
+    font-size: 16px;
+    line-height: 1.55;
+  }
+  .service-page main :is(svg, span:has(> svg:only-child)),
+  .service-index article svg {
+    flex-shrink: 0;
+  }
+  .service-page main a {
+    max-width: 100%;
+    min-width: 0;
+    min-height: 46px;
+    height: auto;
+    padding: 10px 14px;
+    white-space: normal;
+    font-size: 16px;
+    line-height: 1.35;
+    text-align: center;
+  }
+  .service-page main a span { white-space: normal; }
+
+  /* Show the full photo above the text, including Next Image fill elements. */
+  .service-page main img.object-cover, .service-index article img {
+    position: static !important;
+    height: auto !important;
+    aspect-ratio: auto 16 / 9;
+    object-fit: contain;
+    transform: none;
+    scale: none;
+  }
+  .service-page main div:has(> img.object-cover), .service-index article div:has(> img) {
+    height: auto;
+    min-height: 0;
+    aspect-ratio: auto;
+  }
+  .service-banner, .service-banner > .relative {
+    min-height: 0;
+  }
+  .service-banner > .absolute:first-child {
+    position: relative;
+    inset: auto;
+  }
+  .service-banner > .absolute:not(:first-child) { display: none; }
+  .ambulance-banner > .absolute:first-child {
+    height: auto;
+    aspect-ratio: 1469 / 1071;
+    background-size: contain;
+    background-position: center;
+  }
+  .service-banner > .flex > div {
+    padding-top: 0;
+    min-width: 0;
+    width: 100%;
+    max-width: none;
+  }
+  .service-banner > .flex { padding: 20px 16px; }
+  .service-banner .tracking-wide:has(> span > svg) { font-size: 18px; }
+  .service-banner h1 > span { font-size: inherit; }
+  .service-banner .service-crumbs {
+    margin: 0 0 12px;
+    flex-wrap: wrap;
+    gap: 3px 6px;
+    font-size: 13px;
+    letter-spacing: normal;
+  }
+  .service-crumbs > span.tt-eyebrow {
+    font-size: inherit !important;
+    text-transform: none !important;
+    letter-spacing: normal !important;
+  }
+  .service-crumbs > span:last-child { color: #80561e; }
+  .service-page main section.mb-24 { margin-bottom: 28px; }
+  .service-banner > .grid { gap: 20px; }
+  .service-banner .order-1 { border-radius: 16px; }
+
+  /* Touch screens have no persistent hover state. */
+  .service-page .service-feature {
+    background: #351d12;
+    cursor: auto;
+    justify-content: flex-start;
+  }
+  .service-feature > div:not(:empty) {
+    position: static;
+    min-height: 0;
+    padding: 16px;
+    background: none;
+  }
+  .service-feature > .absolute:empty { display: none; }
+  .service-feature .grid { grid-template-rows: 1fr; }
+  .service-feature h3 { translate: none; }
+  .service-page .service-feature p {
+    max-height: none;
+    min-height: 0;
+    margin-top: 6px;
+    padding: 0;
+    opacity: 1;
+    color: #fffaf2 !important;
+  }
+
+  /* One static set of cards on phones, without the marquee's repeated copy. */
+  .service-page .marquee-track, .service-page .rfm-child > div {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    animation: none;
+  }
+  .service-page .marquee-track > div, .service-page .rfm-child > div > div {
+    width: 100%;
+  }
+  .service-page .marquee-track [data-repeat],
+  .service-page .rfm-marquee ~ .rfm-marquee { display: none; }
+  .service-page .marquee-track .rounded-full { border-radius: 12px; }
+  .service-page .marquee-track h4 { font-size: 15px; }
+  .service-page .rfm-marquee, .service-page .rfm-initial-child-container, .service-page .rfm-child {
+    display: block;
+    width: 100%;
+    animation: none;
+  }
+  .service-page .rfm-child > div:has(.service-feature) {
+    grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  }
+}

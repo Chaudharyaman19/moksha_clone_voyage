@@ -315,7 +315,7 @@ function UploadBox({ onFile, analysisError }: { onFile: (file: File | null) => v
             <button
                 type="button"
                 onClick={chooseFile}
-                className="mt-[8px] h-[44px] w-[240px] rounded-[7px] bg-[linear-gradient(180deg,#8b6a3e,#5a3e2b)] text-[18px] font-semibold text-white shadow-[0_5px_10px_rgba(0,84,51,0.18)]"
+                className="mt-[8px] h-[44px] w-[240px] max-md:max-w-full rounded-[7px] bg-[linear-gradient(180deg,#8b6a3e,#5a3e2b)] text-[18px] font-semibold text-white shadow-[0_5px_10px_rgba(0,84,51,0.18)]"
             >
                 {fileName ? "Change File" : "Choose File"}
             </button>
@@ -628,7 +628,7 @@ export default function UploadCvModal({
 
             <div
                 ref={shellRef}
-                className="relative overflow-hidden rounded-[18px] bg-[#fbfcf9] shadow-[0_30px_90px_rgba(0,0,0,0.28)]"
+                className="career-sheet relative overflow-hidden rounded-[18px] bg-[#fbfcf9] shadow-[0_30px_90px_rgba(0,0,0,0.28)]"
                 style={{
                     width: MODAL_WIDTH,
                     aspectRatio: `${DESIGN_WIDTH} / ${DESIGN_HEIGHT}`,
@@ -636,7 +636,7 @@ export default function UploadCvModal({
             >
                 <div className="absolute inset-0 overflow-hidden">
                     <div
-                        className="absolute left-0 top-0 grid gap-[12px] overflow-hidden bg-white"
+                        className="career-panels absolute left-0 top-0 grid gap-[12px] overflow-hidden bg-white"
                         style={{
                             width: `${DESIGN_WIDTH}px`,
                             height: `${DESIGN_HEIGHT}px`,
@@ -850,7 +850,7 @@ export default function UploadCvModal({
 
                     {/* ── Analysis progress ─────────────────────────────── */}
                     {isAnalyzing && (
-                        <div className="absolute inset-0 z-50 grid place-items-center bg-[#fffaf2]/90 px-8 text-center backdrop-blur-[2px]">
+                        <div className="absolute max-md:fixed inset-0 z-50 grid place-items-center bg-[#fffaf2]/90 px-8 text-center backdrop-blur-[2px]">
                             <div className="flex flex-col items-center">
                                 <div className="relative grid h-[104px] w-[104px] place-items-center">
                                     {/* Circular animated spinner loader */}

@@ -625,6 +625,8 @@ export default function Hero() {
     );
   }, [images.length]);
 
+  const heroRef = useRef<HTMLElement>(null);
+
   // Rotate only after the page has loaded, so later slide images don't replace the first one as the LCP element on slow loads.
   useEffect(() => {
     if (images.length <= 1) return;
@@ -632,7 +634,12 @@ export default function Hero() {
     let fallback: number | undefined;
     const begin = () => {
       cleanupGate();
-      if (interval === undefined) interval = window.setInterval(nextSlide, 5500);
+      if (interval !== undefined) return;
+      interval = window.setInterval(() => {
+        // Phone slides have different heights. Avoid moving content below an offscreen hero.
+        if (window.matchMedia("(width < 768px)").matches && heroRef.current && heroRef.current.getBoundingClientRect().bottom <= 0) return;
+        nextSlide();
+      }, 5500);
     };
     const gateEvents = ["touchstart", "scroll", "pointerdown", "keydown"];
     const cleanupGate = () => {
@@ -710,10 +717,10 @@ export default function Hero() {
         {showBannerText ? (
           <>
             <div
-              className="pointer-events-none absolute inset-0 z-10"
+              className="pointer-events-none absolute inset-0 z-10 max-md:hidden"
               style={{ background: "linear-gradient(90deg, rgba(251,245,234,0.96) 0%, rgba(251,245,234,0.86) 30%, rgba(251,245,234,0.35) 52%, rgba(251,245,234,0) 64%)" }}
             />
-            <div className="absolute inset-0 z-20 mx-auto flex max-w-[1336px] items-center px-4 sm:px-5 lg:px-4 2xl:px-4">
+            <div className="scheduled-copy absolute inset-0 z-20 mx-auto flex max-w-[1336px] items-center px-4 sm:px-5 lg:px-4 2xl:px-4">
               <div className="max-w-[580px]">
                 <h1 className="text-[33px] leading-[1.02] text-[#2C1810] sm:text-[40px] lg:text-[50px]" style={{ fontWeight: 500 }}>
                   {bannerTitle}
@@ -823,10 +830,11 @@ export default function Hero() {
   return (
     <>
       <section
+        ref={heroRef}
         className="hero-section-1366 group relative w-full min-h-[715px] overflow-hidden bg-[#fbf5ea] sm:min-h-[685px] md:aspect-[16/10] md:min-h-[615px] lg:aspect-[20/8.7] lg:min-h-[595px] 2xl:aspect-auto 2xl:min-h-[640px] 2xl:max-h-[700px]"
       >
         {/* HD image slider: image is kept on the right, so it is not stretched across the full page. */}
-        <div className="absolute inset-0 overflow-hidden">
+        <div className="hero-photos absolute inset-0 overflow-hidden">
           {outgoingImage && (
             <div key={`${outgoingImage}-out`} className={`absolute inset-y-0 overflow-hidden ${imgTrack.outFrame}`}>
               <Image
@@ -882,14 +890,6 @@ export default function Hero() {
                   ? "linear-gradient(90deg, #fbf5ea 0%, #fbf5ea 30%, rgba(251,245,234,0.98) 35%, rgba(251,245,234,0.86) 41%, rgba(251,245,234,0.42) 48%, rgba(251,245,234,0.10) 54%, rgba(251,245,234,0) 59%)"
                   : "linear-gradient(90deg, #fbf5ea 0%, #fbf5ea 24%, rgba(251,245,234,0.96) 31%, rgba(251,245,234,0.78) 38%, rgba(251,245,234,0.42) 45%, rgba(251,245,234,0.12) 51%, rgba(251,245,234,0) 57%)",
           }}
-        />}
-
-        {/* Mobile content readability */}
-        {!isImageOnlySlide && <div
-          className={`pointer-events-none absolute inset-0 md:hidden ${isFamilySupportSlide || isJourneyPrayerSlide || isVolunteerImpactSlide
-            ? "bg-gradient-to-b from-[#fbf5ea]/95 via-[#fbf5ea]/88 to-[#fbf5ea]/54"
-            : "bg-gradient-to-b from-[#fbf5ea]/92 via-[#fbf5ea]/68 to-[#fbf5ea]/16"
-            }`}
         />}
 
         {/* Devanagari watermark — same signature as the rest of the site */}

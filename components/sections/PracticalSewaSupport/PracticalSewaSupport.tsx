@@ -125,13 +125,13 @@ export default function PracticalSewaSupport({ isH1 = false }: { isH1?: boolean 
               key={key}
               className="flex flex-col overflow-hidden rounded-[14px] border border-[#EAE0D0] bg-[#FAF3E6] shadow-[0_6px_18px_rgba(68,44,20,0.06)]"
             >
-              <div className="relative h-[185px] w-full shrink-0 overflow-hidden sm:h-[200px] lg:h-[180px]">
+              <div className="relative w-full shrink-0 overflow-hidden md:h-[200px] lg:h-[180px]">
                 <Image
                   src={image}
                   alt={title.replace(/\n/g, " ")}
                   fill
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                  className="object-cover object-center"
+                  className="phone-photo object-cover object-center"
                 />
               </div>
 

@@ -190,13 +190,13 @@ function JobCard({ job }: { job: JobOpening }) {
   return (
     <article className="group flex flex-col overflow-hidden rounded-[16px] border border-[#e5d2b3] bg-[#fffbf2]/40 backdrop-blur-[2px] shadow-[0_4px_16px_rgba(74,49,18,0.03)] transition-all duration-300 hover:-translate-y-1 hover:border-[#c98b2f] hover:shadow-[0_10px_22px_rgba(74,49,18,0.08)]">
       {/* Compact image container with reduced height */}
-      <div className="relative h-[142px] w-full overflow-hidden sm:h-[152px] lg:h-[150px]">
+      <div className="relative w-full overflow-hidden md:h-[152px] lg:h-[150px]">
         <Image
           src={jobImages[job.id] ?? jobImages[job.slug || ""] ?? "/assets/volunteer-card-1.png"}
           alt="Moksha Sewa team member at work"
           fill
           sizes="(max-width: 768px) 100vw, 25vw"
-          className="object-cover transition-transform duration-500 group-hover:scale-105"
+          className="phone-photo object-cover transition-transform duration-500 group-hover:scale-105"
         />
       </div>
 
@@ -250,7 +250,7 @@ function JobCard({ job }: { job: JobOpening }) {
 
 function EmptyOpenings() {
   return (
-    <div className="grid w-full grid-cols-[80px_minmax(0,1fr)_1px_300px] items-center gap-[clamp(18px,2vw,32px)] rounded-[24px] bg-[#fff8ed]/90 px-4 py-2">
+    <div className="grid w-full grid-cols-[80px_minmax(0,1fr)_1px_300px] max-md:grid-cols-1 max-md:justify-items-center max-md:text-center max-md:py-5 items-center gap-[clamp(18px,2vw,32px)] rounded-[24px] bg-[#fff8ed]/90 px-4 py-2">
       <span className="grid h-[clamp(62px,5.2vw,82px)] w-[clamp(62px,5.2vw,82px)] place-items-center rounded-full bg-[#f4e4cc] text-[#8b6a3e]">
         <BriefcaseBusiness className="h-[40px] w-[40px]" strokeWidth={1.8} />
       </span>
@@ -266,7 +266,7 @@ function EmptyOpenings() {
         </p>
       </div>
 
-      <span className="h-[70%] w-px bg-[#eadcc8]" />
+      <span className="h-[70%] w-px bg-[#eadcc8] max-md:hidden" />
 
       <div>
         <p className="text-[15px] leading-relaxed text-[#43556c]">
@@ -360,17 +360,17 @@ export default function CareersClientContent() {
       <main className="bg-[#faf7f2] text-[#0a1831]">
         <div className="flex min-h-screen w-full flex-col bg-[#fdfaf4]">
           {/* ========== HERO ========== */}
-          <section className="relative isolate overflow-hidden">
+          <section className="relative isolate overflow-hidden max-md:pt-[113px]">
             <Image
               src={heroImage}
               alt="Moksha Sewa Career Team"
               fill
               priority
               sizes="100vw"
-              className="-z-20 object-fill object-center"
+              className="phone-photo -z-20 object-fill object-center"
             />
 
-            <div className="mx-auto w-full max-w-[1720px] px-6 pb-6 pt-28 md:px-10 md:pb-8 md:pt-32 lg:px-16 lg:pb-10 lg:pt-36 xl:px-20 xl:pb-12 xl:pt-36">
+            <div className="mx-auto w-full max-w-[1720px] px-6 pb-6 pt-2 md:px-10 md:pb-8 md:pt-32 lg:px-16 lg:pb-10 lg:pt-36 xl:px-20 xl:pb-12 xl:pt-36">
               <div className="max-w-[700px]">
                 {/* 1. Subtitle: All Caps, bold, tracked, gold color */}
                 <div className="flex items-center gap-2.5 mt-2.5 sm:mt-3">
@@ -391,7 +391,7 @@ export default function CareersClientContent() {
 
                 {/* 3. Paragraph: Clean sans-serif, regular weight (font-normal), slate-charcoal color */}
                 <p className="mt-2 max-w-[640px] text-[16px] font-normal leading-[1.5] text-[#282e2d] sm:text-[17px] md:text-[18px]">
-                  Join Moksha Sewa and contribute to a cause that brings dignity<br></br> care and respect to families in their most difficult times through <br></br> innovative  services and meaningful solutions.
+                  Join Moksha Sewa and contribute to a cause that brings dignity<br className="max-md:hidden" /> care and respect to families in their most difficult times through <br className="max-md:hidden" /> innovative  services and meaningful solutions.
                 </p>
 
                 {/* 4. Button: Deep Forest Green (#003528), font-semibold, white text */}
@@ -404,7 +404,7 @@ export default function CareersClientContent() {
                 </a>
 
                 {/* 5. Highlights row: 4 solid filled amber icons + 2-line labels */}
-                <div className="mt-6 sm:mt-7 grid max-w-[640px] grid-cols-4 divide-x divide-[#e2cfb7]">
+                <div className="mt-6 sm:mt-7 grid max-w-[640px] grid-cols-2 gap-y-5 sm:grid-cols-4 sm:divide-x divide-[#e2cfb7]">
                   {highlights.map(({ label, icon: Icon }) => (
                     <div key={label} className="flex flex-col items-center px-2 text-center first:pl-0 last:pr-0">
                       <span className="grid h-[54px] w-[54px] place-items-center rounded-full border-[1.5px] border-[#cb7502] bg-[#fff8eb]/90 text-[#cb7502] shadow-xs sm:h-[60px] sm:w-[60px] md:h-[64px] md:w-[64px]">
@@ -582,13 +582,13 @@ export default function CareersClientContent() {
               {/* Image strip */}
               <div className="mt-4 grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-5">
                 {lifeAtMoksha.map((src) => (
-                  <div key={src} className="relative h-[115px] overflow-hidden rounded-[14px] border border-[#ecd9be] shadow-xs sm:h-[130px] lg:h-[142px]">
+                  <div key={src} className="relative overflow-hidden rounded-[14px] border border-[#ecd9be] shadow-xs md:h-[130px] lg:h-[142px]">
                     <Image
                       src={src}
                       alt="Moksha Sewa team and community"
                       fill
                       sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
-                      className="object-cover transition-transform duration-500 hover:scale-105"
+                      className="phone-photo object-cover transition-transform duration-500 hover:scale-105"
                     />
                   </div>
                 ))}

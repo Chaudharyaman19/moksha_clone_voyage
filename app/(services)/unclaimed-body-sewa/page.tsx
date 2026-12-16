@@ -32,7 +32,7 @@ async function page() {
       {customSchema && <JsonLd data={customSchema} id="schema-custom" />}
       <Topbar />
       <Navbar />
-      <main className="pt-24">
+      <main className="unclaimed-service pt-24">
         <WebsiteContentProvider page="unclaimed-body" sections={sections}>
           <UnclaimedBodyPageSections />
           <WebsiteSection name="faq"><FAQ /></WebsiteSection>

@@ -310,19 +310,19 @@ export default function JoinTheMission() {
           {missionCards.map((card) => (
             <article
               key={card.title}
-              className="relative grid min-h-[290px] grid-cols-[48%_52%] overflow-hidden rounded-[14px] bg-white shadow-[0_6px_17px_rgba(68,44,20,0.09)] max-sm:min-h-[280px]"
+              className="relative grid min-h-[290px] grid-cols-[48%_52%] max-md:grid-cols-1 overflow-hidden rounded-[14px] bg-white shadow-[0_6px_17px_rgba(68,44,20,0.09)] max-sm:min-h-[280px]"
               style={{ boxShadow: `0 8px 22px rgba(70,45,25,0.12), 0 6px 0 -2px ${card.tint}` }}
             >
               {/* image + tinted wedge */}
               <div className="relative" style={{ backgroundColor: card.tint }}>
-                <div className="absolute inset-0 overflow-hidden rounded-br-[90px]">
+                <div className="absolute inset-0 overflow-hidden rounded-br-[90px] max-md:relative max-md:rounded-none">
                   <Image
                     src={card.image}
                     alt={card.alt}
                     fill
                     quality={90}
                     sizes="(max-width:1024px) 50vw, 17vw"
-                    className="object-cover"
+                    className="phone-photo object-cover"
                   />
                 </div>
               </div>
@@ -354,7 +354,7 @@ export default function JoinTheMission() {
                   href={card.buttonHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group mt-auto flex h-[48px] w-full items-center justify-center gap-2 rounded-[9px] border-2 border-[#D09A2D] bg-[#004B36] text-[15px] font-semibold uppercase tracking-[0.02em] text-white shadow-[0_4px_9px_rgba(45,30,15,0.15)] transition duration-300 hover:-translate-y-[1px] hover:brightness-110"
+                  className="group mt-auto max-md:mt-4 flex h-[48px] w-full items-center justify-center gap-2 rounded-[9px] border-2 border-[#D09A2D] bg-[#004B36] text-[15px] font-semibold uppercase tracking-[0.02em] text-white shadow-[0_4px_9px_rgba(45,30,15,0.15)] transition duration-300 hover:-translate-y-[1px] hover:brightness-110"
                 >
                   <span>{card.buttonLabel}</span>
                   <CustomIcon name="ArrowRight" className="h-[15px] w-[15px] shrink-0 transition-transform duration-300 group-hover:translate-x-[3px]" />

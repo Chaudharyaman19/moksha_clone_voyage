@@ -93,7 +93,7 @@ function CheckIcon() {
 
 function LocationHero({ page }: { page: LocationPage }) {
   return (
-    <section className="relative h-[320px] w-full overflow-hidden md:h-[560px]">
+    <section className="relative h-[320px] w-full overflow-hidden md:h-[560px] max-md:mt-[113px] max-md:h-auto max-md:bg-[#075443]">
       {page.mainImage ? (
         <Image
           src={page.mainImage}
@@ -103,13 +103,13 @@ function LocationHero({ page }: { page: LocationPage }) {
           priority
           sizes="100vw"
           unoptimized={!isOptimizableSrc(page.mainImage)}
-          className="absolute inset-0 h-full w-full object-cover"
+          className="phone-photo absolute inset-0 h-full w-full object-cover"
         />
       ) : (
         <div className="absolute inset-0 bg-gradient-to-br from-[#075443] via-[#0a6a55] to-[#8c6b1d]" />
       )}
-      <div className="absolute inset-0 bg-black/50" />
-      <div className="relative flex h-full flex-col items-center justify-center px-4 text-center">
+      <div className="absolute inset-0 bg-black/50 max-md:hidden" />
+      <div className="relative flex h-full flex-col items-center justify-center px-4 text-center max-md:py-6">
         <h1 className="max-w-[1000px] font-sans text-[24px] font-semibold leading-tight text-white drop-shadow-lg md:text-[36px]">
           {page.h1 || page.pageTitle}
         </h1>
@@ -185,7 +185,7 @@ function LocationContent({ page }: { page: LocationPage | null }) {
                   height={270}
                   sizes="(min-width: 768px) 20vw, 45vw"
                   unoptimized={!isOptimizableSrc(g.src)}
-                  className="h-[110px] w-full rounded-xl object-cover shadow-sm md:h-[135px]"
+                  className="h-[110px] w-full rounded-xl object-cover max-md:h-auto max-md:object-contain shadow-sm md:h-[135px]"
                 />
               ))}
             </div>

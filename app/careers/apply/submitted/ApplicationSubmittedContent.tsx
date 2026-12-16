@@ -187,7 +187,7 @@ export default function ApplicationSubmittedContent() {
     <div className="result-screen bg-[#fdf6ea] overflow-x-hidden">
       <Topbar />
       <Navbar />
-      <main className="bg-[#fdf6ea] overflow-x-hidden">
+      <main className="career-application bg-[#fdf6ea] overflow-x-hidden">
         {/* ── Hero ── */}
         <section className="relative isolate pt-40 sm:pt-44 lg:min-h-[220px] lg:pt-48 pb-3 lg:pb-4 overflow-hidden">
           <div className="absolute inset-0 -z-10">
@@ -240,7 +240,7 @@ export default function ApplicationSubmittedContent() {
                         fill
                         priority
                         sizes="(max-width: 768px) 100vw, 195px"
-                        className="object-cover object-[center_top]"
+                        className="object-cover max-md:object-contain object-[center_top]"
                       />
                     </div>
 

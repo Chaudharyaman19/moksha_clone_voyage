@@ -201,14 +201,14 @@ export default function WhoWeHelp() {
               key={card.title}
               className="flex flex-col overflow-hidden rounded-[14px] border border-[#EAE0D0] bg-[#FAF3E6] shadow-[0_6px_18px_rgba(68,44,20,0.06)]"
             >
-              <div className="relative h-[185px] w-full shrink-0 overflow-hidden sm:h-[200px] lg:h-[180px]">
+              <div className="relative w-full shrink-0 overflow-hidden md:h-[200px] lg:h-[180px]">
                 <Image
                   src={card.image}
                   alt={card.title.replace(/\n/g, " ")}
                   fill
                   unoptimized={card.image.startsWith("/assets/who-we-help/")}
                   sizes="(max-width:768px) 100vw, 33vw"
-                  className="object-cover object-center"
+                  className="phone-photo object-cover object-center"
                 />
               </div>
 

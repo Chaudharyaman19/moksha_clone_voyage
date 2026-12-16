@@ -27,7 +27,7 @@ export default async function Page() {
       <Topbar />
       <Navbar />
       <WebsiteContentProvider page="csr" sections={sections}>
-        <main className="pt-[92px]">
+        <main className="pt-[92px] max-md:pt-[113px]">
           <CSRPartnershipSections />
         </main>
       </WebsiteContentProvider>

@@ -38,7 +38,7 @@ export default function CSRSupportJourney() {
       />
       <div className="relative mx-auto max-w-7xl">
         <div className="text-center">
-          <div className="inline-flex items-center gap-5 text-[18px] font-bold uppercase tracking-[0.12em] text-[#064b3a]">
+          <div className="inline-flex items-center gap-5 max-md:gap-2 max-md:text-sm text-[18px] font-bold uppercase tracking-[0.12em] text-[#064b3a]">
             <span className="h-px w-16 bg-[#c08b31]" />
             <CSRIcon name="HeartHands" className="h-10 w-10" />
             {eyebrow}
@@ -79,7 +79,7 @@ export default function CSRSupportJourney() {
                 </div>
               )}
               <div className="relative mx-auto h-[180px] w-[205px] overflow-hidden rounded-[42px] border-2 border-[#ceb581] bg-white">
-                <Image src={image} alt={title} fill className="object-cover" sizes="205px" />
+                <Image src={image} alt={title} fill className="object-cover max-md:object-contain" sizes="205px" />
               </div>
               <div
                 className="absolute left-1/2 top-[-25px] grid h-[68px] w-[68px] -translate-x-1/2 place-items-center rounded-full border-4 border-[#f8f2e8] text-white shadow"

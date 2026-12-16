@@ -141,8 +141,8 @@ const PolicyHero = ({
         className="
         relative
         w-full
-        min-h-[735px]
-        overflow-visible
+        min-h-[735px] max-md:min-h-0!
+        overflow-visible max-md:pt-[113px]
         bg-[#fbf5ea]
         sm:min-h-[570px]
         md:min-h-[570px]
@@ -155,7 +155,7 @@ const PolicyHero = ({
 
         <div
           className="
-          absolute
+          absolute max-md:relative
           inset-y-0
           left-0
           right-0
@@ -173,7 +173,7 @@ const PolicyHero = ({
             fill
             priority
             sizes="100vw"
-            className={`object-cover object-center transition-transform duration-[900ms] ease-out ${mounted ? "scale-100" : "scale-[1.12]"
+            className={`phone-photo object-cover object-center transition-transform duration-[900ms] ease-out ${mounted ? "scale-100" : "scale-[1.12]"
               }`}
           />
 
@@ -213,21 +213,6 @@ const PolicyHero = ({
           }}
         />
 
-        {/* Mobile content readability */}
-        <div
-          className="
-            pointer-events-none
-            absolute
-            inset-0
-            z-[15]
-            bg-gradient-to-r
-            from-[#fbf5ea]/95
-            via-[#fbf5ea]/70
-            to-transparent
-            md:hidden
-          "
-        />
-
         <div
           className={`
             relative
@@ -235,11 +220,11 @@ const PolicyHero = ({
             mx-auto
             flex
             h-full
-            min-h-[735px]
+            min-h-[735px] max-md:min-h-0!
             w-full
             max-w-7xl
             items-center
-            transition-all
+            transition-all max-md:translate-x-0!
             duration-500
             ease-out
             sm:min-h-[570px]
@@ -253,8 +238,8 @@ const PolicyHero = ({
             className="
             relative
             h-full
-            min-h-[735px]
-            w-[58%]
+            min-h-[735px] max-md:min-h-0!
+            w-[58%] max-md:w-full
             flex
             items-center
             sm:min-h-[570px]
@@ -272,7 +257,7 @@ const PolicyHero = ({
               z-20
               max-w-[680px]
               px-4
-              pt-16
+              pt-16 max-md:pt-6
               pb-10
               sm:px-5
               lg:pt-24
@@ -405,7 +390,7 @@ const PolicyHero = ({
             mx-auto
             grid
             max-w-[1600px]
-            grid-cols-2
+            grid-cols-2 max-[520px]:grid-cols-1
             pr-4
             pl-0
             md:grid-cols-4

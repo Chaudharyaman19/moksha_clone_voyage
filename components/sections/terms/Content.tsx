@@ -462,7 +462,7 @@ export default function TermsAndConditions() {
                         : "text-[#5A4030] hover:bg-[#f8f4e9]"
                         }`}
                     >
-                      <span className="w-[16px] shrink-0 font-medium">
+                      <span className="w-[16px] max-md:w-6 shrink-0 font-medium">
                         {index + 1}.
                       </span>
 

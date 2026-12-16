@@ -50,7 +50,7 @@ export function NewsReports({ items }: { items: MediaItem[] }) {
                   />
                 </a>
                 <div className="flex min-w-0 flex-1 flex-col py-0.5 xl:py-[calc(var(--d)*1)]">
-                  <p className="truncate text-[13.5px] leading-snug xl:text-[calc(var(--t)*14)]">
+                  <p className="md:truncate text-[13.5px] leading-snug xl:text-[calc(var(--t)*14)]">
                     {item.sourceName && <span className="font-normal text-[#a8761c]">{item.sourceName}</span>}
                     {item.sourceName && <span aria-hidden className="mx-1.5 text-[#3d3f4c]">·</span>}
                     <span className="text-[#2c2e3a]">{formatDate(item.publishedAt)}</span>
@@ -60,7 +60,7 @@ export function NewsReports({ items }: { items: MediaItem[] }) {
                       {item.title}
                     </a>
                   </h3>
-                  <div className="mt-auto flex items-center justify-between gap-2 pt-2.5 xl:pt-[calc(var(--d)*8)]">
+                  <div className="mt-auto flex max-md:flex-wrap items-center justify-between gap-2 pt-2.5 xl:pt-[calc(var(--d)*8)]">
                     <a
                       href={item.url}
                       target="_blank"

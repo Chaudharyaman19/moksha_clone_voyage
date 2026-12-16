@@ -66,7 +66,7 @@ export default async function ServicesPage() {
       {customSchema && <JsonLd data={customSchema} id="schema-custom" />}
       <WebsiteSection name="topbar"><Topbar /></WebsiteSection>
       <WebsiteSection name="navbar"><Navbar /></WebsiteSection>
-      <main className="pt-24">
+      <main className="service-index pt-24">
         <WebsiteSection name="practical-support" showIfMissing><PracticalSewaSupport isH1={true} /></WebsiteSection>
       </main>
       <WebsiteSection name="footer"><Footer /></WebsiteSection>

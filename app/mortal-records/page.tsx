@@ -17,7 +17,7 @@ export default function MortalRecordsPage() {
       <Topbar />
       <Navbar />
 
-      <main className="flex-1">
+      <main className="flex-1 max-md:pt-28">
         <section className="relative px-4 py-20 sm:px-6 lg:px-8 xl:px-0">
           <div className="mx-auto max-w-7xl">
             <div className="text-center">

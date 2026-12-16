@@ -168,18 +168,18 @@ export default function HeartOfMoksha() {
   });
 
   return (
-    <section className="relative min-h-[620px] w-full overflow-hidden bg-[#003a2f] sm:min-h-[560px] lg:aspect-[4/1] lg:min-h-0">
+    <section className="relative w-full overflow-hidden bg-[#003a2f] md:min-h-[560px] lg:aspect-[4/1] lg:min-h-0">
         <Image
           src={imageOrFallback(section?.image, "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788165038/moksha-sewa/assets/about-reference/heart-of-moksha-sewa.png")}
           alt="Moksha Sewa volunteers beside a sacred river ghat at sunset"
           fill
           sizes="(max-width: 1344px) 100vw, 1344px"
-          className="object-cover object-center"
+          className="phone-photo object-cover object-center"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-[#003b2f]/45 via-transparent to-transparent" />
 
-        <div className="absolute inset-0 z-10">
-          <div data-no-accent className="about-flush mx-auto flex h-full w-full max-w-7xl items-center px-5 py-10 sm:px-6 lg:px-8 lg:py-0 2xl:px-0">
+        <div className="relative md:absolute md:inset-0 z-10">
+          <div data-no-accent className="about-flush mx-auto flex h-full w-full max-w-7xl items-center max-md:p-0 px-5 md:py-10 sm:px-6 lg:px-8 lg:py-0 2xl:px-0">
             <div className="flex h-full w-full items-center text-left text-white lg:w-[61%] max-lg:bg-[#003a2f]/82 max-lg:p-5 max-lg:backdrop-blur-[1px] sm:max-lg:p-7">
               <div className="flex w-full items-center justify-start gap-[4%]">
             <div className="hidden shrink-0 items-center gap-5 lg:flex">

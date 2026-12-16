@@ -274,20 +274,20 @@ export default function HumanitarianCommitment() {
             </div>
 
             {/* ================= RIGHT IMAGE ================= */}
-            <div className="relative min-h-[400px] lg:min-h-[500px]">
-              <div className="absolute inset-x-3 bottom-[34px] top-3 overflow-hidden rounded-[22px] border-2 border-[#E2A93C] lg:left-0 lg:right-3 lg:rounded-l-[260px_50%] lg:rounded-r-[24px]">
+            <div className="relative md:min-h-[400px] lg:min-h-[500px]">
+              <div className="relative md:absolute md:inset-x-3 md:bottom-[34px] md:top-3 overflow-hidden rounded-[22px] border-2 border-[#E2A93C] lg:left-0 lg:right-3 lg:rounded-l-[260px_50%] lg:rounded-r-[24px]">
                 <Image
                   src={websiteSection?.image || "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788165202/moksha-sewa/assets/image.png"}
                   alt={textOrFallback(websiteSection?.title, "Moksha Sewa unclaimed body support", 120)}
                   fill
                   quality={100}
                   sizes="(max-width: 1024px) 100vw, 41vw"
-                  className="object-cover object-center"
+                  className="phone-photo object-cover object-center"
                 />
               </div>
 
               {/* overlapping CTA */}
-              <div className="absolute bottom-[8px] left-3 right-3 z-20 flex justify-center lg:left-[8%] lg:right-[6%]">
+              <div className="relative max-md:mt-3 md:absolute md:bottom-[8px] md:left-3 md:right-3 z-20 flex justify-center lg:left-[8%] lg:right-[6%]">
                 <a
                   href={websiteSection?.buttonHref || "/unclaimed-body-sewa"}
                   target="_blank"

@@ -439,14 +439,14 @@ const JoinSewa: React.FC = () => {
           relative
           mx-auto
           w-full
-          aspect-[1728/623]
-          min-h-[540px]
+          md:aspect-[1728/623]
+          md:min-h-[540px]
         "
       >
         {/* HERO BACKGROUND — kept at the image's native aspect
             ratio so the artwork's curve/icon detailing near the
             bottom edge is never cropped off by object-cover. */}
-        <div className="absolute inset-0 -z-20">
+        <div className="relative md:absolute md:inset-0 -z-20">
           <Image
             src={imageOrFallback(section?.image, "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788164993/moksha-sewa/assets/about-optimized/be_part.png")}
             alt="cremation services in ghaziabad"
@@ -457,8 +457,7 @@ const JoinSewa: React.FC = () => {
               w-full
               object-cover
               object-center
-              blur-[3px]
-              sm:blur-none
+              phone-photo
             "
           />
         </div>
@@ -469,7 +468,7 @@ const JoinSewa: React.FC = () => {
             relative
             mx-auto
             flex
-            h-full
+            md:h-full
             w-full
             max-w-7xl
             flex-col

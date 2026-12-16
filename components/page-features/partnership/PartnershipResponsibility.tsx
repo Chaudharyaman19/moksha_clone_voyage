@@ -307,8 +307,8 @@ export default function PartnershipResponsibility() {
                   flex
                   min-w-0
                   items-center
-                  gap-[15px]
-                  px-[18px]
+                  gap-[15px] max-md:flex-col max-md:[&>div]:text-center
+                  px-[18px] max-md:px-2
 
                   ${
                     index
@@ -566,7 +566,7 @@ export default function PartnershipResponsibility() {
 
                 <p
                   className="
-                    whitespace-nowrap
+                    md:whitespace-nowrap
                     text-[16px]
                     font-medium
                     italic
@@ -588,7 +588,7 @@ export default function PartnershipResponsibility() {
               className="
                 min-w-0
                 overflow-visible
-                px-[24px]
+                px-[24px] max-md:px-2
                 text-center
               "
             >
@@ -620,7 +620,7 @@ export default function PartnershipResponsibility() {
 
                 <p
                   className="
-                    whitespace-nowrap
+                    md:whitespace-nowrap
                     text-[16px]
                     font-semibold
                     italic
@@ -769,7 +769,7 @@ export default function PartnershipResponsibility() {
                     group
                     inline-flex
                     h-[46px]
-                    min-w-[310px]
+                    min-w-[310px] max-md:min-w-0 max-md:w-full max-md:h-auto max-md:py-3 max-md:text-center max-md:gap-2 max-md:px-3
                     items-center
                     justify-between
                     rounded-[5px]

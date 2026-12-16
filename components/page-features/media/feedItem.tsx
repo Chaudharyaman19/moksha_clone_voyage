@@ -40,7 +40,7 @@ export function languagesOf(items: MediaItem[]): string[] {
 export function FeedThumb({
   item,
   sizes,
-  className = "object-cover",
+  className = "object-cover max-md:object-contain",
   priority = false,
   platform,
   markClass = "size-1/4 max-w-16",

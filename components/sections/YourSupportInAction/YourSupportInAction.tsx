@@ -475,7 +475,7 @@ export default function SupportInAction() {
                 <div
                   className="
                     relative
-                    h-[190px]
+                    md:h-[190px]
                     shrink-0
                     overflow-hidden
                   "
@@ -491,7 +491,7 @@ export default function SupportInAction() {
                       20vw
                     "
                     className="
-                      object-cover
+                      phone-photo object-cover
                       object-center
                     "
                   />

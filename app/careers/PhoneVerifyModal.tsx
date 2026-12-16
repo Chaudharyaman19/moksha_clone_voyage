@@ -224,7 +224,7 @@ export default function PhoneVerifyModal({
 
     return (
         <div className="fixed inset-0 z-[100000] flex items-center justify-center bg-[#2c1810]/70 p-4 backdrop-blur-[6px]">
-            <div className="relative w-full max-w-[430px] overflow-hidden rounded-[20px] bg-[#FBFCF9] shadow-[0_30px_80px_rgba(0,45,28,0.4)] ring-1 ring-[#cfe4d7]">
+            <div className="relative w-full max-w-[430px] overflow-hidden max-md:max-h-[92dvh] max-md:overflow-y-auto rounded-[20px] bg-[#FBFCF9] shadow-[0_30px_80px_rgba(0,45,28,0.4)] ring-1 ring-[#cfe4d7]">
                 {/* ── Brand header ───────────────────────────────── */}
                 <div className="relative overflow-hidden bg-[linear-gradient(135deg,#8b6a3e_0%,#8b6a3e_55%,#8b6a3e_100%)] px-6 py-5">
                     <span className="pointer-events-none absolute -right-10 -top-14 h-36 w-36 rounded-full bg-white/10" />
@@ -436,7 +436,7 @@ export default function PhoneVerifyModal({
                                             onChange={(e) => handleBoxChange(index, e.target.value)}
                                             onKeyDown={(e) => handleBoxKeyDown(index, e)}
                                             onFocus={(e) => e.currentTarget.select()}
-                                            className={`h-[52px] w-[46px] rounded-[10px] border bg-white text-center text-[21px] font-semibold text-[#12334a] outline-none transition ${error
+                                            className={`h-[52px] w-[46px] max-md:min-w-0 max-md:flex-1 rounded-[10px] border bg-white text-center text-[21px] font-semibold text-[#12334a] outline-none transition ${error
                                                 ? "border-[#e0a49c]"
                                                 : otpCode[index]
                                                     ? "border-[#8b6a3e]"

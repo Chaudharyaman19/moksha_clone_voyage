@@ -164,7 +164,7 @@ export default function ReviewDetailsContent() {
     <div className="result-screen bg-[#fdf6ea] overflow-x-hidden">
       <Topbar />
       <Navbar />
-      <main className="bg-[#fdf6ea] overflow-x-hidden">
+      <main className="career-application bg-[#fdf6ea] overflow-x-hidden">
         {/* ── Hero ── */}
         <section className="relative isolate pt-40 sm:pt-44 lg:min-h-[340px] lg:pt-48 pb-8 lg:pb-10 overflow-hidden">
           <div className="absolute inset-0 -z-10">
@@ -214,15 +214,15 @@ export default function ReviewDetailsContent() {
                 <div className="grid gap-2 md:grid-cols-2">
                   {/* Candidate Profile */}
                   <div className="rounded-2xl border border-[#ebdcc4] bg-[#fdfaf1] p-3 sm:p-3.5 shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
-                    <div className="mb-2 flex items-center justify-between">
+                    <div className="mb-2 flex max-md:flex-wrap items-center justify-between max-md:gap-1">
                       <div className="flex items-center gap-2">
                         <SectionIcon icon={User} />
                         <h3 className="text-[15.5px] font-bold text-[#0c3d30]">Candidate Profile</h3>
                       </div>
                       <EditBtn onClick={() => setIsEditProfileOpen(true)} />
                     </div>
-                    <div className="flex items-stretch gap-3">
-                      <div className="shrink-0 self-stretch w-[110px] sm:w-[120px] min-h-[150px]">
+                    <div className="flex items-stretch gap-3 max-sm:flex-col">
+                      <div className="shrink-0 self-stretch max-sm:self-center max-sm:h-[160px] w-[110px] sm:w-[120px] min-h-[150px]">
                         <div className="relative h-full w-full overflow-hidden rounded-xl border border-[#ebdcc4]">
                           <CandidatePhoto
                             src={candidate.image}
@@ -262,7 +262,7 @@ export default function ReviewDetailsContent() {
 
                   {/* Position Details */}
                   <div className="rounded-2xl border border-[#ebdcc4] bg-[#fdfaf1] p-3 sm:p-3.5 shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
-                    <div className="mb-2 flex items-center justify-between">
+                    <div className="mb-2 flex max-md:flex-wrap items-center justify-between max-md:gap-1">
                       <div className="flex items-center gap-2">
                         <SectionIcon icon={Briefcase} />
                         <h3 className="text-[15.5px] font-bold text-[#0c3d30]">Position Details</h3>
@@ -284,7 +284,7 @@ export default function ReviewDetailsContent() {
                 <div className="grid gap-2 md:grid-cols-2">
                   {/* Education */}
                   <div className="rounded-2xl border border-[#ebdcc4] bg-[#fdfaf1] p-3 sm:p-3.5 shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
-                    <div className="mb-2 flex items-center justify-between">
+                    <div className="mb-2 flex max-md:flex-wrap items-center justify-between max-md:gap-1">
                       <div className="flex items-center gap-2">
                         <SectionIcon icon={BookOpen} />
                         <h3 className="text-[15.5px] font-bold text-[#0c3d30]">Education Details</h3>
@@ -315,7 +315,7 @@ export default function ReviewDetailsContent() {
 
                   {/* Work Experience */}
                   <div className="rounded-2xl border border-[#ebdcc4] bg-[#fdfaf1] p-3 sm:p-3.5 shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
-                    <div className="mb-2 flex items-center justify-between">
+                    <div className="mb-2 flex max-md:flex-wrap items-center justify-between max-md:gap-1">
                       <div className="flex items-center gap-2">
                         <SectionIcon icon={Building2} />
                         <h3 className="text-[15.5px] font-bold text-[#0c3d30]">Work Experience</h3>
@@ -348,7 +348,7 @@ export default function ReviewDetailsContent() {
                 <div className="grid gap-2 md:grid-cols-3">
                   {/* Skills */}
                   <div className="rounded-2xl border border-[#ebdcc4] bg-[#fdfaf1] p-3 sm:p-3.5 shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
-                    <div className="mb-2 flex items-center justify-between">
+                    <div className="mb-2 flex max-md:flex-wrap items-center justify-between max-md:gap-1">
                       <div className="flex items-center gap-2">
                         <SectionIcon icon={Award} />
                         <h3 className="text-[15.5px] font-bold text-[#0c3d30]">Skills</h3>
@@ -367,7 +367,7 @@ export default function ReviewDetailsContent() {
 
                   {/* Certifications */}
                   <div className="rounded-2xl border border-[#ebdcc4] bg-[#fdfaf1] p-3 sm:p-3.5 shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
-                    <div className="mb-2 flex items-center justify-between">
+                    <div className="mb-2 flex max-md:flex-wrap items-center justify-between max-md:gap-1">
                       <div className="flex items-center gap-2">
                         <SectionIcon icon={Award} />
                         <h3 className="text-[15.5px] font-bold text-[#0c3d30]">Achievements</h3>
@@ -386,7 +386,7 @@ export default function ReviewDetailsContent() {
 
                   {/* Documents */}
                   <div className="rounded-2xl border border-[#ebdcc4] bg-[#fdfaf1] p-3 sm:p-3.5 shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
-                    <div className="mb-2 flex items-center justify-between">
+                    <div className="mb-2 flex max-md:flex-wrap items-center justify-between max-md:gap-1">
                       <div className="flex items-center gap-2">
                         <SectionIcon icon={ClipboardList} />
                         <h3 className="text-[15.5px] font-bold text-[#0c3d30]">Documents</h3>
@@ -409,13 +409,13 @@ export default function ReviewDetailsContent() {
               {/* Right: Sidebar */}
               <div className="space-y-2.5 order-1 lg:order-2 lg:-mt-[100px] relative z-20">
                 {/* Banner */}
-                <div className="relative h-[120px] overflow-hidden rounded-2xl border border-[#ebdcc4]">
-                  <Image src={sideBanner} alt="Service Beyond Goodbye" fill priority className="object-cover object-center" />
+                <div className="relative max-md:aspect-[950/240] md:h-[120px] overflow-hidden rounded-2xl border border-[#ebdcc4]">
+                  <Image src={sideBanner} alt="Service Beyond Goodbye" fill priority className="max-md:object-contain object-cover object-center" />
                 </div>
 
                 {/* Application Summary */}
                 <div className="rounded-2xl border border-[#ebdcc4] bg-[#fdfaf1] p-3.5 sm:p-4 shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
-                  <div className="mb-2 flex items-center justify-between">
+                  <div className="mb-2 flex max-md:flex-wrap items-center justify-between max-md:gap-1">
                     <h3 className="text-[15.5px] font-bold text-[#0c3d30]">Application Summary</h3>
                     <EditBtn />
                   </div>
@@ -438,7 +438,7 @@ export default function ReviewDetailsContent() {
 
                 {/* Profile Match */}
                 <div className="rounded-2xl border border-[#ebdcc4] bg-[#fdfaf1] p-3.5 sm:p-4 shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
-                  <div className="mb-2 flex items-center justify-between">
+                  <div className="mb-2 flex max-md:flex-wrap items-center justify-between max-md:gap-1">
                     <h3 className="text-[15px] font-bold text-[#0c3d30]">Profile Match</h3>
                     <span className="rounded-full bg-[#fef3c7] px-2.5 py-0.5 text-[11px] font-bold text-[#b45309]">{matchLevel === "high" ? "⭐ Strong Match" : matchLevel === "moderate" ? "Moderate Match" : "Low Match"}</span>
                   </div>

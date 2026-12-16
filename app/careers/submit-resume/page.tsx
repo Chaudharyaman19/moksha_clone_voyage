@@ -607,7 +607,7 @@ function ProgressSteps() {
   ];
 
   return (
-    <div className="relative mx-auto h-full w-[82%]">
+    <div className="career-steps relative mx-auto h-full w-[82%]">
       <div className="absolute left-[12.5%] right-[12.5%] top-[16px] h-[2px] bg-[#d8dfe4]" />
 
       <div
@@ -865,7 +865,7 @@ function ScoreSummary() {
   const { matchLevel, current, theme } = useMatchData();
 
   return (
-    <div className="grid h-full min-h-0 grid-cols-[1fr_1.1fr] gap-[10px]">
+    <div className="grid h-full min-h-0 grid-cols-[1fr_1.1fr] max-md:grid-cols-1 gap-[10px]">
       <div className="flex min-h-0 items-center gap-[clamp(10px,1.2vw,16px)] overflow-hidden rounded-[7px] border border-[#eadcc8] bg-white px-[clamp(10px,1.2vw,16px)] py-[8px]">
         <ScoreRing />
 
@@ -2077,7 +2077,7 @@ export function EligibilityPopupContent({
   return (
     <MatchContext.Provider value={matchData}>
       <div
-        className="grid overflow-hidden bg-white text-[#10243f]"
+        className="career-panels grid overflow-hidden bg-white text-[#10243f]"
         style={{
           width: `${DESIGN_WIDTH}px`,
           height: `${DESIGN_HEIGHT}px`,
@@ -2092,7 +2092,7 @@ export function EligibilityPopupContent({
         >
 
           {/* JOB HEADING */}
-          <div className="relative min-h-0 overflow-visible pr-[188px] pb-[6px]">
+          <div className="relative min-h-0 overflow-visible pr-[188px] max-md:pr-0 pb-[6px]">
             {onBack || onClose ? (
               <button
                 type="button"
@@ -2217,7 +2217,7 @@ export function EligibilityModal({
 
       <div
         className="
-          relative
+          career-sheet relative
           z-10
           overflow-hidden
           rounded-[18px]

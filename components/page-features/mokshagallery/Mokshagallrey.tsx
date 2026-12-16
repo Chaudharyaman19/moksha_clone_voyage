@@ -267,53 +267,55 @@ function ImageCard({
       type="button"
       onClick={() => onOpen(image, buttonRef.current as HTMLElement)}
       aria-label={`Open ${image.title}`}
-      className="ms-card group relative block w-full overflow-hidden rounded-[18px] bg-[#EFE8DD] text-left ring-1 ring-black/5 outline-none transition-[transform,box-shadow] duration-500 ease-out hover:-translate-y-[3px] hover:shadow-[0_22px_45px_-24px_rgba(44,24,16,0.65)] focus-visible:ring-2 focus-visible:ring-[#C9873A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF7F2] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+      className="ms-card group relative max-md:aspect-auto! block w-full overflow-hidden rounded-[18px] bg-[#EFE8DD] text-left ring-1 ring-black/5 outline-none transition-[transform,box-shadow] duration-500 ease-out hover:-translate-y-[3px] hover:shadow-[0_22px_45px_-24px_rgba(44,24,16,0.65)] focus-visible:ring-2 focus-visible:ring-[#C9873A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF7F2] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
       style={{ aspectRatio: aspect }}
     >
-      <Image
-        ref={imgRef}
-        src={src}
-        alt={image.alt}
-        fill
-        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-        priority={eager}
-        loading={eager ? undefined : "lazy"}
-        onLoad={(event) => measure(event.currentTarget as HTMLImageElement)}
-        onError={() => {
-          if (image.fallbackSrc && src !== image.fallbackSrc) {
-            setSrc(image.fallbackSrc);
-          }
-        }}
-        className={`object-cover transition-[transform,opacity] duration-[900ms] ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100 ${ready ? "opacity-100" : "opacity-0"
-          }`}
-      />
+      <span className="relative block overflow-hidden md:contents" style={{ aspectRatio: aspect }}>
+        <Image
+          ref={imgRef}
+          src={src}
+          alt={image.alt}
+          fill
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+          priority={eager}
+          loading={eager ? undefined : "lazy"}
+          onLoad={(event) => measure(event.currentTarget as HTMLImageElement)}
+          onError={() => {
+            if (image.fallbackSrc && src !== image.fallbackSrc) {
+              setSrc(image.fallbackSrc);
+            }
+          }}
+          className={`max-md:object-contain object-cover transition-[transform,opacity] duration-[900ms] ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100 ${ready ? "opacity-100" : "opacity-0"
+            }`}
+        />
 
-      {/* Scrim */}
-      <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#150D08]/88 via-[#150D08]/20 to-[#150D08]/5 transition-opacity duration-500 group-hover:from-[#150D08]/94" />
+        {/* Scrim */}
+        <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#150D08]/88 via-[#150D08]/20 to-[#150D08]/5 transition-opacity duration-500 group-hover:from-[#150D08]/94" />
 
-      {/* Category chip */}
-      <span className="pointer-events-none absolute left-3 top-3 rounded-full border border-white/20 bg-white/12 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/90 backdrop-blur-md">
-        {labelFor(image.category)}
-      </span>
+        {/* Category chip */}
+        <span className="pointer-events-none absolute left-3 top-3 rounded-full border border-white/20 bg-white/12 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/90 backdrop-blur-md">
+          {labelFor(image.category)}
+        </span>
 
-      {/* Signature: the lotus ring — lotus at rest, expand mark on intent */}
-      <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
-        <span className="relative grid h-14 w-14 place-items-center rounded-full border border-white/40 bg-white/10 opacity-0 backdrop-blur-md transition-all duration-500 ease-out group-hover:scale-105 group-hover:border-[#C9873A]/80 group-hover:bg-[#8B6A3E]/60 group-hover:opacity-100 group-focus-visible:opacity-100 sm:h-16 sm:w-16 motion-reduce:transition-none">
-          <PiFlowerLotus className="absolute h-6 w-6 text-white/85 transition-all duration-300 group-hover:scale-50 group-hover:opacity-0 sm:h-7 sm:w-7 motion-reduce:transition-none" />
-          <FiMaximize2 className="absolute h-5 w-5 scale-50 text-white opacity-0 transition-all duration-300 group-hover:scale-100 group-hover:opacity-100 sm:h-[22px] sm:w-[22px] motion-reduce:transition-none" />
+        {/* Signature: the lotus ring — lotus at rest, expand mark on intent */}
+        <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
+          <span className="relative grid h-14 w-14 place-items-center rounded-full border border-white/40 bg-white/10 opacity-0 backdrop-blur-md transition-all duration-500 ease-out group-hover:scale-105 group-hover:border-[#C9873A]/80 group-hover:bg-[#8B6A3E]/60 group-hover:opacity-100 group-focus-visible:opacity-100 sm:h-16 sm:w-16 motion-reduce:transition-none">
+            <PiFlowerLotus className="absolute h-6 w-6 text-white/85 transition-all duration-300 group-hover:scale-50 group-hover:opacity-0 sm:h-7 sm:w-7 motion-reduce:transition-none" />
+            <FiMaximize2 className="absolute h-5 w-5 scale-50 text-white opacity-0 transition-all duration-300 group-hover:scale-100 group-hover:opacity-100 sm:h-[22px] sm:w-[22px] motion-reduce:transition-none" />
+          </span>
         </span>
       </span>
 
       {/* Caption */}
-      <span className="absolute inset-x-0 bottom-0 block p-3 sm:p-4">
+      <span className="relative bg-[#211812] md:bg-transparent md:absolute md:inset-x-0 md:bottom-0 block p-3 sm:p-4">
         <span className="block font-sans text-[15px] leading-snug text-white sm:text-base">
           <span className="ms-clamp-2 block">{image.title}</span>
         </span>
 
-        <span className="mt-2.5 flex items-center gap-3 border-t border-white/15 pt-2.5 text-[11px] tracking-wide text-white/65">
+        <span className="mt-2.5 flex max-md:flex-wrap items-center gap-3 border-t border-white/15 pt-2.5 text-[11px] tracking-wide text-white/65">
           <span className="flex min-w-0 items-center gap-1.5">
             <FiUser className="h-3 w-3 shrink-0" aria-hidden="true" />
-            <span className="truncate">{image.photographer}</span>
+            <span className="md:truncate">{image.photographer}</span>
           </span>
           <span className="ml-auto flex shrink-0 items-center gap-1.5 tabular-nums">
             <FiCalendar className="h-3 w-3" aria-hidden="true" />

@@ -546,7 +546,7 @@ export default function PartnershipProcess() {
             className="
               grid
               min-h-[64px]
-              grid-cols-2
+              grid-cols-2 max-[480px]:grid-cols-1 max-md:gap-y-2 max-md:py-3
               items-center
               px-[35px]
 

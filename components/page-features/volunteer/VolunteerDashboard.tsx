@@ -623,7 +623,7 @@ function VolunteerDashboard() {
                 required
               />
             </div>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-3 max-md:grid-cols-1 gap-3">
               <div>
                 <label className={LABEL_CLASSES}>Pincode</label>
                 <input

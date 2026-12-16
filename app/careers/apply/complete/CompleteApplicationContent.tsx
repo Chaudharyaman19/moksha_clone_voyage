@@ -337,7 +337,7 @@ export default function CompleteApplicationContent() {
     <div className="result-screen bg-[#fdf6ea] overflow-x-hidden">
       <Topbar />
       <Navbar />
-      <main className="bg-[#fdf6ea] overflow-x-hidden">
+      <main className="career-application bg-[#fdf6ea] overflow-x-hidden">
         {/* ── Hero ── */}
         <section className="relative isolate pt-40 sm:pt-44 lg:min-h-[340px] lg:pt-48 pb-8 lg:pb-10 overflow-hidden">
           <div className="absolute inset-0 -z-10">

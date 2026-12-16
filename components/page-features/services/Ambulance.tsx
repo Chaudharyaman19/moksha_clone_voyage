@@ -208,7 +208,7 @@ function HeroSection() {
   const titleParts = title.split('\n');
 
   return (
-    <section className="service-banner relative min-h-[500px] overflow-hidden bg-[#FBF8F1] max-[820px]:min-h-[700px]">
+    <section className="service-banner ambulance-banner relative min-h-[500px] overflow-hidden bg-[#FBF8F1] max-[820px]:min-h-[700px]">
       <div
         aria-hidden="true"
         className="absolute inset-y-0 left-[40%] right-0 bg-[length:100%_100%] bg-right-center bg-no-repeat max-[820px]:inset-x-0 max-[820px]:top-0 max-[820px]:h-[310px]"
@@ -496,12 +496,12 @@ function DonationSection() {
       className="mx-auto mb-[14px] mt-[8px] w-full max-w-7xl px-5 lg:px-0"
       id="donate"
     >
-      <div className="relative min-h-[168px] w-full overflow-hidden rounded-[11px] bg-gradient-to-r from-[#A97734] via-[#94612A] to-[#73502C] text-[#FFF5E6] shadow-[0_6px_14px_rgba(64,39,15,0.13)] max-[820px]:min-h-[330px]">
+      <div className="relative max-md:pb-[170px] min-h-[168px] w-full overflow-hidden rounded-[11px] bg-gradient-to-r from-[#A97734] via-[#94612A] to-[#73502C] text-[#FFF5E6] shadow-[0_6px_14px_rgba(64,39,15,0.13)] max-[820px]:min-h-[330px]">
         
         {/* RIGHT IMAGE - THODA LEFT OVERLAP */}
         <div
           aria-hidden="true"
-          className="absolute inset-y-0 right-0 w-[58%] bg-[length:100%_100%] bg-center bg-no-repeat max-[820px]:inset-x-0 max-[820px]:bottom-0 max-[820px]:top-auto max-[820px]:h-[170px] max-[820px]:w-full"
+          className="absolute inset-y-0 right-0 w-[58%] bg-[length:100%_100%] bg-center bg-no-repeat max-[820px]:inset-x-0 max-[820px]:bottom-0 max-[820px]:top-auto max-md:bg-contain! max-[820px]:h-[170px] max-[820px]:w-full"
           style={{ backgroundImage: `url('${cldBg(image)}')` }}
         />
 

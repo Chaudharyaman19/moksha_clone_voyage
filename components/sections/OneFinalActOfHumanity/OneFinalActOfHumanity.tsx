@@ -17,13 +17,13 @@ export default function OneFinalActOfHumanity() {
           alt="Two Moksha Sewa volunteers carrying a body along a river ghat at sunset"
           fill
           sizes="100vw"
-          className="object-cover object-center"
+          className="phone-photo object-cover object-center"
         />
 
         {/* Mobile cream wash */}
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-b from-[#FAF6ED]/98 via-[#FAF6ED]/92 to-[#FAF6ED]/75 md:hidden"
+          className="pointer-events-none absolute inset-0 z-[1] max-md:hidden bg-gradient-to-b from-[#FAF6ED]/98 via-[#FAF6ED]/92 to-[#FAF6ED]/75 md:hidden"
         />
 
         {/* Cream wash matching the reference */}
@@ -61,7 +61,7 @@ export default function OneFinalActOfHumanity() {
 
               {/* Namo Gange logo */}
               <div className="flex min-w-[180px] flex-col items-center text-center sm:min-w-[250px]">
-                <div className="relative h-[76px] w-[240px] max-w-full shrink-0 sm:h-[100px] sm:w-[330px] sm:translate-x-3">
+                <div className="relative h-[76px] w-[240px] max-w-full shrink-0 sm:h-[100px] sm:w-[330px] md:translate-x-3">
                   <Image
                     src={imageOrFallback(websiteSection?.partnerLogoImage, "https://res.cloudinary.com/dr8mld4i0/image/upload/v1788164958/moksha-sewa/hero-images/namo-gange-logo.webp")}
                     alt={(websiteSection as any)?.partnerLogoImageAlt || "Namo Gange Trust"}
@@ -112,7 +112,7 @@ export default function OneFinalActOfHumanity() {
                 href={websiteSection?.buttonHref || "/request-help"}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-[54px] items-center justify-center gap-3 whitespace-nowrap rounded-[5px] bg-[#0B4B3C] px-6 text-[16px] font-semibold uppercase tracking-[0.02em] text-white shadow-[0_4px_10px_rgba(11,75,60,0.18)] transition hover:bg-[#083E32]"
+                className="inline-flex max-md:w-full max-md:min-h-[48px] max-md:px-3 max-md:text-sm h-[54px] items-center justify-center gap-3 whitespace-nowrap rounded-[5px] bg-[#0B4B3C] px-6 text-[16px] font-semibold uppercase tracking-[0.02em] text-white shadow-[0_4px_10px_rgba(11,75,60,0.18)] transition hover:bg-[#083E32]"
               >
                 <FaHandHoldingHeart className="h-[18px] w-[18px] text-[#D6A13E]" />
                 {textOrFallback(websiteSection?.buttonLabel, "Request Sewa Help", 36)}
@@ -123,7 +123,7 @@ export default function OneFinalActOfHumanity() {
                 href={websiteSection?.secondaryButtonHref || "/donation"}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-[54px] items-center justify-center gap-3 whitespace-nowrap rounded-[5px] bg-[linear-gradient(180deg,#D69D31_0%,#B47B1F_100%)] px-6 text-[16px] font-semibold uppercase tracking-[0.02em] text-white shadow-[0_4px_10px_rgba(185,131,46,0.20)] transition hover:brightness-105"
+                className="inline-flex max-md:w-full max-md:min-h-[48px] max-md:px-3 max-md:text-sm h-[54px] items-center justify-center gap-3 whitespace-nowrap rounded-[5px] bg-[linear-gradient(180deg,#D69D31_0%,#B47B1F_100%)] px-6 text-[16px] font-semibold uppercase tracking-[0.02em] text-white shadow-[0_4px_10px_rgba(185,131,46,0.20)] transition hover:brightness-105"
               >
                 <FaHandHoldingHeart className="h-[18px] w-[18px] text-white" />
                 {textOrFallback(websiteSection?.secondaryButtonLabel, "Support This Mission", 36)}

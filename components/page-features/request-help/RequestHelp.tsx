@@ -517,14 +517,14 @@ export default function RequestHelp() {
                   className="space-y-3"
                 >
                   {/* Form title */}
-                  <div className="flex items-center gap-2 border-b border-[#EEE2D3] pb-2">
+                  <div className="flex max-md:flex-wrap items-center gap-2 border-b border-[#EEE2D3] pb-2">
                     <LotusOrnament className="h-6 w-8" />
 
                     <h2 className="font-sans text-[24px] font-normal leading-tight text-[#3A2117] sm:text-[28px] lg:text-[30px]">
                       {textOrFallback(formSection?.title, "Request Assistance", 100)}
                     </h2>
 
-                    <div className="ml-auto flex rounded-md border border-[#E7D9C9] bg-[#FCF8F2] p-0.5">
+                    <div className="ml-auto flex max-md:grid max-md:w-full max-md:grid-cols-2 max-md:[&>button]:min-h-10 max-md:[&>button]:px-1 rounded-md border border-[#E7D9C9] bg-[#FCF8F2] p-0.5">
                       <button
                         type="button"
                         onClick={() =>

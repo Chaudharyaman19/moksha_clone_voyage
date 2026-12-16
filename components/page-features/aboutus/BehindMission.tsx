@@ -278,7 +278,7 @@ export default function BehindMission() {
         </div>
 
         {/* BOTTOM MISSION LINKS */}
-        <div className="mt-4 grid overflow-hidden border border-[#B78938] bg-[#0D4939] px-3 py-1.5 text-white shadow-[0_7px_16px_rgba(22,60,46,.22)] sm:grid-cols-5 sm:px-4">
+        <div className="mt-4 grid overflow-hidden border border-[#B78938] bg-[#0D4939] px-3 py-1.5 text-white shadow-[0_7px_16px_rgba(22,60,46,.22)] md:grid-cols-5 sm:px-4">
           {linkItems.map(({ eyebrow, label, iconName, fallback }, index) => (
             <div
               key={`${eyebrow}-${label}-${index}`}
