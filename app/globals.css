@@ -1157,6 +1157,10 @@ body:has(.landing-typo) .footer-presence::before {
 .dn-fieldGrid { display:grid; grid-template-columns:1fr 1fr; gap:12px 18px; }
 .dn-fieldGrid label,.dn-customContribution { min-width:0; display:flex; flex-direction:column; gap:4px; font-size:14px; font-weight:500; line-height:1.4; }
 .dn-fieldGrid input,.dn-customContribution input { display:block; width:100%; min-width:0; min-height:44px; padding:9px 15px; border:1px solid #e3ccb0; border-radius:9px; background:#faf5ed; color:#2c1910; font-size:16px; font-weight:400; line-height:1.4; transition:border-color .15s ease,box-shadow .15s ease; }
+/* Keep the chooser's compact text on desktop only. Smaller inputs trigger mobile focus zoom. */
+@media (min-width: 1024px) {
+  .dn-sewaChoices .dn-customContribution input { font-size:13px; }
+}
 .dn-fieldGrid input:hover,.dn-customContribution input:hover { border-color:#bb8847; }
 .dn-fieldGrid input:focus,.dn-fieldGrid input:focus-visible,.dn-customContribution input:focus,.dn-customContribution input:focus-visible { outline:none; border-color:#bb8847; box-shadow:0 0 0 1px #bb8847; }
 .dn-fieldGrid input::placeholder,.dn-customContribution input::placeholder { color:#a3886c; opacity:1; }
