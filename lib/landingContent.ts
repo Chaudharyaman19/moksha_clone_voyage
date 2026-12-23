@@ -156,6 +156,8 @@ export interface LandingSectionContent {
   fields?: ContentField[];
   /** true = admin shows only `fields` for this section. */
   fieldsOnly?: boolean;
+  /** true = section holds only fixed page text overrides. */
+  textsOnly?: boolean;
 }
 
 // ---------------------------------------------------------------------------------------------
